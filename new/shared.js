@@ -952,6 +952,9 @@ document.addEventListener('DOMContentLoaded', function () {
       if (courses.length) {
         var nm = (document.getElementById('suName').value || '').trim(), ph = (document.getElementById('suPhone').value || '').trim(), ln = (document.getElementById('suLine').value || '').trim();
         if (!nm || !ph || !ln) { toast('姓名、手機、LINE 名稱都要填寫喔'); document.getElementById('suName').focus(); return; }
+        // 2026-12-05：報名人手機也檢查格式（之前只檢查同行者），存成純數字
+        ph = ph.replace(/\D/g, '');
+        if (!/^09\d{8}$/.test(ph)) { toast('手機號碼格式是 09 開頭共 10 碼'); var pi = document.getElementById('suPhone'); pi.focus(); pi.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
         var badC = document.querySelector('[data-compform] input'), cOk = true;
         S.cart.forEach(function (x, i) { (x.comp || []).forEach(function (c, j) { if (!cOk) return; if (!c.n.trim()) { cOk = false; badC = document.querySelector('[data-cmp="' + i + '-' + j + '-n"]'); } else if (!/^09\d{8}$/.test(c.p.replace(/\D/g, ''))) { cOk = false; badC = document.querySelector('[data-cmp="' + i + '-' + j + '-p"]'); } }); });
         if (!cOk) { toast('請填好每位同行者的姓名和手機（09 開頭 10 碼）'); if (badC) { badC.focus(); badC.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
@@ -969,13 +972,17 @@ document.addEventListener('DOMContentLoaded', function () {
         // 一筆一筆送，避免同時寫入同一列；轉帳的話每筆報名再補上後五碼
         (window.memPlace ? memPlace({ kind: 'course', items: items, amount: S.ckAmt, use_welcome: useW, pay_method: PAYL[S.pay] || S.pay, last5: l5, name: nm, phone: ph, line_name: ln }) : Promise.resolve(null)).then(function (r) { ord = r; }).then(function () {
         var tag = (ord && ord.discount ? '｜會員折' + ord.discount : '') + (ord && ord.order_no ? '｜' + ord.order_no : '');
+        // 2026-12-05：會員首購折扣寫進第一筆有收費的課程「報名費」，試算表／工作台營業額才會對（折在商品上時不算）
+        var dLeft = ord && ord.discount && !S.ckWProd ? ord.discount : 0;
         return courses.reduce(function (p, x, xi) {
+          var fee = x.k === 'teacher' || x.k === 'coach' || x.free ? x.price * x.qty - (x.credit || 0) : undefined;
+          if (dLeft && !x.free && x.price * x.qty > 0) { fee = (fee == null ? x.price * x.qty : fee) - dLeft; dLeft = 0; }
           var s = x.s || {}, rng = s.endDate && s.endDate !== s.date;
           if (x.k === 'coach') s = { flex: 0, date: '', location: '線上', time: '' };
           var payload = { course: x.k === 'online' ? 'beginner' : x.k, session: x.k === 'coach' ? '開課陪跑計劃' : s.flex ? '時間另約' : rng ? s.date + '~' + s.endDate : s.date,
             dateLabel: x.k === 'coach' ? '開課陪跑計劃（單買・3 個月）' : s.flex ? '時間另約' : dateLabel(s), location: s.location || (x.k === 'online' ? '線上' : ''), time: s.time || '',
             name: nm, phone: ph, lineName: ln, partySize: x.qty + '人', paymentMethod: (PAYL[S.pay] || S.pay) + (payNow === 'linepay' ? '（已勾選付款完成）' : '') + tTag(x).replace(/・/g, '｜') + tag,
-            fee: x.k === 'teacher' || x.k === 'coach' || x.free ? x.price * x.qty - (x.credit || 0) : undefined,
+            fee: fee,
             companions: compTag(x).replace('・同行：', '') || undefined, submittedAt: new Date().toISOString(),
             enrollId: ord && ord.enrollments ? ord.enrollments[xi] || null : null };
           return p.then(function () { return post(payload); }).then(function () { if (l5) return post({ action: 'last5', name: nm, phone: ph, last5: l5, submittedAt: new Date().toISOString() }); });

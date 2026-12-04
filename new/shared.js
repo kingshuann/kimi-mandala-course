@@ -682,7 +682,7 @@ function renderTOpt() {
   var ta = h.querySelector('[data-tadd]'); if (ta) ta.onclick = function (ev) { ev.stopPropagation(); S.tAdd = S.tAdd ? 0 : 1; renderTOpt(); };
   var tl = h.querySelector('[data-coach]'); if (tl) tl.onclick = function (ev) { ev.stopPropagation(); coachOpen(); };
   h.querySelectorAll('[data-to]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var a = b.dataset.to, v = b.dataset.v;
-    if (a === 'add') S.tAdd = +v; else { S.tBase = v || null; S.tCr = null; S.tCode = null; S.fSess = null; }
+    if (a === 'add') S.tAdd = +v; else { S.tBase = v && S.tBase !== v ? v : null; S.tCr = null; S.tCode = null; S.fSess = null; } // 2026-12-05 Kimi：再點一次已選的 → 取消，回到三個都沒選
     renderTOpt(); }; });
   var cb = h.querySelector('[data-tcode]'); if (cb) cb.onclick = function (ev) { ev.stopPropagation(); tUseCode(); };
   var ci = h.querySelector('#tCode'); if (ci) ci.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); tUseCode(); } };

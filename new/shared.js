@@ -605,11 +605,10 @@ function tBaseHtml(ob) {
   var nNote = S.tBase === 'none' ? '<p class="tsub">初階班＋兩日進階班一起報，初階班免費送<br>在下面選一堂初階班場次就可以囉 🌿</p>' : '';
   var oNote = S.tBase === 'other' ? '<p class="tsub">贈送一堂「線上初階班回訓」<br>材料自備，課前會提供材料清單<br>報名後小幫手會用 LINE 跟你約時間 🌿</p>' : '';
   // 2026-12-05 Kimi：改成三個選項（上過 Kimi 的／其他老師的／還沒），上過 Kimi 的點了才展開登入查折抵
-  // 2026-12-05 Kimi：選了一個，其他沒選到的就收起來；再點一次已選的那個可以重選
-  var pk = ['mine', 'other', 'none'].indexOf(S.tBase) >= 0, sh = function (v) { return !pk || S.tBase === v; };
-  var opts = function (mNote) { return (sh('mine') ? ob('base', 'mine', S.tBase === 'mine', '有！已經上過 Kimi 老師的初階班') + (S.tBase === 'mine' ? mNote : '') : '') +
-    (sh('other') ? ob('base', 'other', S.tBase === 'other', '有！我曾報名其他老師的初階課程') + oNote : '') + (sh('none') ? ob('base', 'none', S.tBase === 'none', '還沒，想一起報名') + nNote : '') +
-    (pk ? '<button class="tre" data-to="base" data-v="">重新選擇</button>' : ''); };
+  // 2026-12-05 Kimi：選了一個之後，沒選到的變灰（還是可以點來改選），選到的維持正常顏色
+  var pk = ['mine', 'other', 'none'].indexOf(S.tBase) >= 0;
+  var opts = function (mNote) { return '<div class="obg' + (pk ? ' pk' : '') + '">' + ob('base', 'mine', S.tBase === 'mine', '有！已經上過 Kimi 老師的初階班') + (S.tBase === 'mine' ? mNote : '') +
+    ob('base', 'other', S.tBase === 'other', '有！我曾報名其他老師的初階課程') + oNote + ob('base', 'none', S.tBase === 'none', '還沒，想一起報名') + nNote + '</div>'; };
   if (!uid) return opts('<div class="tsub">登入會員，系統會自動幫你查學費折抵 🌿<br><button class="btn ghost" data-login style="margin-top:8px">登入／加入會員</button></div>');
   if (!S.bc) return S.tBase === 'mine' ? opts('<p class="tsub">正在查你的初階班紀錄…</p>') : opts('');
   var b = S.bc, d = b.date ? (+b.date.split('-')[1]) + '/' + (+b.date.split('-')[2]) : '';

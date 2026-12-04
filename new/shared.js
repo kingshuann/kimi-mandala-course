@@ -1092,9 +1092,11 @@ document.addEventListener('click', function (e) {
 
 
 // 兩日場次格子：像兩個一般日期格接在一起「12月 23 週三 ～ 12月 24 週四」（2026-11-27 Kimi）
+// 2026-12-05 Kimi：改成一格「1月／9–10／六・日」，不重複寫兩次月份和「週」
 function dt2Html(s) {
-  function one(d) { var p = d.split('-'), w = '日一二三四五六'[new Date(+p[0], +p[1] - 1, +p[2]).getDay()]; return '<em class="dd"><small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>週' + w + '</span></em>'; }
-  return one(s.date) + '<i class="dsep">～</i>' + one(s.endDate);
+  var a = s.date.split('-'), b = s.endDate.split('-'), wk = function (p) { return '日一二三四五六'[new Date(+p[0], +p[1] - 1, +p[2]).getDay()]; };
+  var mo = a[1] === b[1] ? (+a[1]) + '月' : (+a[1]) + '–' + (+b[1]) + '月';
+  return '<small>' + mo + '</small><b>' + (+a[2]) + '<i class="dsep">–</i>' + (+b[2]) + '</b><span>' + wk(a) + '・' + wk(b) + '</span>';
 }
 // 早午晚班前面加 emoji：☀️ 早班、🍵 午班、🌙 晚班（2026-11-27 Kimi；不動正式網站 data.js 的 slotName）
 function slotEmo(t) { var n = slotName(t); return ({ '早班': '☀️', '午班': '🍵', '晚班': '🌙' }[n] || '') + n; }

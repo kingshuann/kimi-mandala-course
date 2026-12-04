@@ -234,7 +234,9 @@ function go(p, fromPop) {
 // ---- 課程詳情 ----
 function sessionsFor(k) {
   if (k === 'online') return [];
-  return upcoming(SESSIONS[k] || []).filter(function (s) { return !isPrivate(s); });
+  // 2026-12-05 Kimi：當天的場次不開放報名（來不及備料、可能排了別的事），只顯示明天以後
+  var t = todayStr();
+  return upcoming(SESSIONS[k] || []).filter(function (s) { return s.date > t && !isPrivate(s); });
 }
 // 2026-11-28 Kimi：四欄大數字（放在「課程單元」最上面）
 var HL4 = { teacher: [['4+1', '材質＋媒材'], ['3', '種構圖模板'], ['5', '種特殊構圖'], ['獨家', '找圓心方法']],
@@ -550,11 +552,11 @@ function openCal(list) {
   function draw() {
     var d0 = new Date(Y, M, 1), n = new Date(Y, M + 1, 0).getDate(), pad = d0.getDay(), cells = '', ym = Y + '-' + ('0' + (M + 1)).slice(-2);
     for (var i = 0; i < pad; i++) cells += '<span></span>';
-    // 2026-12-05 Kimi：今天要明確標出來（上方小標「今天」＋強調色外框）
+    // 2026-12-05 Kimi：今天要明確標出來（深色底＋「今天」；當天不開放報名，所以不會有場次）
     var tn = new Date(), tdk = tn.getFullYear() + '-' + ('0' + (tn.getMonth() + 1)).slice(-2) + '-' + ('0' + tn.getDate()).slice(-2);
     for (var d = 1; d <= n; d++) {
       var key = ym + '-' + ('0' + d).slice(-2), has = list.filter(function (s) { return s.date === key; }).length, td = key === tdk ? ' td' : '';
-      cells += has ? '<button class="cd has' + td + (pick === key ? ' on' : '') + '" data-cd="' + key + '">' + d + '<i>' + has + '場</i></button>' : '<span class="cd' + td + '">' + d + '</span>';
+      cells += has ? '<button class="cd has' + td + (pick === key ? ' on' : '') + '" data-cd="' + key + '">' + d + '<i>' + has + '場</i></button>' : '<span class="cd' + td + '">' + d + (td ? '<i>今天</i>' : '') + '</span>';
     }
     var day = pick ? list.filter(function (s) { return s.date === pick; }) : [];
     // 2026-11-28 Kimi：左右箭頭要能點 → 從這個月起，至少能往後看 3 個月（場次更晚就看到最後一場）

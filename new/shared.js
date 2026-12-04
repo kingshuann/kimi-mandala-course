@@ -447,18 +447,26 @@ function coachOpen() {
   if (!m) {
     m = document.createElement('div'); m.id = 'cop'; m.className = 'cop'; document.body.appendChild(m);
     m.addEventListener('click', function (ev) {
-      if (ev.target.closest('[data-copx]')) { ev.stopPropagation(); m.hidden = true; document.body.style.overflow = ''; }
+      if (ev.target.closest('[data-copx]')) { ev.stopPropagation(); copClose(); }
       else if (ev.target.closest('[data-cplan]')) { ev.stopPropagation(); S.cPlan = ev.target.closest('[data-cplan]').dataset.cplan; copRender(); }
       else if (ev.target.closest('[data-cpick]')) { ev.stopPropagation(); toast('先選一個方案喔'); var px = m.querySelector('.cpx'); if (px) m.scrollTo({ top: px.offsetTop - 80, behavior: 'smooth' }); }
       else if (ev.target.closest('[data-copbuy]')) { ev.stopPropagation(); coachBuy(); }
       else if (ev.target.closest('[data-ccode]')) { ev.stopPropagation(); cUseCode(); }
       else if (ev.target.closest('[data-ccx]')) { ev.stopPropagation(); S.cCode = null; S.cCr = 0; copRender(); }
-      else if (ev.target.closest('[data-copadd]')) { ev.stopPropagation(); S.tAdd = 1; m.hidden = true; document.body.style.overflow = ''; renderTOpt();
-        var o = document.querySelector('[data-tadd]'); if (o) window.scrollTo({ top: o.getBoundingClientRect().top + pageYOffset - 120, behavior: 'smooth' }); }
+      else if (ev.target.closest('[data-copadd]')) { ev.stopPropagation(); S.tAdd = 1; copClose(); renderTOpt();
+        setTimeout(function () { var o = document.querySelector('[data-tadd]'); if (o) window.scrollTo({ top: o.getBoundingClientRect().top + pageYOffset - 120, behavior: 'smooth' }); }, 120); }
     });
   }
   copRender();
   m.hidden = false; m.scrollTop = 0; document.body.style.overflow = 'hidden';
+  // 2026-12-05 Kimi：手機左滑（上一頁）要能關掉陪跑頁 → 打開時多記一筆瀏覽紀錄
+  try { history.pushState({ y: pageYOffset, cop: 1 }, '', location.hash || '#home'); } catch (e) {}
+}
+// 關掉陪跑頁：有記瀏覽紀錄就退一步（由 popstate 收掉畫面），沒有就直接收
+function copClose() {
+  var m = document.getElementById('cop'); if (!m || m.hidden) return;
+  m.hidden = true; document.body.style.overflow = '';
+  if (history.state && history.state.cop) { window._copBack = 1; history.back(); }
 }
 // 陪跑頁畫面（2026-11-27 Kimi：要跟其他課程頁一樣，一看就知道在「開課陪跑計劃」頁）
 function copRender() {
@@ -486,7 +494,7 @@ function coachBuy() {
   if (S.cart.some(function (x) { return x.k === 'teacher' && x.addon; })) { toast('購物車裡的兩日進階班已經加購陪跑計劃了喔'); return; }
   S.cart = S.cart.filter(function (x) { return x.k !== 'coach'; });
   S.cart.push({ k: 'coach', s: { coach: 1 }, qty: 1, price: EXTRA.coach.price, credit: S.cCr || 0, code: S.cCode || null });
-  var m = document.getElementById('cop'); if (m) m.hidden = true; document.body.style.overflow = '';
+  copClose();
   updateCount(); toast('已加入購物車 🌿'); setTimeout(function () { go('cart'); }, 500);
 }
 function coachHtml() {
@@ -1022,6 +1030,10 @@ document.addEventListener('DOMContentLoaded', function () {
   go(h, true);
   // 滑回上一頁／下一頁時，切到那一頁並回到原本捲到的位置
   window.addEventListener('popstate', function (e) {
+    // 2026-12-05：陪跑頁開著時按上一頁／左滑 → 只關掉陪跑頁，留在原本的課程頁
+    var cm = document.getElementById('cop');
+    if (window._copBack) { window._copBack = 0; return; }
+    if (cm && !cm.hidden) { cm.hidden = true; document.body.style.overflow = ''; return; }
     go(location.hash.slice(1) || 'home', true);
     var y = e.state && e.state.y; if (y) setTimeout(function () { window.scrollTo(0, y); }, 30);
   });

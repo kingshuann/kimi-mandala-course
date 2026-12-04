@@ -159,8 +159,17 @@ var S = { page: 'home', k: 'beginner', city: null, sess: null, cart: [], pay: 't
 function topbar(sub) {
   // 字標靠左（內頁前面多一個返回鍵），右邊依序：會員、購物車、選單（2026-11-24 Kimi）
   return '<header class="tb"><div class="tb-lw">' + (sub ? '<button class="tb-l tb-bk" data-back aria-label="返回">' + ICONS.back + '</button>' : '') +
-    '<div class="wm" data-go="home"><b>imikdots</b><small>Kimi 點點曼陀羅</small></div></div>' +
-    '<div class="tb-r"><button data-login aria-label="會員登入">' + ICONS.user + '</button><button data-go="cart" aria-label="購物車">' + ICONS.shop + '<em class="cnt"></em></button><button class="tb-mn" data-menu aria-label="選單"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>';
+    '<div class="wm" data-go="home"><b>imikdots</b><small>Kimi 點點曼陀羅</small></div></div>' + tbnav() +
+    '<div class="tb-r"><button data-login aria-label="會員登入">' + ICONS.user + '</button><button data-go="cart" aria-label="購物車">' + ICONS.shop + '<em class="cnt"></em></button><button class="tb-mn" data-menu aria-label="選單"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="tb-cta" data-go="shop">立即報名</button></div></header>';
+}
+// 2026-12-04 Kimi：電腦版頂部橫向選單（手機版藏起來，照舊用右上角選單）。[連到哪, 名稱, 下拉子項目]
+var TBN = [['home', '首頁'], ['about', '關於 Kimi'], ['shop', '課程介紹', [['course:beginner', '初階班：零基礎入門'], ['course:teacher', '兩日進階班：職人研修'], ['course:teacher#coach', '開課陪跑計劃']]],
+  ['students', '學生作品'], ['works', '點點月刊'], ['goods', '商店'], ['faq', '常見問題'], ['contact', '聯繫我']];
+function tbnav() {
+  return '<nav class="tbn">' + TBN.map(function (n) {
+    return '<div class="tbn-i"><button data-go="' + n[0] + '">' + n[1] + (n[2] ? '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>' : '') + '</button>' +
+      (n[2] ? '<div class="tbn-dd">' + n[2].map(function (x) { return '<button data-go="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+  }).join('') + '</nav>';
 }
 function navbar() {
   return '<nav class="nav">' + NAV.map(function (n) { return '<button data-go="' + n[0] + '">' + navIcon(n[2]) + '<span>' + n[1] + '</span></button>'; }).join('') +
@@ -208,6 +217,7 @@ function go(p, fromPop) {
   S.page = page;
   document.querySelectorAll('.pg').forEach(function (x) { x.classList.toggle('on', x.dataset.pg === page); });
   document.querySelectorAll('.nav [data-go]').forEach(function (b) { b.classList.toggle('on', b.dataset.go === (page === 'course' ? 'shop' : page)); });
+  document.querySelectorAll('.tbn-i > [data-go]').forEach(function (b) { b.classList.toggle('on', b.dataset.go === (page === 'course' ? 'shop' : page)); });
   document.body.classList.remove('dopen');
   // 每換一頁就記一筆瀏覽紀錄：手機從螢幕左邊往右滑＝上一頁、右邊往左滑＝下一頁（瀏覽器內建手勢）
   if (!fromPop && location.hash.slice(1) !== p) {

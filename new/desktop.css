@@ -1,0 +1,246 @@
+/* =====================================================================
+   電腦版排版（2026-12-04 Kimi）
+   同一個網址：手機看是原本的手機版，螢幕寬 1024px 以上才換成這份排版。
+   手機版完全不受影響：除了最上面三行（把電腦版才有的東西藏起來），其他規則都在 @media 裡。
+   ===================================================================== */
+.tbn,.tb-r .tb-cta{display:none}
+.cside{display:contents}
+
+@media (min-width:1024px){
+
+/* ---------- 全站骨架：內容置中 1160px，左右留白 ---------- */
+:root{--wrap:1160px;--gut:max(40px,calc((100vw - var(--wrap)) / 2))}
+body{background:var(--bg);font-size:15px}
+.app{max-width:none;padding-bottom:0}
+.nav{display:none !important}
+.pg.on{display:grid;grid-template-columns:[full-start] var(--gut) [main-start] minmax(0,1fr) [main-end] var(--gut) [full-end];align-content:start;padding-bottom:96px}
+.pg.on>*{grid-column:main}
+.pg.on>.tb{grid-column:full}
+.fab{right:28px !important;bottom:28px !important}
+.drw{right:0 !important}
+.toast{bottom:40px}
+
+/* ---------- 頂部：品牌字標＋橫向選單＋立即報名 ---------- */
+.tb{height:80px;padding:0 var(--gut) !important;grid-template-columns:auto 1fr auto !important;column-gap:28px}
+.tb .wm b{font-size:27px}
+.tb .wm small{font-size:11px}
+.tb-bk,.tb-mn{display:none !important}
+.tbn{display:flex;justify-content:center;align-items:stretch;height:100%}
+.tbn-i{position:relative;display:flex}
+.tbn-i>button{display:flex;align-items:center;gap:4px;padding:0 12px;font-size:14px;letter-spacing:.12em;color:var(--tb-ink,var(--cream));opacity:.82;white-space:nowrap;position:relative}
+.tbn-i>button:hover,.tbn-i>button.on{opacity:1}
+.tbn-i>button.on::after{content:'';position:absolute;left:13px;right:13px;bottom:22px;height:1px;background:currentColor}
+.tbn-i>button svg{width:14px !important;height:14px !important;stroke-width:1.6 !important}
+.tbn-dd{position:absolute;top:calc(100% - 10px);left:50%;transform:translateX(-50%);min-width:230px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(40,44,32,.16);display:none;z-index:5}
+.tbn-i:hover .tbn-dd{display:block}
+.tbn-dd button{display:block;width:100%;padding:10px 14px;border-radius:8px;font-size:14px;letter-spacing:.1em;color:var(--ink);white-space:nowrap}
+.tbn-dd button:hover{background:var(--card)}
+.tb-r{align-items:center;gap:4px}
+.tb-r .tb-cta{display:inline-flex;align-items:center;width:auto;height:40px;padding:0 22px;margin-left:12px;border-radius:8px;background:var(--cream);color:var(--olive);font-size:13.5px;letter-spacing:.2em;white-space:nowrap}
+.tb-r .tb-cta:hover{background:#fff}
+
+/* ---------- 共用：拿掉手機版的左右內縮，改由骨架控制 ---------- */
+.hi,.sh,.cols,.rvs,.upc,.list,.pgrid,.fl,.dq,.pol,.ttl,.detail,.ck2,.nws,.cts,.cta,.sp-tabs,.jl,.snote,.cmp-link{padding-left:0 !important;padding-right:0 !important}
+.band,.tcard,.hk,.cimg,.upc-img,.sp-ship,.hqa{margin-left:0 !important;margin-right:0 !important}
+.pg.on>.lbl,.pg.on>.rows{padding-left:0 !important;padding-right:0 !important}
+
+/* 區塊標題：放大、留白，官網感 */
+.sh{padding-top:88px !important;padding-bottom:26px !important;align-items:flex-end}
+.sh h3{font-size:15px;letter-spacing:.32em}
+.sh h3 i{display:block;margin:10px 0 0;font-size:26px;letter-spacing:.16em;font-weight:600;color:var(--ink)}
+.sh .vmore{font-size:14px}
+
+/* 頁面大標題 */
+.ttl{padding-top:72px !important;padding-bottom:36px !important;text-align:center}
+.ttl h1{font-size:34px;letter-spacing:.22em}
+.ttl .ey{font-size:12px;letter-spacing:.36em}
+.ttl p{max-width:none !important;font-size:15px;margin-top:14px;line-height:1.9}
+.ttl [data-icon]{left:50% !important;transform:translateX(-50%)}
+
+/* ======================= 首頁 ======================= */
+[data-pg="home"].on{grid-template-columns:[full-start] var(--gut) [main-start] minmax(0,1fr) [mid] minmax(0,1fr) [main-end] var(--gut) [full-end];column-gap:0}
+[data-pg="home"] .hi{padding-top:40px !important;padding-bottom:22px !important;display:flex;align-items:baseline;gap:18px}
+[data-pg="home"] .hi b{font-size:22px}
+[data-pg="home"] .hi span{font-size:14px}
+/* 主視覺：大橫幅，左文右圖 */
+.car .hero{height:500px !important;grid-template-columns:1fr 1.35fr !important;border-radius:22px !important}
+.carw{border-radius:22px;overflow:hidden}
+.car .hero .tx{padding:0 0 0 72px !important;justify-content:center}
+.car .hero h2{font-size:44px !important;letter-spacing:.14em;line-height:1.3}
+.car .hero small{font-size:13px;margin-top:12px}
+.car .hero .tx p{font-size:16px !important;margin:22px 0 0 !important;line-height:1.9 !important}
+.car .hero .btn,.car .hero .csoon{height:48px !important;padding:0 34px !important;font-size:14px !important;margin-top:32px !important}
+.car .hero .soon2{font-size:12px;align-self:flex-start;margin-bottom:14px}
+.carr{width:48px !important;height:48px !important}
+.cdots{margin-top:18px}
+/* 探索：一排六個 */
+.cols{grid-template-columns:repeat(6,1fr) !important;gap:20px !important}
+.col-empty{display:none !important}
+.col{font-size:14px !important;gap:12px !important}
+.col .ph{width:96px !important;height:96px !important}
+.col .ph img{width:54px !important;height:54px !important}
+.col:hover .ph{background:var(--card2)}
+.band{margin-top:56px !important;padding:30px 44px !important;border-radius:20px !important}
+.band p{font-size:20px;text-align:center}
+/* 關於我：左照片、右故事 */
+/* 關於我：左邊照片（縮小）、右邊名字＋故事＋數字，兩邊高度平衡（2026-12-04 Kimi） */
+.hk{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:80px;align-items:start}
+.hk>*{grid-column:2}
+.hk .hk-top{display:contents}
+.hk-ph{grid-column:1;grid-row:1 / span 8;align-self:center;margin:0 14px 14px 0}
+.hk-ph img{width:100% !important;height:auto !important;aspect-ratio:4/5;border-radius:20px !important}
+.hk-ph::after{border-radius:20px !important;inset:14px -14px -14px 14px !important}
+.hk-id{grid-column:2;grid-row:1;padding-bottom:0 !important}
+.hk-top b{font-size:48px !important;margin-top:0 !important}
+.hk-id hr{margin:16px 0 12px !important}
+.hk-top small{font-size:13.5px !important;white-space:normal !important}
+.hk-q{margin-top:26px !important;text-align:left !important;font-size:22px !important;padding:30px 0 24px !important;line-height:1.8 !important}
+.hk-q::before{left:0 !important;transform:none !important;padding:0 !important}
+.hk p.t{font-size:15.5px !important;line-height:2.05 !important;margin-top:14px !important}
+.hk-link{margin-left:0 !important;font-size:14px !important;margin-top:20px !important}
+.hk-n{margin-top:36px !important;gap:16px !important}
+.hk-n div{padding:20px 6px 18px !important}
+.hk-n b{font-size:24px !important}
+.hk-n span{font-size:13px !important}
+.hk-b{margin:32px 0 0 !important}.hk-b .btn{flex:0 0 auto;height:50px;padding:0 40px;font-size:14px}
+/* 近期開課：左圖、右場次 */
+[data-pg="home"] .upc-img{grid-column:main-start / mid;width:calc(100% - 28px) !important;margin:0 !important;aspect-ratio:4/3;border-radius:20px}
+[data-pg="home"] .upc{grid-column:mid / main-end;align-content:start;gap:14px}
+.upc-i{padding:16px 20px 16px 16px !important;border-radius:16px !important}
+.upc-i:hover{background:var(--card2)}
+.upc-d{flex-basis:64px !important;height:68px !important}
+.upc-t b{font-size:17px !important}
+.upc-t small{font-size:13.5px !important}
+/* 職人研修：左圖、右文字 */
+.tcard{display:grid;grid-template-columns:1.1fr 1fr;border-radius:22px !important}
+.tcard img{height:100%;aspect-ratio:auto !important;min-height:520px}
+.tcard .tx{padding:56px 60px !important;display:flex;flex-direction:column;justify-content:center}
+.tcard h3{font-size:28px !important}
+.tcard p,.tcard li{font-size:15px !important}
+.tcard .pr b{font-size:28px !important}
+.tcard .btn{height:50px;font-size:14px;display:flex !important;align-items:center;justify-content:center}
+/* 學生回饋：兩欄 */
+.rvs{grid-template-columns:1fr 1fr;gap:20px !important}
+.rv{padding:28px 30px !important;font-size:15px !important;line-height:1.95;border-radius:18px !important}
+/* 首頁常見問題：左標題、右問答 */
+[data-pg="home"] .sh:has(+ .hqa){grid-column:main-start / mid;align-self:start}
+[data-pg="home"] .hqa{grid-column:mid / main-end;padding-top:88px}
+.hqa details summary{font-size:16px;padding-top:18px;padding-bottom:18px}
+.hqa details p{font-size:14.5px}
+.hqa-more{margin-left:0 !important;font-size:14px !important}
+
+/* ======================= 全部課程 ======================= */
+[data-pg="shop"] .fl,[data-pg="students"] .fl{justify-content:center;padding-top:0 !important}
+.fl span{font-size:12.5px !important;padding:8px 22px !important;cursor:pointer}
+.cmp-link{justify-self:center;margin:0 0 26px !important}
+.list{grid-template-columns:repeat(3,1fr);gap:28px !important}
+.list .it{flex-direction:column;padding:0 !important;border-radius:20px !important;overflow:hidden;gap:0 !important;transition:transform .25s,box-shadow .25s}
+.list .it:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(40,44,32,.12)}
+.list .it img{width:100% !important;height:auto !important;aspect-ratio:4/3;border-radius:0 !important}
+.list .it .t{padding:22px 24px 24px !important}
+.list .it b{font-size:19px !important}
+.list .it .t>span{font-size:14px !important;-webkit-line-clamp:3 !important;margin:10px 0 18px !important}
+.list .it em{font-size:19px !important}
+.cempty{grid-column:1 / -1}
+
+/* ======================= 課程詳情：左內容、右側報名卡跟著捲動 ======================= */
+[data-pg="course"].on{grid-template-columns:[full-start] var(--gut) [main-start] minmax(0,1fr) [side-start] 400px [main-end] var(--gut) [full-end];column-gap:0}
+[data-pg="course"] .cimg{grid-column:main-start / side-start;grid-row:2;margin:40px 56px 0 0 !important;aspect-ratio:4/3 !important;border-radius:22px !important}
+[data-pg="course"] .detail{grid-column:main-start / side-start;grid-row:3;padding-top:28px !important;margin-right:56px}
+[data-pg="course"] .cside{display:block;grid-column:side-start / main-end;grid-row:2 / span 2;align-self:start;position:sticky;top:104px;margin-top:40px;max-height:calc(100vh - 124px);overflow:auto;background:var(--card2);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px rgba(40,44,32,.08);scrollbar-width:thin}
+[data-pg="course"] .cbody{padding:30px 30px 6px !important}
+[data-pg="course"] .cbody h1{font-size:25px}
+[data-pg="course"] .cside .cta{padding:16px 30px 28px !important;position:sticky;bottom:0;background:var(--card2)}
+[data-pg="course"] .stk{display:none !important}
+
+/* ======================= 點點月刊、關於 Kimi（雜誌排版：左側封面固定、右側內文） ======================= */
+.pg.on>.zine{grid-column:full;padding:0 var(--gut);display:grid;grid-template-columns:380px minmax(0,1fr);column-gap:80px;align-items:start}
+.zine>.zlt{grid-column:1;grid-row:1 / span 20;position:sticky;top:80px;border-bottom:0 !important;padding:64px 0 40px !important}
+.zine>:not(.zlt){grid-column:2}
+.zine .zp{padding:64px 0 48px !important}
+.zine .zlt img{width:100% !important;float:none !important;margin:0 0 24px !important}
+.zine .zst{font-size:16px !important;line-height:2.1 !important}
+.zine .zbig img{max-height:620px;width:100%;object-fit:cover}
+.zine .zbig.wide img{max-height:none}
+.zabt-cta{padding:48px 0 !important}
+.jl-head{padding-top:72px !important}
+.jl{max-width:720px;justify-self:center;width:100%}
+
+/* ======================= 商店 ======================= */
+.sp-tabs{justify-content:center;margin-bottom:30px}
+/* 2026-12-04 Kimi：像購物網站：一排 5 個、小圖、名稱和價格字放大 */
+#pgrid.pgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:40px 24px !important}
+#pgrid>.sh{grid-column:1 / -1;padding-top:40px !important;padding-bottom:16px !important;border-bottom:1px solid var(--line);margin-bottom:6px}
+#pgrid>.sh:first-child{padding-top:0 !important}
+#pgrid>.sh h3 i{font-size:22px}
+#pgrid>.prow{grid-column:1 / -1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;overflow:visible;padding:0 !important}
+#pgrid .pc,#pgrid .prow .pc{flex:none !important;cursor:pointer}
+#pgrid .pim{border-radius:10px;background:var(--card)}
+#pgrid .pim img{transition:transform .45s ease}
+#pgrid .pc:hover .pim img{transform:scale(1.05)}
+#pgrid .pc small{font-size:11px;margin-top:14px}
+#pgrid .pc b{font-size:16px !important;line-height:1.55 !important;margin-top:4px;letter-spacing:.04em}
+#pgrid .pc:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(196,150,140,.8)}
+#pgrid .pc .pbrief{font-size:13px !important;line-height:1.7 !important;margin-top:6px;min-height:0 !important}
+#pgrid .pp{font-size:18px !important;padding-top:10px !important;letter-spacing:.02em}
+#pgrid .pp em{font-size:13px !important}
+.sp-ship{margin-top:48px !important;text-align:center}
+/* 商品頁：左圖、右資訊 */
+[data-pg="product"] #pd{padding-top:40px}
+[data-pg="product"] #pd>div:first-child{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;align-items:start}
+.pd-imgs{border-radius:22px;overflow:hidden}
+.pd-b{padding:0 !important}
+.pd-b h1{font-size:30px !important}
+.pd-bar{max-width:var(--wrap) !important;width:calc(100% - 80px) !important;border-radius:16px 16px 0 0;bottom:0 !important;padding:14px 22px !important}
+
+/* ======================= 購物車、會員 ======================= */
+[data-pg="cart"] .ck2,[data-pg="done"] .dn{width:100%;max-width:760px;justify-self:center;padding-top:56px !important}
+[data-pg="me"] .ck2,[data-pg="reset"] .ck2{width:100%;max-width:620px;justify-self:center;padding-top:56px !important}
+.ck2 h1{font-size:28px !important;text-align:center;margin-bottom:24px}
+
+/* ======================= 學生作品 ======================= */
+.snote{text-align:center;font-size:15px}
+.sgrid{grid-template-columns:repeat(5,1fr) !important;gap:10px !important}
+.sgrid img{border-radius:6px}
+[data-pg="students"] .cta{justify-self:center;width:420px;padding-top:40px !important}
+
+/* ======================= 最新消息、聯繫我 ======================= */
+.nws{grid-template-columns:1fr 1fr;gap:20px !important}
+.nw{padding:28px 30px !important;border-radius:18px !important}
+.cts{grid-template-columns:1fr 1fr;gap:20px !important;margin-bottom:40px}
+.ct{padding:30px 32px !important;border-radius:18px !important}
+[data-pg="contact"] .rows{display:grid !important;grid-template-columns:1fr 1fr;column-gap:40px}
+
+/* ======================= 常見問題：左標題固定、右問答 ======================= */
+[data-pg="faq"].on{grid-template-columns:[full-start] var(--gut) [main-start] 360px [side-start] minmax(0,1fr) [main-end] var(--gut) [full-end]}
+[data-pg="faq"] .ttl{grid-column:main-start / side-start;text-align:left;position:sticky;top:80px;align-self:start;padding-right:48px !important}
+[data-pg="faq"] .ttl [data-icon]{left:0 !important;transform:none}
+[data-pg="faq"] .dq{grid-column:side-start / main-end;padding-top:64px !important}
+.dqg{font-size:12.5px !important;margin-top:36px !important}
+.dqc summary{font-size:17px !important;padding:20px 0 !important}
+.dqc p{font-size:15px !important;max-width:720px}
+
+/* 購物說明、隱私權：內文寬度好讀 */
+.pol{width:100%;max-width:820px;justify-self:center;font-size:15px !important}
+.pol h3{font-size:19px !important;margin-top:40px !important}
+
+/* ======================= 頁尾：左品牌、右三欄連結 ======================= */
+.ft{display:grid;grid-template-columns:1fr 1.6fr;column-gap:96px;padding:72px var(--gut) 36px !important;margin-top:0}
+.ft-b{text-align:left}
+.ft-b b{font-size:30px}
+.ft-b p{font-size:14px;white-space:normal}
+.ft-s{justify-content:flex-start}
+.ft-l{margin-top:0 !important;padding-top:0 !important;border-top:0 !important;text-align:left;gap:40px}
+.ft-l h4{font-size:12px;margin-bottom:16px}
+.ft-l button{text-align:left !important;font-size:14px !important;padding:6px 0 !important;letter-spacing:.08em !important}
+.ft-l button:hover{text-decoration:underline}
+.ft-c{grid-column:1 / -1;margin-top:56px !important;text-align:center !important;font-size:12px !important}
+.ft-c br{display:none}
+.ft-c br+br{display:inline}
+}
+
+/* 寬螢幕（1440px 以上）再大方一點 */
+@media (min-width:1440px){
+  :root{--wrap:1240px}
+  .car .hero{height:560px !important}
+}

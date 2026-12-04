@@ -703,7 +703,7 @@ a.it{text-decoration:none;color:inherit}
 .pd-p .oos{background:#8C8676 !important;color:#fff !important}
 .pd-bar .btn.off{opacity:.4;pointer-events:none}
 /* 聯名商品圖是 2:1 橫幅（左字右商品），裁正方形時對準右邊的商品 */
-img[src*="img_collab/"]{object-position:74% 50% !important}
+img[src*="img_collab/beinside"]{object-position:74% 50% !important}
 /* 商品卡：名稱下方加兩行小字簡介 */
 .pgrid .pc b,.prow .pc b{min-height:0 !important}
 .pc .pbrief{font-size:11.5px;line-height:1.6;color:var(--muted);letter-spacing:.04em;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.2em}
@@ -1310,7 +1310,9 @@ body.dopen .fab{opacity:0;pointer-events:none}
 .dqc summary::after{content:'+';color:var(--olive2)}
 .dqc[open] summary::after{content:'−'}
 .dqc p{margin:0 0 16px;font-size:13.5px;line-height:1.9;color:#4A4D42}
-</style></head>
+</style>
+<link rel="stylesheet" href="desktop.css?v=1204g"><!-- 2026-12-04 電腦版排版：只在螢幕寬 1024px 以上生效 -->
+</head>
 <body><div class="app">
 
 <section class="pg" data-pg="home"><div data-top></div>
@@ -1401,6 +1403,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
 
 <section class="pg" data-pg="course"><div data-top="sub"></div>
   <div class="cimg"><img data-img alt=""><span class="tag" data-f="tag"></span></div>
+  <div class="cside"><!-- 2026-12-04 電腦版：右側報名卡（手機版這層不存在，display:contents） -->
   <div class="cbody"><small class="ey" data-en></small><span class="lvh" data-lvh></span><h1 data-f="short"></h1><p class="sub" data-f="sub"></p><div class="ck" data-chips></div><!-- 2026-11-28 Kimi：標籤移到課程名稱下面 --><div class="lv" data-lv></div>
     <div class="pr"><b data-f="priceText"></b><s data-f="orig"></s></div><p class="upn" data-upn hidden></p>
     <ul class="pk" data-perks></ul>
@@ -1408,7 +1411,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
     <p class="lbl">02　選擇場次</p><div class="dates" data-dates></div>
     <div class="topt" data-topt></div>
   </div>
-  <div class="cta"><button class="btn full" data-add>加入購物車</button></div>
+  <div class="cta"><button class="btn full" data-add>加入購物車</button></div></div>
   <div class="detail" data-detail></div>
   <div class="stk"><div><b data-f="priceText"></b><small>／人</small></div><button class="btn" data-add>加入購物車</button></div>
 </section>
@@ -1537,7 +1540,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
   <div class="ttl"><span data-icon="leaf"></span><small class="ey">STUDENT WORKS</small><h1>學生作品</h1><p>每一幅都是同學在課堂上親手完成的唷❤️</p></div>
   <div class="fl"><span class="on" data-sf="basic">初階班</span><span data-sf="teacher">兩日進階班</span></div>
   <div data-sg="basic"><p class="snote">初階班的同學，一個下午茶的時間完成的第一幅作品</p><div class="sgrid"><img src="img_sq/new1.jpg" alt="學員作品" loading="lazy"><img src="img_sq/new2.jpg" alt="學員作品" loading="lazy"><img src="img_sq/new3.jpg" alt="學員作品" loading="lazy"><img src="img_sq/new4.jpg" alt="學員作品" loading="lazy"><img src="img_sq/new5.jpg" alt="學員作品" loading="lazy"><img src="img_sq/new6.jpg" alt="學員作品" loading="lazy"><img src="img_sq/gallery1.jpg" alt="學員作品" loading="lazy"><img src="img_sq/gallery6.jpg" alt="學員作品" loading="lazy"><img src="img_sq/gallery9.jpg" alt="學員作品" loading="lazy"><img src="img_sq/gallery2.jpg" alt="學員作品" loading="lazy"><img src="img_sq/gallery5.jpg" alt="學員作品" loading="lazy"><img src="img_sq/gallery7.jpg" alt="學員作品" loading="lazy"><img src="img_sq/gallery3.jpg" alt="學員作品" loading="lazy"><img src="img_sq/gallery4.jpg" alt="學員作品" loading="lazy"><img src="img_sq/gallery8.jpg" alt="學員作品" loading="lazy"></div></div>
-  <div data-sg="teacher" hidden><p class="snote">兩日進階班同學完成的進階作品</p><div class="sgrid"><img data-src="img/final-teacher.jpg" alt="兩日進階班學員作品" loading="lazy"><img data-src="img/mandala-navy.jpg" alt="兩日進階班學員作品" loading="lazy"><img data-src="img/work1.jpg" alt="兩日進階班學員作品" loading="lazy"><img data-src="img/work3.jpg" alt="兩日進階班學員作品" loading="lazy"><img data-src="img/work4.jpg" alt="兩日進階班學員作品" loading="lazy"><img data-src="img/work6.jpg" alt="兩日進階班學員作品" loading="lazy"><img data-src="img/work7.jpg" alt="兩日進階班學員作品" loading="lazy"><img data-src="img/work2.jpg" alt="兩日進階班學員作品" loading="lazy"><img data-src="img/work5.jpg" alt="兩日進階班學員作品" loading="lazy"></div></div>
+  <div data-sg="teacher" hidden><p class="snote">兩日進階班同學的作品整理中，很快就會放上來 🌿</p><!-- 2026-12-04 Kimi：原本 9 張（final-teacher、mandala-navy、work1～7）不是兩日進階班學生作品，先拿掉，之後 Kimi 補照片 --></div>
   <div class="cta"><button class="btn full" data-go="shop">我也想畫一幅</button></div>
 </section>
 <section class="pg" data-pg="about"><div data-top="sub"></div>
@@ -1663,7 +1666,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
 <div class="fab"><a class="f-ig" href="https://www.instagram.com/imikdots" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="#fff" stroke="none"/></svg></a><a class="f-line" href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener" aria-label="LINE 私訊 Kimi"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg></a></div>
 </div>
 <script src="../data.js?v=1125a"></script>
-<script src="shared.js?v=1204j"></script>
+<script src="shared.js?v=1204k"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=1123p"></script>
 <script src="member.js?v=1124d"></script>
@@ -1739,13 +1742,13 @@ var PRODUCTS = [
     desc: '把網站上的每日能量小語做成卡片，每天抽一張，給自己一句溫柔的話。',
     spec: [['尺寸', '9 × 6cm'], ['內容', '手繪曼陀羅插圖＋能量小語'], ['附件', '收納盒']] },
   { id: 'bi-fr-now', brief: 'NFC 微光相框，輕輕一碰就收到一段話。免運。', cat: 'collab', tag: '', name: '給當下的你｜NFC 微光相框 x 我現在，只想靜一下', en: 'Glow Frame', price: 666, ext: true, url: 'https://www.malldj.com/ichiichi/Blogshop.aspx?m=imikdots&e=add3e9ca7bf3c36334969039ab5594fb',
-    imgs: ['img_collab/beinside_00003.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $799，團購價 $666，免運。' },
+    imgs: ['img_collab/malldj-fr-now.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $799，團購價 $666，免運。' },
   { id: 'bi-bm-now', brief: 'NFC 微光書籤，在需要的時候給你一句剛剛好的話。滿 $490 免運。', cat: 'collab', tag: '', name: '給當下的你｜NFC 微光書籤 x 我現在，只想靜一下', en: 'Glow Bookmark', price: 366, ext: true, url: 'https://www.malldj.com/ichiichi/Blogshop.aspx?m=imikdots&e=add3e9ca7bf3c36334969039ab5594fb',
-    imgs: ['img_collab/beinside_00001.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $458，團購價 $366，滿 $490 免運。' },
+    imgs: ['img_collab/malldj-bm-now.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $458，團購價 $366，滿 $490 免運。' },
   { id: 'bi-fr-rel', brief: 'NFC 微光相框，為關係留一盞溫柔的光。免運。', cat: 'collab', tag: '', name: '關係中的你｜NFC 微光相框 x 他現在，有想我嗎？', en: 'Glow Frame', price: 666, ext: true, url: 'https://www.malldj.com/ichiichi/Blogshop.aspx?m=imikdots&e=add3e9ca7bf3c36334969039ab5594fb',
-    imgs: ['img_collab/beinside_00004.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $799，團購價 $666，免運。' },
+    imgs: ['img_collab/malldj-fr-rel.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $799，團購價 $666，免運。' },
   { id: 'bi-bm-rel', brief: '關係覺察書籤卡，陪你看見關係裡的自己。免運。', cat: 'collab', tag: '', name: '關係中的你｜關係覺察書籤卡 x 他現在，有想我嗎？', en: 'Relationship Bookmark', price: 588, ext: true, url: 'https://www.malldj.com/ichiichi/Blogshop.aspx?m=imikdots&e=add3e9ca7bf3c36334969039ab5594fb',
-    imgs: ['img_collab/beinside_00002.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $720，團購價 $588，免運。' }
+    imgs: ['img_collab/malldj-bm-rel.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $720，團購價 $588，免運。' }
 ];
 function PI(src) { return src.indexOf('img/') === 0 ? IMG + src : src; }
 function pAdj(o) { var m = (o || '').match(/([+−-])NT\$(\d+)/); return m ? (m[1] === '+' ? 1 : -1) * (+m[2]) : 0; }

@@ -609,13 +609,15 @@ function tBaseHtml(ob) {
   var b = S.bc, d = b.date ? (+b.date.split('-')[1]) + '/' + (+b.date.split('-')[2]) : '';
   if (b.found) {
     S.tBase = 'kimi';
-    if (b.credit) { S.tCr = b.credit; S.tCode = null; return '<div class="tok">✓ 查到你 ' + d + ' 在' + b.location + '上過 Kimi 的初階班，兩日進階班只要 ' + money(COURSES.teacher.price - b.credit) + '</div>'; }
+    // 2026-12-05 Kimi：系統查到紀錄 → 直接幫她選「上過 Kimi 的初階班」，不能選別的
+    var lk = ob('base', 'kimi', true, '有！已經上過 Kimi 老師的初階班').replace('data-to=', 'data-lock=').replace('<button ', '<button style="cursor:default" ');
+    if (b.credit) { S.tCr = b.credit; S.tCode = null; return lk + '<div class="tok">✓ 查到你 ' + d + ' 在' + b.location + '上過 Kimi 的初階班，兩日進階班只要 ' + money(COURSES.teacher.price - b.credit) + '</div>'; }
     if (!S.tCode) S.tCr = 0;
     S.tCodeHtml = '<p class="tq">有優惠碼嗎？</p>' + codeBox;
-    return '<div class="tok off">查到你 ' + d + ' 在' + b.location + '上過 Kimi 的初階班' + (b.used ? '，這堂已經折抵過兩日進階班了' : '，已經超過 2 週，這次沒有自動折抵') + '。</div>';
+    return lk + '<div class="tok off">查到你 ' + d + ' 在' + b.location + '上過 Kimi 的初階班' + (b.used ? '，這堂已經折抵過兩日進階班了' : '，已經超過 2 週，這次沒有自動折抵') + '。</div>';
   }
   S.tCodeHtml = '<p class="tq">有優惠碼嗎？</p>' + codeBox + (S.tCode ? '' : '<p class="tch">有任何疑問，可以直接' + line + '，Kimi 會親自回覆 🌿</p>');
-  return S.tCode ? '<div class="tok">✓ 已套用優惠碼，折 ' + money(S.tCr || 0) + '</div>' : opts('<p class="tsub">查不到你在 Kimi 初階班的上課紀錄<br>可能是用不同的 Email 報名的，有優惠碼可以在下面輸入，<br>或' + line + '，我們幫你查 🌿</p>');
+  return S.tCode ? '<div class="tok">✓ 已套用優惠碼，折 ' + money(S.tCr || 0) + '</div>' : opts('<p class="tsub">系統查詢不到你的初階班上課紀錄⋯<br>請' + line + '，我們幫你查詢 🔍</p>');
 }
 function tLoadBC() {
   var uid = S.bcU;

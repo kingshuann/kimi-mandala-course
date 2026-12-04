@@ -1150,7 +1150,10 @@ var FAQ_DOUBTS = {
     ['開課陪跑', '上完課，我真的能當老師嗎？', '兩日進階班是陪你把作品畫得更好，不包含教學授權。想開課的話，開課陪跑計劃會給你完整的教材授權，3 個月內有 4 次一對一線上諮詢，從想教誰、在哪裡開、怎麼定價，一路陪你走到第一堂課，結業後有師資結業證書。'],
     ['開課陪跑', '我沒有粉絲、不會招生，開了課沒人來怎麼辦？', '這是大家最擔心的，所以陪跑計劃的第 2 個月就是專心做招生與宣傳。另外附「開課經營線上課」預錄影片，從開一個開課用的 IG 帳號、要發什麼內容，到用 Google 表單收報名，一步一步跟著做。'],
     ['開課陪跑', '以後自己開課，材料和教材備得齊嗎？', '陪跑計劃附廠商資料，材料、工具去哪裡買直接給你清單，也可以直接跟我買。教材可以照你的風格調整，用在自己的課程裡；教材更新時，你也會拿到更新檔。']
-  ],
+  ]
+};
+// 2026-12-04 Kimi：商品相關 QA 等商店上線再放（放回時把這組搬回 FAQ_DOUBTS.shop）
+var FAQ_SHOP_LATER = {
   shop: [
     ['原創畫作', '原創畫作寄送時會不會壓壞？', '原創畫作會特別包裝，付款確認後約 5～7 個工作天出貨。收到時如果有瑕疵，請在 7 天內拍照私訊官方 LINE，我們會負責更換或退款。'],
     ['退換與客製', '收到後不喜歡，可以退嗎？', '可以。商品享有收到後 7 天的鑑賞期，期間內可以申請退貨，不需要說明理由；退回的商品請保持完整，包含配件、贈品和原包裝。依你指定內容客製的商品除外。'],
@@ -1161,6 +1164,7 @@ var FAQ_DOUBTS = {
 (function () {
   var box = document.querySelector('[data-pg="faq"] .dq'); if (!box) return;
   function list(L) { var g = ''; return L.map(function (x) { var head = x[0] !== g ? '<p class="dqg">' + x[0] + '</p>' : ''; g = x[0]; return head + '<details class="dqc"><summary>' + x[1] + '</summary><p>' + x[2] + '</p></details>'; }).join(''); }
+  if (!FAQ_DOUBTS.shop) { box.innerHTML = '<div class="dql">' + list(FAQ_DOUBTS.course) + '</div>'; return; }
   box.innerHTML = '<div class="dqtab"><button class="on" data-dq="course">課程相關</button><button data-dq="shop">商品相關</button></div>' +
     '<div class="dql" data-dql="course">' + list(FAQ_DOUBTS.course) + '</div><div class="dql" data-dql="shop" hidden>' + list(FAQ_DOUBTS.shop) + '</div>';
   box.addEventListener('click', function (e) {

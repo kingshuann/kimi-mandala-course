@@ -554,19 +554,22 @@ function renderPick() {
   renderTOpt();
 }
 // 2026-11-28 Kimi：月曆彈窗（整個月的開課時間，點日期看場次、點場次直接選）
+function calOn(s, k) { return s.date === k || (s.endDate && s.date < k && k <= s.endDate); }
 function openCal(list) {
   var first = list[0].date.split('-'), Y = +first[0], M = +first[1] - 1, pick = null;
   var ov = document.createElement('div'); ov.className = 'calo';
   function draw() {
-    var d0 = new Date(Y, M, 1), n = new Date(Y, M + 1, 0).getDate(), pad = d0.getDay(), cells = '', ym = Y + '-' + ('0' + (M + 1)).slice(-2);
+    var d0 = new Date(Y, M, 1), n = new Date(Y, M + 1, 0).getDate(), pad = (d0.getDay() + 6) % 7, cells = '' /* 2026-12-05 Kimi：週一當第一天 */, ym = Y + '-' + ('0' + (M + 1)).slice(-2);
     for (var i = 0; i < pad; i++) cells += '<span></span>';
     // 2026-12-05 Kimi：今天要明確標出來（深色底＋「今天」；當天不開放報名，所以不會有場次）
     var tn = new Date(), tdk = tn.getFullYear() + '-' + ('0' + (tn.getMonth() + 1)).slice(-2) + '-' + ('0' + tn.getDate()).slice(-2);
     for (var d = 1; d <= n; d++) {
-      var key = ym + '-' + ('0' + d).slice(-2), has = list.filter(function (s) { return s.date === key; }).length, td = key === tdk ? ' td' : '';
-      cells += has ? '<button class="cd has' + td + (pick === key ? ' on' : '') + '" data-cd="' + key + '">' + d + '<i>' + has + '場</i></button>' : '<span class="cd' + td + '">' + d + (td ? '<i>今天</i>' : '') + '</span>';
+      // 2026-12-05 Kimi：兩日進階班兩天都要顯示（第 2 天標「第2天」）
+      var key = ym + '-' + ('0' + d).slice(-2), cv = list.filter(function (s) { return calOn(s, key); }), has = cv.length, td = key === tdk ? ' td' : '';
+      var lb = has && cv.length === 1 && cv[0].endDate ? '第' + (Math.round((new Date(key) - new Date(cv[0].date)) / 864e5) + 1) + '天' : has + '場';
+      cells += has ? '<button class="cd has' + td + (pick === key ? ' on' : '') + '" data-cd="' + key + '">' + d + '<i>' + lb + '</i></button>' : '<span class="cd' + td + '">' + d + (td ? '<i>今天</i>' : '') + '</span>';
     }
-    var day = pick ? list.filter(function (s) { return s.date === pick; }) : [];
+    var day = pick ? list.filter(function (s) { return calOn(s, pick); }) : [];
     // 2026-11-28 Kimi：左右箭頭要能點 → 從這個月起，至少能往後看 3 個月（場次更晚就看到最後一場）
     var now = new Date(), fm = function (y, m) { var d = new Date(y, m, 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); };
     var firstM = fm(now.getFullYear(), now.getMonth()), lastM = list[list.length - 1].date.slice(0, 7), minLast = fm(now.getFullYear(), now.getMonth() + 3);
@@ -574,7 +577,7 @@ function openCal(list) {
     var mHas = list.some(function (s) { return s.date.slice(0, 7) === ym; });
     ov.innerHTML = '<div class="calb"><button class="calx" data-cx>×</button><p class="calt">' + (S.city || '') + '・開課月曆</p>' +
       '<div class="calm"><button data-cm="-1"' + (ym <= firstM ? ' disabled' : '') + '>‹</button><b>' + Y + ' 年 ' + (M + 1) + ' 月</b><button data-cm="1"' + (ym >= lastM ? ' disabled' : '') + '>›</button></div>' +
-      '<div class="calg"><em>日</em><em>一</em><em>二</em><em>三</em><em>四</em><em>五</em><em>六</em>' + cells + '</div>' +
+      '<div class="calg"><em>一</em><em>二</em><em>三</em><em>四</em><em>五</em><em>六</em><em>日</em>' + cells + '</div>' +
       (!mHas ? '<p class="calh">這個月還沒有公告場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方 LINE</a> 詢問 🌿</p>' : pick ? '<div class="cals"><p>' + (+pick.split('-')[1]) + '/' + (+pick.split('-')[2]) + ' 的場次</p>' + day.map(function (s) { return '<button data-cs="' + list.indexOf(s) + '">' + (S.k === 'teacher' ? '兩日 09:00–17:00' : slotEmo(s.time) + (s.time ? '　' + s.time : '')) + '<span>選這場 ›</span></button>'; }).join('') + '</div>' : '<p class="calh">點有標示的日期，看當天場次</p>') + '</div>';
   }
   ov.onclick = function (ev) {

@@ -598,9 +598,11 @@ function tBaseHtml(ob) {
     : '<div class="tcode"><input id="tCode" placeholder="輸入優惠碼" autocomplete="off" autocapitalize="off"><button data-tcode>使用</button></div><p class="tcmsg" id="tCodeMsg"></p>';
   var line = '<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方 LINE</a>';
   // 選了「其他老師」才在選項正下方展開說明，左邊一條線（2026-11-26 Kimi）
+  // 2026-12-05 Kimi：選項上不放小字，點了才在下面展開說明
+  var nNote = S.tBase === 'none' ? '<p class="tsub">初階班＋兩日進階班一起報，初階班免費送<br>在下面選一堂初階班場次就可以囉 🌿</p>' : '';
   var oNote = S.tBase === 'other' ? '<p class="tsub">贈送一堂「線上初階班回訓」<br>材料自備，課前會提供材料清單<br>報名後小幫手會用 LINE 跟你約時間 🌿</p>' : '';
   if (!uid) return '<div class="tchk"><p>上過 Kimi 的初階班？<br>登入會員，系統會自動幫你查學費折抵 🌿</p><button class="btn ghost" data-login>登入／加入會員</button></div>' +
-    ob('base', 'other', S.tBase === 'other', '已報名其他老師的初階班', '送一堂線上初階班回訓') + oNote + ob('base', 'none', S.tBase === 'none', '還沒上過，想一起報', '初階班＋兩日進階班一起報，初階班免費');
+    ob('base', 'other', S.tBase === 'other', '已報名其他老師的初階班') + oNote + ob('base', 'none', S.tBase === 'none', '還沒上過，想一起報') + nNote;
   if (!S.bc) return '<p class="hint">正在查你的初階班紀錄…</p>';
   var b = S.bc, d = b.date ? (+b.date.split('-')[1]) + '/' + (+b.date.split('-')[2]) : '';
   if (b.found) {
@@ -611,7 +613,7 @@ function tBaseHtml(ob) {
     return '<div class="tok off">查到你 ' + d + ' 在' + b.location + '上過 Kimi 的初階班' + (b.used ? '，這堂已經折抵過兩日進階班了' : '，已經超過 2 週，這次沒有自動折抵') + '。</div>';
   }
   S.tCodeHtml = '<p class="tq">有優惠碼嗎？</p>' + codeBox + (S.tCode ? '' : '<p class="tch">有任何疑問，可以直接' + line + '，Kimi 會親自回覆 🌿</p>');
-  return S.tCode ? '<div class="tok">✓ 已套用優惠碼，折 ' + money(S.tCr || 0) + '</div>' : ob('base', 'other', S.tBase === 'other', '已報名其他老師的初階班', '送一堂線上初階班回訓') + oNote + ob('base', 'none', S.tBase === 'none', '還沒上過，想一起報', '初階班＋兩日進階班一起報，初階班免費');
+  return S.tCode ? '<div class="tok">✓ 已套用優惠碼，折 ' + money(S.tCr || 0) + '</div>' : ob('base', 'other', S.tBase === 'other', '已報名其他老師的初階班') + oNote + ob('base', 'none', S.tBase === 'none', '還沒上過，想一起報') + nNote;
 }
 function tLoadBC() {
   var uid = S.bcU;

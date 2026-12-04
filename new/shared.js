@@ -656,7 +656,7 @@ function renderTOpt() {
   // 順序（2026-11-26 Kimi）：先問零基礎 → 一起報的選免費場次 → 最後才問加購陪跑
   var bh = tBaseHtml(ob), found = window.MEM && MEM.user && S.bc && S.bc.found;
   var html = '<p class="lbl">03　' + (found ? '你的初階班' : '你上過初階班嗎？') + '</p>' + bh, n = 4;
-  if (S.tBase === 'none') html += '<p class="lbl">0' + (n++) + '　選一堂初階班場次（免費）</p><div class="chips" data-fcities></div><div class="dates" data-fdates></div><p class="tnote">先上完初階班，再來上兩日進階班 🌿</p>';
+  if (S.tBase === 'none') html += '<p class="lbl">0' + (n++) + '　選一堂初階班場次（免費）</p><div class="chips" data-fcities></div><div class="dates" data-fdates></div><p class="tnote">兩日進階班也可以一起選現有的開課時間<br>想討論時間，也可以<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊老師</a> 🌿</p>';
   // 2026-11-26 Kimi：陪跑不給「先上兩日進階班就好」選項，改成勾選加購；內容放獨立頁（coachOpen）
   if (S.tAdd == null) S.tAdd = 0;
   html += '<p class="lbl">0' + n + '　是否加購「開課陪跑計劃」</p>' +

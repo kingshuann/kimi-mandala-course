@@ -667,7 +667,7 @@ function renderTOpt() {
   // 2026-11-26 Kimi：陪跑不給「先上兩日進階班就好」選項，改成勾選加購；內容放獨立頁（coachOpen）
   if (S.tAdd == null) S.tAdd = 0;
   html += '<p class="lbl">0' + n + '　是否加購「開課陪跑計劃」</p>' +
-    '<button class="box ad' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-t"><small>想開自己的課？一起加購</small><b>+NT$13,000</b><em>兩日進階班＋陪跑合計 NT$39,800</em></span><span class="ad-c"></span></button>' +
+    '<button class="box ad' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-t"><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small><b>+NT$13,000</b><em>兩日進階班＋陪跑合計 NT$39,800</em></span><span class="ad-c"></span></button>' +
     '<button class="adl" data-coach>看陪跑計劃內容 ›</button>';
   var cr = S.tBase === 'kimi' ? (S.tCr || 0) : 0, tot = COURSES.teacher.price + (S.tAdd ? COACH.price : 0) - cr;
   if (S.tCodeHtml) html += '<div class="tcwrap">' + S.tCodeHtml + '</div>';

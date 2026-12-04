@@ -1310,8 +1310,12 @@ body.dopen .fab{opacity:0;pointer-events:none}
 .dqc summary::after{content:'+';color:var(--olive2)}
 .dqc[open] summary::after{content:'−'}
 .dqc p{margin:0 0 16px;font-size:13.5px;line-height:1.9;color:#4A4D42}
+/* 2026-12-04 Kimi：聯名合作「不適用折價券」標註（淡乾燥玫瑰色） */
+.sp-note{margin:0 20px 12px;padding:8px 14px;border-radius:8px;background:rgba(196,150,140,.16);color:#8A5A4F;font-size:12.5px;letter-spacing:.08em}
+.pgrid>.sp-note{grid-column:1 / -1;margin:0 0 4px}
+.pc .pnocp{font-size:11px;line-height:1.5;color:#8A5A4F;letter-spacing:.04em;margin-top:4px}
 </style>
-<link rel="stylesheet" href="desktop.css?v=1204g"><!-- 2026-12-04 電腦版排版：只在螢幕寬 1024px 以上生效 -->
+<link rel="stylesheet" href="desktop.css?v=1204h"><!-- 2026-12-04 電腦版排版：只在螢幕寬 1024px 以上生效 -->
 </head>
 <body><div class="app">
 
@@ -1754,9 +1758,11 @@ function PI(src) { return src.indexOf('img/') === 0 ? IMG + src : src; }
 function pAdj(o) { var m = (o || '').match(/([+−-])NT\$(\d+)/); return m ? (m[1] === '+' ? 1 : -1) * (+m[2]) : 0; }
 var PD = { id: null, sel: [], qty: 1, pic: 0 };
 var SP_CATS = [['art', 'Original Art', '原創畫作'], ['energy', 'Healing', '療癒小物'], ['collab', 'Collab', '聯名合作']];
+// 2026-12-04 Kimi：聯名合作要特別標註不適用折價券
+var SP_NOTE = { collab: '此區不適用 100 元折價券' };
 function pCard(p) {
   return '<button class="pc" data-pid="' + p.id + '"><span class="pim"><img src="' + PI(p.imgs[0]) + '" alt="" loading="lazy">' + (p.tag ? '<i>' + p.tag + '</i>' : '') + '</span>' +
-    '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p><span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>團購 ↗</em>' : '') + '</span></button>';
+    '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p>' + (SP_NOTE[p.cat] ? '<p class="pnocp">' + SP_NOTE[p.cat] + '</p>' : '') + '<span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>團購 ↗</em>' : '') + '</span></button>';
 }
 function renderShop(cat) {
   var el = document.getElementById('pgrid'); setTimeout(function () { el.classList.remove('fx'); void el.offsetWidth; el.classList.add('fx'); }, 0);
@@ -1765,13 +1771,13 @@ function renderShop(cat) {
     el.innerHTML = SP_CATS.map(function (c) {
       var list = PRODUCTS.filter(function (p) { return p.cat === c[0]; });
       if (!list.length) return '';
-      return '<div class="sh"><h3>' + c[1] + '<i>' + c[2] + '</i></h3><button class="vmore" data-sp="' + c[0] + '">更多<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>' +
+      return '<div class="sh"><h3>' + c[1] + '<i>' + c[2] + '</i></h3><button class="vmore" data-sp="' + c[0] + '">更多<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>' + (SP_NOTE[c[0]] ? '<p class="sp-note">' + SP_NOTE[c[0]] + '</p>' : '') +
         '<div class="prow">' + list.map(pCard).join('') + '</div>';
     }).join('');
     return;
   }
   el.className = 'pgrid';
-  el.innerHTML = PRODUCTS.filter(function (p) { return p.cat === cat; }).map(pCard).join('');
+  el.innerHTML = (SP_NOTE[cat] ? '<p class="sp-note">' + SP_NOTE[cat] + '</p>' : '') + PRODUCTS.filter(function (p) { return p.cat === cat; }).map(pCard).join('');
 }
 function renderShop_old(cat) {
   document.getElementById('pgrid').innerHTML = PRODUCTS.filter(function (p) { return !cat || cat === 'all' || p.cat === cat; }).map(function (p) {

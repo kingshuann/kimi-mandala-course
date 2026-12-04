@@ -74,7 +74,7 @@ body{background:var(--bg);font-size:15px}
 .carr{width:48px !important;height:48px !important}
 .cdots{margin-top:18px}
 /* 探索：一排六個 */
-.cols{grid-template-columns:repeat(6,1fr) !important;gap:20px !important}
+.cols{grid-template-columns:repeat(8,1fr) !important;gap:16px !important}
 .col-empty{display:none !important}
 .col{font-size:14px !important;gap:12px !important}
 .col .ph{width:96px !important;height:96px !important}

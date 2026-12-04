@@ -1135,7 +1135,7 @@ document.addEventListener('click', function (ev) {
   });
 })();
 
-// 2026-12-04 Kimi：常見問題只放「報名前會卡住的疑慮」（學不學得會、能不能當老師、價格、材料），分「課程相關／商品相關」兩類；
+// 2026-12-04 Kimi：常見問題（簡約列表版）只放「報名前會卡住的疑慮」（學不學得會、能不能當老師、價格、材料），分「課程相關／商品相關」兩類；
 // 看課程頁就找得到的（要帶什麼、同行優惠、有沒有進階課）不放這裡。課程頁自己的 BEGINNER_QA、TEACHER_QA 不動。
 var FAQ_DOUBTS = {
   course: [
@@ -1153,14 +1153,14 @@ var FAQ_DOUBTS = {
   ],
   shop: [
     ['原創畫作', '原創畫作寄送時會不會壓壞？', '原創畫作會特別包裝，付款確認後約 5～7 個工作天出貨。收到時如果有瑕疵，請在 7 天內拍照私訊官方 LINE，我們會負責更換或退款。'],
-    ['商品', '收到後不喜歡，可以退嗎？', '可以。商品享有收到後 7 天的鑑賞期，期間內可以申請退貨，不需要說明理由；退回的商品請保持完整，包含配件、贈品和原包裝。依你指定內容客製的商品除外。'],
-    ['商品', '想送人，可以客製嗎？', '可以私訊官方 LINE 跟我們聊想要的樣子，製作前會先跟你確認內容。客製商品依法不適用 7 天鑑賞期。'],
+    ['退換與客製', '收到後不喜歡，可以退嗎？', '可以。商品享有收到後 7 天的鑑賞期，期間內可以申請退貨，不需要說明理由；退回的商品請保持完整，包含配件、贈品和原包裝。依你指定內容客製的商品除外。'],
+    ['退換與客製', '想送人，可以客製嗎？', '可以私訊官方 LINE 跟我們聊想要的樣子，製作前會先跟你確認內容。客製商品依法不適用 7 天鑑賞期。'],
     ['聯名合作', '聯名商品為什麼要跳到別的頁面買？', '聯名商品是和「在裡面 beinside」合作的團購，點選後會到團購頁下單，價格比原價優惠，多數商品免運。']
   ]
 };
 (function () {
   var box = document.querySelector('[data-pg="faq"] .dq'); if (!box) return;
-  function list(L) { return L.map(function (x, i) { return '<details class="dqc"><summary><span class="dqt">' + x[0] + '</span><b>' + x[1] + '</b><i></i></summary><p>' + x[2] + '</p></details>'; }).join(''); }
+  function list(L) { var g = ''; return L.map(function (x) { var head = x[0] !== g ? '<p class="dqg">' + x[0] + '</p>' : ''; g = x[0]; return head + '<details class="dqc"><summary>' + x[1] + '</summary><p>' + x[2] + '</p></details>'; }).join(''); }
   box.innerHTML = '<div class="dqtab"><button class="on" data-dq="course">課程相關</button><button data-dq="shop">商品相關</button></div>' +
     '<div class="dql" data-dql="course">' + list(FAQ_DOUBTS.course) + '</div><div class="dql" data-dql="shop" hidden>' + list(FAQ_DOUBTS.shop) + '</div>';
   box.addEventListener('click', function (e) {

@@ -1135,13 +1135,37 @@ document.addEventListener('click', function (ev) {
   });
 })();
 
-// 2026-11-28 Kimi：常見問題頁分成「報名與上課／初階班／兩日進階班・陪跑」三類（題目沿用課程頁的 BEGINNER_QA、TEACHER_QA）
+// 2026-12-04 Kimi：常見問題只放「報名前會卡住的疑慮」（學不學得會、能不能當老師、價格、材料），分「課程相關／商品相關」兩類；
+// 看課程頁就找得到的（要帶什麼、同行優惠、有沒有進階課）不放這裡。課程頁自己的 BEGINNER_QA、TEACHER_QA 不動。
+var FAQ_DOUBTS = {
+  course: [
+    ['初階班', '我從小就不會畫畫，一堂課真的學得會嗎？', '初階班就是為完全沒有美術基礎的人設計的。我自己也不是美術系，小時候還常被說不會畫畫。課堂上從怎麼點、怎麼排一步步帶，不用先會畫線稿，也不是照著模板描。我敢保證，只要你願意開始，下課時一定帶得走一幅自己創作的作品。'],
+    ['初階班', '畫出來會不會很醜，跟別人差很多？', '點點曼陀羅沒有標準答案，每個人選的顏色、排的點都不一樣，畫出來就是你自己的樣子。課堂上我會一個一個看、一個一個調，不會讓你一個人卡住。學員下課後說得最多的是：「沒想到我也畫得出來。」'],
+    ['初階班', '上完課回家，會不會就再也不畫了？', '工具大禮包整組帶回家，還能再畫 10 個作品。學員回家後也會自己拿出來畫：「昨天心情不是很好，為了靜心隨手畫了一幅，覺得好神奇，真的有被療癒到。」'],
+    ['初階班', '線上課隔著螢幕，老師顧得到我嗎？', '線上課 1 人就開班，時間用 LINE 跟你約，工具材料包會先寄到家。上課時老師透過視訊一步步帶著畫，看得到你的進度，有問題當下就可以問。'],
+    ['初階班', '報名後臨時有事，錢會不會白繳？', '完成付款後如因個人因素不能來，可以延期補課或轉讓他人。台中以外的縣市沒開成班，會全額退費，也可以延期或轉讓。'],
+    ['兩日進階班', '兩日進階班會不會太難，我跟不上？', '還沒上過初階班的話，初階班和兩日進階班一起報名，初階班免費送，先把基本功打好再來。在其他老師那裡學過初階班的話，我會送一堂「線上初階班回訓」，讓大家從同一個起點出發。'],
+    ['兩日進階班', '學費不便宜，可以分期嗎？', '可以，兩日進階班提供中租分期，送出報名後小幫手會用 LINE 提供分期資訊。上過我的初階班、2 週內報名的話，原價 NT$26,800 只要 NT$25,000。'],
+    ['兩日進階班', '材料會不會很貴，還要自己另外買一堆？', '不用。兩天的 4 件作品材料、專業筆刷和構圖工具一次備齊，顏料無限用到飽，另外附獨家講義。你只要自備平頭筆和點珠筆就好。'],
+    ['開課陪跑', '上完課，我真的能當老師嗎？', '兩日進階班是陪你把作品畫得更好，不包含教學授權。想開課的話，開課陪跑計劃會給你完整的教材授權，3 個月內有 4 次一對一線上諮詢，從想教誰、在哪裡開、怎麼定價，一路陪你走到第一堂課，結業後有師資結業證書。'],
+    ['開課陪跑', '我沒有粉絲、不會招生，開了課沒人來怎麼辦？', '這是大家最擔心的，所以陪跑計劃的第 2 個月就是專心做招生與宣傳。另外附「開課經營線上課」預錄影片，從開一個開課用的 IG 帳號、要發什麼內容，到用 Google 表單收報名，一步一步跟著做。'],
+    ['開課陪跑', '以後自己開課，材料和教材備得齊嗎？', '陪跑計劃附廠商資料，材料、工具去哪裡買直接給你清單，也可以直接跟我買。教材可以照你的風格調整，用在自己的課程裡；教材更新時，你也會拿到更新檔。']
+  ],
+  shop: [
+    ['原創畫作', '原創畫作寄送時會不會壓壞？', '原創畫作會特別包裝，付款確認後約 5～7 個工作天出貨。收到時如果有瑕疵，請在 7 天內拍照私訊官方 LINE，我們會負責更換或退款。'],
+    ['商品', '收到後不喜歡，可以退嗎？', '可以。商品享有收到後 7 天的鑑賞期，期間內可以申請退貨，不需要說明理由；退回的商品請保持完整，包含配件、贈品和原包裝。依你指定內容客製的商品除外。'],
+    ['商品', '想送人，可以客製嗎？', '可以私訊官方 LINE 跟我們聊想要的樣子，製作前會先跟你確認內容。客製商品依法不適用 7 天鑑賞期。'],
+    ['聯名合作', '聯名商品為什麼要跳到別的頁面買？', '聯名商品是和「在裡面 beinside」合作的團購，點選後會到團購頁下單，價格比原價優惠，多數商品免運。']
+  ]
+};
 (function () {
-  var q = document.querySelector('[data-pg="faq"] .qa'); if (!q || !window.BEGINNER_QA) return;
-  var COMMON = ['人數不夠會開班嗎？', '臨時不能來怎麼辦？', '有線上課嗎？', '可以帶小朋友嗎？'];
-  var com = BEGINNER_QA.filter(function (x) { return COMMON.indexOf(x[0]) >= 0; });
-  var beg = BEGINNER_QA.filter(function (x) { return COMMON.indexOf(x[0]) < 0; });
-  var tea = TEACHER_QA.concat([['兩日進階班要帶什麼？', '請自備「平頭筆」及「點珠筆」！']]);
-  function grp(t, L) { return '<p class="qag">' + t + '</p>' + L.map(function (x) { return '<details><summary>' + x[0] + '</summary><p>' + x[1] + '</p></details>'; }).join(''); }
-  q.innerHTML = grp('報名與上課', com) + grp('初階班', beg) + grp('兩日進階班・開課陪跑', tea);
+  var box = document.querySelector('[data-pg="faq"] .dq'); if (!box) return;
+  function list(L) { return L.map(function (x, i) { return '<details class="dqc"><summary><span class="dqt">' + x[0] + '</span><b>' + x[1] + '</b><i></i></summary><p>' + x[2] + '</p></details>'; }).join(''); }
+  box.innerHTML = '<div class="dqtab"><button class="on" data-dq="course">課程相關</button><button data-dq="shop">商品相關</button></div>' +
+    '<div class="dql" data-dql="course">' + list(FAQ_DOUBTS.course) + '</div><div class="dql" data-dql="shop" hidden>' + list(FAQ_DOUBTS.shop) + '</div>';
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dq]'); if (!b) return;
+    box.querySelectorAll('[data-dq]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    box.querySelectorAll('[data-dql]').forEach(function (x) { x.hidden = x.getAttribute('data-dql') !== b.getAttribute('data-dq'); });
+  });
 })();

@@ -250,3 +250,6 @@ body{background:var(--bg);font-size:15px}
 #pgrid>.sp-note{grid-column:1 / -1;margin:0 0 6px !important;font-size:14px;padding:10px 18px}
 #pgrid .pc .pnocp{font-size:12.5px;margin-top:6px}
 }
+
+/* 2026-12-05 Kimi：Mac 觸控板兩指左右滑會觸發 Chrome 上一頁／下一頁，整頁被拖來拖去，電腦版關掉 */
+@media (min-width:1024px){html,body{overscroll-behavior-x:none}}

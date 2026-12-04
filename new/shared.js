@@ -601,9 +601,11 @@ function tBaseHtml(ob) {
   // 2026-12-05 Kimi：選項上不放小字，點了才在下面展開說明
   var nNote = S.tBase === 'none' ? '<p class="tsub">初階班＋兩日進階班一起報，初階班免費送<br>在下面選一堂初階班場次就可以囉 🌿</p>' : '';
   var oNote = S.tBase === 'other' ? '<p class="tsub">贈送一堂「線上初階班回訓」<br>材料自備，課前會提供材料清單<br>報名後小幫手會用 LINE 跟你約時間 🌿</p>' : '';
-  if (!uid) return '<div class="tchk"><p>上過 Kimi 的初階班？<br>登入會員，系統會自動幫你查學費折抵 🌿</p><button class="btn ghost" data-login>登入／加入會員</button></div>' +
-    ob('base', 'other', S.tBase === 'other', '已報名其他老師的初階班') + oNote + ob('base', 'none', S.tBase === 'none', '還沒上過，想一起報') + nNote;
-  if (!S.bc) return '<p class="hint">正在查你的初階班紀錄…</p>';
+  // 2026-12-05 Kimi：改成三個選項（上過 Kimi 的／其他老師的／還沒），上過 Kimi 的點了才展開登入查折抵
+  var opts = function (mNote) { return ob('base', 'mine', S.tBase === 'mine', '有！已經上過 Kimi 老師的初階班') + (S.tBase === 'mine' ? mNote : '') +
+    ob('base', 'other', S.tBase === 'other', '有！我曾報名其他老師的初階課程') + oNote + ob('base', 'none', S.tBase === 'none', '還沒，想一起報名') + nNote; };
+  if (!uid) return opts('<div class="tsub">登入會員，系統會自動幫你查學費折抵 🌿<br><button class="btn ghost" data-login style="margin-top:8px">登入／加入會員</button></div>');
+  if (!S.bc) return S.tBase === 'mine' ? opts('<p class="tsub">正在查你的初階班紀錄…</p>') : opts('');
   var b = S.bc, d = b.date ? (+b.date.split('-')[1]) + '/' + (+b.date.split('-')[2]) : '';
   if (b.found) {
     S.tBase = 'kimi';
@@ -613,7 +615,7 @@ function tBaseHtml(ob) {
     return '<div class="tok off">查到你 ' + d + ' 在' + b.location + '上過 Kimi 的初階班' + (b.used ? '，這堂已經折抵過兩日進階班了' : '，已經超過 2 週，這次沒有自動折抵') + '。</div>';
   }
   S.tCodeHtml = '<p class="tq">有優惠碼嗎？</p>' + codeBox + (S.tCode ? '' : '<p class="tch">有任何疑問，可以直接' + line + '，Kimi 會親自回覆 🌿</p>');
-  return S.tCode ? '<div class="tok">✓ 已套用優惠碼，折 ' + money(S.tCr || 0) + '</div>' : ob('base', 'other', S.tBase === 'other', '已報名其他老師的初階班') + oNote + ob('base', 'none', S.tBase === 'none', '還沒上過，想一起報') + nNote;
+  return S.tCode ? '<div class="tok">✓ 已套用優惠碼，折 ' + money(S.tCr || 0) + '</div>' : opts('<p class="tsub">查不到你在 Kimi 初階班的上課紀錄<br>可能是用不同的 Email 報名的，有優惠碼可以在下面輸入，<br>或' + line + '，我們幫你查 🌿</p>');
 }
 function tLoadBC() {
   var uid = S.bcU;
@@ -727,7 +729,7 @@ function addToCart() {
   var c = C(S.k);
   if (S.k === 'teacher') {
     var miss = !S.tBase ? '先選一下你有沒有上過初階班' :
-      S.tBase === 'kimi' && S.tCr == null ? '正在查你的初階班紀錄，請稍等一下' : S.tBase === 'none' && !S.fSess ? '選一堂免費的初階班場次' :
+      S.tBase === 'kimi' && S.tCr == null ? '正在查你的初階班紀錄，請稍等一下' : S.tBase === 'mine' && !(window.MEM && MEM.user) ? '先登入會員，系統才能幫你查學費折抵' : S.tBase === 'none' && !S.fSess ? '選一堂免費的初階班場次' :
       S.tAdd == null ? '要不要加購開課陪跑計劃，選一下喔' : '';
     if (miss) { toast(miss); var o = document.querySelector('[data-topt]'); if (o) window.scrollTo({ top: o.getBoundingClientRect().top + pageYOffset - 120, behavior: 'smooth' }); return; }
     S.cart = S.cart.filter(function (x) { return x.k !== 'teacher' && !x.free; });
@@ -753,7 +755,7 @@ function tTag(x) {
   if (x.k !== 'teacher') return '';
   return (x.addon ? '・加購陪跑' : '') + (x.base ? '・' + BASE_NAME[x.base] + (x.credit ? '（折抵 ' + x.credit + '）' : '') : '') + (x.code ? '・優惠碼 ' + x.code : '');
 }
-var BASE_NAME = { kimi: '零基礎：Kimi 的零基礎班', other: '零基礎：其他老師（送線上回訓）', none: '零基礎：一起報' };
+var BASE_NAME = { kimi: '零基礎：Kimi 的零基礎班', mine: '零基礎：Kimi 的零基礎班（查無紀錄）', other: '零基礎：其他老師（送線上回訓）', none: '零基礎：一起報' };
 function updateCount() { var n = S.cart.reduce(function (a, x) { return a + x.qty; }, 0); document.querySelectorAll('.cnt').forEach(function (e) { e.textContent = n || ''; }); }
 
 // ---- 報名結帳 ----

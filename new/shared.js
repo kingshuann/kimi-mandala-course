@@ -540,7 +540,7 @@ function renderPick() {
       var wk = function (d) { var x = new Date(d + 'T00:00:00'); return '（' + '日一二三四五六'[x.getDay()] + '）'; }, q = ss.date.split('-');
       de.insertAdjacentHTML('beforeend', '<div class="dti"><b>' + (+q[1]) + '/' + (+q[2]) + wk(ss.date) + (ss.endDate ? '～' + (+ss.endDate.split('-')[1]) + '/' + (+ss.endDate.split('-')[2]) + wk(ss.endDate) : '') + '</b><span>09:00–17:00・' + ss.location + '</span><span>每梯限 6 人</span></div>');
     }
-    de.insertAdjacentHTML('afterend', '<p class="wish">🌿 想在其他縣市上？滿 3 人就能開班，<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方 LINE 許願開班 ›</a></p>');
+    de.insertAdjacentHTML('afterend', '<p class="wish">🌿 時間無法配合嗎？ <a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方 LINE 許願開班</a></p>');
   }
   // 2026-11-28 Kimi：場次下面加「查看完整月曆」，點了跳出整個月的行事曆
   // 2026-11-28 Kimi：月曆連結放在「選擇場次」標題的右上角

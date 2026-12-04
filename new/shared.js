@@ -492,11 +492,11 @@ function coachBuy() {
 function coachHtml() {
   var codeBox = S.cCode ? '<div class="tok">✓ 已套用優惠碼，折抵 ' + money(S.cCr || 0) + '<button data-ccx>取消</button></div>'
     : '<div class="tcode"><input id="cCode" placeholder="輸入優惠碼" autocomplete="off" autocapitalize="off"><button data-ccode>使用</button></div><p class="tcmsg" id="cCodeMsg"></p>';
-  return '<div class="cc cop-cb"><div class="cop-hero"><small class="ey">TEACHING MENTORSHIP PROGRAM</small><h1 class="cop-h1">開課陪跑計劃</h1>' +
+  return '<div class="cc cop-cb"><div class="cop-hero"><img class="cop-hi" src="img_class/teach1.jpg" alt="Kimi 拿著圓板講解"><div class="cop-hb"><small class="ey">TEACHING MENTORSHIP PROGRAM</small><h1 class="cop-h1">開課陪跑計劃</h1>' +
     '<p class="sub">3 個月一對一陪跑，從定位一路陪你走到第一堂課</p>' +
     '<div class="pr"><b>NT$16,800</b></div>' +
     '<div class="ck"><span>3 個月</span><span>一對一 4 次</span><span>教材授權</span><span>結業證書</span></div>' +
-    '<p class="cc-lead">如果你想用這套教材開課，陪跑計劃會給你完整授權，還有我一路陪你走到開課。</p></div>' + /* 2026-12-05 Kimi：上方介紹包成深綠卡片 */
+    '<p class="cc-lead">如果你想用這套教材開課，陪跑計劃會給你完整授權，還有我一路陪你走到開課。</p></div></div>' + /* 2026-12-05 Kimi：上方介紹包成深綠卡片 */
     '<p class="cc-h">01　選擇方案</p>' +
     '<div class="cpx"><button class="cpx-i' + (S.cPlan === 'add' ? ' on' : '') + '" data-cplan="add"><span class="cpx-r"></span><div class="cpx-t"><em class="pill">加購價・省 NT$3,800</em><b>跟兩日進階班一起報名</b><span>兩日進階班＋陪跑合計 NT$39,800</span></div><div class="cpx-p"><s>NT$16,800</s><b>+NT$13,000</b></div></button>' +
     '<button class="cpx-i' + (S.cPlan === 'single' ? ' on' : '') + '" data-cplan="single"><span class="cpx-r"></span><div class="cpx-t"><em>原價</em><b>單買陪跑計劃</b><span>上過其他老師的課，或覺得自己已經有能力，只想學怎麼開課，都可以單獨購買</span></div><div class="cpx-p"><b>NT$16,800</b></div></button></div>' +

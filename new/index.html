@@ -106,6 +106,10 @@
 .calg button.cd{border:1px solid var(--olive2);background:rgba(88,98,74,.08);color:var(--olive);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:0}
 .calg button.cd i{font-style:normal;font-size:9.5px;font-weight:400;margin-top:1px}
 .calg button.cd.on{background:var(--olive2);color:var(--cream)}
+/* 2026-12-05 Kimi：月曆標出今天 */
+.calg .cd.td{position:relative;border:1.5px solid #B07A55;color:#B07A55;font-weight:700;padding-top:5px}
+.calg button.cd.td.on{background:#B07A55;color:#fff}
+.calg .cd.td::before{content:'今天';position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;line-height:14px;padding:0 5px;border-radius:7px;background:#B07A55;color:#fff;white-space:nowrap}
 .calh{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 0}
 .cals{margin-top:14px;border-top:1px solid #CDBFA8;padding-top:12px}
 .cals p{font-size:13px;font-weight:700;color:var(--ink);margin:0 0 8px}

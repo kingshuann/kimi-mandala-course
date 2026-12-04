@@ -1661,7 +1661,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
 <div class="fab"><a class="f-ig" href="https://www.instagram.com/imikdots" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="#fff" stroke="none"/></svg></a><a class="f-line" href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener" aria-label="LINE 私訊 Kimi"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg></a></div>
 </div>
 <script src="../data.js?v=1125a"></script>
-<script src="shared.js?v=1204f"></script>
+<script src="shared.js?v=1204g"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=1123p"></script>
 <script src="member.js?v=1124d"></script>
@@ -1736,18 +1736,14 @@ var PRODUCTS = [
     opts: [{ name: '款式', list: ['30 張基本款', '60 張完整版 +NT$300'] }],
     desc: '把網站上的每日能量小語做成卡片，每天抽一張，給自己一句溫柔的話。',
     spec: [['尺寸', '9 × 6cm'], ['內容', '手繪曼陀羅插圖＋能量小語'], ['附件', '收納盒']] },
-  { id: 'bi-bm-now', brief: 'NFC 微光書籤，在需要的時候給你一句剛剛好的話。', cat: 'collab', tag: '', name: '微光書籤｜我現在，只想靜一下', en: 'Glow Bookmark', price: 366, ext: true, url: 'https://www.beinside.com.tw/Product1.aspx?id=PBH23081100001',
-    imgs: ['img_collab/beinside_00001.jpg'], desc: '與「在裡面 beinside」聯名，點選後到對方官網下單。' },
-  { id: 'bi-bm-rel', brief: '關係覺察書籤卡，陪你看見關係裡的自己。', cat: 'collab', tag: '', name: '關係覺察書籤卡｜他現在，有想我嗎？', en: 'Relationship Bookmark', price: 588, ext: true, url: 'https://www.beinside.com.tw/Product1.aspx?id=PBH23081100002',
-    imgs: ['img_collab/beinside_00002.jpg'], desc: '與「在裡面 beinside」聯名，點選後到對方官網下單。' },
-  { id: 'bi-set-now', brief: '微光書籤加相框，把溫柔的話留在身邊。', cat: 'collab', tag: '', name: '給當下的你｜微光書籤＋相框組', en: 'Bookmark & Frame Set', price: 888, ext: true, url: 'https://www.beinside.com.tw/Product1.aspx?id=pbh23081100004',
-    imgs: ['img_collab/beinside_00006.jpg'], desc: '與「在裡面 beinside」聯名，點選後到對方官網下單。' },
-  { id: 'bi-set-rel', brief: '覺察書籤加相框，送給正在關係裡的你。', cat: 'collab', tag: '', name: '關係中的你｜覺察書籤＋相框組', en: 'Bookmark & Frame Set', price: 888, ext: true, url: 'https://www.beinside.com.tw/Product1.aspx?id=pbh23081100006',
-    imgs: ['img_collab/beinside_00005.jpg'], desc: '與「在裡面 beinside」聯名，點選後到對方官網下單。' },
-  { id: 'bi-fr-now', brief: 'NFC 微光相框，輕輕一碰就收到一段話。', cat: 'collab', tag: '', name: '給當下的你｜NFC 微光相框', en: 'Glow Frame', price: 666, ext: true, url: 'https://www.beinside.com.tw/Product1.aspx?id=pbh23081100003',
-    imgs: ['img_collab/beinside_00003.jpg'], desc: '與「在裡面 beinside」聯名，點選後到對方官網下單。' },
-  { id: 'bi-fr-rel', brief: 'NFC 微光相框，為關係留一盞溫柔的光。', cat: 'collab', tag: '', name: '關係中的你｜NFC 微光相框', en: 'Glow Frame', price: 666, ext: true, url: 'https://www.beinside.com.tw/Product1.aspx?id=pbh23081100005',
-    imgs: ['img_collab/beinside_00004.jpg'], desc: '與「在裡面 beinside」聯名，點選後到對方官網下單。' }
+  { id: 'bi-fr-now', brief: 'NFC 微光相框，輕輕一碰就收到一段話。免運。', cat: 'collab', tag: '', name: '給當下的你｜NFC 微光相框 x 我現在，只想靜一下', en: 'Glow Frame', price: 666, ext: true, url: 'https://www.malldj.com/ichiichi/Blogshop.aspx?m=imikdots&e=add3e9ca7bf3c36334969039ab5594fb',
+    imgs: ['img_collab/beinside_00003.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $799，團購價 $666，免運。' },
+  { id: 'bi-bm-now', brief: 'NFC 微光書籤，在需要的時候給你一句剛剛好的話。滿 $490 免運。', cat: 'collab', tag: '', name: '給當下的你｜NFC 微光書籤 x 我現在，只想靜一下', en: 'Glow Bookmark', price: 366, ext: true, url: 'https://www.malldj.com/ichiichi/Blogshop.aspx?m=imikdots&e=add3e9ca7bf3c36334969039ab5594fb',
+    imgs: ['img_collab/beinside_00001.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $458，團購價 $366，滿 $490 免運。' },
+  { id: 'bi-fr-rel', brief: 'NFC 微光相框，為關係留一盞溫柔的光。免運。', cat: 'collab', tag: '', name: '關係中的你｜NFC 微光相框 x 他現在，有想我嗎？', en: 'Glow Frame', price: 666, ext: true, url: 'https://www.malldj.com/ichiichi/Blogshop.aspx?m=imikdots&e=add3e9ca7bf3c36334969039ab5594fb',
+    imgs: ['img_collab/beinside_00004.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $799，團購價 $666，免運。' },
+  { id: 'bi-bm-rel', brief: '關係覺察書籤卡，陪你看見關係裡的自己。免運。', cat: 'collab', tag: '', name: '關係中的你｜關係覺察書籤卡 x 他現在，有想我嗎？', en: 'Relationship Bookmark', price: 588, ext: true, url: 'https://www.malldj.com/ichiichi/Blogshop.aspx?m=imikdots&e=add3e9ca7bf3c36334969039ab5594fb',
+    imgs: ['img_collab/beinside_00002.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $720，團購價 $588，免運。' }
 ];
 function PI(src) { return src.indexOf('img/') === 0 ? IMG + src : src; }
 function pAdj(o) { var m = (o || '').match(/([+−-])NT\$(\d+)/); return m ? (m[1] === '+' ? 1 : -1) * (+m[2]) : 0; }
@@ -1755,7 +1751,7 @@ var PD = { id: null, sel: [], qty: 1, pic: 0 };
 var SP_CATS = [['art', 'Original Art', '原創畫作'], ['energy', 'Healing', '療癒小物'], ['collab', 'Collab', '聯名合作']];
 function pCard(p) {
   return '<button class="pc" data-pid="' + p.id + '"><span class="pim"><img src="' + PI(p.imgs[0]) + '" alt="" loading="lazy">' + (p.tag ? '<i>' + p.tag + '</i>' : '') + '</span>' +
-    '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p><span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>官網 ↗</em>' : '') + '</span></button>';
+    '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p><span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>團購 ↗</em>' : '') + '</span></button>';
 }
 function renderShop(cat) {
   var el = document.getElementById('pgrid'); setTimeout(function () { el.classList.remove('fx'); void el.offsetWidth; el.classList.add('fx'); }, 0);
@@ -1775,7 +1771,7 @@ function renderShop(cat) {
 function renderShop_old(cat) {
   document.getElementById('pgrid').innerHTML = PRODUCTS.filter(function (p) { return !cat || cat === 'all' || p.cat === cat; }).map(function (p) {
     return '<button class="pc" data-pid="' + p.id + '"><span class="pim"><img src="' + PI(p.imgs[0]) + '" alt="" loading="lazy">' + (p.tag ? '<i>' + p.tag + '</i>' : '') + '</span>' +
-      '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p><span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>官網 ↗</em>' : '') + '</span></button>';
+      '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p><span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>團購 ↗</em>' : '') + '</span></button>';
   }).join('');
 }
 function renderPD() {

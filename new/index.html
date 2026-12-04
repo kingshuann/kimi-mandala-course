@@ -1209,6 +1209,11 @@ body.dopen .fab{opacity:0;pointer-events:none}
 .stg{display:none !important}
 /* 2026-11-27 Kimi：探索最後兩格先預留空位 */
 .col-empty{visibility:hidden}
+/* 2026-12-05 Kimi：商店 Coming Soon */
+.pgrid .sp-soon{grid-column:1/-1}
+.sp-soon{text-align:center;padding:34px 16px;margin:4px 0 22px;border:1px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.25)}
+.sp-soon b{display:block;font:400 18px/1.2 'Marcellus',serif;letter-spacing:.24em;color:var(--olive)}
+.sp-soon p{font-size:12px;color:var(--muted);margin-top:8px}
 .dk.dkc{text-align:center}
 /* 2026-11-27 Kimi：陪跑頁做成跟課程頁一樣（標題、價格、標籤、01～04 段落、底部價格列）＋單買結帳 */
 .cop .cop-cb .ey{display:block;font-family:'Marcellus',serif;font-size:10.5px;letter-spacing:.24em;color:var(--olive2)}
@@ -1766,6 +1771,9 @@ var PD = { id: null, sel: [], qty: 1, pic: 0 };
 var SP_CATS = [['art', 'Original Art', '原創畫作'], ['energy', 'Healing', '療癒小物'], ['collab', 'Collab', '聯名合作']];
 // 2026-12-04 Kimi：聯名合作要特別標註不適用折價券
 var SP_NOTE = { collab: '此區不適用 100 元折價券' };
+// 2026-12-05 Kimi：除了聯名合作，其他分類先顯示 Coming Soon（要開賣時把那一類從這裡拿掉）
+var SP_SOON = { art: '原創畫作整理中，即將上架', energy: '療癒小物準備中，即將登場' };
+function spSoon(c) { return '<div class="sp-soon"><b>Coming Soon</b><p>' + SP_SOON[c] + '</p></div>'; }
 function pCard(p) {
   return '<button class="pc" data-pid="' + p.id + '"><span class="pim"><img src="' + PI(p.imgs[0]) + '" alt="" loading="lazy">' + (p.tag ? '<i>' + p.tag + '</i>' : '') + '</span>' +
     '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p>' + (SP_NOTE[p.cat] ? '<p class="pnocp">' + SP_NOTE[p.cat] + '</p>' : '') + '<span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>團購 ↗</em>' : '') + '</span></button>';
@@ -1776,6 +1784,7 @@ function renderShop(cat) {
     el.className = 'pshelves';
     el.innerHTML = SP_CATS.map(function (c) {
       var list = PRODUCTS.filter(function (p) { return p.cat === c[0]; });
+      if (SP_SOON[c[0]]) return '<div class="sh"><h3>' + c[1] + '<i>' + c[2] + '</i></h3></div>' + spSoon(c[0]);
       if (!list.length) return '';
       return '<div class="sh"><h3>' + c[1] + '<i>' + c[2] + '</i></h3><button class="vmore" data-sp="' + c[0] + '">更多<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>' + (SP_NOTE[c[0]] ? '<p class="sp-note">' + SP_NOTE[c[0]] + '</p>' : '') +
         '<div class="prow">' + list.map(pCard).join('') + '</div>';
@@ -1783,6 +1792,7 @@ function renderShop(cat) {
     return;
   }
   el.className = 'pgrid';
+  if (SP_SOON[cat]) { el.innerHTML = spSoon(cat); return; }
   el.innerHTML = (SP_NOTE[cat] ? '<p class="sp-note">' + SP_NOTE[cat] + '</p>' : '') + PRODUCTS.filter(function (p) { return p.cat === cat; }).map(pCard).join('');
 }
 function renderShop_old(cat) {
@@ -1804,7 +1814,7 @@ function renderPD() {
     opts + '<p class="pd-l">數量</p><div class="pd-q"><button data-pq="-1">−</button><span>' + PD.qty + '</span><button data-pq="1">+</button></div>') +
     '<p class="pd-d">' + p.desc + '</p><dl class="pd-s">' + (p.spec || []).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
     '<details class="pd-x"><summary>運送與退換貨</summary><p>滿 NT$1,500 免運，未滿酌收 NT$80。下單後 3–5 個工作天出貨。手作商品如有瑕疵，收到 7 天內聯繫官方 LINE 協助換貨。原創畫作為單件作品，恕不退換。</p></details>' +
-    '<p class="pd-l" style="margin-top:26px">你可能也喜歡</p><div class="pd-r">' + PRODUCTS.filter(function (x) { return x.id !== p.id && !x.ext; }).slice(0, 3).map(function (x) {
+    '<p class="pd-l" style="margin-top:26px">你可能也喜歡</p><div class="pd-r">' + PRODUCTS.filter(function (x) { return x.id !== p.id && !x.ext && !SP_SOON[x.cat]; }).slice(0, 3).map(function (x) {
       return '<button data-pid="' + x.id + '"><img src="' + PI(x.imgs[0]) + '" alt=""><b>' + x.name + '</b><span>' + (x.ask ? '' : money(x.price)) + '</span></button>'; }).join('') + '</div></div>';
   var u = unitPrice(p); document.getElementById('pdSum').textContent = money(u * PD.qty);
   var oos = p.stock === 0; ['pdAdd', 'pdBuy'].forEach(function (id) { var b = document.getElementById(id); b.disabled = oos; b.classList.toggle('off', oos); }); document.getElementById('pdBuy').textContent = p.ask ? '私訊詢價' : oos ? '缺貨中' : '立即購買';
@@ -1815,6 +1825,7 @@ function renderPD() {
 function unitPrice(p) { return p.price + (p.opts || []).reduce(function (a, o, oi) { return a + pAdj(o.list[PD.sel[oi]]); }, 0); }
 function openPD(id) {
   var p = PRODUCTS.filter(function (x) { return x.id === id; })[0];
+  if (!p || SP_SOON[p.cat]) { go('goods'); return; } // 2026-12-05：Coming Soon 的分類不開商品頁
   if (p.ext) { window.open(p.url, '_blank', 'noopener'); return; }
   PD = { id: id, sel: (p.opts || []).map(function () { return 0; }), qty: 1, pic: 0 }; go('product'); renderPD();
 }

@@ -8,7 +8,7 @@ var COURSES = {
     tag: '放鬆療癒',
     name: '點點曼陀羅・零基礎課程',
     short: '零基礎課程',
-    sub: '用重複的點與線，畫出一縷平靜',
+    sub: '一場下午茶的時間，不為別人，只屬於「我自己」',
     img: 'img/card-beginner.jpg',
     price: 3500, priceText: 'NT$3,500', orig: 'NT$3,980',
     note: '兩人同行 $6,666（每人 $3,333）',

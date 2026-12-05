@@ -855,7 +855,7 @@ function renderCkPay() {
       '<div class="pi-row"><span>銀行</span><b>' + PAYINFO.bank + '</b></div>' +
       '<div class="pi-row"><span>帳號</span><b id="piAcc">' + PAYINFO.account + '</b><button class="pi-cp" id="piCopy">複製</button></div>' +
       '<div class="pi-row"><span>戶名</span><b>' + PAYINFO.holder + '</b></div>' +
-      '<p class="pi-t" style="margin-top:14px">轉帳完請填寫「帳號後五碼」</p>' +
+      '<p class="pi-t" style="margin-top:14px">轉帳完請填寫</p>' +
       '<div class="pi-l5"><input id="ckL5" inputmode="numeric" maxlength="5" placeholder="帳號後五碼" value="' + (S.l5 || '') + '"></div>'; // 2026-12-05 Kimi：刪掉「去銀行 App 轉帳再回來…」那句
     if (btn) btn.textContent = '已轉帳，送出報名';
   } else if (S.pay === 'linepay') {

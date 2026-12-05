@@ -519,7 +519,7 @@ function coachHtml() {
     '<div class="pr"><b>NT$16,800</b></div>' +
     '<div class="ck"><span>教材授權</span><span>結業證書</span><span>開課懶人工具包</span></div>' +
     '<p class="cc-lead">如果你想用這套教材開課，陪跑計劃會給你完整授權，還有我一路陪你走到開課。</p></div></div>' + /* 2026-12-05 Kimi：上方介紹包成深綠卡片 */
-    bnr('t09', 'Plans', '選擇方案', 'c1') /* 2026-12-05 Kimi：陪跑頁標題改成跟兩日進階班一樣的照片橫幅 */ +
+    /* 2026-12-05 Kimi：「選擇方案」橫幅不要放 */
     '<div class="cpx"><button class="cpx-i' + (S.cPlan === 'add' ? ' on' : '') + '" data-cplan="add"><span class="cpx-r"></span><div class="cpx-t"><em class="pill">加購價・省 NT$3,800</em><b>跟兩日進階班一起報名</b></div><div class="cpx-p"><s>NT$16,800</s><b>+NT$13,000</b></div></button>' +
     '<button class="cpx-i' + (S.cPlan === 'single' ? ' on' : '') + '" data-cplan="single"><span class="cpx-r"></span><div class="cpx-t"><b>單買陪跑計劃</b><span>已完成師資培訓，希望有人陪伴、協助走到開課的老師，可單獨報名</span></div><div class="cpx-p"><b>NT$16,800</b></div></button></div>' +
     (S.cPlan === 'single' && COACH_CODE ? '<p class="tq">有優惠碼嗎？</p>' + codeBox : '') +

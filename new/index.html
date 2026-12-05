@@ -1369,8 +1369,9 @@ body.dopen .fab{opacity:0;pointer-events:none}
 .cop .cc-hl li{padding:18px 0 20px}
 .cop .cc-hl li:before{content:none;display:none}
 .cop .cc-hl .cc-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-bottom:14px}
-.cop .cc-hl .cc-t{position:relative;padding-left:46px}
-.cop .cc-hl .cc-t:before{content:counter(cc);position:absolute;left:2px;top:50%;transform:translateY(-50%);font:400 30px/1 'Marcellus',serif;color:var(--olive2)}
+.cop .cc-hl .cc-t{position:relative;padding-left:58px}
+.cop .cc-hl .cc-t b{font-size:16px;letter-spacing:.06em} /* 2026-12-05 Kimi：標題大一點 */
+.cop .cc-hl .cc-t:before{content:counter(cc,decimal-leading-zero);position:absolute;left:2px;top:50%;transform:translateY(-50%);font:400 30px/1 'Marcellus',serif;color:var(--olive2)}
 .cop .cc-htl{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:auto 30px auto;margin:6px 0 10px}
 .cop .cc-htl .tl-ln{grid-column:1/-1;grid-row:2;position:relative;z-index:2}
 .cop .cc-htl .tl-ln:before{content:'';position:absolute;left:0;right:0;top:50%;height:1.5px;background:var(--olive2);opacity:.55}

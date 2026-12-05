@@ -62,15 +62,15 @@ var BASE_DEALS = [
 // 加購：開課陪跑計劃（3 個月）
 var COACH = { price: 13000, later: 16800 }; // 2026-11-27 Kimi：單買改 16,800，跟兩日進階班一起加購 13,000（省 3,800）
 // 等級（2026-11-26 Kimi 定案）：零基礎、線上＝初階，兩日進階班＝進階，陪跑計劃是兩日進階班的加購；三堂比較表在「全部課程」頁最上面
-var COACH_FOR = [ // 2026-11-27 Kimi：一句話一格，重點那幾個字加粗（2026-12-05 Kimi 改文案）
-  '希望透過點點曼陀羅，<b>多一份斜槓收入</b>',
-  '已經是身心靈與手作老師，<b>想多一個課程項目</b>',
-  '想當老師，但<b>不知道該從哪裡開始</b>',
-  '<b>不會規劃課程</b>，不知道流程和內容要怎麼安排',
-  '<b>不知道怎麼招生</b>，第一批學生要從哪裡來？',
-  '想分享開課資訊，又<b>怕像在廣告推銷</b>',
-  '<b>不知道怎麼經營 IG</b>，讓更多人看見你的作品與價值',
-  '想有一個<b>讓學生看課程、直接報名的頁面</b>，卻不知道從何做起'
+var COACH_FOR = [ // 2026-12-05 Kimi：改成跟「你是不是也這樣？」一樣（粗體一句＋灰字一句）
+  ['想多一份斜槓收入', '希望透過點點曼陀羅開課'],
+  ['想多一個課程項目', '已經是身心靈與手作老師'],
+  ['想當老師', '但不知道該從哪裡開始'],
+  ['不會規劃課程', '不知道流程和內容要怎麼安排'],
+  ['不知道怎麼招生', '第一批學生要從哪裡來？'],
+  ['想分享開課資訊', '又怕像在廣告推銷'],
+  ['不知道怎麼經營 IG', '讓更多人看見你的作品與價值'],
+  ['想有一個報名頁面', '讓學生看課程、直接報名，卻不知道從何做起']
 ];
 var COACH_OUT = [ // 2026-12-05 Kimi：結訓後你會得到（標題＋說明，跟「上完課，你會帶走」同樣式）
   ['一份屬於自己的開課計劃書', '教誰、在哪開、怎麼定價都想清楚，照著計劃一步步執行'],
@@ -524,7 +524,7 @@ function coachHtml() {
     '<button class="cpx-i' + (S.cPlan === 'single' ? ' on' : '') + '" data-cplan="single"><span class="cpx-r"></span><div class="cpx-t"><b>單買陪跑計劃</b><span>已完成師資培訓，希望有人陪伴、協助走到開課的老師，可單獨報名</span></div><div class="cpx-p"><b>NT$16,800</b></div></button></div>' +
     (S.cPlan === 'single' && COACH_CODE ? '<p class="tq">有優惠碼嗎？</p>' + codeBox : '') +
 
-    '<p class="cc-h">適合這樣的你</p><ul class="gets pain cfor3">' + COACH_FOR.map(function (x) { return '<li><p>' + x + '</p></li>'; }).join('') + '</ul>' /* 2026-12-05 Kimi：標題拿掉編號；清單改成跟「你是不是也這樣？」一樣 */ +
+    '<div class="tkh"><h4 class="stt">適合這樣的你</h4><ul class="gets pain">' + COACH_FOR.map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ul></div>' /* 2026-12-05 Kimi：標題拿掉編號；清單改成跟「你是不是也這樣？」一樣 */ +
     '<p class="cc-h">陪跑計劃七大亮點</p><ol class="cc-list cc-hl">' + COACH_GETS.map(function (g, i) { return '<li><img class="cc-img" src="img_class/coach-hl' + (i + 1) + '.jpg?v=1205d" alt="' + g[0] + '" loading="lazy"><div class="cc-t"><b>' + g[0] + '</b><span>' + g[1] + '</span></div></li>'; }).join('') + '</ol>' /* 2026-12-05 Kimi：每個亮點上面加一張 4:3 圖 */ +
     '<div class="tkh"><h4 class="stt">結訓後你會得到</h4><ul class="gets pain">' + COACH_OUT.map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ul></div>' + /* 2026-12-05 Kimi：時間軸上面加「結訓後你會得到」 */
     '<p class="cc-h">4 次一對一會議・每次 30 分鐘</p><div class="cc-htl"><div class="tl-ln"><i style="left:20%"></i><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></div>' + COACH_STEPS.map(function (g, i) { return '<div class="tl-i tl-' + (i + 1) + '"><b>' + g[0] + '</b><span>' + g[1] + '</span></div>'; }).join('') + '</div>' + /* 2026-12-05 Kimi：時間軸改橫式，第 1、3 次在線上，第 2、4 次在線下 */

@@ -679,7 +679,7 @@ function renderTOpt() {
   // 2026-11-26 Kimi：陪跑不給「先上兩日進階班就好」選項，改成勾選加購；內容放獨立頁（coachOpen）
   if (S.tAdd == null) S.tAdd = 0;
   html += '<p class="lbl">0' + n + '　是否加購「開課陪跑計劃」</p>' +
-    '<button class="box ad adc' + (S.tAdd ? ' on' : '') + '" data-tadd><img class="ad-img" src="img_class/addon-teach.jpg?v=1205a" alt="老師在畫室指導學員" loading="lazy"><span class="ad-row"><span class="ad-t"><span class="ad-h">開課陪跑計劃</span><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small><b>+NT$13,000</b></span><span class="ad-c"></span></span></button>' /* 2026-12-05 Kimi：加購框改成上圖（16:9）下文的卡片 */ +
+    '<button class="box ad adc' + (S.tAdd ? ' on' : '') + '" data-tadd><img class="ad-img" src="img_class/addon-teach2.jpg" alt="老師在畫室指導學員" loading="lazy"><span class="ad-row"><span class="ad-t"><span class="ad-h">開課陪跑計劃</span><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small><b>+NT$13,000</b></span><span class="ad-c"></span></span></button>' /* 2026-12-05 Kimi：加購框改成上圖（16:9）下文的卡片 */ +
     '<button class="adl" data-coach>看陪跑計劃內容 ›</button>';
   var cr = S.tBase === 'kimi' ? (S.tCr || 0) : 0, tot = COURSES.teacher.price + (S.tAdd ? COACH.price : 0) - cr;
   if (S.tCodeHtml) html += '<div class="tcwrap">' + S.tCodeHtml + '</div>';

@@ -323,9 +323,11 @@ function aboutBeginner(b, info, gets) {
   return bnr('b09', 'Why Dot Mandala', '為什麼是點點曼陀羅', 'c1') +
     '<h4 class="stt">從「我不會畫畫」開始</h4>' +
     '<figure class="wrapfig"><img src="img_class/kimi-beauty.jpg" alt="Kimi 做美業的時候"></figure>' + // 2026-11-28 Kimi：雜誌風，照片在右、文字繞圖
-    '<p class="sp">我從小被說不會畫畫、沒有創意，後來創業做美業 8 年，每天被工作追著跑。</p>' +
-    '<p class="sp">最低潮的時候，我遇見點點曼陀羅。一個點、一個點畫下去，心慢慢安靜下來。</p>' +
-    '<p class="sp" style="clear:both">一年內我畫了 200 多幅，也成為曼陀羅老師。所以我很確定：<b>零基礎，真的畫得出來。</b></p>' +
+    // 2026-12-05 Kimi：故事重寫，讓「不會畫畫 → 遇見點點曼陀羅 → 成為老師」接得順，文字繞著照片寫滿
+    '<p class="sp">我從小就被說不會畫畫、沒有創意，久了，我自己也這樣相信。長大後創業做美業，一做就是 8 年，每天被預約和工作追著跑，畫畫離我的生活越來越遠。</p>' +
+    '<p class="sp">直到人生最低潮的時候，我遇見了點點曼陀羅。它不需要會畫畫，只要拿起點點筆，一個點、一個點慢慢點下去。專心在眼前的那一個點上，腦袋裡的雜音不見了，心也跟著安靜下來。</p>' +
+    '<p class="sp">畫著畫著我才發現，原來我不是不會畫，只是從來沒有人給我一個簡單、能跟著做的方法。就這樣一點一點地畫，一年內我畫了 200 多幅，後來也成為曼陀羅老師。</p>' +
+    '<p class="sp" style="clear:both">所以我很確定：只要方法對了，<b>零基礎，真的畫得出來。</b></p>' +
     '<h4 class="stt" style="margin-top:30px;clear:both">你是不是也這樣？</h4>' + gets(BEGINNER_PAIN, 'pain') + '<blockquote class="pq">初階班要做的，<br>就是陪你留一段時間給自己，<br>畫出第一幅屬於你的作品。</blockquote>' +
     bnr('b11', 'Features', '課程特色', 'c2') +
     ftMap('beginner', [['零基礎也能畫', '我敢保證！即便完全沒有美術基礎，也可以完成<span style="white-space:nowrap">作品。</span>', 'pen'], ['獨創作品', '不是按照模板臨摹，而是獨立創作出自己的原創<span style="white-space:nowrap">作品</span>', 'easel'], ['回家繼續畫', '工具大禮包帶回家還能再畫 10 個作品', 'kit'], ['親手畫的禮物', '可應用在馬克杯、筆記本、書籤等，療癒自己、送禮都適用', 'gift']], '初階班<br>點點曼陀羅') +

@@ -852,7 +852,7 @@ function renderCkPay() {
   var tot = (document.querySelector('[data-total]') || {}).textContent || '';
   if (btn && hasC && S.payPicked) btn.textContent = S.pay === 'transfer' ? '已轉帳，送出報名' : S.pay === 'linepay' ? '已付款，送出報名' : hasP ? btn.textContent : '送出報名';
   var sel = document.querySelector('[data-pg="cart"] [data-pay="' + S.pay + '"]'); if (sel && S.payPicked && sel.nextElementSibling !== box) sel.after(box); // 資訊放在選中的付款方式正下方
-  var key = hasC && S.payPicked ? S.pay + '|' + tot : '';
+  var key = hasC && S.payPicked ? S.pay + '|' + tot + '|' + (S.inst || '') : '';
   if (box._key === key) return; box._key = key;
   box.hidden = true; box.innerHTML = '';
   if (!hasC || !S.payPicked) { if (btn && !hasP) btn.textContent = '送出報名'; return; }
@@ -871,6 +871,13 @@ function renderCkPay() {
       '<p class="pi-n">用手機報名的話：長按條碼存到相簿，打開 LINE →「錢包」→「掃描」→ 右上角從相簿選這張圖</p>' +
       '<label class="pi-ck"><input type="checkbox" id="ckLp"' + (S.lp ? ' checked' : '') + '> 我已完成 LINE Pay 付款</label>';
     if (btn) btn.textContent = '已付款，送出報名';
+  } else if (S.pay === 'installment') {
+    // 2026-12-05 Kimi：中租分期 3／6／9／12／24 期試算。費率＝中租零卡公開的消費者手續費率（綠界公告），總額＝金額×(1＋費率)，每期無條件進位
+    var amt = +String(tot).replace(/[^\d]/g, '') || 0;
+    box.innerHTML = '<p class="pi-t">選擇分期期數</p>' + INST_RATES.map(function (r) {
+      var all = Math.ceil(amt * (1 + r[1])), per = Math.ceil(all / r[0]);
+      return '<button class="pi-in' + (S.inst === r[0] ? ' on' : '') + '" data-inst="' + r[0] + '"><b>' + r[0] + ' 期</b><span>每期約 <em>' + money(per) + '</em></span><small>總額約 ' + money(all) + '</small></button>';
+    }).join('') + '<p class="pi-n">金額為試算，實際以中租審核結果為準。送出後 Kimi 會在官方 LINE 傳分期申請連結給妳 🌿</p>';
   } else { if (btn && !hasP) btn.textContent = '送出報名'; return; }
   box.hidden = false;
 }
@@ -884,6 +891,7 @@ document.addEventListener('change', function (e) { if (e.target.id === 'ckLp') {
 
 // ---- 切去銀行 App 再回來，報名清單和填好的資料不會消失（存在這支手機，1 天後清掉） ----
 var CK_KEY = 'imk_checkout';
+var INST_RATES = [[3, .026], [6, .045], [9, .055], [12, .075], [24, .125]]; // 中租零卡分期手續費率（2026-12-05 查綠界公告）
 function ckSave() { try { localStorage.setItem(CK_KEY, JSON.stringify({ t: Date.now(), cart: S.cart, pay: S.pay, picked: S.payPicked, l5: S.l5, lp: S.lp, n: S.f_suName, p: S.f_suPhone, l: S.f_suLine })); } catch (e) {} }
 function ckClear() { try { localStorage.removeItem(CK_KEY); } catch (e) {} S.lp = false; S.f_suName = S.f_suPhone = S.f_suLine = ''; ['suName', 'suPhone', 'suLine'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; }); }
 (function () {
@@ -961,7 +969,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelector('.app').insertAdjacentHTML('beforeend', navbar() + drawer());
   fillCommon();
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-go],[data-menu],[data-close],[data-login],[data-soon],[data-back],[data-city],[data-si],[data-add],[data-q],[data-del],[data-pay],[data-submit]');
+    var t = e.target.closest('[data-go],[data-menu],[data-close],[data-login],[data-soon],[data-back],[data-city],[data-si],[data-add],[data-q],[data-del],[data-pay],[data-submit],[data-inst]');
     if (!t) return;
     if (t.tagName === 'A' && t.hasAttribute('data-login')) e.preventDefault();
     var d = t.dataset;
@@ -976,6 +984,7 @@ document.addEventListener('DOMContentLoaded', function () {
     else if ('add' in d) { addToCart(); trk('add_to_cart', { course: S.k }); }
     else if (d.q) { var x = S.cart[+d.i]; if (x.k === 'teacher' || x.k === 'coach' || x.free) return; x.qty = Math.max(1, Math.min(x.prod ? (x.prod.stock || 9) : 4, x.qty + (+d.q))); updateCount(); renderCart(); }
     else if (d.del) { var dx = S.cart.splice(+d.del, 1)[0]; if (dx && dx.k === 'teacher') S.cart = S.cart.filter(function (y) { return !y.free; }); updateCount(); renderCart(); }
+    else if (d.inst) { S.inst = S.inst === +d.inst ? 0 : +d.inst; renderCkPay(); trk('select_installment', { n: +d.inst }); }
     else if (d.pay) { if (S.pay === d.pay && S.payPicked) S.payPicked = 0; else { S.pay = d.pay; S.payPicked = 1; } renderCart(); /* 2026-12-05 Kimi：再點一次取消 */ trk('select_payment', { method: d.pay }); }
     else if ('submit' in d) {
       var courses = S.cart.filter(function (x) { return !x.prod; });
@@ -992,6 +1001,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var PAYL = { transfer: '轉帳', linepay: 'LINE Pay 掃碼', installment: '中租分期', card: '信用卡' };
         var l5 = '';
         if (S.pay === 'transfer') { l5 = (document.getElementById('ckL5') || {}).value || ''; l5 = l5.trim(); if (!/^\d{5}$/.test(l5)) { toast('轉帳完成後，請填帳號後五碼（5 個數字）'); var li = document.getElementById('ckL5'); if (li) { li.focus(); li.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; } }
+        if (S.pay === 'installment' && !S.inst) { toast('請選擇想分幾期'); var pb = document.getElementById('ckPay'); if (pb) pb.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
         if (S.pay === 'linepay' && !(document.getElementById('ckLp') || {}).checked) { toast('LINE Pay 付款完成後，請勾選「我已完成付款」'); return; }
         var payNow = S.pay; S.lastSign = { name: nm, phone: ph };
         var btn = document.getElementById('ckBtn'); btn.disabled = true; btn.textContent = '送出中…';
@@ -1011,7 +1021,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (x.k === 'coach') s = { flex: 0, date: '', location: '線上', time: '' };
           var payload = { course: x.k === 'online' ? 'beginner' : x.k, session: x.k === 'coach' ? '開課陪跑計劃' : s.flex ? '時間另約' : rng ? s.date + '~' + s.endDate : s.date,
             dateLabel: x.k === 'coach' ? '開課陪跑計劃（單買・3 個月）' : s.flex ? '時間另約' : dateLabel(s), location: s.location || (x.k === 'online' ? '線上' : ''), time: s.time || '',
-            name: nm, phone: ph, lineName: ln, partySize: x.qty + '人', paymentMethod: (PAYL[S.pay] || S.pay) + (payNow === 'linepay' ? '（已勾選付款完成）' : '') + tTag(x).replace(/・/g, '｜') + tag,
+            name: nm, phone: ph, lineName: ln, partySize: x.qty + '人', paymentMethod: (PAYL[S.pay] || S.pay) + (payNow === 'installment' && S.inst ? S.inst + '期' : '') + (payNow === 'linepay' ? '（已勾選付款完成）' : '') + tTag(x).replace(/・/g, '｜') + tag,
             fee: fee,
             companions: compTag(x).replace('・同行：', '') || undefined, submittedAt: new Date().toISOString(),
             enrollId: ord && ord.enrollments ? ord.enrollments[xi] || null : null };
@@ -1024,7 +1034,7 @@ document.addEventListener('DOMContentLoaded', function () {
             : payNow === 'linepay' ? '已收到妳的報名。' : '我們已經收到妳的報名資料。';
           var m2 = payNow === 'transfer' ? '<span class="ph">Kimi 對完帳</span><span class="ph">會在官方 LINE 跟妳確認 🌿</span>'
             : payNow === 'linepay' ? '<span class="ph">請把 LINE Pay「付款成功」畫面</span><span class="ph">截圖傳到官方 LINE，</span><br><span class="ph">Kimi 確認後會回覆妳 🌿</span>'
-            : '請加入官方 LINE，<br><span class="ph">Kimi 會在 LINE 上</span><span class="ph">跟妳確認分期付款方式。</span>';
+            : '請加入官方 LINE，<br><span class="ph">Kimi 會在 LINE 上</span><span class="ph">跟妳確認' + (S.inst ? ' ' + S.inst + ' 期' : '') + '分期付款方式。</span>';
           document.getElementById('dnMsg').innerHTML = m1;
           var dm2 = document.getElementById('dnMsg2'); if (dm2) { dm2.innerHTML = m2; dm2.hidden = false; }
           document.getElementById('dnList').innerHTML = courses.map(function (x) { return '<div><span>' + C(x.k).short + (x.free ? '（贈送）' : x.addon ? '＋陪跑計劃' : '') + '<small>' + (x.k === 'coach' ? '3 個月陪跑' : x.s && x.s.date ? '<span class="ph">' + dateLabel(x.s) + '</span> <span class="ph">' + (x.s.time || '') + '</span>' : '時間另約') + '</small></span><span>' + x.qty + ' 人</span></div>'; }).join('') +
@@ -1035,7 +1045,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (du) { du.hidden = !(isB && !hasT); du.innerHTML = '<small>NEXT STEP・進階</small><b>上完課，想把作品畫得更美？</b><p>上完初階班 2 週內報名「兩日進階班：職人研修」，兩日進階班原價 <s>NT$26,800</s>，<b>只要 NT$25,000</b>。先好好享受這堂課，畫完再決定就好 🌿</p><button class="btn ghost full" data-go="course:teacher">看兩日進階班</button>'; }
           var dp = document.getElementById('dnPay'); if (dp) dp.hidden = true; var dn = document.getElementById('dnNote'); if (dn) dn.hidden = true;
           trk('sign_up', { method: payNow, courses: courses.length });
-          S.cart = []; S.l5 = ''; S.payPicked = 0; ckClear(); updateCount(); go('done');
+          S.cart = []; S.l5 = ''; S.payPicked = 0; S.inst = 0; ckClear(); updateCount(); go('done');
         }).catch(function () { toast('送出失敗，請稍後再試，或直接私訊官方 LINE 報名'); })
           .then(function () { btn.disabled = false; renderCart(); });
         return;

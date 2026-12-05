@@ -843,7 +843,7 @@ function renderCkPay() {
   var box = document.getElementById('ckPay'), btn = document.getElementById('ckBtn'); if (!box) return;
   var hasC = S.cart.some(function (x) { return !x.prod; }), hasP = S.cart.some(function (x) { return x.prod; });
   var tot = (document.querySelector('[data-total]') || {}).textContent || '';
-  if (btn && hasC && S.payPicked) btn.textContent = S.pay === 'transfer' ? '已轉帳，送出報名' : S.pay === 'linepay' ? '③ 已付款，送出報名' : hasP ? btn.textContent : '送出報名';
+  if (btn && hasC && S.payPicked) btn.textContent = S.pay === 'transfer' ? '已轉帳，送出報名' : S.pay === 'linepay' ? '已付款，送出報名' : hasP ? btn.textContent : '送出報名';
   var sel = document.querySelector('[data-pg="cart"] [data-pay="' + S.pay + '"]'); if (sel && S.payPicked && sel.nextElementSibling !== box) sel.after(box); // 資訊放在選中的付款方式正下方
   var key = hasC && S.payPicked ? S.pay + '|' + tot : '';
   if (box._key === key) return; box._key = key;
@@ -859,11 +859,11 @@ function renderCkPay() {
       '<div class="pi-l5"><input id="ckL5" inputmode="numeric" maxlength="5" placeholder="帳號後五碼" value="' + (S.l5 || '') + '"></div>'; // 2026-12-05 Kimi：刪掉「去銀行 App 轉帳再回來…」那句
     if (btn) btn.textContent = '已轉帳，送出報名';
   } else if (S.pay === 'linepay') {
-    box.innerHTML = '<p class="pi-t">① 用 LINE Pay 付款　' + tot + '</p>' +
+    box.innerHTML = '<p class="pi-t">用 LINE Pay 付款　' + tot + '</p>' +
       '<img class="pi-qr" src="' + PAYINFO.linepayQR + '" alt="LINE Pay 收款條碼">' +
       '<p class="pi-n">用手機報名的話：長按條碼存到相簿，打開 LINE →「錢包」→「掃描」→ 右上角從相簿選這張圖</p>' +
-      '<label class="pi-ck"><input type="checkbox" id="ckLp"' + (S.lp ? ' checked' : '') + '> ② 我已完成 LINE Pay 付款</label>';
-    if (btn) btn.textContent = '③ 已付款，送出報名';
+      '<label class="pi-ck"><input type="checkbox" id="ckLp"' + (S.lp ? ' checked' : '') + '> 我已完成 LINE Pay 付款</label>';
+    if (btn) btn.textContent = '已付款，送出報名';
   } else { if (btn && !hasP) btn.textContent = '送出報名'; return; }
   box.hidden = false;
 }

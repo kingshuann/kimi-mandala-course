@@ -45,7 +45,7 @@
     if (only) S.cart.push({ k: '_shop', qty: 0, price: 0, _d: 1 });   // 讓原本的付款資訊也顯示給「只有商品」的訂單
     try { _renderCkPay.apply(this, arguments); } finally { if (only) S.cart = S.cart.filter(function (x) { return !x._d; }); }
     var btn = document.getElementById('ckBtn');
-    if (btn && only) btn.textContent = !S.payPicked ? '送出訂單' : S.pay === 'transfer' ? '③ 已轉帳，送出訂單' : S.pay === 'linepay' ? '③ 已付款，送出訂單' : '送出訂單';
+    if (btn && only) btn.textContent = !S.payPicked ? '送出訂單' : S.pay === 'transfer' ? '已轉帳，送出訂單' : S.pay === 'linepay' ? '已付款，送出訂單' : '送出訂單';
   };
 
   // ---------- 3. 送出：有商品時先成立商品訂單 ----------

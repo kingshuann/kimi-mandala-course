@@ -1237,6 +1237,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
 .sp-soon{text-align:center;padding:34px 16px;margin:4px 0 22px;border:1px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.25)}
 .sp-soon b{display:block;font:400 18px/1.2 'Marcellus',serif;letter-spacing:.24em;color:var(--olive)}
 .sp-soon p{font-size:12px;color:var(--muted);margin-top:8px}
+.sp-ship[hidden]{display:none}
 .dk.dkc{text-align:center}
 /* 2026-11-27 Kimi：陪跑頁做成跟課程頁一樣（標題、價格、標籤、01～04 段落、底部價格列）＋單買結帳 */
 .cop .cop-cb .ey{display:block;font-family:'Marcellus',serif;font-size:10.5px;letter-spacing:.24em;color:var(--olive2)}
@@ -1811,6 +1812,7 @@ function pCard(p) {
     '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p>' + (SP_NOTE[p.cat] ? '<p class="pnocp">' + SP_NOTE[p.cat] + '</p>' : '') + '<span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>團購 ↗</em>' : '') + '</span></button>';
 }
 function renderShop(cat) {
+  var shp = document.querySelector('.sp-ship'); if (shp) shp.hidden = !!SP_SOON[cat]; // 2026-12-05 Kimi：Coming Soon 分類不顯示運送說明
   var el = document.getElementById('pgrid'); setTimeout(function () { el.classList.remove('fx'); void el.offsetWidth; el.classList.add('fx'); }, 0);
   if (!cat || cat === 'all') {
     el.className = 'pshelves';

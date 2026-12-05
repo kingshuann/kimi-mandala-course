@@ -856,8 +856,7 @@ function renderCkPay() {
       '<div class="pi-row"><span>帳號</span><b id="piAcc">' + PAYINFO.account + '</b><button class="pi-cp" id="piCopy">複製</button></div>' +
       '<div class="pi-row"><span>戶名</span><b>' + PAYINFO.holder + '</b></div>' +
       '<p class="pi-t" style="margin-top:14px">匯款完請填寫「帳號後五碼」</p>' +
-      '<div class="pi-l5"><input id="ckL5" inputmode="numeric" maxlength="5" placeholder="帳號後五碼" value="' + (S.l5 || '') + '"></div>' +
-      '<p class="pi-n">去銀行 App 匯款再回來，填好的資料都會留著</p>';
+      '<div class="pi-l5"><input id="ckL5" inputmode="numeric" maxlength="5" placeholder="帳號後五碼" value="' + (S.l5 || '') + '"></div>'; // 2026-12-05 Kimi：刪掉「去銀行 App 匯款再回來…」那句
     if (btn) btn.textContent = '已匯款，送出報名';
   } else if (S.pay === 'linepay') {
     box.innerHTML = '<p class="pi-t">① 用 LINE Pay 付款　' + tot + '</p>' +

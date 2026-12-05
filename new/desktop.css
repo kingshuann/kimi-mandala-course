@@ -187,8 +187,15 @@ body{background:var(--bg);font-size:15px}
 .sp-ship{margin-top:48px !important;text-align:center}
 /* 商品頁：左圖、右資訊 */
 [data-pg="product"] #pd{padding-top:40px}
-[data-pg="product"] #pd>div:first-child{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;align-items:start}
+/* 2026-12-05：改成整個 #pd 左右兩欄（原本只排到圖片那格，資訊跑到圖片下面） */
+[data-pg="product"] #pd{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;align-items:start}
+[data-pg="product"] #pd>.pd-g{position:sticky;top:96px}
 .pd-imgs{border-radius:22px;overflow:hidden}
+.pd-gt{gap:14px !important;padding:0 !important}
+.pd-gt .carw{border-radius:22px !important}
+.pd-th{flex-basis:84px !important}
+#pdTh{gap:12px !important}
+#pdTh button{border-radius:10px !important}
 .pd-b{padding:0 !important}
 .pd-b h1{font-size:30px !important}
 .pd-bar{max-width:var(--wrap) !important;width:calc(100% - 80px) !important;border-radius:16px 16px 0 0;bottom:0 !important;padding:14px 22px !important}

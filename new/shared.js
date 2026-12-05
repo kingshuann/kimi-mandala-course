@@ -197,7 +197,7 @@ function drawer() {
     it.map(function (x, n) {
       var prevSub = n > 0 && it[n - 1][3], nextSub = it[n + 1] && it[n + 1][3], h = '';
       if (x[3]) {
-        h = '<button class="drw-i sub' + (x[4] ? ' soon' : '') + '" ' + (x[4] ? 'data-soon' : 'data-go="' + x[0] + '"') + '>' + x[2] + (x[4] ? ' <i>即將推出</i>' : '') + '</button>';
+        h = '<button class="drw-i sub' + (x[4] ? ' soon' : '') + '" ' + (x[4] ? 'data-soon' : 'data-go="' + x[0] + '"') + '>' + x[2] + (x[4] ? ' <i>Coming Soon</i>' : '') /* 2026-12-05 Kimi：改英文、前面不要 — */ + '</button>';
         if (!nextSub) h += '</div></div>';
         return h;
       }

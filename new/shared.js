@@ -514,7 +514,7 @@ function coachHtml() {
     '<div class="ck"><span>3 個月</span><span>一對一 4 次</span><span>教材授權</span><span>結業證書</span></div>' +
     '<p class="cc-lead">如果你想用這套教材開課，陪跑計劃會給你完整授權，還有我一路陪你走到開課。</p></div></div>' + /* 2026-12-05 Kimi：上方介紹包成深綠卡片 */
     '<p class="cc-h">01　選擇方案</p>' +
-    '<div class="cpx"><button class="cpx-i' + (S.cPlan === 'add' ? ' on' : '') + '" data-cplan="add"><span class="cpx-r"></span><div class="cpx-t"><em class="pill">加購價・省 NT$3,800</em><b>跟兩日進階班一起報名</b><span>兩日進階班＋陪跑合計 NT$39,800</span></div><div class="cpx-p"><s>NT$16,800</s><b>+NT$13,000</b></div></button>' +
+    '<div class="cpx"><button class="cpx-i' + (S.cPlan === 'add' ? ' on' : '') + '" data-cplan="add"><span class="cpx-r"></span><div class="cpx-t"><em class="pill">加購價・省 NT$3,800</em><b>跟兩日進階班一起報名</b></div><div class="cpx-p"><s>NT$16,800</s><b>+NT$13,000</b></div></button>' +
     '<button class="cpx-i' + (S.cPlan === 'single' ? ' on' : '') + '" data-cplan="single"><span class="cpx-r"></span><div class="cpx-t"><b>單買陪跑計劃</b><span>已完成師資培訓，希望有人陪伴、協助走到開課的老師，可單獨報名</span></div><div class="cpx-p"><b>NT$16,800</b></div></button></div>' +
     (S.cPlan === 'single' && COACH_CODE ? '<p class="tq">有優惠碼嗎？</p>' + codeBox : '') +
 
@@ -675,7 +675,7 @@ function renderTOpt() {
   // 2026-11-26 Kimi：陪跑不給「先上兩日進階班就好」選項，改成勾選加購；內容放獨立頁（coachOpen）
   if (S.tAdd == null) S.tAdd = 0;
   html += '<p class="lbl">0' + n + '　是否加購「開課陪跑計劃」</p>' +
-    '<button class="box ad' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-t"><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small><b>+NT$13,000</b><em>兩日進階班＋陪跑合計 NT$39,800</em></span><span class="ad-c"></span></button>' +
+    '<button class="box ad' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-t"><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small><b>+NT$13,000</b></span><span class="ad-c"></span></button>' +
     '<button class="adl" data-coach>看陪跑計劃內容 ›</button>';
   var cr = S.tBase === 'kimi' ? (S.tCr || 0) : 0, tot = COURSES.teacher.price + (S.tAdd ? COACH.price : 0) - cr;
   if (S.tCodeHtml) html += '<div class="tcwrap">' + S.tCodeHtml + '</div>';
@@ -718,7 +718,7 @@ function renderUpsell(h) {
   if (S.uAdd === 1) {
     html += '<p class="lbl">04　選兩日進階班場次</p><div class="chips" data-ucities></div><div class="dates" data-udates></div>' +
       '<p class="lbl">05　是否加購「開課陪跑計劃」</p>' +
-      ob('add', 1, S.tAdd === 1, '一起加購開課陪跑計劃', '+NT$13,000・兩日進階班＋陪跑合計 NT$39,800') +
+      ob('add', 1, S.tAdd === 1, '一起加購開課陪跑計劃', '+NT$13,000') +
       ob('add', 0, S.tAdd === 0, '先上兩日進階班就好', '之後想開課，還是可以單買（NT$16,800）');
     tot = tp + (S.tAdd ? COACH.price : 0);
     html += '<div class="tsum"><span>初階班 <s>' + money(base) + '</s> 免費＋兩日進階班 ' + money(tp) + (S.tAdd ? '＋陪跑 ' + money(COACH.price) : '') + '</span><b>' + money(tot) + '</b></div>';

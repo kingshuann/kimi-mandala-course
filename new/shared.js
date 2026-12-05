@@ -536,7 +536,7 @@ function renderPick() {
     ce.innerHTML = bc.map(function (ct) { return '<button class="chip" data-bcity="' + ct + '">' + ct + '</button>'; }).join('') + '<span class="chip on">視訊線上課</span>';
     ce.querySelectorAll('[data-bcity]').forEach(function (btn) { btn.onclick = function (ev) { ev.stopPropagation(); swap('beginner', btn.dataset.bcity); }; });
     de.innerHTML = '<p class="hint">材料包寄到家，報名後小幫手會用 LINE 跟你約上課時間</p>'; S.sess = ONLINE_FLEX; renderTOpt(); return; }
-  ce.innerHTML = cities.length ? cities.map(function (ct) { return '<button class="chip' + (ct === S.city ? ' on' : '') + '" data-city="' + ct + '">' + ct + '</button>'; }).join('') : '<p class="hint">目前沒有公告場次，歡迎私訊官方 LINE 開班</p>';
+  ce.innerHTML = cities.length ? cities.map(function (ct) { return '<button class="chip' + (ct === S.city ? ' on' : '') + '" data-city="' + ct + '">' + ct + '</button>'; }).join('') : '<p class="hint">目前沒有公告場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>開班</p>';
   var ds = L.filter(function (s) { return s.location === S.city; }).slice(0, 12);
   de.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (s.endDate ? ' dt2' : '') + (S.sess === s ? ' on' : '') + '" data-si="' + i + '">' + (s.endDate ? dt2Html(s) : '<small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>' + (S.k === 'teacher' ? '兩日' : slotEmo(s.time)) + '</span>' + (S.k !== 'teacher' && s.time ? '<em class="tm">' + s.time.replace(/\s*[－—–-]\s*/, '–') + '</em>' : '')) + '</button>' /* 2026-12-05 Kimi：場次格子加上幾點到幾點 */; }).join('');
   de._list = ds;
@@ -548,7 +548,7 @@ function renderPick() {
       var wk = function (d) { var x = new Date(d + 'T00:00:00'); return '（' + '日一二三四五六'[x.getDay()] + '）'; }, q = ss.date.split('-');
       de.insertAdjacentHTML('beforeend', '<div class="dti"><b>' + (+q[1]) + '/' + (+q[2]) + wk(ss.date) + (ss.endDate ? '～' + (+ss.endDate.split('-')[1]) + '/' + (+ss.endDate.split('-')[2]) + wk(ss.endDate) : '') + '</b><span>09:00–17:00・' + ss.location + '</span><span>每梯限 6 人</span></div>');
     }
-    de.insertAdjacentHTML('afterend', '<p class="wish">🌿 時間無法配合嗎？ <a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方 LINE 許願開班</a></p>');
+    de.insertAdjacentHTML('afterend', '<p class="wish">🌿 時間無法配合嗎？ <a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>許願開班</p>');
   }
   // 2026-11-28 Kimi：場次下面加「查看完整月曆」，點了跳出整個月的行事曆
   // 2026-11-28 Kimi：月曆連結放在「選擇場次」標題的右上角
@@ -586,7 +586,7 @@ function openCal(list) {
     ov.innerHTML = '<div class="calb"><button class="calx" data-cx>×</button><p class="calt">' + (S.city || '') + '・開課月曆</p>' +
       '<div class="calm"><button data-cm="-1"' + (ym <= firstM ? ' disabled' : '') + '>‹</button><b>' + Y + ' 年 ' + (M + 1) + ' 月</b><button data-cm="1"' + (ym >= lastM ? ' disabled' : '') + '>›</button></div>' +
       '<div class="calg"><em>一</em><em>二</em><em>三</em><em>四</em><em>五</em><em>六</em><em>日</em>' + cells + '</div>' +
-      (!mHas ? '<p class="calh">這個月還沒有公告場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方 LINE</a> 詢問 🌿</p>' : pick ? '<div class="cals"><p>' + (+pick.split('-')[1]) + '/' + (+pick.split('-')[2]) + ' 的場次</p>' + day.map(function (s) { return '<button data-cs="' + list.indexOf(s) + '">' + (S.k === 'teacher' ? '兩日 09:00–17:00' : slotEmo(s.time) + (s.time ? '　' + s.time : '')) + '<span>選這場 ›</span></button>'; }).join('') + '</div>' : '<p class="calh">點有標示的日期，看當天場次</p>') + '</div>';
+      (!mHas ? '<p class="calh">這個月還沒有公告場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>詢問 🌿</p>' : pick ? '<div class="cals"><p>' + (+pick.split('-')[1]) + '/' + (+pick.split('-')[2]) + ' 的場次</p>' + day.map(function (s) { return '<button data-cs="' + list.indexOf(s) + '">' + (S.k === 'teacher' ? '兩日 09:00–17:00' : slotEmo(s.time) + (s.time ? '　' + s.time : '')) + '<span>選這場 ›</span></button>'; }).join('') + '</div>' : '<p class="calh">點有標示的日期，看當天場次</p>') + '</div>';
   }
   ov.onclick = function (ev) {
     ev.stopPropagation(); var t = ev.target.closest('button');
@@ -607,7 +607,7 @@ function tBaseHtml(ob) {
   if (S.bcU !== uid) { S.bcU = uid; S.bc = null; if (S.tBase === 'kimi') { S.tBase = null; S.tCr = null; S.tCode = null; } if (uid) tLoadBC(); }
   var codeBox = S.tCode ? '<div class="tok">✓ 已套用優惠碼，折抵 ' + money(S.tCr || 0) + '<button data-tcx>取消</button></div>'
     : '<div class="tcode"><input id="tCode" placeholder="輸入優惠碼" autocomplete="off" autocapitalize="off"><button data-tcode>使用</button></div><p class="tcmsg" id="tCodeMsg"></p>';
-  var line = '<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方 LINE</a>';
+  var line = '<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>';
   // 選了「其他老師」才在選項正下方展開說明，左邊一條線（2026-11-26 Kimi）
   // 2026-12-05 Kimi：選項上不放小字，點了才在下面展開說明
   var nNote = S.tBase === 'none' ? '<p class="tsub">初階班＋兩日進階班一起報，初階班免費送<br>在下面選一堂初階班場次就可以囉</p>' : '';
@@ -704,7 +704,7 @@ function renderTOpt() {
   fc.innerHTML = cs.map(function (c) { return '<button class="chip' + (c === S.fCity ? ' on' : '') + '" data-fc="' + c + '">' + c + '</button>'; }).join('');
   var ds = L.filter(function (s) { return s.location === S.fCity; }).slice(0, 12);
   if (S.fCity === '線上') { fd.innerHTML = '<p class="hint">報名後小幫手會用 LINE 跟你約上課時間</p>'; S.fSess = ONLINE_FLEX; }
-  else fd.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (S.fSess === s ? ' on' : '') + '" data-fi="' + i + '"><small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>' + slotName(s.time) + '</span></button>'; }).join('') || '<p class="hint">兩日進階班之前沒有公告場次，可以選「線上」，或私訊官方 LINE 約時間</p>';
+  else fd.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (S.fSess === s ? ' on' : '') + '" data-fi="' + i + '"><small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>' + slotName(s.time) + '</span></button>'; }).join('') || '<p class="hint">兩日進階班之前沒有公告場次，可以選「線上」，或<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>約時間</p>';
   fc.querySelectorAll('[data-fc]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.fCity = b.dataset.fc; S.fPick = 1; S.fSess = null; renderTOpt(); }; });
   fd.querySelectorAll('[data-fi]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var nf = ds[+b.dataset.fi]; S.fSess = S.fSess === nf ? null : nf; renderTOpt(); }; });
 }
@@ -735,7 +735,7 @@ function renderUpsell(h) {
   fc.innerHTML = cs.map(function (c) { return '<button class="chip' + (c === S.uCity ? ' on' : '') + '" data-uc="' + c + '">' + c + '</button>'; }).join('');
   var ds = L.filter(function (s) { return s.location === S.uCity; }).slice(0, 12);
   fd.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (s.endDate ? ' dt2' : '') + (S.uSess === s ? ' on' : '') + '" data-ui="' + i + '">' + (s.endDate ? dt2Html(s) : '<small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>' + '兩日' + '</span>') + '</button>'; }).join('') ||
-    '<p class="hint">初階班之後目前沒有公告的兩日進階班場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方 LINE</a> 預約下一梯</p>';
+    '<p class="hint">初階班之後目前沒有公告的兩日進階班場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>預約下一梯</p>';
   fc.querySelectorAll('[data-uc]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.uCity = b.dataset.uc; S.uSess = null; renderTOpt(); }; });
   fd.querySelectorAll('[data-ui]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var nu = ds[+b.dataset.ui]; S.uSess = S.uSess === nu ? null : nu; renderTOpt(); }; });
 }

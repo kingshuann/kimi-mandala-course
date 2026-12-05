@@ -166,7 +166,7 @@ function memRender() {
     '<label class="mb-agree" style="margin:8px 0 0"><input type="checkbox" id="mbNews"' + (p.newsletter ? ' checked' : '') + '> 收到 imikdots 電子報</label></div>' +
     (MEM.admin ? '<a class="btn full" href="admin.html" style="margin-top:14px">進入後台</a>' : '') +
     '<button class="btn full ghost" data-mact="logout" style="margin-top:12px">登出</button>' +
-    '<p class="mb-p" style="font-size:11.5px;margin-top:14px">會員上線前的報名紀錄不會顯示在這裡，有問題歡迎私訊官方 LINE</p>';
+    '<p class="mb-p" style="font-size:11.5px;margin-top:14px">會員上線前的報名紀錄不會顯示在這裡，有問題歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a></p>';
 }
 
 function memErr(e) {

@@ -876,7 +876,7 @@ function renderCkPay() {
     var amt = +String(tot).replace(/[^\d]/g, '') || 0;
     box.innerHTML = '<p class="pi-t">選擇分期期數</p>' + INST_RATES.map(function (r) {
       var all = Math.ceil(amt * (1 + r[1])), per = Math.ceil(all / r[0]);
-      return '<button class="pi-in' + (S.inst === r[0] ? ' on' : '') + '" data-inst="' + r[0] + '"><b>' + r[0] + ' 期</b><span>每期約 <em>' + money(per) + '</em></span><small>總額約 ' + money(all) + '</small></button>';
+      return '<button class="pi-in' + (S.inst === r[0] ? ' on' : '') + '" data-inst="' + r[0] + '"><b>' + r[0] + ' 期</b><span>每期約 <em>' + money(per) + '</em></span></button>'; // 2026-12-05 Kimi：不寫總額
     }).join('') + '<p class="pi-n">金額為試算，實際以中租審核結果為準。送出後 Kimi 會在官方 LINE 傳分期申請連結給妳 🌿</p>';
   } else { if (btn && !hasP) btn.textContent = '送出報名'; return; }
   box.hidden = false;

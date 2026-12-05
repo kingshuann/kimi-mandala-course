@@ -1031,10 +1031,10 @@ document.addEventListener('DOMContentLoaded', function () {
           document.getElementById('dnNo').textContent = nm + '，謝謝妳的報名 🌿' + (ord && ord.order_no ? '\n編號 ' + ord.order_no : ''); // 2026-12-05 Kimi：編號自己一行
           // 2026-12-05 Kimi：「加入官方 LINE」按鈕夾在兩段文字中間（上：已收到；下：接下來在 LINE 做什麼）
           var m1 = payNow === 'transfer' ? '<span class="ph">已收到妳的報名和轉帳後五碼 <b>' + l5 + '</b></span>'
-            : payNow === 'linepay' ? '已收到妳的報名。' : '我們已經收到妳的報名資料。';
+            : payNow === 'linepay' ? '已收到妳的報名。' : '我們已經收到妳的報名資料';
           var m2 = payNow === 'transfer' ? '<span class="ph">Kimi 對完帳</span><span class="ph">會在官方 LINE 跟妳確認 🌿</span>'
             : payNow === 'linepay' ? '<span class="ph">請把 LINE Pay「付款成功」畫面</span><span class="ph">截圖傳到官方 LINE，</span><br><span class="ph">Kimi 確認後會回覆妳 🌿</span>'
-            : '請加入官方 LINE，<br><span class="ph">Kimi 會在 LINE 上</span><span class="ph">跟妳確認' + (S.inst ? ' ' + S.inst + ' 期' : '') + '分期付款方式。</span>';
+            : '請主動私訊我！<br><span class="ph">Kimi 會跟您核對分期方式</span>'; // 2026-12-05 Kimi 指定文字
           document.getElementById('dnMsg').innerHTML = m1;
           var dm2 = document.getElementById('dnMsg2'); if (dm2) { dm2.innerHTML = m2; dm2.hidden = false; }
           document.getElementById('dnList').innerHTML = courses.map(function (x) { return '<div><span>' + C(x.k).short + (x.free ? '（贈送）' : x.addon ? '＋陪跑計劃' : '') + '<small>' + (x.k === 'coach' ? '3 個月陪跑' : x.s && x.s.date ? '<span class="ph">' + dateLabel(x.s) + '</span> <span class="ph">' + (x.s.time || '') + '</span>' : '時間另約') + '</small></span><span>' + x.qty + ' 人</span></div>'; }).join('') +

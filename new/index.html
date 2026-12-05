@@ -1027,10 +1027,10 @@ img[src*="img_collab/beinside"]{object-position:74% 50% !important}
 .tnote a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px} /* 2026-12-05 */
 .tsub a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 /* 2026-12-05 Kimi：兩日進階班價格旁標「可分期」 */
-/* 2026-12-05 Kimi：可刷卡＋可分期兩顆膠囊，淺綠底深綠字比較醒目 */
+/* 2026-12-05 Kimi：可刷卡＋可分期兩顆膠囊，紅框紅字、不填滿 */
 .pr .pinsts{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle;position:relative;top:-3px}
 .pr .pinsts[hidden]{display:none}
-.pr .pinst{display:inline-flex;align-items:center;padding:3px 11px;background:#DDE5CC;border-radius:99px;font-family:'Noto Sans TC',sans-serif;font-size:12px;font-weight:700;letter-spacing:.06em;color:#3F4A2E}
+.pr .pinst{display:inline-flex;align-items:center;padding:2px 10px;background:none;border:1.5px solid #C4453A;border-radius:99px;font-family:'Noto Sans TC',sans-serif;font-size:12px;font-weight:700;letter-spacing:.06em;color:#C4453A}
 .obg.pk .ob:not(.on){opacity:.45;filter:grayscale(1);transition:opacity .2s} /* 2026-12-05 Kimi：沒選到的變灰 */
 .tsum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
 .tsum b{font-family:'Noto Serif TC',serif;font-size:18px;color:var(--olive);white-space:nowrap}
@@ -1518,7 +1518,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
   <div class="ttl"><span data-icon="leaf"></span><h1>商店</h1><p>Kimi 的原創畫作與療癒小物，把療癒帶回家。</p></div>
   <div class="sp-tabs"><button class="on" data-sp="all">全部</button><button data-sp="art">原創畫作</button><button data-sp="energy">療癒小物</button><button data-sp="collab">聯名合作</button></div>
   <div class="pgrid" id="pgrid"></div>
-  <div class="sp-ship"><b>運送說明</b>全館滿 NT$1,500 免運，未滿酌收 NT$80。原創畫作為單件作品，售出即下架。</div>
+  <div class="sp-ship" hidden><b>運送說明</b>全館滿 NT$1,500 免運，未滿酌收 NT$80。原創畫作為單件作品，售出即下架。</div>
 </section>
 
 <section class="pg" data-pg="product"><div data-top="sub"></div>
@@ -1812,7 +1812,7 @@ function pCard(p) {
     '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p>' + (SP_NOTE[p.cat] ? '<p class="pnocp">' + SP_NOTE[p.cat] + '</p>' : '') + '<span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>團購 ↗</em>' : '') + '</span></button>';
 }
 function renderShop(cat) {
-  var shp = document.querySelector('.sp-ship'); if (shp) shp.hidden = !!SP_SOON[cat]; // 2026-12-05 Kimi：Coming Soon 分類不顯示運送說明
+  var shp = document.querySelector('.sp-ship'); if (shp) shp.hidden = true; // 2026-12-05 Kimi：運送說明暫時全部不顯示（要恢復改回 !!SP_SOON[cat]）
   var el = document.getElementById('pgrid'); setTimeout(function () { el.classList.remove('fx'); void el.offsetWidth; el.classList.add('fx'); }, 0);
   if (!cat || cat === 'all') {
     el.className = 'pshelves';

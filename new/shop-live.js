@@ -31,7 +31,7 @@
   }
   document.addEventListener('DOMContentLoaded', function () { loadProducts(); });
 
-  // ---------- 2. 結帳：拿掉信用卡；只有商品時也顯示匯款／LINE Pay ----------
+  // ---------- 2. 結帳：拿掉信用卡；只有商品時也顯示轉帳／LINE Pay ----------
   var _renderCart = window.renderCart;
   window.renderCart = function () {
     if (S.pay === 'card' || S.pay === 'installment' && !S.cart.some(function (x) { return x.k === 'teacher'; })) { S.pay = 'transfer'; }
@@ -45,7 +45,7 @@
     if (only) S.cart.push({ k: '_shop', qty: 0, price: 0, _d: 1 });   // 讓原本的付款資訊也顯示給「只有商品」的訂單
     try { _renderCkPay.apply(this, arguments); } finally { if (only) S.cart = S.cart.filter(function (x) { return !x._d; }); }
     var btn = document.getElementById('ckBtn');
-    if (btn && only) btn.textContent = !S.payPicked ? '送出訂單' : S.pay === 'transfer' ? '③ 已匯款，送出訂單' : S.pay === 'linepay' ? '③ 已付款，送出訂單' : '送出訂單';
+    if (btn && only) btn.textContent = !S.payPicked ? '送出訂單' : S.pay === 'transfer' ? '③ 已轉帳，送出訂單' : S.pay === 'linepay' ? '③ 已付款，送出訂單' : '送出訂單';
   };
 
   // ---------- 3. 送出：有商品時先成立商品訂單 ----------
@@ -76,7 +76,7 @@
     if (!courses.length) { nm = ship.name; ph = ship.phone; }
     if (!S.payPicked) { toast('請選擇付款方式'); return; }
     var l5 = '';
-    if (S.pay === 'transfer') { l5 = val(document.getElementById('ckL5')); if (!/^\d{5}$/.test(l5)) { toast('匯款完成後，請填帳號後五碼（5 個數字）'); var li = document.getElementById('ckL5'); if (li) { li.focus(); li.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; } }
+    if (S.pay === 'transfer') { l5 = val(document.getElementById('ckL5')); if (!/^\d{5}$/.test(l5)) { toast('轉帳完成後，請填帳號後五碼（5 個數字）'); var li = document.getElementById('ckL5'); if (li) { li.focus(); li.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; } }
     if (S.pay === 'linepay' && !(document.getElementById('ckLp') || {}).checked) { toast('LINE Pay 付款完成後，請勾選「我已完成付款」'); return; }
     if (typeof sb === 'undefined' || !sb) { toast('商店暫時無法下單，請私訊官方 LINE 購買'); return; }
 
@@ -113,7 +113,7 @@
       }
       document.querySelector('[data-pg="done"] h1').textContent = '訂單已成立';
       document.getElementById('dnNo').textContent = nm + '，謝謝妳的支持 🌿' + (o.order_no ? '（編號 ' + o.order_no + '）' : '');
-      document.getElementById('dnMsg').innerHTML = (payNow === 'transfer' ? '已收到妳的訂單和匯款後五碼 <b>' + l5 + '</b>，<br>' : '已收到妳的訂單，請把 LINE Pay「付款成功」畫面截圖傳到官方 LINE，<br>') +
+      document.getElementById('dnMsg').innerHTML = (payNow === 'transfer' ? '已收到妳的訂單和轉帳後五碼 <b>' + l5 + '</b>，<br>' : '已收到妳的訂單，請把 LINE Pay「付款成功」畫面截圖傳到官方 LINE，<br>') +
         'Kimi 對完帳後 3–5 個工作天出貨，出貨時會在 LINE 通知妳 📦';
       document.getElementById('dnList').innerHTML = lines;
       document.getElementById('dnLine').hidden = false;

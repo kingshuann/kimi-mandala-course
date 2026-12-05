@@ -17,7 +17,7 @@ var ICONS = {
   trash: '<svg viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V5h5v2M7 7l1 12h8l1-12"/></svg>'
 };
 var NAV = [['home', '首頁', 'home'], ['shop', '課程介紹', 'brush'], ['goods', '商店', 'store']];
-var NOTES = ['台中班、線上課 1 人就開班，時間可討論；台中以外的縣市滿 3 人才開班。最晚於開課前一週通知，未成功開班全額退費，也可延期或轉讓。', '完成匯款後如因個人因素無法參加，可延期補課或轉讓他人，恕不退費。', '大人與小朋友同價，歡迎攜伴，請家長協助照顧。', '課堂中老師會側拍作品分享到 IG，不想入鏡請告訴老師。'];
+var NOTES = ['台中班、線上課 1 人就開班，時間可討論；台中以外的縣市滿 3 人才開班。最晚於開課前一週通知，未成功開班全額退費，也可延期或轉讓。', '完成轉帳後如因個人因素無法參加，可延期補課或轉讓他人，恕不退費。', '大人與小朋友同價，歡迎攜伴，請家長協助照顧。', '課堂中老師會側拍作品分享到 IG，不想入鏡請告訴老師。'];
 // 兩日進階班改版（2026-11-25 Kimi 定案）：「兩日師資班」改名「進階：創作兩日進階班」，開課陪跑計劃改成加購
 // 只改新網站：在這裡覆寫 data.js 的 COURSES.teacher，舊首頁不受影響
 (function () {
@@ -99,7 +99,7 @@ var BEGINNER_QA = [
   ['要帶什麼東西？', '什麼都不用帶，開心的來就可以囉！工具和材料都包含在工具大禮包裡，怕餓歡迎帶零食飲料～'],
   ['兩個人一起報名有優惠嗎？', '有！兩人同行 NT$6,666，每人只要 NT$3,333。'],
   ['人數不夠會開班嗎？', '台中班、線上課 1 人就開班，時間可討論；台中以外的縣市滿 3 人才開班。最晚於開課前一週通知，未成功開班全額退費，也可延期或轉讓。'],
-  ['臨時不能來怎麼辦？', '完成匯款後如因個人因素無法參加，可延期補課或轉讓他人，恕不退費。'],
+  ['臨時不能來怎麼辦？', '完成轉帳後如因個人因素無法參加，可延期補課或轉讓他人，恕不退費。'],
   ['有線上課嗎？', '有！選「視訊線上課」填好報名資料送出，我們會用 LINE 跟你約上課時間。工具材料包會寄到家，上課時在家透過視訊跟著老師一起畫。線上課 1 人就開班，每人 NT$3,333，已含材料包與運費。'],
   ['可以帶小朋友嗎？', '大人與小朋友同價，歡迎攜伴，但請家長協助照顧。'],
   ['上完想繼續學，有進階課嗎？', '有！上完初階班 2 週內報名兩日進階班，原價 NT$26,800，只要 NT$25,000；還沒上過的話，初階班和兩日進階班一起報名，初階班免費送。']
@@ -838,26 +838,26 @@ function compList(x) { return (x.comp || []).map(function (c) { return { name: c
 function compTag(x) { var l = compList(x); return l.length ? '・同行：' + l.map(function (c) { return c.name + ' ' + c.phone; }).join('、') : ''; }
 
 
-// ---- 結帳頁：選了付款方式就先顯示匯款資訊／LINE Pay 條碼，付完才能送出 ----
+// ---- 結帳頁：選了付款方式就先顯示轉帳資訊／LINE Pay 條碼，付完才能送出 ----
 function renderCkPay() {
   var box = document.getElementById('ckPay'), btn = document.getElementById('ckBtn'); if (!box) return;
   var hasC = S.cart.some(function (x) { return !x.prod; }), hasP = S.cart.some(function (x) { return x.prod; });
   var tot = (document.querySelector('[data-total]') || {}).textContent || '';
-  if (btn && hasC && S.payPicked) btn.textContent = S.pay === 'transfer' ? '已匯款，送出報名' : S.pay === 'linepay' ? '③ 已付款，送出報名' : hasP ? btn.textContent : '送出報名';
+  if (btn && hasC && S.payPicked) btn.textContent = S.pay === 'transfer' ? '已轉帳，送出報名' : S.pay === 'linepay' ? '③ 已付款，送出報名' : hasP ? btn.textContent : '送出報名';
   var sel = document.querySelector('[data-pg="cart"] [data-pay="' + S.pay + '"]'); if (sel && S.payPicked && sel.nextElementSibling !== box) sel.after(box); // 資訊放在選中的付款方式正下方
   var key = hasC && S.payPicked ? S.pay + '|' + tot : '';
   if (box._key === key) return; box._key = key;
   box.hidden = true; box.innerHTML = '';
   if (!hasC || !S.payPicked) { if (btn && !hasP) btn.textContent = '送出報名'; return; }
   if (S.pay === 'transfer') {
-    box.innerHTML = /* 2026-12-05 Kimi：拿掉「① 先匯款」和步驟編號 */
+    box.innerHTML = /* 2026-12-05 Kimi：拿掉「① 先轉帳」和步驟編號 */
       '<div class="pi-row"><span>金額</span><b>' + tot + '</b></div>' +
       '<div class="pi-row"><span>銀行</span><b>' + PAYINFO.bank + '</b></div>' +
       '<div class="pi-row"><span>帳號</span><b id="piAcc">' + PAYINFO.account + '</b><button class="pi-cp" id="piCopy">複製</button></div>' +
       '<div class="pi-row"><span>戶名</span><b>' + PAYINFO.holder + '</b></div>' +
-      '<p class="pi-t" style="margin-top:14px">匯款完請填寫「帳號後五碼」</p>' +
-      '<div class="pi-l5"><input id="ckL5" inputmode="numeric" maxlength="5" placeholder="帳號後五碼" value="' + (S.l5 || '') + '"></div>'; // 2026-12-05 Kimi：刪掉「去銀行 App 匯款再回來…」那句
-    if (btn) btn.textContent = '已匯款，送出報名';
+      '<p class="pi-t" style="margin-top:14px">轉帳完請填寫「帳號後五碼」</p>' +
+      '<div class="pi-l5"><input id="ckL5" inputmode="numeric" maxlength="5" placeholder="帳號後五碼" value="' + (S.l5 || '') + '"></div>'; // 2026-12-05 Kimi：刪掉「去銀行 App 轉帳再回來…」那句
+    if (btn) btn.textContent = '已轉帳，送出報名';
   } else if (S.pay === 'linepay') {
     box.innerHTML = '<p class="pi-t">① 用 LINE Pay 付款　' + tot + '</p>' +
       '<img class="pi-qr" src="' + PAYINFO.linepayQR + '" alt="LINE Pay 收款條碼">' +
@@ -892,19 +892,19 @@ document.addEventListener('DOMContentLoaded', function () {
   updateCount();
 });
 
-// ---- 報名完成頁（舊版，保留備用）：匯款資訊＋後五碼、LINE Pay 條碼 ----
+// ---- 報名完成頁（舊版，保留備用）：轉帳資訊＋後五碼、LINE Pay 條碼 ----
 function showPayInfo(pay, tot) {
   var box = document.getElementById('dnPay'), msg = document.getElementById('dnMsg');
   if (!box) return;
   box.hidden = true; box.innerHTML = '';
   if (pay === 'transfer') {
-    msg.innerHTML = '請在 3 天內匯款，匯完在下面填帳號後五碼，<br>Kimi 對完帳會在官方 LINE 跟妳確認 🌿';
-    box.innerHTML = '<p class="pi-t">匯款資訊</p>' +
+    msg.innerHTML = '請在 3 天內轉帳，轉完在下面填帳號後五碼，<br>Kimi 對完帳會在官方 LINE 跟妳確認 🌿';
+    box.innerHTML = '<p class="pi-t">轉帳資訊</p>' +
       '<div class="pi-row"><span>金額</span><b>' + tot + '</b></div>' +
       '<div class="pi-row"><span>銀行</span><b>' + PAYINFO.bank + '</b></div>' +
       '<div class="pi-row"><span>帳號</span><b id="piAcc">' + PAYINFO.account + '</b><button class="pi-cp" id="piCopy">複製</button></div>' +
       '<div class="pi-row"><span>戶名</span><b>' + PAYINFO.holder + '</b></div>' +
-      '<p class="pi-t" style="margin-top:14px">匯完填後五碼</p>' +
+      '<p class="pi-t" style="margin-top:14px">轉完填後五碼</p>' +
       '<div class="pi-l5"><input id="l5In" inputmode="numeric" maxlength="5" placeholder="帳號後五碼"><button class="btn" id="l5Btn">送出</button></div>' +
       '<p class="pi-n" id="l5Msg">也可以晚點再回來填，或直接在 LINE 告訴我們</p>';
     box.hidden = false;
@@ -984,7 +984,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!S.payPicked) { toast('請選擇付款方式'); return; }
         var PAYL = { transfer: '轉帳', linepay: 'LINE Pay 掃碼', installment: '中租分期', card: '信用卡' };
         var l5 = '';
-        if (S.pay === 'transfer') { l5 = (document.getElementById('ckL5') || {}).value || ''; l5 = l5.trim(); if (!/^\d{5}$/.test(l5)) { toast('匯款完成後，請填帳號後五碼（5 個數字）'); var li = document.getElementById('ckL5'); if (li) { li.focus(); li.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; } }
+        if (S.pay === 'transfer') { l5 = (document.getElementById('ckL5') || {}).value || ''; l5 = l5.trim(); if (!/^\d{5}$/.test(l5)) { toast('轉帳完成後，請填帳號後五碼（5 個數字）'); var li = document.getElementById('ckL5'); if (li) { li.focus(); li.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; } }
         if (S.pay === 'linepay' && !(document.getElementById('ckLp') || {}).checked) { toast('LINE Pay 付款完成後，請勾選「我已完成付款」'); return; }
         var payNow = S.pay; S.lastSign = { name: nm, phone: ph };
         var btn = document.getElementById('ckBtn'); btn.disabled = true; btn.textContent = '送出中…';
@@ -1012,7 +1012,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }, Promise.resolve()); }).then(function () {
           document.querySelector('[data-pg="done"] h1').textContent = '報名完成';
           document.getElementById('dnNo').textContent = nm + '，謝謝妳的報名 🌿' + (ord && ord.order_no ? '（編號 ' + ord.order_no + '）' : '');
-          document.getElementById('dnMsg').innerHTML = payNow === 'transfer' ? '已收到妳的報名和匯款後五碼 <b>' + l5 + '</b>，<br>Kimi 對完帳會在官方 LINE 跟妳確認 🌿'
+          document.getElementById('dnMsg').innerHTML = payNow === 'transfer' ? '已收到妳的報名和轉帳後五碼 <b>' + l5 + '</b>，<br>Kimi 對完帳會在官方 LINE 跟妳確認 🌿'
             : payNow === 'linepay' ? '已收到妳的報名，<br>請把 LINE Pay「付款成功」畫面截圖傳到官方 LINE，Kimi 確認後會回覆妳 🌿'
             : '我們已經收到妳的報名資料。<br>請加入官方 LINE，Kimi 會在 LINE 上跟妳確認分期付款方式。';
           document.getElementById('dnList').innerHTML = courses.map(function (x) { return '<div><span>' + C(x.k).short + (x.free ? '（贈送）' : x.addon ? '＋陪跑計劃' : '') + '　' + (x.k === 'coach' ? '3 個月陪跑' : x.s && x.s.date ? dateLabel(x.s) + ' ' + (x.s.time || '') : '時間另約') + '</span><span>' + x.qty + ' 人</span></div>'; }).join('') +

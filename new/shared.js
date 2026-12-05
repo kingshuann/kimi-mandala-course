@@ -519,7 +519,7 @@ function coachHtml() {
     (S.cPlan === 'single' && COACH_CODE ? '<p class="tq">有優惠碼嗎？</p>' + codeBox : '') +
 
     '<p class="cc-h">適合這樣的你</p><ul class="gets pain cfor3">' + COACH_FOR.map(function (x) { return '<li><p>' + x + '</p></li>'; }).join('') + '</ul>' /* 2026-12-05 Kimi：標題拿掉編號；清單改成跟「你是不是也這樣？」一樣 */ +
-    '<p class="cc-h">陪跑計劃包含</p><ol class="cc-list">' + COACH_GETS.map(function (g) { return '<li><b>' + g[0] + '</b><span>' + g[1] + '</span></li>'; }).join('') + '</ol>' +
+    '<p class="cc-h">陪跑計劃七大亮點</p><ol class="cc-list">' + COACH_GETS.map(function (g) { return '<li><b>' + g[0] + '</b><span>' + g[1] + '</span></li>'; }).join('') + '</ol>' +
     '<p class="cc-h">4 次一對一諮詢・每次 45 分鐘</p><ul class="cc-tl">' + COACH_STEPS.map(function (g) { return '<li><b>' + g[0] + '</b><span>' + g[1] + '</span></li>'; }).join('') + '</ul>' +
     '<p class="cc-note">兩日進階班陪你把作品畫得更好；教材授權和開課陪伴，是陪跑計劃學員才有的。想開課的話，報名時勾選加購就可以 🌿</p></div>';
 }

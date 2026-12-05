@@ -322,7 +322,7 @@ function aboutBeginner(b, info, gets) {
   ];
   return bnr('b09', 'Why Dot Mandala', '為什麼是點點曼陀羅', 'c1') +
     '<h4 class="stt">從「我不會畫畫」開始</h4>' +
-    '<figure class="wrapfig"><img src="img_class/kimi-beauty.jpg" alt="Kimi 做美業的時候"></figure>' + // 2026-11-28 Kimi：雜誌風，照片在右、文字繞圖
+    '<figure class="wrapfig sq"><img src="img_class/story-gold.jpg" alt="Kimi 的原創作品〈金色曼陀羅〉"></figure>' /* 2026-12-05 Kimi：照片換成自己的作品（正本在 產品/原創作品/金色曼陀羅/） */ + // 2026-11-28 Kimi：雜誌風，照片在右、文字繞圖
     // 2026-12-05 Kimi：故事重寫，讓「不會畫畫 → 遇見點點曼陀羅 → 成為老師」接得順，文字繞著照片寫滿
     '<p class="sp">我從小就被說不會畫畫、沒有創意，久了，我自己也這樣相信。長大後創業做美業，一做就是 8 年，每天被預約和工作追著跑，畫畫離我的生活越來越遠。</p>' +
     '<p class="sp">直到人生最低潮的時候，我遇見了點點曼陀羅。它不需要會畫畫，只要拿起點點筆，一個點、一個點慢慢點下去。專心在眼前的那一個點上，腦袋裡的雜音不見了，心也跟著安靜下來。</p>' +

@@ -850,7 +850,7 @@ function renderCkPay() {
   box.hidden = true; box.innerHTML = '';
   if (!hasC || !S.payPicked) { if (btn && !hasP) btn.textContent = '送出報名'; return; }
   if (S.pay === 'transfer') {
-    box.innerHTML = /* 2026-12-05 Kimi：拿掉「① 先轉帳」和步驟編號 */
+    box.innerHTML = /* 2026-12-05 Kimi：拿掉步驟編號，小標改「轉帳資訊」 */ '<p class="pi-t">轉帳資訊</p>' +
       '<div class="pi-row"><span>金額</span><b>' + tot + '</b></div>' +
       '<div class="pi-row"><span>銀行</span><b>' + PAYINFO.bank + '</b></div>' +
       '<div class="pi-row"><span>帳號</span><b id="piAcc">' + PAYINFO.account + '</b><button class="pi-cp" id="piCopy">複製</button></div>' +

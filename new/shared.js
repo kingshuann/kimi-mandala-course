@@ -519,7 +519,7 @@ function coachHtml() {
     (S.cPlan === 'single' && COACH_CODE ? '<p class="tq">有優惠碼嗎？</p>' + codeBox : '') +
 
     '<p class="cc-h">適合這樣的你</p><ul class="gets pain cfor3">' + COACH_FOR.map(function (x) { return '<li><p>' + x + '</p></li>'; }).join('') + '</ul>' /* 2026-12-05 Kimi：標題拿掉編號；清單改成跟「你是不是也這樣？」一樣 */ +
-    '<p class="cc-h">陪跑計劃七大亮點</p><ol class="cc-list cc-hl">' + COACH_GETS.map(function (g, i) { return '<li><img class="cc-img" src="img_class/coach-hl' + (i + 1) + '.jpg?v=1205b" alt="' + g[0] + '" loading="lazy"><div class="cc-t"><b>' + g[0] + '</b><span>' + g[1] + '</span></div></li>'; }).join('') + '</ol>' /* 2026-12-05 Kimi：每個亮點上面加一張 4:3 圖 */ +
+    '<p class="cc-h">陪跑計劃七大亮點</p><ol class="cc-list cc-hl">' + COACH_GETS.map(function (g, i) { return '<li><img class="cc-img" src="img_class/coach-hl' + (i + 1) + '.jpg?v=1205c" alt="' + g[0] + '" loading="lazy"><div class="cc-t"><b>' + g[0] + '</b><span>' + g[1] + '</span></div></li>'; }).join('') + '</ol>' /* 2026-12-05 Kimi：每個亮點上面加一張 4:3 圖 */ +
     '<p class="cc-h">4 次一對一會議・每次 30 分鐘</p><div class="cc-htl"><div class="tl-ln"><i style="left:20%"></i><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></div>' + COACH_STEPS.map(function (g, i) { return '<div class="tl-i tl-' + (i + 1) + '"><b>' + g[0] + '</b><span>' + g[1] + '</span></div>'; }).join('') + '</div>' + /* 2026-12-05 Kimi：時間軸改橫式，第 1、3 次在線上，第 2、4 次在線下 */
     '</div>'; // 2026-12-05 Kimi：最後那段說明刪掉
 }

@@ -449,7 +449,7 @@ function coachOpen() {
     m = document.createElement('div'); m.id = 'cop'; m.className = 'cop'; document.body.appendChild(m);
     m.addEventListener('click', function (ev) {
       if (ev.target.closest('[data-copx]')) { ev.stopPropagation(); copClose(); }
-      else if (ev.target.closest('[data-cplan]')) { ev.stopPropagation(); S.cPlan = ev.target.closest('[data-cplan]').dataset.cplan; copRender(); }
+      else if (ev.target.closest('[data-cplan]')) { ev.stopPropagation(); var cp = ev.target.closest('[data-cplan]').dataset.cplan; S.cPlan = S.cPlan === cp ? null : cp; copRender(); }
       else if (ev.target.closest('[data-cpick]')) { ev.stopPropagation(); toast('先選一個方案喔'); var px = m.querySelector('.cpx'); if (px) m.scrollTo({ top: px.offsetTop - 80, behavior: 'smooth' }); }
       else if (ev.target.closest('[data-copbuy]')) { ev.stopPropagation(); coachBuy(); }
       else if (ev.target.closest('[data-ccode]')) { ev.stopPropagation(); cUseCode(); }
@@ -551,7 +551,7 @@ function renderPick() {
   if (S.k === 'beginner') { ce.insertAdjacentHTML('beforeend', '<button class="chip" data-gon>視訊線上課</button>'); ce.querySelector('[data-gon]').onclick = function (ev) { ev.stopPropagation(); swap('online'); }; }
   // 直接綁在每顆按鈕上（不靠整頁的點擊判斷），第一個場次也點得到
   ce.querySelectorAll('[data-city]').forEach(function (btn) { btn.onclick = function (ev) { ev.stopPropagation(); S.city = btn.dataset.city; S.sess = null; renderPick(); }; });
-  de.querySelectorAll('[data-si]').forEach(function (btn) { btn.onclick = function (ev) { ev.stopPropagation(); S.sess = ds[+btn.dataset.si]; renderPick(); trk('select_session', { course: S.k, city: S.city }); }; });
+  de.querySelectorAll('[data-si]').forEach(function (btn) { btn.onclick = function (ev) { ev.stopPropagation(); var ns = ds[+btn.dataset.si]; S.sess = S.sess === ns ? null : ns; renderPick(); trk('select_session', { course: S.k, city: S.city }); }; });
   renderTOpt();
 }
 // 2026-11-28 Kimi：月曆彈窗（整個月的開課時間，點日期看場次、點場次直接選）
@@ -586,7 +586,7 @@ function openCal(list) {
     if (ev.target === ov || (t && t.hasAttribute('data-cx'))) { ov.remove(); return; }
     if (!t) return;
     if (t.dataset.cm) { M += +t.dataset.cm; if (M < 0) { M = 11; Y--; } if (M > 11) { M = 0; Y++; } pick = null; draw(); }
-    else if (t.dataset.cd) { pick = t.dataset.cd; draw(); }
+    else if (t.dataset.cd) { pick = pick === t.dataset.cd ? null : t.dataset.cd; draw(); }
     else if (t.dataset.cs) { S.sess = list[+t.dataset.cs]; ov.remove(); renderPick(); trk('select_session', { course: S.k, city: S.city, from: 'calendar' }); }
   };
   draw(); document.body.appendChild(ov);
@@ -683,7 +683,7 @@ function renderTOpt() {
   var ta = h.querySelector('[data-tadd]'); if (ta) ta.onclick = function (ev) { ev.stopPropagation(); S.tAdd = S.tAdd ? 0 : 1; renderTOpt(); };
   var tl = h.querySelector('[data-coach]'); if (tl) tl.onclick = function (ev) { ev.stopPropagation(); coachOpen(); };
   h.querySelectorAll('[data-to]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var a = b.dataset.to, v = b.dataset.v;
-    if (a === 'add') S.tAdd = +v; else { S.tBase = v && S.tBase !== v ? v : null; S.tCr = null; S.tCode = null; S.fSess = null; } // 2026-12-05 Kimi：再點一次已選的 → 取消，回到三個都沒選
+    if (a === 'add') S.tAdd = S.tAdd === +v ? null : +v; else { S.tBase = v && S.tBase !== v ? v : null; S.tCr = null; S.tCode = null; S.fSess = null; } // 2026-12-05 Kimi：再點一次已選的 → 取消，回到三個都沒選
     renderTOpt(); }; });
   var cb = h.querySelector('[data-tcode]'); if (cb) cb.onclick = function (ev) { ev.stopPropagation(); tUseCode(); };
   var ci = h.querySelector('#tCode'); if (ci) ci.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); tUseCode(); } };
@@ -699,7 +699,7 @@ function renderTOpt() {
   if (S.fCity === '線上') { fd.innerHTML = '<p class="hint">報名後小幫手會用 LINE 跟你約上課時間</p>'; S.fSess = ONLINE_FLEX; }
   else fd.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (S.fSess === s ? ' on' : '') + '" data-fi="' + i + '"><small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>' + slotName(s.time) + '</span></button>'; }).join('') || '<p class="hint">兩日進階班之前沒有公告場次，可以選「線上」，或私訊官方 LINE 約時間</p>';
   fc.querySelectorAll('[data-fc]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.fCity = b.dataset.fc; S.fPick = 1; S.fSess = null; renderTOpt(); }; });
-  fd.querySelectorAll('[data-fi]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.fSess = ds[+b.dataset.fi]; renderTOpt(); }; });
+  fd.querySelectorAll('[data-fi]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var nf = ds[+b.dataset.fi]; S.fSess = S.fSess === nf ? null : nf; renderTOpt(); }; });
 }
 // 零基礎班／線上課頁：加購兩日進階班，零基礎這堂免費（2026-11-26 Kimi）
 function renderUpsell(h) {
@@ -718,7 +718,7 @@ function renderUpsell(h) {
   }
   h.innerHTML = html;
   document.querySelectorAll('[data-pg="course"] .stk b').forEach(function (e) { e.textContent = S.uAdd === 1 ? money(tot) : C(S.k).priceText; });
-  h.querySelectorAll('[data-uo]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); if (b.dataset.uo === 'up') S.uAdd = +b.dataset.v; else S.tAdd = +b.dataset.v; renderTOpt(); }; });
+  h.querySelectorAll('[data-uo]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var uv = +b.dataset.v; if (b.dataset.uo === 'up') S.uAdd = S.uAdd === uv ? null : uv; else S.tAdd = S.tAdd === uv ? null : uv; renderTOpt(); }; });
   if (S.uAdd !== 1) return;
   var lim = S.sess && S.sess.date, L = sessionsFor('teacher').filter(function (s) { return !lim || s.date > lim; }), cs = [];
   L.forEach(function (s) { if (cs.indexOf(s.location) < 0) cs.push(s.location); });
@@ -730,7 +730,7 @@ function renderUpsell(h) {
   fd.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (s.endDate ? ' dt2' : '') + (S.uSess === s ? ' on' : '') + '" data-ui="' + i + '">' + (s.endDate ? dt2Html(s) : '<small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>' + '兩日' + '</span>') + '</button>'; }).join('') ||
     '<p class="hint">初階班之後目前沒有公告的兩日進階班場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方 LINE</a> 預約下一梯</p>';
   fc.querySelectorAll('[data-uc]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.uCity = b.dataset.uc; S.uSess = null; renderTOpt(); }; });
-  fd.querySelectorAll('[data-ui]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.uSess = ds[+b.dataset.ui]; renderTOpt(); }; });
+  fd.querySelectorAll('[data-ui]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var nu = ds[+b.dataset.ui]; S.uSess = S.uSess === nu ? null : nu; renderTOpt(); }; });
 }
 function addToCart() {
   if (!S.sess) { toast('先選地區和場次喔'); var p = document.querySelector('[data-cities]'); if (p) window.scrollTo({ top: p.getBoundingClientRect().top + pageYOffset - 140, behavior: 'smooth' }); return; }
@@ -815,7 +815,7 @@ function renderCart() {
   var b = document.getElementById('ckBtn'); if (b) b.textContent = hasP ? '確認付款 ' + money(sub - off - cr - mOff + ship) : '送出報名';
   document.querySelectorAll('[data-pay="card"]').forEach(function (e) { e.style.display = hasP ? '' : 'none'; });
   if (hasP && S.pay === 'transfer' && !S.payPicked) S.pay = 'card';
-  document.querySelectorAll('[data-pay]').forEach(function (e) { e.classList.toggle('on', e.dataset.pay === S.pay); });
+  document.querySelectorAll('[data-pay]').forEach(function (e) { e.classList.toggle('on', e.dataset.pay === S.pay && !!S.payPicked); });
   var hasT = S.cart.some(function (x) { return x.k === 'teacher' || x.k === 'coach'; });
   document.querySelectorAll('[data-pay="installment"]').forEach(function (e) { e.style.display = hasT ? '' : 'none'; });
   renderComp(); renderCkPay(); ckSave();
@@ -965,11 +965,11 @@ document.addEventListener('DOMContentLoaded', function () {
     else if ('soon' in d) toast('即將推出，敬請期待');
     else if ('back' in d) go(S.page === 'course' ? 'shop' : 'home');
     else if (d.city) { S.city = d.city; S.sess = null; renderPick(); }
-    else if (d.si != null) { S.sess = document.querySelector('[data-dates]')._list[+d.si]; renderPick(); trk('select_session', { course: S.k, city: S.city }); }
+    else if (d.si != null) { var ns = document.querySelector('[data-dates]')._list[+d.si]; S.sess = S.sess === ns ? null : ns; renderPick(); trk('select_session', { course: S.k, city: S.city }); }
     else if ('add' in d) { addToCart(); trk('add_to_cart', { course: S.k }); }
     else if (d.q) { var x = S.cart[+d.i]; if (x.k === 'teacher' || x.k === 'coach' || x.free) return; x.qty = Math.max(1, Math.min(x.prod ? (x.prod.stock || 9) : 4, x.qty + (+d.q))); updateCount(); renderCart(); }
     else if (d.del) { var dx = S.cart.splice(+d.del, 1)[0]; if (dx && dx.k === 'teacher') S.cart = S.cart.filter(function (y) { return !y.free; }); updateCount(); renderCart(); }
-    else if (d.pay) { S.pay = d.pay; S.payPicked = 1; renderCart(); trk('select_payment', { method: d.pay }); }
+    else if (d.pay) { if (S.pay === d.pay && S.payPicked) S.payPicked = 0; else { S.pay = d.pay; S.payPicked = 1; } renderCart(); /* 2026-12-05 Kimi：再點一次取消 */ trk('select_payment', { method: d.pay }); }
     else if ('submit' in d) {
       var courses = S.cart.filter(function (x) { return !x.prod; });
       if (courses.length) {

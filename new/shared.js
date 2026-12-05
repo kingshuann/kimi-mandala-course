@@ -763,7 +763,7 @@ function tTag(x) {
   if (x.k !== 'teacher') return '';
   return (x.addon ? '・加購陪跑' : '') + (x.base ? '・' + BASE_NAME[x.base] + (x.credit ? '（折抵 ' + x.credit + '）' : '') : '') + (x.code ? '・優惠碼 ' + x.code : '');
 }
-var BASE_NAME = { kimi: '零基礎：Kimi 的零基礎班', mine: '零基礎：Kimi 的零基礎班（查無紀錄）', other: '零基礎：其他老師（送線上回訓）', none: '零基礎：一起報' };
+var BASE_NAME = { kimi: '上過 Kimi 初階班', mine: '上過 Kimi 初階班（待查）', other: '＋贈線上初階班回訓', none: '＋初階班一起報（免費）' }; // 2026-12-05 Kimi：購物車一行放得下
 function updateCount() { var n = S.cart.reduce(function (a, x) { return a + x.qty; }, 0); document.querySelectorAll('.cnt').forEach(function (e) { e.textContent = n || ''; }); }
 
 // ---- 報名結帳 ----

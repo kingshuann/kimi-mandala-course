@@ -519,15 +519,15 @@ function coachHtml() {
     '<div class="pr"><b>NT$16,800</b></div>' +
     '<div class="ck"><span>教材授權</span><span>結業證書</span><span>開課懶人工具包</span></div>' +
     '<p class="cc-lead">如果你想用這套教材開課，陪跑計劃會給你完整授權，還有我一路陪你走到開課。</p></div></div>' + /* 2026-12-05 Kimi：上方介紹包成深綠卡片 */
-    '<p class="cc-h">選擇方案</p>' +
+    bnr('t09', 'Plans', '選擇方案', 'c1') /* 2026-12-05 Kimi：陪跑頁標題改成跟兩日進階班一樣的照片橫幅 */ +
     '<div class="cpx"><button class="cpx-i' + (S.cPlan === 'add' ? ' on' : '') + '" data-cplan="add"><span class="cpx-r"></span><div class="cpx-t"><em class="pill">加購價・省 NT$3,800</em><b>跟兩日進階班一起報名</b></div><div class="cpx-p"><s>NT$16,800</s><b>+NT$13,000</b></div></button>' +
     '<button class="cpx-i' + (S.cPlan === 'single' ? ' on' : '') + '" data-cplan="single"><span class="cpx-r"></span><div class="cpx-t"><b>單買陪跑計劃</b><span>已完成師資培訓，希望有人陪伴、協助走到開課的老師，可單獨報名</span></div><div class="cpx-p"><b>NT$16,800</b></div></button></div>' +
     (S.cPlan === 'single' && COACH_CODE ? '<p class="tq">有優惠碼嗎？</p>' + codeBox : '') +
 
-    '<div class="tkh"><h4 class="stt">適合這樣的你</h4><ul class="gets pain">' + COACH_FOR.map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ul></div>' /* 2026-12-05 Kimi：標題拿掉編號；清單改成跟「你是不是也這樣？」一樣 */ +
-    '<p class="cc-h">陪跑計劃七大亮點</p><ol class="cc-list cc-hl">' + COACH_GETS.map(function (g, i) { return '<li><img class="cc-img" src="img_class/coach-hl' + (i + 1) + '.jpg?v=1205d" alt="' + g[0] + '" loading="lazy"><div class="cc-t"><b>' + g[0] + '</b><span>' + g[1] + '</span></div></li>'; }).join('') + '</ol>' /* 2026-12-05 Kimi：每個亮點上面加一張 4:3 圖 */ +
-    '<div class="tkh"><h4 class="stt">結訓後你會得到</h4><ul class="gets pain">' + COACH_OUT.map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ul></div>' + /* 2026-12-05 Kimi：時間軸上面加「結訓後你會得到」 */
-    '<p class="cc-h">4 次一對一會議・每次 30 分鐘</p><div class="cc-htl"><div class="tl-ln"><i style="left:20%"></i><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></div>' + COACH_STEPS.map(function (g, i) { return '<div class="tl-i tl-' + (i + 1) + '"><b>' + g[0] + '</b><span>' + g[1] + '</span></div>'; }).join('') + '</div>' + /* 2026-12-05 Kimi：時間軸改橫式，第 1、3 次在線上，第 2、4 次在線下 */
+    bnr('t10', 'Who It\'s For', '適合這樣的你', 'c2') + '<div class="tkh"><ul class="gets pain">' + COACH_FOR.map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ul></div>' /* 2026-12-05 Kimi：標題拿掉編號；清單改成跟「你是不是也這樣？」一樣 */ +
+    bnr('t11', 'Highlights', '陪跑計劃七大亮點', 'c3') + '<ol class="cc-list cc-hl">' + COACH_GETS.map(function (g, i) { return '<li><img class="cc-img" src="img_class/coach-hl' + (i + 1) + '.jpg?v=1205d" alt="' + g[0] + '" loading="lazy"><div class="cc-t"><b>' + g[0] + '</b><span>' + g[1] + '</span></div></li>'; }).join('') + '</ol>' /* 2026-12-05 Kimi：每個亮點上面加一張 4:3 圖 */ +
+    bnr('t09', 'After Training', '結訓後你會得到', 'c1') + '<div class="tkh"><ul class="gets pain">' + COACH_OUT.map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ul></div>' + /* 2026-12-05 Kimi：時間軸上面加「結訓後你會得到」 */
+    bnr('t10', '4 Sessions・30 min', '一對一會議時程', 'c2') + '<div class="cc-htl"><div class="tl-ln"><i style="left:20%"></i><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></div>' + COACH_STEPS.map(function (g, i) { return '<div class="tl-i tl-' + (i + 1) + '"><b>' + g[0] + '</b><span>' + g[1] + '</span></div>'; }).join('') + '</div>' + /* 2026-12-05 Kimi：時間軸改橫式，第 1、3 次在線上，第 2、4 次在線下 */
     '</div>'; // 2026-12-05 Kimi：最後那段說明刪掉
 }
 function renderPick() {

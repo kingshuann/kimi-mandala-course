@@ -1019,9 +1019,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }, Promise.resolve()); }).then(function () {
           document.querySelector('[data-pg="done"] h1').textContent = '報名完成';
           document.getElementById('dnNo').textContent = nm + '，謝謝妳的報名 🌿' + (ord && ord.order_no ? '\n編號 ' + ord.order_no : ''); // 2026-12-05 Kimi：編號自己一行
-          document.getElementById('dnMsg').innerHTML = payNow === 'transfer' ? '<span class="ph">已收到妳的報名和轉帳後五碼 <b>' + l5 + '</b>，</span><br><span class="ph">Kimi 對完帳</span><span class="ph">會在官方 LINE 跟妳確認 🌿</span>'
-            : payNow === 'linepay' ? '已收到妳的報名，<br><span class="ph">請把 LINE Pay「付款成功」畫面</span><span class="ph">截圖傳到官方 LINE，</span><br><span class="ph">Kimi 確認後會回覆妳 🌿</span>'
-            : '我們已經收到妳的報名資料。<br>請加入官方 LINE，<br><span class="ph">Kimi 會在 LINE 上</span><span class="ph">跟妳確認分期付款方式。</span>';
+          // 2026-12-05 Kimi：「加入官方 LINE」按鈕夾在兩段文字中間（上：已收到；下：接下來在 LINE 做什麼）
+          var m1 = payNow === 'transfer' ? '<span class="ph">已收到妳的報名和轉帳後五碼 <b>' + l5 + '</b></span>'
+            : payNow === 'linepay' ? '已收到妳的報名。' : '我們已經收到妳的報名資料。';
+          var m2 = payNow === 'transfer' ? '<span class="ph">Kimi 對完帳</span><span class="ph">會在官方 LINE 跟妳確認 🌿</span>'
+            : payNow === 'linepay' ? '<span class="ph">請把 LINE Pay「付款成功」畫面</span><span class="ph">截圖傳到官方 LINE，</span><br><span class="ph">Kimi 確認後會回覆妳 🌿</span>'
+            : '請加入官方 LINE，<br><span class="ph">Kimi 會在 LINE 上</span><span class="ph">跟妳確認分期付款方式。</span>';
+          document.getElementById('dnMsg').innerHTML = m1;
+          var dm2 = document.getElementById('dnMsg2'); if (dm2) { dm2.innerHTML = m2; dm2.hidden = false; }
           document.getElementById('dnList').innerHTML = courses.map(function (x) { return '<div><span>' + C(x.k).short + (x.free ? '（贈送）' : x.addon ? '＋陪跑計劃' : '') + '<small>' + (x.k === 'coach' ? '3 個月陪跑' : x.s && x.s.date ? '<span class="ph">' + dateLabel(x.s) + '</span> <span class="ph">' + (x.s.time || '') + '</span>' : '時間另約') + '</small></span><span>' + x.qty + ' 人</span></div>'; }).join('') +
             (ord && ord.discount ? '<div><span>會員首購優惠</span><span>− ' + money(ord.discount) + '</span></div>' : '') + (ord ? '<div><span>實付</span><span>' + money(ord.total) + '</span></div>' : '');
           document.getElementById('dnLine').hidden = false;
@@ -1038,6 +1043,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var no = 'IMK' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + String(Math.floor(Math.random() * 900) + 100);
       var tot = document.querySelector('[data-total]').textContent;
       document.getElementById('dnNo').textContent = '訂單編號 ' + no;
+      var dm2s = document.getElementById('dnMsg2'); if (dm2s) dm2s.hidden = true; var dls = document.getElementById('dnLine'); if (dls) dls.hidden = true;
       document.getElementById('dnList').innerHTML = S.cart.map(function (x) { return '<div><span>' + (x.prod ? x.prod.name + '<small>' + x.opt + '</small>' : C(x.k).short) + '</span><span>× ' + x.qty + '　' + money(x.price * x.qty) + '</span></div>'; }).join('') + '<div><span>合計（含運）</span><span>' + tot + '</span></div>';
       var du2 = document.getElementById('dnUp'); if (du2) du2.hidden = true;
       S.cart = []; updateCount(); go('done');

@@ -212,6 +212,13 @@ function go(p, fromPop) {
   var y0 = pageYOffset; // 換頁前先記住目前捲到哪（頁面一切換位置就會歸零）
   var anc = p.split('#')[1]; p = p.split('#')[0];
   var parts = p.split(':'); var page = parts[0];
+  // 2026-12-05 Kimi：完成頁重新整理時，顯示剛剛那筆報名／訂單，不要變成空白的預設畫面；沒有紀錄就回首頁
+  if (page === 'done') {
+    var dnb = document.querySelector('[data-pg="done"] .dn');
+    if (!fromPop) { try { sessionStorage.setItem('imkDone', dnb.innerHTML); } catch (e) {} }
+    else { var sv = null; try { sv = sessionStorage.getItem('imkDone'); } catch (e) {}
+      if (sv) dnb.innerHTML = sv; else { p = page = 'home'; try { history.replaceState({ y: 0 }, '', '#home'); } catch (e) {} } }
+  }
   if (page === 'course') { S.k = parts[1] || S.k; S.city = null; S.sess = null; renderCourse(); }
   if (page === 'cart') renderCart();
   S.page = page;

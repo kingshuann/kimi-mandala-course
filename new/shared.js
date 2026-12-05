@@ -611,7 +611,7 @@ function tBaseHtml(ob) {
   // 選了「其他老師」才在選項正下方展開說明，左邊一條線（2026-11-26 Kimi）
   // 2026-12-05 Kimi：選項上不放小字，點了才在下面展開說明
   var nNote = S.tBase === 'none' ? '<p class="tsub">初階班＋兩日進階班一起報，初階班免費送<br>在下面選一堂初階班場次就可以囉</p>' : '';
-  var oNote = S.tBase === 'other' ? '<p class="tsub">贈送一堂「線上初階回訓」📚<br>報名後私訊官方LINE領取唷！</p>' /* 2026-12-05 Kimi：材料、約時間那兩行不顯示 */ : '';
+  var oNote = S.tBase === 'other' ? '<p class="tsub">贈送一堂「線上初階回訓」📚<br>報名後<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>領取唷！</p>' /* 2026-12-05 Kimi：材料、約時間那兩行不顯示 */ : '';
   // 2026-12-05 Kimi：改成三個選項（上過 Kimi 的／其他老師的／還沒），上過 Kimi 的點了才展開登入查折抵
   // 2026-12-05 Kimi：選了一個之後，沒選到的變灰（還是可以點來改選），選到的維持正常顏色
   var pk = ['mine', 'other', 'none'].indexOf(S.tBase) >= 0;

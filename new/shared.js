@@ -262,6 +262,7 @@ function renderCourse() {
     up.innerHTML = S.k === 'teacher' ? '📚 報<em class="upk">兩日進階班</em>，<button class="upk" data-go="course:beginner">初階班</button>免費送<small>上完初階班 2 週內再報，只要 NT$25,000・<button data-cpn>了解詳情 ›</button></small>' /* 2026-11-28 Kimi：改成跟初階班一樣的淡底提示框 */
       : '📚 <em class="upk">初階班</em>和<button class="upk" data-go="course:teacher">兩日進階班</button>一起報名，初階班免費送<small>上完初階班 2 週內再報，兩日進階班只要 NT$25,000</small>'; }
   // 2026-11-26 Kimi：初階／進階直接寫在班名前面，兩日進階班加「兩日」；線上併在零基礎班裡，標題一樣
+  var pin = host.querySelector('[data-inst]'); if (pin) pin.hidden = S.k !== 'teacher'; // 2026-12-05 Kimi：兩日進階班價格旁標可分期
   var h1 = host.querySelector('h1[data-f]'); if (h1) h1.innerHTML = S.k === 'teacher' ? stg('t') + '<span class="h1s">兩日進階班：</span>職人研修' : stg('b') + '<span class="h1s">初階班：</span>零基礎入門';
   var lh = host.querySelector('[data-lvh]'); if (lh) { lh.textContent = ''; lh.hidden = true; }
   var lv = host.querySelector('[data-lv]'); if (lv) lv.innerHTML = ''; // 2026-11-26 Kimi：課程頁先不放「看比較表」連結，比較表只在全部課程頁

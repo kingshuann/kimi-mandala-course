@@ -72,11 +72,11 @@ var COACH_FOR = [ // 2026-11-27 Kimi：一句話一格，重點那幾個字加�
   '<b>不知道怎麼經營 IG</b>，讓更多人看見你的作品與價值',
   '想有一個<b>讓學生看課程、直接報名的頁面</b>，卻不知道從何做起'
 ];
-var COACH_OUT = [ // 2026-12-05 Kimi：結訓後你會得到（Claude 擬，Kimi 可改）
-  '一份<b>屬於自己的開課計劃書</b>：教誰、在哪開、怎麼定價都想清楚',
-  '<b>完整教材與授權</b>，拿到就能直接帶課',
-  '一套<b>能持續招生的 IG 經營方式</b>，加上填好就能用的報名表單',
-  '<b>開出第一堂課</b>的信心，和身邊一群一起前進的老師'
+var COACH_OUT = [ // 2026-12-05 Kimi：結訓後你會得到（標題＋說明，跟「上完課，你會帶走」同樣式）
+  ['一份屬於自己的開課計劃書', '教誰、在哪開、怎麼定價都想清楚，照著計劃一步步執行'],
+  ['完整教材與授權', '拿到就能直接帶課，教材更新時也會拿到更新檔'],
+  ['能持續招生的 IG 經營方式', 'IG 輪播貼文模板＋填好就能用的報名表單，限動、貼文、Reels 都知道怎麼做'],
+  ['開出第一堂課的信心', '一路有 Kimi 陪跑，身邊還有一群一起前進的老師']
 ];
 var COACH_GETS = [
   ['完整教材授權', '可以用 Kimi 的教材和教案開課；教材更新時，也會拿到更新檔'],
@@ -526,7 +526,7 @@ function coachHtml() {
 
     '<p class="cc-h">適合這樣的你</p><ul class="gets pain cfor3">' + COACH_FOR.map(function (x) { return '<li><p>' + x + '</p></li>'; }).join('') + '</ul>' /* 2026-12-05 Kimi：標題拿掉編號；清單改成跟「你是不是也這樣？」一樣 */ +
     '<p class="cc-h">陪跑計劃七大亮點</p><ol class="cc-list cc-hl">' + COACH_GETS.map(function (g, i) { return '<li><img class="cc-img" src="img_class/coach-hl' + (i + 1) + '.jpg?v=1205d" alt="' + g[0] + '" loading="lazy"><div class="cc-t"><b>' + g[0] + '</b><span>' + g[1] + '</span></div></li>'; }).join('') + '</ol>' /* 2026-12-05 Kimi：每個亮點上面加一張 4:3 圖 */ +
-    '<p class="cc-h">結訓後你會得到</p><ul class="gets pain cfor3">' + COACH_OUT.map(function (x) { return '<li><p>' + x + '</p></li>'; }).join('') + '</ul>' + /* 2026-12-05 Kimi：時間軸上面加「結訓後你會得到」 */
+    '<div class="tkh"><h4 class="stt">結訓後你會得到</h4><ul class="gets pain">' + COACH_OUT.map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ul></div>' + /* 2026-12-05 Kimi：時間軸上面加「結訓後你會得到」 */
     '<p class="cc-h">4 次一對一會議・每次 30 分鐘</p><div class="cc-htl"><div class="tl-ln"><i style="left:20%"></i><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></div>' + COACH_STEPS.map(function (g, i) { return '<div class="tl-i tl-' + (i + 1) + '"><b>' + g[0] + '</b><span>' + g[1] + '</span></div>'; }).join('') + '</div>' + /* 2026-12-05 Kimi：時間軸改橫式，第 1、3 次在線上，第 2、4 次在線下 */
     '</div>'; // 2026-12-05 Kimi：最後那段說明刪掉
 }

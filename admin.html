@@ -307,20 +307,20 @@ body{background:#C9C7C4}
 .p-待對帳,.wrap.in td select.st-待對帳{background:#FBEBC8;color:#9A6A12}
 .p-已對帳,.wrap.in td select.st-已對帳{background:#DCE6FA;color:#3B5DA8}
 .p-已出貨,.wrap.in td select.st-已出貨{background:#E8E0F7;color:#6A4FA6}
-.p-已完成,.wrap.in td select.st-已完成{background:#D8F0DE;color:#2F7A45}
+.p-已完成,.wrap.in td select.st-已完成{background:#DEE3D7;color:#5D6E55}
 .p-已取消,.wrap.in td select.st-已取消{background:#F1EFED;color:#A9A6A2}
-.p-b{background:#D8F0DE;color:#2F7A45}.p-t{background:#FBE1D6;color:#B4532F}
+.p-b{background:#DEE3D7;color:#5D6E55}.p-t{background:#ECDDD2;color:#8F6651}
 .tdr b{color:#C0563E}
 .mcal button{background:#F6F5F3}
 .mcal button:hover{background:#EEEDEB}
 .mcal button.td{background:#1E1E1E;color:#fff}
-.mcal u{background:#4F8A5F}.mcal u.t{background:#D07A4E}
+.mcal u{background:#8C9A80}.mcal u.t{background:#C29A82}
 .mn button{background:#fff;color:#1E1E1E}
 .wrap.in .alert{background:#FBF1E4;border-color:#F0DCC2}
 .sg .cal .d{background:#F8F7F5}.sg .cal .d.past{background:#F0EFED}
 .sg .cal .d.sel{background:#EEEDEB;border-color:#1E1E1E}
-.chip{background:#D8F0DE;color:#2F7A45}.chip.t{background:#FBE1D6;color:#B4532F}
-.legend i[style*="sage"]{background:#D8F0DE!important}.legend i[style="background:var(--olive)"]{background:#FBE1D6!important}
+.chip{background:#DEE3D7;color:#5D6E55}.chip.t{background:#ECDDD2;color:#8F6651}
+.legend i[style*="sage"]{background:#DEE3D7!important}.legend i[style="background:var(--olive)"]{background:#ECDDD2!important}
 .wrap.in .ss,.wrap.in .qk{background:rgba(255,255,255,.72)}
 .wrap.in .seg button{background:#fff}.wrap.in .seg button.on{background:#1E1E1E;color:#fff}
 .mbtn{background:#fff;color:#1E1E1E}
@@ -668,7 +668,7 @@ function homeDesk(ms, os, monthOrders) {
     x += '<button data-home="' + ds + '" class="' + (d.getMonth() !== m - 1 ? 'o ' : '') + (ds === t ? 'td ' : '') + (ds < t ? 'ps' : '') + '">' + d.getDate() +
       (ss.length ? '<i>' + ss.slice(0, 3).map(function (s) { return '<u class="' + (s.course === 'teacher' ? 't' : '') + '"></u>'; }).join('') + '</i>' : '') + '</button>';
   }
-  x += '</div><div class="legend" style="margin:10px 2px 0"><span><i style="background:#4F8A5F"></i>零基礎</span><span><i style="background:#D07A4E"></i>研修班</span></div></section>';
+  x += '</div><div class="legend" style="margin:10px 2px 0"><span><i style="background:#8C9A80"></i>零基礎</span><span><i style="background:#C29A82"></i>研修班</span></div></section>';
   // 待辦
   function td(ic, lab, n, attr) { return '<button class="tdr' + (n ? '' : ' z') + '" ' + attr + '><span class="si sm">' + ic + '</span><span>' + lab + '</span><b>' + (n || '—') + '</b>' + IC2.chev + '</button>'; }
   x += '<section class="pn"><div class="ph2"><div><h3>待辦事項</h3><p>有數字的就是要處理的</p></div></div>' +

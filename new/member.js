@@ -93,24 +93,50 @@ function memTicket(cls, title, l1, l2) {
 // 什麼時候跳：①沒登入的人第一次逛網站（看過後 3 天內不再跳）②按「加入會員」時（每次進站只跳一次）
 var MEM_POP_SHOWN = false;
 function memPromoOn() { return typeof PROMO_ON === 'undefined' || PROMO_ON; }
-function memPromo(fromSignup) {
-  if (!memPromoOn() || MEM.user || MEM.off || MEM_POP_SHOWN || document.getElementById('mbPop')) return;
+// 彈窗樣式：sb-config.js 的 PROMO_STYLE（a 米色票根／b 深綠海報／c 橫式票券／d 底部滑出），網址加 ?pop=a～d 可直接預覽
+function memPromoStyle() {
+  var m = /[?&]pop=([a-d])/.exec(location.search); if (m) return m[1];
+  return typeof PROMO_STYLE === 'string' ? PROMO_STYLE : 'a';
+}
+function memPromoHTML(v, fromSignup) {
+  var go = fromSignup ? '<button class="wpop-btn" data-pop="close">我知道了，開始填資料</button>'
+                      : '<button class="wpop-btn" data-pop="join">加入會員・領取 NT$100</button>';
+  var later = fromSignup ? '' : '<button class="wpop-later" data-pop="close">先逛逛</button>';
+  var rule = '<p class="wpop-rule">加入會員 30 天內有效・聯名商品除外・每人限用一次</p>';
+  var x = '<button class="wpop-x" data-pop="close" aria-label="關閉">×</button>';
+  if (v === 'b') return '<div class="wpop wpop-b" role="dialog" aria-label="新會員優惠">' + x +
+    '<p class="wpop-script">Welcome</p><p class="wpop-sub">｜ 新會員見面禮 ｜</p>' +
+    '<div class="wpop-tix"><p class="wpop-tk">FIRST ORDER COUPON</p><p class="wpop-amt"><small>NT$</small>100</p>' +
+    '<p class="wpop-tline"></p><p class="wpop-tnote">第一次報名課程或購物<br>結帳自動折抵</p></div>' + rule +
+    '<div class="wpop-bar">' + go + '</div>' + (fromSignup ? '' : '<button class="wpop-later" data-pop="close">先逛逛</button>') + '</div>';
+  if (v === 'c') return '<div class="wpop wpop-c" role="dialog" aria-label="新會員優惠">' + x +
+    '<p class="wpop-line"></p><p class="wpop-k">COUPON</p><p class="wpop-h">加入會員，首購折 $100</p>' +
+    '<div class="wpop-tix"><div class="wpop-main"><p class="wpop-amt"><small>NT$</small>100<em>OFF</em></p><p class="wpop-tnote">新會員首購優惠券</p><p class="wpop-tsm">課程報名・線上購物都能用</p></div>' +
+    '<div class="wpop-stub"><span>WELCOME</span></div></div>' + rule + go + later + '<p class="wpop-line"></p><p class="wpop-sig">@imikdots</p></div>';
+  if (v === 'd') return '<div class="wpop wpop-d" role="dialog" aria-label="新會員優惠">' + x +
+    '<div class="wpop-row"><div class="wpop-mini"><small>NT$</small><b>100</b><em>OFF</em></div>' +
+    '<div><p class="wpop-k">WELCOME GIFT</p><p class="wpop-h">加入會員送 $100 折價券</p><p class="wpop-tsm">第一次報名或購物自動折抵・30 天內有效</p></div></div>' +
+    go + later + '</div>';
+  return '<div class="wpop wpop-a" role="dialog" aria-label="新會員優惠">' + x +
+    '<p class="wpop-k">WELCOME GIFT</p><p class="wpop-h">新會員見面禮</p>' +
+    '<div class="wpop-tix"><p class="wpop-tk">SPECIAL COUPON</p><p class="wpop-amt"><small>NT$</small>100</p><p class="wpop-off">首 購 折 抵</p>' +
+    '<div class="wpop-stub">加入會員 30 天內有效</div></div>' +
+    '<p class="wpop-rule">第一次報名課程或購物，結帳自動折抵<br>聯名商品除外・每人限用一次</p>' + go + later + '</div>';
+}
+function memPromo(fromSignup, force) {
+  if (!force && (!memPromoOn() || MEM.user || MEM.off || MEM_POP_SHOWN || document.getElementById('mbPop'))) return;
   MEM_POP_SHOWN = true;
-  try { localStorage.setItem('imk_promo_seen', String(Date.now())); } catch (e) {}
-  var el = document.createElement('div'); el.id = 'mbPop'; el.className = 'mb-pop';
-  el.innerHTML = '<div class="mb-pop-bx" role="dialog" aria-label="新會員首購優惠"><button class="mb-pop-x" data-pop="close" aria-label="關閉">×</button>' +
-    '<p class="mb-pop-k">WELCOME GIFT</p><p class="mb-pop-h">新會員首購折 NT$100</p>' +
-    memTicket('', '新會員首購優惠', '加入會員後 30 天內有效', '第一次報名課程或購物，結帳自動折抵') +
-    '<p class="mb-pop-s">聯名商品除外・每位會員限用一次</p>' +
-    (fromSignup ? '<button class="btn full" data-pop="close">我知道了，開始填資料</button>'
-                : '<button class="btn full" data-pop="join">加入會員領取</button><button class="mb-link" data-pop="close" style="display:block;margin:10px auto 0">先逛逛</button>') +
-    '</div>';
+  if (!force) try { localStorage.setItem('imk_promo_seen', String(Date.now())); } catch (e) {}
+  var v = memPromoStyle();
+  var el = document.createElement('div'); el.id = 'mbPop'; el.className = 'mb-pop pv-' + v;
+  el.innerHTML = memPromoHTML(v, fromSignup);
   document.body.appendChild(el);
   requestAnimationFrame(function () { el.classList.add('on'); });
-  trk('promo_view', { from: fromSignup ? 'signup' : 'visit' });
+  trk('promo_view', { from: fromSignup ? 'signup' : 'visit', style: v });
 }
 function memPromoClose() { var el = document.getElementById('mbPop'); if (!el) return; el.classList.remove('on'); setTimeout(function () { el.remove(); }, 250); }
 function memPromoAuto() {
+  if (/[?&]pop=[a-d]/.test(location.search)) return;
   if (!memPromoOn() || MEM.user || MEM.off || S.page === 'reset' || S.page === 'me') return;
   var seen = 0; try { seen = +localStorage.getItem('imk_promo_seen') || 0; } catch (e) {}
   if (Date.now() - seen < 3 * 864e5) return;
@@ -262,3 +288,6 @@ var _memRenderMain = memRender;
 memRender = function () { _memRenderMain(); if (S.page === 'reset') memResetRender(); };
 
 document.addEventListener('DOMContentLoaded', memInit);
+
+// 預覽用：網址加 ?pop=a～d 會直接跳出該款彈窗（不管有沒有登入）
+if (/[?&]pop=[a-d]/.test(location.search)) window.addEventListener('load', function () { setTimeout(function () { memPromo(false, true); }, 600); });

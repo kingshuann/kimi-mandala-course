@@ -9,3 +9,5 @@ var BRAND = 'mandala';   // 浪人網站改成 'ronin'
 
 // 新會員首購折 100 的彈出視窗：活動結束改成 false 就不會再跳（折扣規則本身在資料庫，要停也要跟 Claude 說）
 var PROMO_ON = true;
+// 彈出視窗樣式：'a' 米色票根、'b' 深綠海報、'c' 橫式票券、'd' 底部滑出
+var PROMO_STYLE = 'b';

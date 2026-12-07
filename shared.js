@@ -218,8 +218,12 @@ function go(p, fromPop) {
   var y0 = pageYOffset; // 換頁前先記住目前捲到哪（頁面一切換位置就會歸零）
   var anc = p.split('#')[1]; p = p.split('#')[0];
   // 2026-12-07 Kimi：網址分開 → #course:advanced＝兩日進階班、#course:teacher＝開課陪跑計劃（程式內部課程代號仍叫 teacher）
-  //   打開 #course:teacher 時，底下先放兩日進階班頁、上面開陪跑頁；按「返回兩日進階班」就看得到進階班（舊的進階班連結也不會走丟）
-  if (p === 'course:teacher') { p = 'course:advanced'; anc = 'coach'; if (fromPop && !(history.state && history.state.cop)) { try { history.replaceState({ y: 0 }, '', '#course:advanced'); } catch (e) {} } }
+  //   陪跑計劃是獨立的一頁，不會跳到進階班；直接打開網址時，按「返回」回首頁
+  if (p === 'course:teacher') {
+    document.body.classList.remove('dopen');
+    if (!window._pgInit) go('home', true); // 直接開陪跑網址：底下先放首頁，網址仍是 #course:teacher
+    coachOpen(fromPop); return;
+  }
   var parts = p.split(':'); var page = parts[0];
   if (page === 'course' && parts[1] === 'advanced') parts[1] = 'teacher';
   // 2026-12-05 Kimi：完成頁重新整理時，顯示剛剛那筆報名／訂單，不要變成空白的預設畫面；沒有紀錄就回首頁
@@ -231,7 +235,7 @@ function go(p, fromPop) {
   }
   if (page === 'course') { S.k = parts[1] || S.k; S.city = null; S.sess = null; renderCourse(); }
   if (page === 'cart') renderCart();
-  S.page = page;
+  S.page = page; window._pgInit = 1;
   document.querySelectorAll('.pg').forEach(function (x) { x.classList.toggle('on', x.dataset.pg === page); });
   document.querySelectorAll('.nav [data-go]').forEach(function (b) { b.classList.toggle('on', b.dataset.go === (page === 'course' ? 'shop' : page)); });
   document.querySelectorAll('.tbn-i > [data-go]').forEach(function (b) { b.classList.toggle('on', b.dataset.go === (page === 'course' ? 'shop' : page)); });
@@ -463,7 +467,7 @@ function detailHtml(k) {
     (1 ? '<section class="ds dcard" id="ds-qa"><div class="uh"><b>常見問題</b></div><div class="icard qac">' + /* 2026-11-28 Kimi：常見問題改成跟上課須知一樣的摺疊卡片 */ (T ? TEACHER_QA : BEGINNER_QA).map(function (q) { return ir(q[0], '<p class="qa-a">' + q[1] + '</p>', 0); }).join('') + '</div></section>' : '');
 }
 // 陪跑計劃獨立頁（2026-11-26 Kimi：不放在兩日進階班頁下面，點「看陪跑計劃內容」才打開）
-function coachOpen() {
+function coachOpen(noPush) {
   var m = document.getElementById('cop');
   if (!m) {
     m = document.createElement('div'); m.id = 'cop'; m.className = 'cop'; document.body.appendChild(m);
@@ -474,7 +478,7 @@ function coachOpen() {
       else if (ev.target.closest('[data-copbuy]')) { ev.stopPropagation(); coachBuy(); }
       else if (ev.target.closest('[data-ccode]')) { ev.stopPropagation(); cUseCode(); }
       else if (ev.target.closest('[data-ccx]')) { ev.stopPropagation(); S.cCode = null; S.cCr = 0; copRender(); }
-      else if (ev.target.closest('[data-copadd]')) { ev.stopPropagation(); S.tAdd = 1; copClose(); renderTOpt();
+      else if (ev.target.closest('[data-copadd]')) { ev.stopPropagation(); var wasT = S.page === 'course' && S.k === 'teacher'; S.tAdd = 1; if (wasT) copClose(); else { m.hidden = true; document.body.style.overflow = ''; try { history.replaceState({ y: 0 }, '', '#course:advanced'); } catch (e) {} go('course:advanced', true); } renderTOpt();
         setTimeout(function () { var o = document.querySelector('[data-tadd]'); if (o) window.scrollTo({ top: o.getBoundingClientRect().top + pageYOffset - 120, behavior: 'smooth' }); }, 120); }
     });
   }
@@ -482,18 +486,20 @@ function coachOpen() {
   m.hidden = false; m.scrollTop = 0; document.body.style.overflow = 'hidden';
   // 2026-12-05 Kimi：手機左滑（上一頁）要能關掉陪跑頁 → 打開時多記一筆瀏覽紀錄
   // 2026-12-07：陪跑頁有自己的網址 #course:teacher；從瀏覽紀錄（上一頁／下一頁）回來的不再多記一筆
-  if (!(history.state && history.state.cop)) { try { history.pushState({ y: pageYOffset, cop: 1 }, '', '#course:teacher'); } catch (e) {} }
+  if (!noPush && !(history.state && history.state.cop)) { try { history.pushState({ y: pageYOffset, cop: 1 }, '', '#course:teacher'); } catch (e) {} }
 }
 // 關掉陪跑頁：有記瀏覽紀錄就退一步（由 popstate 收掉畫面），沒有就直接收
 function copClose() {
   var m = document.getElementById('cop'); if (!m || m.hidden) return;
   m.hidden = true; document.body.style.overflow = '';
   if (history.state && history.state.cop) { window._copBack = 1; history.back(); }
+  // 直接打開陪跑網址再按返回：網址換回底下那一頁
+  else if (location.hash === '#course:teacher') { try { history.replaceState({ y: 0 }, '', '#' + (S.page === 'course' ? 'course:' + courseSlug(S.k) : S.page || 'home')); } catch (e) {} }
 }
 // 陪跑頁畫面（2026-11-27 Kimi：要跟其他課程頁一樣，一看就知道在「開課陪跑計劃」頁）
 function copRender() {
   var m = document.getElementById('cop'); if (!m) return;
-  var st = m.scrollTop, pay = EXTRA.coach.price - (S.cCr || 0), inT = S.k === 'teacher';
+  var st = m.scrollTop, pay = EXTRA.coach.price - (S.cCr || 0), inT = S.page === 'course' && S.k === 'teacher';
   m.innerHTML = '<div class="cop-hd"><button data-copx aria-label="返回">‹ 返回' + (inT ? '兩日進階班' : '') + '</button><span>開課陪跑計劃</span></div><div class="cop-bd">' + coachHtml() + '</div>' +
     '<div class="cop-ft stk2"><div><b>' + (S.cPlan === 'add' ? '+' + money(COACH.price) : money(pay)) + '</b><small>' + (S.cPlan === 'add' ? '加購價' : S.cCode ? '已用優惠碼' : '單買') + '</small></div>' +
     (S.cPlan === 'add' ? '<button class="btn" data-copadd>回兩日進階班一起報名</button>' : S.cPlan === 'single' ? '<button class="btn" data-copbuy>單買，加入購物車</button>' : '<button class="btn" data-cpick>選擇方案</button>') + '</div>';

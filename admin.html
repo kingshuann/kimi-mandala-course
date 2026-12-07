@@ -559,7 +559,7 @@ function deskHead(cur) {
   var hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
   var title, sub, acts = '';
   if (A.tab === 'home') {
-    title = hi + '，Kimi 🌿'; sub = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日（' + WEEK[now.getDay()] + '）・這是妳今天的工作總覽';
+    title = hi + '，Kimi 老師 ✨'; sub = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日（' + WEEK[now.getDay()] + '）・這是妳今天的工作總覽';
     acts = '<button class="btn gh" data-home="unpaid">去對帳</button><button class="btn" data-home="today">＋ 開課</button>';
   } else {
     var nv = NAVS.filter(function (n) { return n[0] === cur; })[0] || NAVS[0];

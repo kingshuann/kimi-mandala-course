@@ -227,7 +227,7 @@ body.dopen .drw{transform:none;visibility:visible}
   -webkit-mask:radial-gradient(circle 5px at 50% 0,#0000 98%,#000) 50% 0/14px 51% repeat-x,radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) 50% 100%/14px 51% repeat-x;
   mask:radial-gradient(circle 5px at 50% 0,#0000 98%,#000) 50% 0/14px 51% repeat-x,radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) 50% 100%/14px 51% repeat-x}
 .wpop-b .wpop-tk{font-family:'Marcellus',serif;font-size:10px;letter-spacing:.26em;padding-left:.26em;color:var(--olive2)}
-.wpop-b .wpop-amt{font-size:60px;margin-top:10px}
+.wpop-b .wpop-amt{font-size:64px;margin:12px 0 6px}
 .wpop-b .wpop-off{font-family:'Bodoni Moda',serif;font-size:34px;letter-spacing:.06em;line-height:1.1}
 .wpop-b .wpop-tline{border-top:1px solid rgba(62,71,51,.35);margin:12px 6px 10px}
 .wpop-b .wpop-tnote{font-size:12px;line-height:1.6;color:var(--olive2)}

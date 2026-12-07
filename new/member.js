@@ -106,7 +106,7 @@ function memPromoHTML(v, fromSignup) {
   var x = '<button class="wpop-x" data-pop="close" aria-label="關閉">×</button>';
   if (v === 'b') return '<div class="wpop wpop-b" role="dialog" aria-label="新會員優惠">' + x +
     '<p class="wpop-script">Welcome</p><p class="wpop-sub">｜ 新會員見面禮 ｜</p>' +
-    '<div class="wpop-tix"><p class="wpop-tk">FIRST ORDER COUPON</p><p class="wpop-amt"><small>NT$</small>100</p><p class="wpop-off">OFF</p>' +
+    '<div class="wpop-tix"><p class="wpop-tk">FIRST ORDER COUPON</p><p class="wpop-amt"><small>NT$</small>100</p>' +
     '<p class="wpop-tline"></p><p class="wpop-tnote">第一次報名課程或購物<br>結帳自動折抵</p></div>' + rule +
     '<div class="wpop-bar">' + go + '</div>' + (fromSignup ? '' : '<button class="wpop-later" data-pop="close">先逛逛</button>') + '</div>';
   if (v === 'c') return '<div class="wpop wpop-c" role="dialog" aria-label="新會員優惠">' + x +

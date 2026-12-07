@@ -571,7 +571,7 @@ function renderPick() {
 }
 // 2026-11-28 Kimi：月曆彈窗（整個月的開課時間，點日期看場次、點場次直接選）
 function calOn(s, k) { return s.date === k || (s.endDate && s.date < k && k <= s.endDate); }
-function openCal(list) {
+function openCal(list, onPick, city) {
   var first = list[0].date.split('-'), Y = +first[0], M = +first[1] - 1, pick = null;
   var ov = document.createElement('div'); ov.className = 'calo';
   function draw() {
@@ -591,10 +591,10 @@ function openCal(list) {
     var firstM = fm(now.getFullYear(), now.getMonth()), lastM = list[list.length - 1].date.slice(0, 7), minLast = fm(now.getFullYear(), now.getMonth() + 3);
     if (lastM < minLast) lastM = minLast;
     var mHas = list.some(function (s) { return s.date.slice(0, 7) === ym; });
-    ov.innerHTML = '<div class="calb"><button class="calx" data-cx>×</button><p class="calt">' + (S.city || '') + '・開課月曆</p>' +
+    ov.innerHTML = '<div class="calb"><button class="calx" data-cx>×</button><p class="calt">' + (city || S.city || '') + '・開課月曆</p>' +
       '<div class="calm"><button data-cm="-1"' + (ym <= firstM ? ' disabled' : '') + '>‹</button><b>' + Y + ' 年 ' + (M + 1) + ' 月</b><button data-cm="1"' + (ym >= lastM ? ' disabled' : '') + '>›</button></div>' +
       '<div class="calg"><em>一</em><em>二</em><em>三</em><em>四</em><em>五</em><em>六</em><em>日</em>' + cells + '</div>' +
-      (!mHas ? '<p class="calh">這個月還沒有公告場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>詢問 🌿</p>' : pick ? '<div class="cals"><p>' + (+pick.split('-')[1]) + '/' + (+pick.split('-')[2]) + ' 的場次</p>' + day.map(function (s) { return '<button data-cs="' + list.indexOf(s) + '">' + (S.k === 'teacher' ? '兩日 09:00–17:00' : slotEmo(s.time) + (s.time ? '　' + s.time : '')) + '<span>選這場 ›</span></button>'; }).join('') + '</div>' : '<p class="calh">點有標示的日期，看當天場次</p>') + '</div>';
+      (!mHas ? '<p class="calh">這個月還沒有公告場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>詢問 🌿</p>' : pick ? '<div class="cals"><p>' + (+pick.split('-')[1]) + '/' + (+pick.split('-')[2]) + ' 的場次</p>' + day.map(function (s) { return '<button data-cs="' + list.indexOf(s) + '">' + (s.endDate || (!onPick && S.k === 'teacher') ? '兩日 09:00–17:00' : slotEmo(s.time) + (s.time ? '　' + s.time : '')) + '<span>選這場 ›</span></button>'; }).join('') + '</div>' : '<p class="calh">點有標示的日期，看當天場次</p>') + '</div>';
   }
   ov.onclick = function (ev) {
     ev.stopPropagation(); var t = ev.target.closest('button');
@@ -602,6 +602,7 @@ function openCal(list) {
     if (!t) return;
     if (t.dataset.cm) { M += +t.dataset.cm; if (M < 0) { M = 11; Y--; } if (M > 11) { M = 0; Y++; } pick = null; draw(); }
     else if (t.dataset.cd) { pick = pick === t.dataset.cd ? null : t.dataset.cd; draw(); }
+    else if (t.dataset.cs && onPick) { ov.remove(); onPick(list[+t.dataset.cs]); }
     else if (t.dataset.cs) { S.sess = list[+t.dataset.cs]; ov.remove(); renderPick(); trk('select_session', { course: S.k, city: S.city, from: 'calendar' }); }
   };
   draw(); document.body.appendChild(ov);
@@ -637,8 +638,9 @@ function tBaseHtml(ob) {
     S.tCodeHtml = '<p class="tq">有優惠碼嗎？</p>' + codeBox;
     return lk + '<div class="tok off">查到你 ' + d + ' 在' + b.location + '上過 Kimi 的初階班' + (b.used ? '，這堂已經折抵過兩日進階班了' : '，已經超過 2 週，這次沒有自動折抵') + '。</div>';
   }
-  S.tCodeHtml = '<p class="tq">有優惠碼嗎？</p>' + codeBox + (S.tCode ? '' : '<p class="tch">有任何疑問，可以直接' + line + '，Kimi 會親自回覆 🌿</p>');
-  return S.tCode ? '<div class="tok">✓ 已套用優惠碼，折 ' + money(S.tCr || 0) + '</div>' : opts('<p class="tsub">系統查詢不到你的初階班上課紀錄⋯<br>請' + line + '，我們幫你查詢 🔍</p>');
+  // 2026-12-07 Kimi：查不到紀錄 → 就在這裡放「舊生優惠碼」輸入框（原本放在總金額上面），沒有碼再私訊 LINE
+  if (S.tCode) return ob('base', 'mine', true, '有！已經上過 Kimi 老師的初階班') + '<div class="tsub tsc">' + codeBox + '</div>';
+  return opts('<div class="tsub tsc">系統查詢不到你的初階班上課紀錄⋯<br>有<b>舊生優惠碼</b>的話，輸入就能折抵學費 🌿' + codeBox + '<span class="tsl">沒有優惠碼？請' + line + '，我們幫你查詢 🔍</span></div>');
 }
 function tLoadBC() {
   var uid = S.bcU;
@@ -679,11 +681,11 @@ function renderTOpt() {
   // 順序（2026-11-26 Kimi）：先問零基礎 → 一起報的選免費場次 → 最後才問加購陪跑
   var bh = tBaseHtml(ob), found = window.MEM && MEM.user && S.bc && S.bc.found;
   var html = '<p class="lbl">03　' + (found ? '你的初階班' : '你上過初階班嗎？') + '</p>' + bh, n = 4;
-  if (S.tBase === 'none') html += '<p class="lbl">0' + (n++) + '　選一堂初階班場次（免費）</p><div class="chips" data-fcities></div><div class="dates" data-fdates></div><p class="tnote">若時間無法配合，請先<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>來和 Kimi 老師討論</p>';
+  if (S.tBase === 'none') html += '<p class="lbl stp" data-flbl><i>' + (n++) + '</i><span>選一堂初階班場次（免費）</span></p><div class="chips" data-fcities></div><div class="dates" data-fdates></div><p class="tnote">若時間無法配合，請先<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>來和 Kimi 老師討論</p>';
   // 2026-11-26 Kimi：陪跑不給「先上兩日進階班就好」選項，改成勾選加購；內容放獨立頁（coachOpen）
   if (S.tAdd == null) S.tAdd = 0;
   html += '<p class="lbl">0' + n + '　是否加購「開課陪跑計劃」</p>' +
-    '<button class="box ad adc' + (S.tAdd ? ' on' : '') + '" data-tadd><img class="ad-img" src="img_class/addon-teach2.jpg" alt="老師在畫室指導學員" loading="lazy"><span class="ad-row"><span class="ad-t"><span class="ad-h">開課陪跑計劃<em class="ad-hp">+ NT$13,000</em></span><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small></span><span class="ad-c"></span></span></button>' /* 2026-12-05 Kimi：加購框改成上圖（16:9）下文的卡片 */ +
+    '<button class="box ad adc' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-bdg">' + (S.tAdd ? '✓ 已加購' : '未加購・點一下加入') + '</span><img class="ad-img" src="img_class/addon-teach2.jpg" alt="老師在畫室指導學員" loading="lazy"><span class="ad-row"><span class="ad-t"><span class="ad-h">開課陪跑計劃<em class="ad-hp">+ NT$13,000</em></span><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small></span><span class="ad-c"></span></span></button>' /* 2026-12-05 Kimi：加購框改成上圖（16:9）下文的卡片 */ +
     '<button class="adl" data-coach>看陪跑計劃內容 ›</button>';
   var cr = S.tBase === 'kimi' ? (S.tCr || 0) : 0, tot = COURSES.teacher.price + (S.tAdd ? COACH.price : 0) - cr;
   if (S.tCodeHtml) html += '<div class="tcwrap">' + S.tCodeHtml + '</div>';
@@ -702,7 +704,7 @@ function renderTOpt() {
     renderTOpt(); }; });
   var cb = h.querySelector('[data-tcode]'); if (cb) cb.onclick = function (ev) { ev.stopPropagation(); tUseCode(); };
   var ci = h.querySelector('#tCode'); if (ci) ci.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); tUseCode(); } };
-  var cx = h.querySelector('[data-tcx]'); if (cx) cx.onclick = function (ev) { ev.stopPropagation(); S.tCode = null; S.tCr = null; if (!(S.bc && S.bc.found)) S.tBase = null; renderTOpt(); };
+  var cx = h.querySelector('[data-tcx]'); if (cx) cx.onclick = function (ev) { ev.stopPropagation(); S.tCode = null; S.tCr = null; if (!(S.bc && S.bc.found)) S.tBase = 'mine'; renderTOpt(); };
   if (S.tBase !== 'none') return;
   // 免費零基礎：只列兩日進階班之前的場次，加上「線上・時間另約」
   var lim = S.sess && S.sess.date, L = sessionsFor('beginner').filter(function (s) { return !lim || s.date < lim; }), cs = [];
@@ -713,6 +715,9 @@ function renderTOpt() {
   var ds = L.filter(function (s) { return s.location === S.fCity; }).slice(0, 12);
   if (S.fCity === '線上') { fd.innerHTML = '<p class="hint">報名後小幫手會用 LINE 跟你約上課時間</p>'; S.fSess = ONLINE_FLEX; }
   else fd.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (S.fSess === s ? ' on' : '') + '" data-fi="' + i + '"><small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>' + slotName(s.time) + '</span></button>'; }).join('') || '<p class="hint">兩日進階班之前沒有公告場次，可以選「線上」，或<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>約時間</p>';
+  // 2026-12-07 Kimi：免費初階班這區也加「查看完整課表」，排到 2～3 個月後的場次也看得到
+  var fl = h.querySelector('[data-flbl]'), fAll = L.filter(function (s) { return s.location === S.fCity; });
+  if (fl && fAll.length) { fl.insertAdjacentHTML('beforeend', '<button class="calk" data-fcal>📅 查看完整課表 ›</button>'); fl.querySelector('[data-fcal]').onclick = function (ev) { ev.stopPropagation(); openCal(fAll, function (s) { S.fSess = s; renderTOpt(); }, S.fCity); }; }
   fc.querySelectorAll('[data-fc]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.fCity = b.dataset.fc; S.fPick = 1; S.fSess = null; renderTOpt(); }; });
   fd.querySelectorAll('[data-fi]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var nf = ds[+b.dataset.fi]; S.fSess = S.fSess === nf ? null : nf; renderTOpt(); }; });
 }

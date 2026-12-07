@@ -102,7 +102,7 @@
 .calm button:disabled{opacity:.3;cursor:default}
 .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .calg em{font-style:normal;font-size:11px;color:var(--muted);padding-bottom:4px}
-.calg .cd{display:flex;flex-direction:column;align-items:center;justify-content:center;height:44px;font-size:13px;color:#B5AA98;border-radius:10px}
+.calg .cd{position:static;inset:auto;z-index:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;height:44px;font-size:13px;color:#B5AA98;border-radius:10px}
 .calg button.cd{border:1px solid var(--olive2);background:rgba(88,98,74,.08);color:var(--olive);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:0}
 .calg button.cd i{font-style:normal;font-size:9.5px;font-weight:400;margin-top:1px}
 .calg button.cd.on{background:var(--olive2);color:var(--cream)}
@@ -1057,6 +1057,7 @@ img[src*="img_collab/beinside"]{object-position:74% 50% !important}
 .tq{font-size:12.5px;color:var(--olive);margin:4px 0 8px;line-height:1.7}
 .tnote{font-size:12px;line-height:1.8;color:var(--olive);background:var(--card);border-radius:10px;padding:10px 12px;margin:6px 0 4px}
 .tnote a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px} /* 2026-12-05 */
+.tsc .tcode{margin:8px 0 2px}.tsc .tcode input{background:var(--bg)}.tsc .tcmsg{margin:0}.tsc .tsl{display:block;margin-top:6px}.tsc b{font-weight:700}
 .tsub a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 /* 2026-12-05 Kimi：兩日進階班價格旁標「可分期」 */
 /* 2026-12-05 Kimi：可刷卡＋可分期兩顆膠囊，紅框紅字、不填滿 */
@@ -1302,11 +1303,16 @@ body.dopen .fab{opacity:0;pointer-events:none}
 .adc .ad-row .ad-c{margin-top:2px}
 .adc .ad-t .ad-hp{display:inline;font-style:normal;font-family:'Noto Sans TC',sans-serif !important;font-size:19px !important;font-weight:700 !important;letter-spacing:.02em !important;color:#FBF8F2 !important;margin-left:8px} /* 2026-12-05 Kimi：價格跟標題同一行 */ /* 2026-12-05 Kimi：勾選框跟「開課陪跑計劃」同一排 */
 .adc .ad-t small{color:rgba(243,237,226,.85) !important}
+/* 2026-12-07 Kimi：有沒有加購要一眼看得出來 → 沒選：整張淡一點＋「未加購」；選了：金色粗外框＋「✓ 已加購」 */
+.box.ad.adc{position:relative;transition:opacity .2s,box-shadow .2s,filter .2s}
+.box.ad.adc:not(.on){opacity:.62;filter:saturate(.55)}
+.box.ad.adc.on{box-shadow:0 0 0 3px #C9AD72,0 6px 18px rgba(60,58,40,.22)}
+.adc .ad-bdg{position:absolute;top:10px;left:10px;z-index:1;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:.08em;background:rgba(247,242,232,.92);color:var(--olive)}
+.box.ad.adc.on .ad-bdg{background:#C9AD72;color:#2F3424}
+.box.ad.adc.on .ad-c{background:#C9AD72;border-color:#C9AD72}
+.box.ad.adc.on .ad-c:after{color:#2F3424}
 .adc .ad-t b{color:#FBF8F2 !important}
 .adc .ad-c{border-color:#F3EDE2}
-.box.ad.adc.on{box-shadow:0 0 0 2px var(--olive)}
-.box.ad.adc.on .ad-c{background:#F3EDE2}
-.box.ad.adc.on .ad-c:after{color:var(--olive)}
 .tled{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:#4A4D42}
 .tled p{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .tled p span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1794,7 +1800,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
 <div class="fab"><a class="f-ig" href="https://www.instagram.com/imikdots" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="#fff" stroke="none"/></svg></a><a class="f-line" href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener" aria-label="LINE 私訊 Kimi"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg></a></div>
 </div>
 <script src="../data.js?v=1205c"></script>
-<script src="shared.js?v=1208r"></script>
+<script src="shared.js?v=1208s"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=1123p"></script>
 <script src="member.js?v=1205m"></script>

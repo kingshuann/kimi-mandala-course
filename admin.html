@@ -538,7 +538,7 @@ function chrome() {
     '<p class="sub">' + esc(A.who && A.who.email || '') + '</p>';
   var sd = document.getElementById('side');
   if (!sd) { document.body.insertAdjacentHTML('beforeend', '<aside class="side" id="side"></aside>'); sd = document.getElementById('side'); }
-  sd.innerHTML = '<button class="logo" data-tab="home" aria-label="主畫面"><img src="img/admin-avatar.jpg" alt="Kimi 老師"></button><div class="sn">' +
+  sd.innerHTML = '<button class="logo" data-tab="home" aria-label="主畫面"><img src="img/admin-avatar.jpg?v=1208b" alt="Kimi 老師"></button><div class="sn">' +
     NAVS.map(function (n) { return '<button data-tab="' + n[0] + '" data-tip="' + n[1] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + IC[n[0]] + '</button>'; }).join('') +
     '</div><div class="sn sb"><a href="./" target="_blank" data-tip="打開官網">' + IC.web + '</a><button data-act="out" data-tip="登出">' + IC.out + '</button></div>';
 }

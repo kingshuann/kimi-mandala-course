@@ -280,6 +280,53 @@ table.dt{min-width:0}
 .wrap.in .seg button.on{background:var(--olive)}
 }
 @media (min-width:1024px) and (max-width:1279px){.dg{grid-template-columns:minmax(0,1fr) 300px}.scs{grid-template-columns:repeat(2,1fr)}}
+/* ---- 電腦版配色（2026-12-08）：參考圖的淺灰白底、白卡片、黑按鈕、柔和彩色標籤 ---- */
+@media (min-width:1024px){
+:root{--olive:#1E1E1E;--olive2:#6B6B6B;--sage:#EEEDEB;--card:#FFFFFF;--cream:#FFFFFF;--ink:#1E1E1E;--muted:#8A8886;--line:rgba(0,0,0,.08);--warn:#C0563E}
+body{background:#C9C7C4}
+.wrap.in{background:#ECEAE7;box-shadow:0 20px 60px rgba(0,0,0,.08)}
+.side{background:#ECEAE7;box-shadow:0 20px 60px rgba(0,0,0,.06)}
+.side .logo{background:#fff}
+.side svg{stroke:#555}
+.side .sn button:hover,.side .sn a:hover{background:rgba(255,255,255,.7)}
+.side .sn button.on{background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.side .sn button.on svg{stroke:#1E1E1E}
+.gs,.ib,.me,.sc,.pn,.wrap.in .tw,.wrap.in .card,.sg-cal,.pr{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.9)}
+.gs{background:#F6F5F3}
+.av{background:#1E1E1E;color:#fff}
+.av.s{background:#EEEDEB;color:#1E1E1E}
+.si{background:#F3F2F0}
+.si svg,.ib svg{stroke:#555}
+.sc[data-hot]{background:#1E1E1E;border-color:#1E1E1E}
+.sc[data-hot] small,.sc[data-hot] em,.sc[data-hot] b i{color:#BDBDBD}.sc[data-hot] b{color:#fff}
+.sc[data-hot] .si{background:rgba(255,255,255,.14)}.sc[data-hot] .si svg{stroke:#fff}
+.btn{background:#1E1E1E;color:#fff}
+.btn.gh,.dact .btn.gh,.ph2 .btn.sm{background:#fff;border:1px solid rgba(0,0,0,.08);color:#1E1E1E}
+.btn.wr{background:#fff;border-color:#E9C4BB;color:#C0563E}
+.dt tr.click:hover,.wrap.in tr.click:hover,.nm:hover{background:#F6F5F3}
+.p-待對帳,.wrap.in td select.st-待對帳{background:#FBEBC8;color:#9A6A12}
+.p-已對帳,.wrap.in td select.st-已對帳{background:#DCE6FA;color:#3B5DA8}
+.p-已出貨,.wrap.in td select.st-已出貨{background:#E8E0F7;color:#6A4FA6}
+.p-已完成,.wrap.in td select.st-已完成{background:#D8F0DE;color:#2F7A45}
+.p-已取消,.wrap.in td select.st-已取消{background:#F1EFED;color:#A9A6A2}
+.p-b{background:#D8F0DE;color:#2F7A45}.p-t{background:#FBE1D6;color:#B4532F}
+.tdr b{color:#C0563E}
+.mcal button{background:#F6F5F3}
+.mcal button:hover{background:#EEEDEB}
+.mcal button.td{background:#1E1E1E;color:#fff}
+.mcal u{background:#4F8A5F}.mcal u.t{background:#D07A4E}
+.mn button{background:#fff;color:#1E1E1E}
+.wrap.in .alert{background:#FBF1E4;border-color:#F0DCC2}
+.sg .cal .d{background:#F8F7F5}.sg .cal .d.past{background:#F0EFED}
+.sg .cal .d.sel{background:#EEEDEB;border-color:#1E1E1E}
+.chip{background:#D8F0DE;color:#2F7A45}.chip.t{background:#FBE1D6;color:#B4532F}
+.legend i[style*="sage"]{background:#D8F0DE!important}.legend i[style="background:var(--olive)"]{background:#FBE1D6!important}
+.wrap.in .ss,.wrap.in .qk{background:rgba(255,255,255,.72)}
+.wrap.in .seg button{background:#fff}.wrap.in .seg button.on{background:#1E1E1E;color:#fff}
+.mbtn{background:#fff;color:#1E1E1E}
+.mnav h2{color:#1E1E1E}
+.sw.on{background:#1E1E1E}
+}
 </style>
 </head>
 <body>
@@ -621,7 +668,7 @@ function homeDesk(ms, os, monthOrders) {
     x += '<button data-home="' + ds + '" class="' + (d.getMonth() !== m - 1 ? 'o ' : '') + (ds === t ? 'td ' : '') + (ds < t ? 'ps' : '') + '">' + d.getDate() +
       (ss.length ? '<i>' + ss.slice(0, 3).map(function (s) { return '<u class="' + (s.course === 'teacher' ? 't' : '') + '"></u>'; }).join('') + '</i>' : '') + '</button>';
   }
-  x += '</div><div class="legend" style="margin:10px 2px 0"><span><i style="background:var(--olive2)"></i>零基礎</span><span><i style="background:var(--warn)"></i>研修班</span></div></section>';
+  x += '</div><div class="legend" style="margin:10px 2px 0"><span><i style="background:#4F8A5F"></i>零基礎</span><span><i style="background:#D07A4E"></i>研修班</span></div></section>';
   // 待辦
   function td(ic, lab, n, attr) { return '<button class="tdr' + (n ? '' : ' z') + '" ' + attr + '><span class="si sm">' + ic + '</span><span>' + lab + '</span><b>' + (n || '—') + '</b>' + IC2.chev + '</button>'; }
   x += '<section class="pn"><div class="ph2"><div><h3>待辦事項</h3><p>有數字的就是要處理的</p></div></div>' +

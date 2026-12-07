@@ -124,6 +124,8 @@ function stg(k) { return '<span class="stg stg-' + k + '"><svg viewBox="0 0 24 2
 var COACH_CODE = false;
 EXTRA.coach = { key: 'coach', short: '開課陪跑計劃', name: '點點曼陀羅・開課陪跑計劃', sub: '3 個月一對一陪跑', price: 16800, priceText: 'NT$16,800', img: 'img_banner/teacher.jpg', tag: '陪跑' };
 function C(k) { return COURSES[k] || EXTRA[k]; }
+// 課程代號 → 網址名稱（兩日進階班內部叫 teacher，網址用 advanced；teacher 留給開課陪跑計劃）
+function courseSlug(k) { return k === 'teacher' ? 'advanced' : k; }
 function money(n) { return 'NT$' + n.toLocaleString('en-US'); }
 
 // ---- 訪客分析：拿到 ID 後貼在引號裡（空白就不啟用） ----
@@ -167,7 +169,7 @@ function topbar(sub) {
     '<div class="tb-r"><button data-login aria-label="會員登入">' + ICONS.user + '</button><button data-go="cart" aria-label="購物車">' + ICONS.shop + '<em class="cnt"></em></button><button class="tb-mn" data-menu aria-label="選單"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="tb-cta" data-go="shop">立即報名</button></div></header>';
 }
 // 2026-12-04 Kimi：電腦版頂部橫向選單（手機版藏起來，照舊用右上角選單）。[連到哪, 名稱, 下拉子項目]
-var TBN = [['home', '首頁'], ['about', '關於 Kimi'], ['shop', '課程介紹', [['course:beginner', '初階班：零基礎入門'], ['course:teacher', '兩日進階班：職人研修'], ['course:teacher#coach', '開課陪跑計劃']]],
+var TBN = [['home', '首頁'], ['about', '關於 Kimi'], ['shop', '課程介紹', [['course:beginner', '初階班：零基礎入門'], ['course:advanced', '兩日進階班：職人研修'], ['course:teacher', '開課陪跑計劃']]],
   ['students', '學生作品'], ['works', '點點月刊'], ['goods', '商店'], ['faq', '常見問題'], ['contact', '聯繫我']];
 function tbnav() {
   return '<nav class="tbn">' + TBN.map(function (n) {
@@ -192,7 +194,7 @@ var SOCIAL = [
 function drawer() {
   // [連到哪, 英文小字, 名稱, 是否子項目, 即將推出]
   var it = [['home', 'HOME', '首頁'], ['about', 'ABOUT', '關於 Kimi'], ['works', 'JOURNAL', '點點月刊 <i>' + JOURNAL_ISSUE + '</i>'], ['shop', 'COURSES', '全部課程', 0, 0, 1],
-    ['course:beginner', '', '初階班：零基礎入門' + stg('b'), 1], ['course:teacher', '', '兩日進階班：職人研修' + stg('t'), 1], ['course:teacher#coach', '', '開課陪跑計劃' + stg('c'), 1], ['', '', '主題課程', 1, 1],
+    ['course:beginner', '', '初階班：零基礎入門' + stg('b'), 1], ['course:advanced', '', '兩日進階班：職人研修' + stg('t'), 1], ['course:teacher', '', '開課陪跑計劃' + stg('c'), 1], ['', '', '主題課程', 1, 1],
     ['students', 'WORKS', '學生作品'], ['goods#art', 'ART', '原創畫作'], ['goods', 'SHOP', '商店'], ['faq', 'Q&A', '常見問題'], ['contact', 'CONTACT', '聯繫我']];
   return '<div class="dbg" data-close></div><aside class="drw"><div class="drw-h"><span>MENU</span><button data-close aria-label="關閉">×</button></div>' +
     it.map(function (x, n) {
@@ -215,7 +217,11 @@ function toast(m) { var t = document.getElementById('toast'); t.textContent = m;
 function go(p, fromPop) {
   var y0 = pageYOffset; // 換頁前先記住目前捲到哪（頁面一切換位置就會歸零）
   var anc = p.split('#')[1]; p = p.split('#')[0];
+  // 2026-12-07 Kimi：網址分開 → #course:advanced＝兩日進階班、#course:teacher＝開課陪跑計劃（程式內部課程代號仍叫 teacher）
+  //   打開 #course:teacher 時，底下先放兩日進階班頁、上面開陪跑頁；按「返回兩日進階班」就看得到進階班（舊的進階班連結也不會走丟）
+  if (p === 'course:teacher') { p = 'course:advanced'; anc = 'coach'; if (fromPop && !(history.state && history.state.cop)) { try { history.replaceState({ y: 0 }, '', '#course:advanced'); } catch (e) {} } }
   var parts = p.split(':'); var page = parts[0];
+  if (page === 'course' && parts[1] === 'advanced') parts[1] = 'teacher';
   // 2026-12-05 Kimi：完成頁重新整理時，顯示剛剛那筆報名／訂單，不要變成空白的預設畫面；沒有紀錄就回首頁
   if (page === 'done') {
     var dnb = document.querySelector('[data-pg="done"] .dn');
@@ -271,7 +277,7 @@ function renderCourse() {
     // 2026-11-26 Kimi：兩日進階班頁最上面放聳動標題，三種學生一行一句
     // 2026-11-26 Kimi：改成優惠券樣式，細節點「了解詳情」彈窗看
     up.innerHTML = S.k === 'teacher' ? '📚 報<em class="upk">兩日進階班</em>，<button class="upk" data-go="course:beginner">初階班</button>免費送<small>上完初階班 2 週內再報，只要 NT$25,000・<button data-cpn>了解詳情 ›</button></small>' /* 2026-11-28 Kimi：改成跟初階班一樣的淡底提示框 */
-      : '📚 <em class="upk">初階班</em>和<button class="upk" data-go="course:teacher">兩日進階班</button>一起報名，初階班免費送<small>上完初階班 2 週內再報，兩日進階班只要 NT$25,000</small>'; }
+      : '📚 <em class="upk">初階班</em>和<button class="upk" data-go="course:advanced">兩日進階班</button>一起報名，初階班免費送<small>上完初階班 2 週內再報，兩日進階班只要 NT$25,000</small>'; }
   // 2026-11-26 Kimi：初階／進階直接寫在班名前面，兩日進階班加「兩日」；線上併在零基礎班裡，標題一樣
   var pin = host.querySelector('[data-pins]'); if (pin) pin.hidden = S.k !== 'teacher'; // 2026-12-05 Kimi：兩日進階班價格旁標可刷卡、可分期
   var h1 = host.querySelector('h1[data-f]'); if (h1) h1.innerHTML = S.k === 'teacher' ? stg('t') + '<span class="h1s">兩日進階班：</span>職人研修' : stg('b') + '<span class="h1s">初階班：</span>零基礎入門';
@@ -475,7 +481,8 @@ function coachOpen() {
   copRender();
   m.hidden = false; m.scrollTop = 0; document.body.style.overflow = 'hidden';
   // 2026-12-05 Kimi：手機左滑（上一頁）要能關掉陪跑頁 → 打開時多記一筆瀏覽紀錄
-  try { history.pushState({ y: pageYOffset, cop: 1 }, '', location.hash || '#home'); } catch (e) {}
+  // 2026-12-07：陪跑頁有自己的網址 #course:teacher；從瀏覽紀錄（上一頁／下一頁）回來的不再多記一筆
+  if (!(history.state && history.state.cop)) { try { history.pushState({ y: pageYOffset, cop: 1 }, '', '#course:teacher'); } catch (e) {} }
 }
 // 關掉陪跑頁：有記瀏覽紀錄就退一步（由 popstate 收掉畫面），沒有就直接收
 function copClose() {
@@ -538,7 +545,7 @@ function renderPick() {
   var ce = document.querySelector('[data-cities]'), de = document.querySelector('[data-dates]');
   if (!ce) return;
   // 線上課併在初階零基礎班裡（2026-11-26 Kimi）：地區多一顆「視訊線上課」，點了在同一頁切換實體／線上
-  function swap(k, city) { S.k = k; S.city = city || null; S.sess = null; try { history.replaceState(null, '', '#course:' + k); } catch (e) {} renderCourse(); }
+  function swap(k, city) { S.k = k; S.city = city || null; S.sess = null; try { history.replaceState(null, '', '#course:' + courseSlug(k)); } catch (e) {} renderCourse(); }
   if (S.k === 'online') {
     var bc = []; sessionsFor('beginner').forEach(function (s) { if (bc.indexOf(s.location) < 0) bc.push(s.location); });
     ce.innerHTML = bc.map(function (ct) { return '<button class="chip" data-bcity="' + ct + '">' + ct + '</button>'; }).join('') + '<span class="chip on">視訊線上課</span>';
@@ -1055,7 +1062,7 @@ document.addEventListener('DOMContentLoaded', function () {
           document.getElementById('dnLine').hidden = false;
           // 報名零基礎（沒報兩日進階班）→ 完成頁邀請下一步：兩日進階班
           var du = document.getElementById('dnUp'), isB = courses.some(function (x) { return (x.k === 'beginner' || x.k === 'online') && !x.free; }), hasT = courses.some(function (x) { return x.k === 'teacher'; });
-          if (du) { du.hidden = !(isB && !hasT); du.innerHTML = '<small>NEXT STEP・進階</small><b>上完課，想把作品畫得更美？</b><p>上完初階班 2 週內報名「兩日進階班：職人研修」，兩日進階班原價 <s>NT$26,800</s>，<b>只要 NT$25,000</b>。先好好享受這堂課，畫完再決定就好 🌿</p><button class="btn ghost full" data-go="course:teacher">看兩日進階班</button>'; }
+          if (du) { du.hidden = !(isB && !hasT); du.innerHTML = '<small>NEXT STEP・進階</small><b>上完課，想把作品畫得更美？</b><p>上完初階班 2 週內報名「兩日進階班：職人研修」，兩日進階班原價 <s>NT$26,800</s>，<b>只要 NT$25,000</b>。先好好享受這堂課，畫完再決定就好 🌿</p><button class="btn ghost full" data-go="course:advanced">看兩日進階班</button>'; }
           var dp = document.getElementById('dnPay'); if (dp) dp.hidden = true; var dn = document.getElementById('dnNote'); if (dn) dn.hidden = true;
           trk('sign_up', { method: payNow, courses: courses.length });
           S.cart = []; S.l5 = ''; S.payPicked = 0; S.inst = 0; ckClear(); updateCount(); go('done');

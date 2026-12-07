@@ -492,12 +492,12 @@ function render() {
     var cnt = {}; A.orders.forEach(function (o) { if (o.member_id && o.status !== '已取消') { cnt[o.member_id] = cnt[o.member_id] || [0, 0]; cnt[o.member_id][0]++; cnt[o.member_id][1] += o.total; } });
     var ml = ms.filter(function (m) { return !q || [m.name, m.phone, m.email].join(' ').toLowerCase().indexOf(q) >= 0; });
     body = '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
-      '<div class="tw"><table><thead><tr><th>加入日期</th><th>姓名</th><th>手機</th><th>生日</th><th>Email</th><th>電子報</th><th>首購折 100</th><th>訂單</th><th>消費金額</th><th>事業</th></tr></thead><tbody>' +
+      '<div class="tw"><table><thead><tr><th>加入日期</th><th>姓名</th><th>手機</th><th>生日</th><th>Email</th><th>電子報</th><th>訂單</th><th>消費金額</th></tr></thead><tbody>' +
       (ml.length ? ml.map(function (m) {
-        var c = cnt[m.id] || [0, 0], exp = welcomeEnd(m);
-        var w = m.welcome_used_at ? '已用 ' + dt(m.welcome_used_at) : exp > new Date() ? '<span class="tag w">可用到 ' + dt(new Date(exp.getTime() - 1)) + '</span>' + (m.welcome_until ? '<small>取消開課退款後還給他</small>' : '') : '<span class="muted">已過期</span>';
-        return '<tr class="click" data-mid="' + m.id + '"><td>' + dt(m.created_at) + '</td><td>' + esc(m.name) + '</td><td>' + esc(m.phone) + '</td><td>' + esc(m.birthday || '') + '</td><td>' + esc(m.email) + '</td><td>' + (m.newsletter ? '✓' : '—') + '</td><td>' + w + '</td><td>' + c[0] + '</td><td>' + money(c[1]) + '</td><td>' + (BR[m.brand] || m.brand) + '</td></tr>';
-      }).join('') : '<tr><td colspan="10" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>';
+        var c = cnt[m.id] || [0, 0];
+        // 2026-12-08 折價券不在後台會員列表顯示（學生會員專區看得到，訂單上也有記折多少）
+        return '<tr class="click" data-mid="' + m.id + '"><td>' + dt(m.created_at) + '</td><td>' + esc(m.name) + '</td><td>' + esc(m.phone) + '</td><td>' + esc(m.birthday || '') + '</td><td>' + esc(m.email) + '</td><td>' + (m.newsletter ? '✓' : '—') + '</td><td>' + c[0] + '</td><td>' + money(c[1]) + '</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>';
   } else {
     var m = A.members.filter(function (x) { return x.id === A.tab; })[0] || {};
     var mo = A.orders.filter(function (o) { return o.member_id === m.id || (m.phone && o.phone === m.phone); });
@@ -723,7 +723,7 @@ function backfillEditor(mid) {
 function orderTable(list) {
   return '<div class="tw"><table><thead><tr><th>時間</th><th>編號</th><th>客人</th><th>內容</th><th>金額</th><th>付款</th><th>狀態</th><th>備註</th></tr></thead><tbody>' +
     (list.length ? list.map(function (o) {
-      return '<tr><td>' + dt(o.created_at, 1) + '<small>' + (BR[o.brand] || o.brand) + '・' + (o.kind === 'course' ? '課程' : '商品') + '</small></td><td>' + esc(o.order_no) + '</td>' +
+      return '<tr><td>' + dt(o.created_at, 1) + '<small>' + (o.kind === 'course' ? '課程' : '商品') + '</small></td><td>' + esc(o.order_no) + '</td>' +
         '<td>' + esc(o.name) + '<small>' + esc(o.phone) + (o.line_name ? '・LINE ' + esc(o.line_name) : '') + '</small>' + (o.member_id ? '<span class="tag">會員</span>' : '') + '</td>' +
         '<td>' + itemsText(o) + (o.kind === 'product' && o.ship_name ? '<small>📦 寄給 ' + esc(o.ship_name) + ' ' + esc(o.ship_phone || '') + '｜' + esc(o.ship_method || '') + '｜' + esc(o.ship_address || '') + '</small>' : '') + '</td><td>' + money(o.total) + (o.ship_fee ? '<small>含運費 ' + o.ship_fee + '</small>' : '') + (o.discount ? '<small>原 ' + money(o.amount) + '・會員折 ' + o.discount + '</small>' : '') + '</td>' +
         '<td>' + esc(o.pay_method || '') + (o.last5 ? '<small>後五碼 ' + esc(o.last5) + '</small>' : '') + '</td>' +

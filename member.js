@@ -41,7 +41,7 @@ function memLoad(user) {
     sb.from('members').select('*').eq('id', user.id).maybeSingle(),
     sb.rpc('my_welcome'),
     sb.from('orders').select('order_no,created_at,kind,items,amount,discount,total,status,pay_method').eq('member_id', user.id).order('created_at', { ascending: false }),
-    sb.rpc('is_admin')
+    sb.rpc('admin_account').then(function (r) { return r.error ? sb.rpc('is_admin') : r; })
   ]).then(function (r) {
     MEM.profile = r[0].data; MEM.welcome = r[1].data; MEM.orders = r[2].data || []; MEM.admin = !!r[3].data;
   }).catch(function () {}).then(function () { MEM.ready = true; memAfter(); });
@@ -192,7 +192,7 @@ function memRender() {
     '<label class="mb-agree" style="margin:8px 0 0"><input type="checkbox" id="mbNews"' + (p.newsletter ? ' checked' : '') + '> 收到 imikdots 電子報</label></div>' +
     (MEM.admin ? '<a class="btn full" href="admin.html" style="margin-top:14px">進入後台</a>' : '') +
     '<button class="btn full ghost" data-mact="logout" style="margin-top:12px">登出</button>' +
-    '<p class="mb-p" style="font-size:11.5px;margin-top:14px">會員上線前的報名紀錄不會顯示在這裡，有問題歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a></p>';
+    '<p class="mb-p" style="font-size:11.5px;margin-top:14px">以前上過的課沒出現在這裡？歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>，我們幫妳補上紀錄</p>';
 }
 
 function memErr(e) {
@@ -230,8 +230,8 @@ document.addEventListener('click', function (e) {
     if (pw2.length < 8) { toast('密碼至少要 8 碼'); return; }
     if (!document.getElementById('mbAgree').checked) { toast('請勾選同意條款'); return; }
     memBusy(a, true, '加入中…');
-    sb.rpc('phone_taken', { p_phone: ph }).then(function (r) {
-      if (r.data) { memBusy(a, false); toast('這支手機已經註冊過了，直接登入就好'); MEM.mode = 'login'; memRender(); return; }
+    // 2026-12-08：不再先查「手機有沒有註冊過」（那個查詢任何人都能用，會洩漏誰是會員）；重複的手機由資料庫擋下，錯誤訊息一樣
+    Promise.resolve().then(function () {
       return sb.auth.signUp({ email: em2, password: pw2, options: { emailRedirectTo: memBase(), data: { name: nm, phone: ph, birthday: bd, newsletter: true, brand: BRAND } } }).then(function (r2) {
         memBusy(a, false);
         if (r2.error) { toast(memErr(r2.error)); return; }

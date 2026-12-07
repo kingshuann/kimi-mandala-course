@@ -172,8 +172,8 @@ body{background:#E6DECF}
 .wrap.in{max-width:none;margin:18px 18px 18px 112px;padding:22px 30px 40px;background:#F3EEE5;border-radius:28px;min-height:calc(100vh - 36px);box-shadow:0 10px 40px rgba(62,71,51,.06)}
 .wrap.in .top,.bnav,.drw,.dbg{display:none!important}
 .side{display:flex;flex-direction:column;align-items:center;gap:10px;position:fixed;left:18px;top:18px;bottom:18px;width:76px;padding:16px 0;background:var(--olive);border-radius:26px;z-index:30}
-.side .logo{width:48px;height:48px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
-.side .logo img{width:42px;height:42px;object-fit:contain}
+.side .logo{width:52px;height:52px;border-radius:50%;background:var(--cream);padding:2px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.side .logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .side .sn{display:flex;flex-direction:column;gap:8px}
 .side .sb{margin-top:auto}
 .side .sn button,.side .sn a{position:relative;width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:var(--cream);transition:background .15s}
@@ -491,7 +491,7 @@ function chrome() {
     '<p class="sub">' + esc(A.who && A.who.email || '') + '</p>';
   var sd = document.getElementById('side');
   if (!sd) { document.body.insertAdjacentHTML('beforeend', '<aside class="side" id="side"></aside>'); sd = document.getElementById('side'); }
-  sd.innerHTML = '<button class="logo" data-tab="home" aria-label="主畫面"><img src="img/logo-mark.png" alt="imikdots"></button><div class="sn">' +
+  sd.innerHTML = '<button class="logo" data-tab="home" aria-label="主畫面"><img src="img/admin-avatar.jpg" alt="Kimi 老師"></button><div class="sn">' +
     NAVS.map(function (n) { return '<button data-tab="' + n[0] + '" data-tip="' + n[1] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + IC[n[0]] + '</button>'; }).join('') +
     '</div><div class="sn sb"><a href="./" target="_blank" data-tip="打開官網">' + IC.web + '</a><button data-act="out" data-tip="登出">' + IC.out + '</button></div>';
 }

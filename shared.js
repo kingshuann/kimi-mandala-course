@@ -1,6 +1,6 @@
 // 三個版本共用：資料來自正式網站的 data.js（課程、場次），這裡只管頁面切換、選單、購物車
 // 圖片直接讀正式網站的 img 資料夾，不另外複製
-var IMG = '../';
+var IMG = '';
 var ICONS = {
   home: '<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5z"/><circle cx="12" cy="14.6" r="2.8"/><circle cx="12" cy="14.6" r=".4"/></svg>',
   shop: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',

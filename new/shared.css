@@ -186,7 +186,7 @@ body.dopen .drw{transform:none;visibility:visible}
 .mb-tk.used{background:var(--card2);color:var(--muted);box-shadow:none;border:1px solid var(--line)}
 .mb-tk.used .mb-tk-l{border-right-color:var(--line)}
 /* 首購彈出視窗 */
-.mb-pop{position:fixed;inset:0;z-index:70;background:rgba(30,35,25,.45);display:grid;place-items:center;padding:24px;opacity:0;transition:opacity .25s}
+.mb-pop{position:fixed;inset:0;z-index:300;background:rgba(30,35,25,.55);display:grid;place-items:center;padding:24px;opacity:0;transition:opacity .25s}
 .mb-pop.on{opacity:1}
 .mb-pop-bx{position:relative;width:min(100%,360px);background:var(--bg);border-radius:20px;padding:30px 22px 22px;text-align:center;transform:translateY(14px) scale(.97);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .mb-pop.on .mb-pop-bx{transform:none}
@@ -196,6 +196,78 @@ body.dopen .drw{transform:none;visibility:visible}
 .mb-pop-k{font-size:11px;letter-spacing:.32em;color:var(--olive2,var(--olive))}
 .mb-pop-h{font-family:'Noto Serif TC',serif;font-size:21px;letter-spacing:.1em;color:var(--olive);margin-top:6px}
 .mb-pop-s{font-size:11.5px;color:var(--muted);margin-bottom:16px}
+/* 首購彈出視窗 4 款（2026-12-08）：a 米色票根／b 深綠海報／c 橫式票券／d 底部滑出 */
+.wpop{--paper:#F5EFE5;position:relative;width:min(100%,340px);text-align:center;transform:translateY(14px) scale(.97);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.mb-pop.on .wpop{transform:none}
+.wpop-x{position:absolute;top:8px;right:10px;width:36px;height:36px;font-size:26px;line-height:1;color:var(--muted);z-index:2}
+.wpop-k{font-family:'Marcellus',serif;font-size:11px;letter-spacing:.34em;padding-left:.34em;color:var(--olive2)}
+.wpop-h{font-family:'Noto Serif TC',serif;font-weight:600;font-size:21px;letter-spacing:.12em;color:var(--olive);margin-top:4px}
+.wpop-amt{font-family:'Bodoni Moda',serif;font-weight:400;line-height:1}
+.wpop-amt small{font-family:'Marcellus',serif;font-size:15px;letter-spacing:.08em;vertical-align:top;margin-right:3px;position:relative;top:10px}
+.wpop-rule{font-size:11.5px;line-height:1.7;color:var(--muted);margin:12px 0 14px}
+.wpop-btn{display:block;width:100%;padding:14px 10px;border-radius:999px;background:var(--olive);color:var(--cream);font-size:15px;font-weight:700;letter-spacing:.1em;text-align:center}
+.wpop-later{display:block;text-align:center;margin:10px auto 0;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.wpop-tsm{font-size:11.5px;opacity:.75;margin-top:4px;line-height:1.5}
+/* a 米色票根：直式深綠票，兩側半圓缺口＋虛線撕線 */
+.wpop-a{background:var(--paper);border-radius:22px;padding:30px 24px 20px;box-shadow:0 20px 50px rgba(30,35,25,.25)}
+.wpop-a .wpop-tix{position:relative;width:210px;margin:18px auto 0;background:var(--olive);color:var(--cream);border-radius:14px;padding:22px 0 0;overflow:hidden;box-shadow:0 10px 24px rgba(40,50,30,.22)}
+.wpop-a .wpop-tix::before,.wpop-a .wpop-tix::after{content:'';position:absolute;bottom:34px;width:22px;height:22px;border-radius:50%;background:var(--paper);transform:translateY(50%)}
+.wpop-a .wpop-tix::before{left:-11px}.wpop-a .wpop-tix::after{right:-11px}
+.wpop-a .wpop-tk{font-family:'Marcellus',serif;font-size:11px;letter-spacing:.3em;padding-left:.3em;opacity:.85}
+.wpop-a .wpop-amt{font-size:68px;margin:10px 0 6px}
+.wpop-a .wpop-off{font-family:'Noto Serif TC',serif;font-size:13px;letter-spacing:.2em;padding-bottom:18px}
+.wpop-a .wpop-stub{border-top:2px dashed rgba(243,237,226,.4);background:#4A5440;font-size:11.5px;letter-spacing:.12em;padding:9px 0 10px;margin:0 14px;border-radius:0}
+.wpop-a .wpop-stub{margin:0;padding:9px 0}
+/* b 深綠海報：滿版深綠底、米色鋸齒邊票、底部米色長條按鈕 */
+.wpop-b{background:var(--olive);color:var(--cream);border-radius:6px;padding:30px 26px 0;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);--muted:rgba(243,237,226,.7)}
+.wpop-b .wpop-x{color:var(--cream)}
+.wpop-b .wpop-script{font-family:'Allura',cursive;font-size:46px;line-height:1;color:#E9DFC9}
+.wpop-b .wpop-sub{font-family:'Noto Serif TC',serif;font-size:17px;letter-spacing:.18em;margin-top:6px}
+.wpop-b .wpop-tix{width:190px;margin:20px auto 0;background:var(--cream);color:var(--olive);padding:22px 14px 18px;
+  -webkit-mask:radial-gradient(circle 5px at 50% 0,#0000 98%,#000) 50% 0/14px 51% repeat-x,radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) 50% 100%/14px 51% repeat-x;
+  mask:radial-gradient(circle 5px at 50% 0,#0000 98%,#000) 50% 0/14px 51% repeat-x,radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) 50% 100%/14px 51% repeat-x}
+.wpop-b .wpop-tk{font-family:'Marcellus',serif;font-size:10px;letter-spacing:.26em;padding-left:.26em;color:var(--olive2)}
+.wpop-b .wpop-amt{font-size:60px;margin-top:10px}
+.wpop-b .wpop-off{font-family:'Bodoni Moda',serif;font-size:34px;letter-spacing:.06em;line-height:1.1}
+.wpop-b .wpop-tline{border-top:1px solid rgba(62,71,51,.35);margin:12px 6px 10px}
+.wpop-b .wpop-tnote{font-size:12px;line-height:1.6;color:var(--olive2)}
+.wpop-b .wpop-rule{margin:14px 0 18px}
+.wpop-b .wpop-bar{margin:0 -26px}
+.wpop-b .wpop-btn{border-radius:0;background:var(--cream);color:var(--olive);padding:16px 10px}
+.wpop-b .wpop-later{position:absolute;top:14px;left:16px;margin:0;font-size:12px;display:none}
+/* c 橫式票券：米白卡、細線、淺卡其票＋右側深綠票根 */
+.wpop-c{background:#FBF8F2;border-radius:16px;padding:26px 22px 16px;box-shadow:0 20px 50px rgba(30,35,25,.25)}
+.wpop-c .wpop-line{border-top:1px solid var(--ink);opacity:.7;margin:0 4px}
+.wpop-c .wpop-k{font-size:26px;letter-spacing:.14em;padding-left:.14em;color:var(--ink);margin-top:16px}
+.wpop-c .wpop-h{font-size:15px;margin:2px 0 16px;letter-spacing:.14em}
+.wpop-c .wpop-tix{position:relative;display:flex;background:var(--card);color:var(--ink);border-radius:4px;overflow:hidden;text-align:left;min-height:130px}
+.wpop-c .wpop-tix::before{content:'';position:absolute;left:-12px;top:50%;width:24px;height:24px;border-radius:50%;background:#FBF8F2;transform:translateY(-50%)}
+.wpop-c .wpop-main{flex:1;padding:16px 10px 14px 26px;display:flex;flex-direction:column;justify-content:center}
+.wpop-c .wpop-amt{font-size:46px;color:var(--olive)}
+.wpop-c .wpop-amt small{top:6px;font-size:13px}
+.wpop-c .wpop-amt em{font-style:normal;font-size:20px;margin-left:6px;letter-spacing:.08em}
+.wpop-c .wpop-tnote{font-family:'Noto Serif TC',serif;font-size:13px;letter-spacing:.1em;margin-top:8px;padding-top:8px;border-top:1px solid rgba(47,51,40,.25)}
+.wpop-c .wpop-stub{position:relative;width:42px;flex:none;background:var(--olive);color:var(--cream);display:grid;place-items:center}
+.wpop-c .wpop-stub::before{content:'';position:absolute;right:-12px;top:50%;width:24px;height:24px;border-radius:50%;background:#FBF8F2;transform:translateY(-50%)}
+.wpop-c .wpop-stub span{writing-mode:vertical-rl;font-family:'Marcellus',serif;font-size:10px;letter-spacing:.4em;margin-right:6px}
+.wpop-c .wpop-rule{margin:10px 0 14px}
+.wpop-c .wpop-later{margin:8px auto 12px}
+.wpop-c .wpop-sig{font-family:'Marcellus',serif;font-size:10px;letter-spacing:.2em;color:var(--muted);text-align:right;margin-top:6px}
+/* d 底部滑出：不擋整個畫面，小票＋一行字 */
+.mb-pop.pv-d{place-items:end center;padding:0;background:rgba(30,35,25,.25)}
+.wpop-d{width:min(100%,480px);background:var(--paper);border-radius:22px 22px 0 0;padding:22px 20px calc(16px + env(safe-area-inset-bottom));text-align:left;transform:translateY(100%);box-shadow:0 -10px 30px rgba(30,35,25,.18)}
+.wpop-d .wpop-row{display:flex;gap:14px;align-items:center;margin-bottom:16px;padding-right:26px}
+.wpop-d .wpop-mini{position:relative;flex:none;width:84px;padding:12px 0 10px;background:var(--olive);color:var(--cream);border-radius:10px;text-align:center;font-family:'Bodoni Moda',serif;line-height:1;
+  -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.wpop-d .wpop-mini small{display:block;font-family:'Marcellus',serif;font-size:10px;letter-spacing:.1em;opacity:.85}
+.wpop-d .wpop-mini b{display:block;font-size:34px;font-weight:400;margin:3px 0}
+.wpop-d .wpop-mini em{font-style:normal;font-family:'Marcellus',serif;font-size:10px;letter-spacing:.3em;opacity:.85}
+.wpop-d .wpop-h{font-size:17px;letter-spacing:.06em;margin-top:2px}
+.wpop-d .wpop-k{font-size:10px}
+.wpop-d .wpop-later{margin-top:8px}
+body:has(#mbPop) .fab{opacity:0;pointer-events:none}
+@media(min-width:1024px){.mb-pop.pv-d{place-items:end end;padding:0 24px 24px 0}.wpop-d{border-radius:22px}}
 
 /* 頂端列：字標靠左、選單在最右邊（2026-11-24） */
 .tb{grid-template-columns:1fr auto !important;padding:0 8px 0 16px}

@@ -172,8 +172,8 @@ body{background:#E6DECF}
 .wrap.in{max-width:none;margin:18px 18px 18px 112px;padding:22px 30px 40px;background:#F3EEE5;border-radius:28px;min-height:calc(100vh - 36px);box-shadow:0 10px 40px rgba(62,71,51,.06)}
 .wrap.in .top,.bnav,.drw,.dbg{display:none!important}
 .side{display:flex;flex-direction:column;align-items:center;gap:10px;position:fixed;left:18px;top:18px;bottom:18px;width:76px;padding:16px 0;background:var(--olive);border-radius:26px;z-index:30}
-.side .logo{width:48px;height:48px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
-.side .logo img{width:38px;height:38px;object-fit:contain}
+.side .logo{width:52px;height:52px;border-radius:50%;background:var(--cream);padding:2px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.side .logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .side .sn{display:flex;flex-direction:column;gap:8px}
 .side .sb{margin-top:auto}
 .side .sn button,.side .sn a{position:relative;width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:var(--cream);transition:background .15s}
@@ -491,7 +491,7 @@ function chrome() {
     '<p class="sub">' + esc(A.who && A.who.email || '') + '</p>';
   var sd = document.getElementById('side');
   if (!sd) { document.body.insertAdjacentHTML('beforeend', '<aside class="side" id="side"></aside>'); sd = document.getElementById('side'); }
-  sd.innerHTML = '<button class="logo" data-tab="home" aria-label="主畫面"><img src="mandala-logo.webp" alt=""></button><div class="sn">' +
+  sd.innerHTML = '<button class="logo" data-tab="home" aria-label="主畫面"><img src="img/admin-avatar.jpg" alt="Kimi 老師"></button><div class="sn">' +
     NAVS.map(function (n) { return '<button data-tab="' + n[0] + '" data-tip="' + n[1] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + IC[n[0]] + '</button>'; }).join('') +
     '</div><div class="sn sb"><a href="./" target="_blank" data-tip="打開官網">' + IC.web + '</a><button data-act="out" data-tip="登出">' + IC.out + '</button></div>';
 }
@@ -521,7 +521,7 @@ function homeView(ms, os, monthOrders) {
   var todo = A.enr.filter(function (e) { return e.status === '待處理' || e.status === '延期中'; }).length;
   var up = A.sess.filter(function (s) { return s.status === '開放' && s.date >= t && s.date <= end; }).sort(function (a, b) { return (a.date + a.time_start).localeCompare(b.date + b.time_start); });
   var monthPeople = A.sess.filter(function (s) { return s.date.slice(0, 7) === t.slice(0, 7) && s.status === '開放'; }).reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0);
-  var x = '<p class="hi">' + hi + '，Kimi 🌿</p>' +
+  var x = '<p class="hi">' + hi + '，Kimi 老師 ✨</p>' +
     '<div class="qa"><button data-home="today">＋ 開課<small>從今天開始排</small></button>' +
     '<button class="gh" data-home="unpaid">待對帳 ' + unpaid + ' 筆<small>點進去對帳</small></button></div>';
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
@@ -559,7 +559,7 @@ function deskHead(cur) {
   var hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
   var title, sub, acts = '';
   if (A.tab === 'home') {
-    title = hi + '，Kimi 🌿'; sub = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日（' + WEEK[now.getDay()] + '）・這是妳今天的工作總覽';
+    title = hi + '，Kimi 老師 ✨'; sub = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日（' + WEEK[now.getDay()] + '）・這是妳今天的工作總覽';
     acts = '<button class="btn gh" data-home="unpaid">去對帳</button><button class="btn" data-home="today">＋ 開課</button>';
   } else {
     var nv = NAVS.filter(function (n) { return n[0] === cur; })[0] || NAVS[0];

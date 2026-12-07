@@ -521,7 +521,7 @@ function homeView(ms, os, monthOrders) {
   var todo = A.enr.filter(function (e) { return e.status === '待處理' || e.status === '延期中'; }).length;
   var up = A.sess.filter(function (s) { return s.status === '開放' && s.date >= t && s.date <= end; }).sort(function (a, b) { return (a.date + a.time_start).localeCompare(b.date + b.time_start); });
   var monthPeople = A.sess.filter(function (s) { return s.date.slice(0, 7) === t.slice(0, 7) && s.status === '開放'; }).reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0);
-  var x = '<p class="hi">' + hi + '，Kimi 🌿</p>' +
+  var x = '<p class="hi">' + hi + '，Kimi 老師 ✨</p>' +
     '<div class="qa"><button data-home="today">＋ 開課<small>從今天開始排</small></button>' +
     '<button class="gh" data-home="unpaid">待對帳 ' + unpaid + ' 筆<small>點進去對帳</small></button></div>';
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;

@@ -79,7 +79,7 @@ td input.note{height:32px;min-width:120px}
 .chip{font-size:10.5px;line-height:1.25;border-radius:4px;padding:1px 2px;letter-spacing:-.02em;background:var(--sage);color:var(--olive);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.t{background:var(--olive);color:var(--cream)}
 .chip.x{background:#e3ddd2;color:#a39c8c;text-decoration:line-through}
-.chip b{font-weight:700}.chip em{font-style:normal;font-weight:700;margin-left:1px}
+.chip b{font-weight:700}.chip i.cn{font-style:normal;display:none}.chip em{font-style:normal;font-weight:700;margin-left:1px}
 .day{margin-top:14px}
 .day h3{font-size:16px;color:var(--olive);margin-bottom:8px}
 .qk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
@@ -270,6 +270,7 @@ table.dt{min-width:0}
 .sg-cal{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 20px}
 .sg-day{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}
 .sg-day .day{margin-top:0}
+.chip i.cn{display:inline;margin-right:3px;font-weight:700}
 .sg .cal .d{min-height:92px;background:#F9F6F0;border-radius:10px}
 .sg .cal .d.past{background:#F0EBE2}
 .sg .cal .d.sel{background:var(--sage)}
@@ -345,7 +346,7 @@ var STATUS = ['待對帳', '已對帳', '已出貨', '已完成', '已取消'];
 var BR = { mandala: '曼陀羅', ronin: '浪人' };
 var CITIES = ['台北', '新北', '桃園', '新竹', '台中', '高雄'];
 var SLOTS = [['早上', '09:00', '12:30'], ['下午', '13:30', '17:00'], ['晚上', '18:30', '22:00']];
-var CNAME = { beginner: '零基礎', teacher: '研修班' };
+var CNAME = { beginner: '初階班', teacher: '進階班' };
 var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function money(n) { return 'NT$' + (n || 0).toLocaleString('en-US'); }
@@ -357,7 +358,7 @@ function md(s) { var p = s.split('-'); return (+p[1]) + '/' + (+p[2]) + '（' + 
 function sTime(s) { return s.time_start + '－' + s.time_end; }
 function sDate(s) { return md(s.date) + (s.end_date && s.end_date !== s.date ? '～' + md(s.end_date) : ''); }
 function sLabel(s) { return s.location + ' ' + sDate(s) + ' ' + sTime(s); }
-function slotOf(s) { if (s.course === 'teacher') return '師'; var h = parseInt(s.time_start, 10); return h < 12 ? '早' : h < 18 ? '午' : '晚'; }
+function slotOf(s) { if (s.course === 'teacher') return ''; var h = parseInt(s.time_start, 10); return h < 12 ? '早' : h < 18 ? '午' : '晚'; }
 function toast(t) { var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 3800); }
 function closeM() { mdl.innerHTML = ''; }
 
@@ -668,7 +669,7 @@ function homeDesk(ms, os, monthOrders) {
     x += '<button data-home="' + ds + '" class="' + (d.getMonth() !== m - 1 ? 'o ' : '') + (ds === t ? 'td ' : '') + (ds < t ? 'ps' : '') + '">' + d.getDate() +
       (ss.length ? '<i>' + ss.slice(0, 3).map(function (s) { return '<u class="' + (s.course === 'teacher' ? 't' : '') + '"></u>'; }).join('') + '</i>' : '') + '</button>';
   }
-  x += '</div><div class="legend" style="margin:10px 2px 0"><span><i style="background:#8C9A80"></i>零基礎</span><span><i style="background:#C29A82"></i>研修班</span></div></section>';
+  x += '</div><div class="legend" style="margin:10px 2px 0"><span><i style="background:#8C9A80"></i>初階班</span><span><i style="background:#C29A82"></i>進階班</span></div></section>';
   // 待辦
   function td(ic, lab, n, attr) { return '<button class="tdr' + (n ? '' : ' z') + '" ' + attr + '><span class="si sm">' + ic + '</span><span>' + lab + '</span><b>' + (n || '—') + '</b>' + IC2.chev + '</button>'; }
   x += '<section class="pn"><div class="ph2"><div><h3>待辦事項</h3><p>有數字的就是要處理的</p></div></div>' +
@@ -900,14 +901,14 @@ function schedView() {
   var monthCnt = A.sess.filter(function (s) { return s.date.slice(0, 7) === A.ym && s.status === '開放'; });
   h += '<div class="mnav"><button class="mbtn" data-mon="-1" aria-label="上個月">‹</button><div class="mt"><small>' + y + ' ・ ' + ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][m - 1] + '</small><h2>' + m + ' 月</h2>' +
     '<span>這個月 ' + monthCnt.length + ' 堂・' + monthCnt.reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0) + ' 人報名</span></div><button class="mbtn" data-mon="1" aria-label="下個月">›</button></div>' +
-    '<div class="legend"><span><i style="background:var(--sage)"></i>零基礎（早／午／晚）</span><span><i style="background:var(--olive)"></i>研修班</span><span><i style="background:#e3ddd2"></i>已取消</span><span>數字＝報名人數</span></div>' +
+    '<div class="legend"><span><i style="background:var(--sage)"></i>初階班（早／午／晚）</span><span><i style="background:var(--olive)"></i>進階班</span><span><i style="background:#e3ddd2"></i>已取消</span><span>數字＝報名人數</span></div>' +
     '<div class="cal" id="calGrid">' + ['一', '二', '三', '四', '五', '六', '日'].map(function (w, i) { return '<div class="wd' + (i > 4 ? ' we' : '') + '">' + w + '</div>'; }).join('');
   for (var i = 0; i < 42; i++) {
     var d = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + i), ds = ymd(d);
     if (i >= 35 && d.getMonth() !== m - 1) break;
     var daySess = A.sess.filter(function (s) { return s.date === ds || (s.end_date && s.date < ds && s.end_date >= ds); });
     h += '<div class="d' + (d.getMonth() !== m - 1 ? ' out' : '') + (ds < t ? ' past' : '') + (ds === t ? ' today' : '') + (ds === A.day ? ' sel' : '') + '" data-day="' + ds + '"><span class="n">' + d.getDate() + '</span>' +
-      daySess.map(function (s) { var n = heads(enrOf(s.id)); return '<span class="chip' + (s.course === 'teacher' ? ' t' : '') + (s.status !== '開放' ? ' x' : '') + '"><b>' + slotOf(s) + '</b>' + esc(s.location.slice(0, 2)) + (n ? '<em>' + n + '</em>' : '') + '</span>'; }).join('') + '</div>';
+      daySess.map(function (s) { var n = heads(enrOf(s.id)); return '<span class="chip' + (s.course === 'teacher' ? ' t' : '') + (s.status !== '開放' ? ' x' : '') + '"><i class="cn">' + (s.course === 'teacher' ? '進階' : '初階') + '</i><b>' + slotOf(s) + '</b>' + esc(s.location.slice(0, 2)) + (n ? '<em>' + n + '</em>' : '') + '</span>'; }).join('') + '</div>';
   }
   h += '</div>';
 
@@ -918,7 +919,7 @@ function schedView() {
     h += '<div class="day" id="dayBox"><h3>' + md(A.day) + (A.day < t ? '　<span class="muted">（已經過了）</span>' : '') + '</h3>' +
       '<div class="qk"><small class="t">① 選地區</small><div class="seg">' + CITIES.concat(['線上']).map(function (c) { return '<button data-city="' + c + '" class="' + (A.city === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>' +
       '<small class="t">② 點時段，馬上開好一堂（' + esc(A.city) + '）</small><div class="adds">' + SLOTS.map(function (x) { return '<button data-quick="' + x[0] + '">＋ ' + x[0] + '<small>' + x[1] + '–' + x[2] + '</small></button>'; }).join('') +
-      (A.city === '線上' ? '' : '<button data-quick="師資班">＋ 研修班<small>' + md(A.day) + '～' + md(addDays(A.day, 1)) + '</small></button>') + '</div>' +
+      (A.city === '線上' ? '' : '<button data-quick="師資班">＋ 進階班<small>' + md(A.day) + '～' + md(addDays(A.day, 1)) + '</small></button>') + '</div>' +
       '<button class="more" data-add="自訂">要改時間或其他設定？點這裡自訂</button></div>' +
       (list.length ? list.map(sessCard).join('') : '<p class="muted">這天還沒有課，點上面的按鈕開一堂。</p>') + '</div>';
   } else {

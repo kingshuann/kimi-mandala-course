@@ -685,7 +685,7 @@ function renderTOpt() {
     var uob = function (v, t, pl) { return '<button class="box ob' + (S.uAdd === v ? ' on' : '') + '" data-uo="' + v + '"><span class="ob-t"><em>' + t + (pl ? ' <span style="display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;margin-left:6px;border-radius:6px;background:var(--rose,#b9776b);color:#fff;vertical-align:1px">' + pl + '</span>' : '') + '</em></span><span class="r"></span></button>'; };
     var html = '<p class="lbl">03　報名班別</p><div class="obg pk">' +
       uob(0, '只報初階班') + (S.uAdd === 0 ? '<p class="tsub">上完初階班 2 週內再報兩日進階班，只要 NT$25,000 🌿</p>' : '') +
-      uob(1, '初階班＋兩日進階班一起報', '初階班免費') + (S.uAdd === 1 ? '<p class="tsub">只付兩日進階班 ' + money(tp) + '，這堂初階班 <s>' + money(bp) + '</s> 免費送</p>' : '') + '</div>';
+      uob(1, '初階班＋兩日進階班一起報', '初階班免費') + (S.uAdd === 1 ? '<p class="tsub">這堂初階班 <s>' + money(bp) + '</s> 免費送<br>總金額 ' + money(tp + (S.tAdd ? COACH.price : 0)) + '</p>' : '') + '</div>';
     if (S.uAdd !== 1) {
       // 只報初階班：原本的「選擇人數」，兩人以上同行每人 3,333
       var on = S.k === 'online' || (S.sess && S.sess.flex), unit = on || S.bq >= 2 ? 3333 : C(S.k).price;

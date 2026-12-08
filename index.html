@@ -2142,8 +2142,18 @@ var DK_EMB = {
       card.classList.remove('flip'); btn.disabled = false; btn.classList.remove('off'); btn.textContent = '抽一張牌'; note.textContent = '每 10 分鐘可以抽一次';
     }
   }
+  function openDeck() { refresh(); box.hidden = false; requestAnimationFrame(function () { box.classList.add('on'); }); }
+  // 2026-12-09：專屬網址 imikdots.com/draw（或 #draw）→ 點開直接跳出抽牌視窗，背後是首頁
+  function fromLink() {
+    if (location.hash !== '#draw') return;
+    try { history.replaceState({ y: 0 }, '', '#home'); } catch (e) {}
+    if (window.go && window._pgInit) go('home', true);
+    setTimeout(openDeck, 350);
+    if (window.trk) trk('draw_link_open', {});
+  }
+  fromLink(); window.addEventListener('hashchange', fromLink);
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-deck]')) { e.preventDefault(); refresh(); box.hidden = false; requestAnimationFrame(function () { box.classList.add('on'); }); return; }
+    if (e.target.closest('[data-deck]')) { e.preventDefault(); openDeck(); return; }
     if (e.target.closest('[data-dkx]')) { box.classList.remove('on'); setTimeout(function () { box.hidden = true; }, 250); return; }
     if (e.target.closest('#dkBtn')) {
       var r = get(); if (r && Date.now() - r.at < WAIT) { refresh(); return; }

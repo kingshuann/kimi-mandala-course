@@ -165,8 +165,8 @@ function memRender() {
     if (m === 'signup') box.innerHTML = tabs + msg +
       '<div class="fm"><input id="mbName" placeholder="姓名" autocomplete="name"><input id="mbPhone" type="tel" inputmode="numeric" placeholder="手機號碼" autocomplete="tel">' +
       '<label class="mb-lb">生日<input id="mbBday" type="date" max="' + new Date().toISOString().slice(0, 10) + '"></label>' +
-      '<input id="mbEmail" type="email" placeholder="Email（登入帳號，也會收到電子報）" autocomplete="email"><input id="mbPw" type="password" placeholder="設定密碼（至少 8 碼）" autocomplete="new-password"></div>' +
-      '<label class="mb-agree"><input type="checkbox" id="mbAgree"> 我同意 imikdots 保存以上資料，用於會員服務、課程通知與電子報（電子報可隨時取消訂閱）。<a data-go="privacy" style="text-decoration:underline">隱私權政策</a></label>' +
+      '<input id="mbEmail" type="email" placeholder="Email（登入帳號，也會收到電子報）" autocomplete="email"><input id="mbPw" type="password" placeholder="設定密碼（至少 8 碼）" autocomplete="new-password"><input id="mbPw2" type="password" placeholder="再輸入一次密碼" autocomplete="new-password"></div>' +
+      '<label class="mb-agree"><input type="checkbox" id="mbAgree"><span>我已閱讀<a data-go="privacy" style="text-decoration:underline">隱私權政策</a>，並同意 imikdots 保存以上資料，用於會員服務、課程通知與電子報（電子報可隨時取消訂閱）。</span></label>' +
       '<button class="btn full" data-mact="signup">加入會員</button>';
     else if (m === 'forgot') box.innerHTML = tabs + msg +
       '<p class="mb-p">輸入註冊的 Email，我們會寄一封重設密碼的信給妳。</p><div class="fm"><input id="mbEmail" type="email" placeholder="Email" autocomplete="email"></div>' +
@@ -233,6 +233,7 @@ document.addEventListener('click', function (e) {
     if (!/^09\d{8}$/.test(ph)) { toast('手機號碼格式是 09 開頭共 10 碼'); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em2)) { toast('Email 格式好像不對'); return; }
     if (pw2.length < 8) { toast('密碼至少要 8 碼'); return; }
+    if (pw2 !== memV('mbPw2')) { toast('兩次輸入的密碼不一樣，請再確認一次'); return; }
     if (!document.getElementById('mbAgree').checked) { toast('請勾選同意條款'); return; }
     memBusy(a, true, '加入中…');
     // 2026-12-08：不再先查「手機有沒有註冊過」（那個查詢任何人都能用，會洩漏誰是會員）；重複的手機由資料庫擋下，錯誤訊息一樣

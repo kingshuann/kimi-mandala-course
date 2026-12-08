@@ -685,7 +685,7 @@ function renderTOpt() {
     var uob = function (v, t, pl) { return '<button class="box ob' + (S.uAdd === v ? ' on' : '') + '" data-uo="' + v + '"><span class="ob-t"><em>' + t + (pl ? ' <span style="display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;margin-left:6px;border-radius:6px;background:var(--rose,#b9776b);color:#fff;vertical-align:1px">' + pl + '</span>' : '') + '</em></span><span class="r"></span></button>'; };
     var html = '<p class="lbl">03　報名班別</p><div class="obg pk">' +
       uob(0, '只報初階班') + (S.uAdd === 0 ? '<p class="tsub">上完初階班 2 週內再報兩日進階班，只要 NT$25,000 🌿</p>' : '') +
-      uob(1, '初階班＋兩日進階班一起報', '初階班免費') + (S.uAdd === 1 ? '<p class="tsub">這堂初階班 <s>' + money(bp) + '</s> 免費送<br>總金額 ' + money(tp + (S.tAdd ? COACH.price : 0)) + '</p>' : '') + '</div>';
+      uob(1, '初階班＋兩日進階班一起報', '初階班免費') + (S.uAdd === 1 ? '<p class="tsub">這堂初階班 <s>' + money(bp) + '</s> 免費送' + (S.tAdd ? '<br>加購開課陪跑計劃 <s>' + money(COACH.later) + '</s> ' + money(COACH.price) : '') + '<br>總金額 ' + money(tp + (S.tAdd ? COACH.price : 0)) + '</p>' : '') + '</div>';
     if (S.uAdd !== 1) {
       // 只報初階班：原本的「選擇人數」，兩人以上同行每人 3,333
       var on = S.k === 'online' || (S.sess && S.sess.flex), unit = on || S.bq >= 2 ? 3333 : C(S.k).price;
@@ -851,12 +851,17 @@ function renderCart() {
     var c = C(x.k);
     if (x.k === 'coach') return tpl.replace(/{img}/g, 'img_banner/teacher.jpg').replace(/{name}/g, c.short).replace(/{meta}/g, '單買・3 個月一對一陪跑' + (x.code ? '<br>優惠碼 ' + x.code + ' 折 ' + money(x.credit) : '')).replace(/{price}/g, money(x.price * x.qty)).replace(/{qty}/g, x.qty).replace(/{i}/g, i);
     var meta = (x.s.flex ? '線上・時間另約' : x.s.location + '・' + dateLabel(x.s) + (x.k === 'teacher' ? '' : '・' + x.s.time)) +
-      (x.k === 'teacher' ? (x.addon ? '<br>＋開課陪跑計劃' : '') + (x.base ? '<br>' + BASE_NAME[x.base] : '') : '') + (x.free ? '<br>跟兩日進階班一起報・免費' : '');
+      (x.k === 'teacher' ? (x.base ? '<br>' + BASE_NAME[x.base] : '') : '') + (x.free ? '<br>跟兩日進階班一起報・免費' : '');
     return tpl.replace(/{img}/g, (x.k === 'teacher' ? 'img_banner/teacher.jpg' : IMG + (x.k === 'online' ? 'img/work5.jpg' : 'img/mandala-beige.jpg')))
-      .replace(/{name}/g, x.free ? '初階班：零基礎入門' : c.short).replace(/{meta}/g, meta).replace(/{price}/g, x.free ? '<s style="color:var(--muted);font-weight:400;margin-right:6px">' + money(x.k === 'online' || (x.s && x.s.flex) ? ONLINE.price : C('beginner').price) + '</s>NT$0' : money(x.price * x.qty)).replace(/{qty}/g, x.qty).replace(/{i}/g, i);
+      .replace(/{name}/g, x.free ? '初階班：零基礎入門' : c.short).replace(/{meta}/g, meta).replace(/{price}/g, x.k === 'teacher' && x.addon ? money(x.price - COACH.price) : x.free ? '<s style="color:var(--muted);font-weight:400;margin-right:6px">' + money(x.k === 'online' || (x.s && x.s.flex) ? ONLINE.price : C('beginner').price) + '</s>NT$0' : money(x.price * x.qty)).replace(/{qty}/g, x.qty).replace(/{i}/g, i);
   }).join('');
   // 兩日進階班、贈送的零基礎一次一位，不能改人數；贈送的零基礎跟著兩日進階班，不能單獨刪
   S.cart.forEach(function (x, i) { if (x.k !== 'teacher' && x.k !== 'coach' && !x.free) return; var el = host.children[i]; if (!el) return; var q = el.querySelector('.qty'); if (q) q.style.visibility = 'hidden'; if (x.free) { var d = el.querySelector('.del'); if (d) d.style.visibility = 'hidden'; } });
+  // 2026-12-09 Kimi：加購的陪跑計劃在購物車自己一行（只顯示，刪兩日進階班會一起刪）
+  for (var ai = S.cart.length - 1; ai >= 0; ai--) { var ax = S.cart[ai]; if (ax.k !== 'teacher' || !ax.addon || !host.children[ai]) continue;
+    var aw = document.createElement('div'); aw.innerHTML = tpl.replace(/{img}/g, 'img_class/addon-teach2.jpg').replace(/{name}/g, '開課陪跑計劃').replace(/{meta}/g, '跟兩日進階班一起加購・3 個月一對一陪跑').replace(/{price}/g, '<s style="color:var(--muted);font-weight:400;margin-right:6px">' + money(COACH.later) + '</s>' + money(COACH.price)).replace(/{qty}/g, 1).replace(/{i}/g, '');
+    var ar = aw.firstElementChild; ar.querySelectorAll('.qty,.del').forEach(function (e) { e.style.visibility = 'hidden'; e.removeAttribute('data-del'); e.querySelectorAll('[data-q]').forEach(function (q) { q.removeAttribute('data-q'); }); });
+    host.children[ai].after(ar); }
   var sub = S.cart.reduce(function (a, x) { return a + x.price * x.qty; }, 0);
   var cr = S.cart.reduce(function (a, x) { return a + (x.credit || 0); }, 0);
   document.querySelectorAll('[data-cr]').forEach(function (e) { e.textContent = '− ' + money(cr); });

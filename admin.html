@@ -931,8 +931,8 @@ function prodEditor(src) {
         vars.map(function (r, i) { return '<div class="vrw"><input data-vl="' + i + '" value="' + esc(r.l) + '" placeholder="例如：白鼠尾草"><input data-vp="' + i + '" type="number" inputmode="numeric" value="' + (r.orig || 0) + '"><input data-vq="' + i + '" type="number" inputmode="numeric" value="' + (r.sale === '' || r.sale == null ? '' : r.sale) + '" placeholder="沒有就空白"><input data-vs="' + i + '" type="number" inputmode="numeric" value="' + (r.stock || 0) + '"><button class="vx" data-vx="' + i + '" aria-label="刪掉這一種">✕</button></div>'; }).join('') +
         '<button class="btn sm gh" data-vadd>＋ 再加一種</button></div></div>'
       : '<div class="row3"><div class="fld"><label>原價（元）</label><input id="pP" type="number" inputmode="numeric" value="' + (p.orig || 0) + '"></div>' +
-      '<div class="fld"><label>特價（選填）</label><input id="pQ" type="number" inputmode="numeric" value="' + (p.sale === '' || p.sale == null ? '' : p.sale) + '" placeholder="沒有特價就空白"><p class="hint">有填的話，官網原價會劃掉</p></div>' +
-      (mode === 'buy' ? '<div class="fld"><label>庫存（件）</label><input id="pS" type="number" inputmode="numeric" value="' + (p.stock || 0) + '"><p class="hint">賣掉會自動扣，0 就顯示缺貨</p></div>' : '<div></div>') + '</div>' +
+      '<div class="fld"><label>特價（選填）</label><input id="pQ" type="number" inputmode="numeric" value="' + (p.sale === '' || p.sale == null ? '' : p.sale) + '" placeholder="沒有特價就空白"></div>' +
+      (mode === 'buy' ? '<div class="fld"><label>庫存（件）</label><input id="pS" type="number" inputmode="numeric" value="' + (p.stock || 0) + '"></div>' : '<div></div>') + '</div>' +
       (mode === 'buy' ? '<div class="fld"><button class="btn sm gh" data-vstart>＋ 這個商品有不同口味／款式（各自的價格和庫存）</button></div>' : '')) +
       '<div class="fld"><label>一句話介紹（商品卡上）</label><input id="pB" value="' + esc(p.brief || '') + '"></div>' +
       '<div class="fld"><label>詳細介紹（商品頁）</label><textarea id="pD" style="height:110px">' + esc(p.description || '') + '</textarea></div>' +

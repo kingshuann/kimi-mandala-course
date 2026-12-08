@@ -678,15 +678,56 @@ function renderTOpt() {
   var h = document.querySelector('[data-topt]'); if (!h) return;
   // 2026-11-26 Kimi：零基礎／線上頁不在報名時推兩日進階班（參考國外賣課網站：大方案不塞在結帳），改到報名完成頁＋上完課的 LINE 追蹤；renderUpsell 先留著備用
   if (S.k !== 'teacher') {
-    // 2026-11-27 Kimi：初階班加「03 選擇人數」，兩人以上同行每人 3,333（線上課本來就是 3,333）
-    S.uAdd = null; if (S.bqK !== S.k) { S.bqK = S.k; S.bq = 1; }
-    var on = S.k === 'online' || (S.sess && S.sess.flex), unit = on || S.bq >= 2 ? 3333 : C(S.k).price;
-    h.innerHTML = '<p class="lbl">03　選擇人數</p><div class="pq2"><button data-pq="-1" aria-label="少一位"' + (S.bq <= 1 ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>' + S.bq + ' 人</b><button data-pq="1" aria-label="多一位"' + (S.bq >= 4 ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>' +
-      '<span>' + (on ? '線上課每人 NT$3,333' : S.bq >= 2 ? '同行優惠：每人 NT$3,333' : '兩人以上同行，每人 NT$3,333') + '</span></div>' +
-      (S.bq >= 2 ? '<div class="tled"><p><span>' + C(S.k).short + ' × ' + S.bq + ' 人</span><span>' + money(unit) + ' / 人</span></p><p class="tot"><span>合計</span><b>' + money(unit * S.bq) + '</b></p></div>' : '');
+    // 2026-12-08 Kimi：初階班頁先問「只報初階班，還是跟兩日進階班一起報（初階班免費）」，跟兩日進階班頁問「上過初階班嗎」一樣
+    if (S.bqK !== S.k) { S.bqK = S.k; S.bq = 1; S.uAdd = 0; S.uSess = null; }
+    if (S.uAdd == null) S.uAdd = 0;
+    var tp = COURSES.teacher.price, bp = S.k === 'online' || (S.sess && S.sess.flex) ? ONLINE.price : C(S.k).price;
+    var uob = function (v, t, pl) { return '<button class="box ob' + (S.uAdd === v ? ' on' : '') + '" data-uo="' + v + '"><span class="ob-t"><em>' + t + (pl ? ' <span style="display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;margin-left:6px;border-radius:6px;background:var(--rose,#b9776b);color:#fff;vertical-align:1px">' + pl + '</span>' : '') + '</em></span><span class="r"></span></button>'; };
+    var html = '<p class="lbl">03　報名方式</p><div class="obg pk">' +
+      uob(0, '只報初階班') + (S.uAdd === 0 ? '<p class="tsub">上完初階班 2 週內再報兩日進階班，只要 NT$25,000 🌿</p>' : '') +
+      uob(1, '初階班＋兩日進階班一起報', '初階班免費') + (S.uAdd === 1 ? '<p class="tsub">只付兩日進階班 ' + money(tp) + '，這堂初階班 <s>' + money(bp) + '</s> 免費送<br>先上初階班，再上兩日進階班 ✨</p>' : '') + '</div>';
+    if (S.uAdd !== 1) {
+      // 只報初階班：原本的「選擇人數」，兩人以上同行每人 3,333
+      var on = S.k === 'online' || (S.sess && S.sess.flex), unit = on || S.bq >= 2 ? 3333 : C(S.k).price;
+      html += '<p class="lbl">04　選擇人數</p><div class="pq2"><button data-pq="-1" aria-label="少一位"' + (S.bq <= 1 ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>' + S.bq + ' 人</b><button data-pq="1" aria-label="多一位"' + (S.bq >= 4 ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>' +
+        '<span>' + (on ? '線上課每人 NT$3,333' : S.bq >= 2 ? '同行優惠：每人 NT$3,333' : '兩人以上同行，每人 NT$3,333') + '</span></div>' +
+        (S.bq >= 2 ? '<div class="tled"><p><span>' + C(S.k).short + ' × ' + S.bq + ' 人</span><span>' + money(unit) + ' / 人</span></p><p class="tot"><span>合計</span><b>' + money(unit * S.bq) + '</b></p></div>' : '');
+      h.innerHTML = html;
+      document.querySelectorAll('[data-pg="course"] .stk b').forEach(function (e) { e.textContent = money(unit * S.bq); });
+      document.querySelectorAll('[data-pg="course"] .stk small').forEach(function (e) { e.textContent = S.bq >= 2 ? '／' + S.bq + ' 人' : '／人'; });
+    } else {
+      // 一起報：選兩日進階班場次（只列初階班之後的）→ 加購陪跑 → 一行一項的帳
+      if (S.tAdd == null) S.tAdd = 0;
+      html += '<p class="lbl stp" data-ulbl><i>4</i><span>選一堂兩日進階班場次</span></p><div class="chips" data-ucities></div><div class="dates" data-udates></div>' +
+        '<p class="lbl">05　是否加購「開課陪跑計劃」</p>' +
+        '<button class="box ad adc' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-bdg">' + (S.tAdd ? '✓ 已加購' : '未加購・點一下加入') + '</span><img class="ad-img" src="img_class/addon-teach2.jpg" alt="老師在畫室指導學員" loading="lazy"><span class="ad-row"><span class="ad-t"><span class="ad-h">開課陪跑計劃<em class="ad-hp">+ NT$13,000</em></span><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small></span><span class="ad-c"></span></span></button>' +
+        '<button class="adl" data-coach>看陪跑計劃內容 ›</button>';
+      var utot = tp + (S.tAdd ? COACH.price : 0);
+      html += '<div class="tled"><p><span>兩日進階班：職人研修</span><span>' + money(tp) + '</span></p>' +
+        (S.tAdd ? '<p><span>加購開課陪跑計劃</span><span>+' + money(COACH.price) + '</span></p>' : '') +
+        '<p><span>初階班：零基礎入門（一起報）</span><span><s>' + money(bp) + '</s> 免費</span></p>' +
+        '<p class="tot"><span>合計</span><b>' + money(utot) + '</b></p></div>';
+      h.innerHTML = html;
+      document.querySelectorAll('[data-pg="course"] .stk b').forEach(function (e) { e.textContent = money(utot); });
+      document.querySelectorAll('[data-pg="course"] .stk small').forEach(function (e) { e.textContent = '／人'; });
+      var lim = S.sess && !S.sess.flex && S.sess.date, L = sessionsFor('teacher').filter(function (s) { return !lim || s.date > lim; }), cs = [];
+      L.forEach(function (s) { if (cs.indexOf(s.location) < 0) cs.push(s.location); });
+      if (!S.uCity || cs.indexOf(S.uCity) < 0) S.uCity = cs[0];
+      if (S.uSess && L.indexOf(S.uSess) < 0) S.uSess = null;
+      var fc = h.querySelector('[data-ucities]'), fd = h.querySelector('[data-udates]');
+      fc.innerHTML = cs.map(function (c) { return '<button class="chip' + (c === S.uCity ? ' on' : '') + '" data-uc="' + c + '">' + c + '</button>'; }).join('');
+      var uAll = L.filter(function (s) { return s.location === S.uCity; }), ds = uAll.slice(0, 12);
+      fd.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (s.endDate ? ' dt2' : '') + (S.uSess === s ? ' on' : '') + '" data-ui="' + i + '">' + (s.endDate ? dt2Html(s) : '<small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>兩日</span>') + '</button>'; }).join('') ||
+        '<p class="hint">初階班之後目前沒有公告的兩日進階班場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>預約下一梯</p>';
+      var ul = h.querySelector('[data-ulbl]');
+      if (ul && uAll.length) { ul.insertAdjacentHTML('beforeend', '<button class="calk" data-ucal>📅 查看完整課表 ›</button>'); ul.querySelector('[data-ucal]').onclick = function (ev) { ev.stopPropagation(); openCal(uAll, function (s) { S.uSess = s; renderTOpt(); }, S.uCity); }; }
+      fc.querySelectorAll('[data-uc]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.uCity = b.dataset.uc; S.uSess = null; renderTOpt(); }; });
+      fd.querySelectorAll('[data-ui]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var nu = ds[+b.dataset.ui]; S.uSess = S.uSess === nu ? null : nu; renderTOpt(); }; });
+      var ta2 = h.querySelector('[data-tadd]'); if (ta2) ta2.onclick = function (ev) { ev.stopPropagation(); S.tAdd = S.tAdd ? 0 : 1; renderTOpt(); };
+      var tl2 = h.querySelector('[data-coach]'); if (tl2) tl2.onclick = function (ev) { ev.stopPropagation(); coachOpen(); };
+    }
+    h.querySelectorAll('[data-uo]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.uAdd = +b.dataset.uo; if (S.uAdd === 1) S.bq = 1; renderTOpt(); }; });
     h.querySelectorAll('[data-pq]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.bq = Math.max(1, Math.min(4, S.bq + (+b.dataset.pq))); renderTOpt(); }; });
-    document.querySelectorAll('[data-pg="course"] .stk b').forEach(function (e) { e.textContent = money(unit * S.bq); });
-    document.querySelectorAll('[data-pg="course"] .stk small').forEach(function (e) { e.textContent = S.bq >= 2 ? '／' + S.bq + ' 人' : '／人'; });
     return;
   }
   document.querySelectorAll('[data-pg="course"] .stk small').forEach(function (e) { e.textContent = '／人'; });
@@ -778,11 +819,11 @@ function addToCart() {
     if (S.tBase === 'none') S.cart.push({ k: S.fSess.flex ? 'online' : 'beginner', s: S.fSess, qty: 1, price: 0, free: 1 });
   } else if (S.uAdd === 1) {
     // 加購兩日進階班：兩日進階班＋這堂零基礎（贈送 0 元），跟兩日進階班頁「還沒上過，想一起報」一樣
-    var um = !S.uSess ? '選一下兩日進階班場次' : S.tAdd == null ? '要不要加購開課陪跑計劃，選一下喔' : '';
+    var um = !S.uSess ? '選一堂兩日進階班場次' : '';
     if (um) { toast(um); var uo = document.querySelector('[data-topt]'); if (uo) window.scrollTo({ top: uo.getBoundingClientRect().top + pageYOffset - 120, behavior: 'smooth' }); return; }
     S.cart = S.cart.filter(function (x) { return x.k !== 'teacher' && !x.free && x.k !== S.k; });
     S.cart.push({ k: 'teacher', s: S.uSess, qty: 1, price: C('teacher').price + (S.tAdd ? COACH.price : 0), addon: S.tAdd, base: 'none', credit: 0, code: null });
-    S.cart.push({ k: S.k, s: S.sess, qty: 1, price: 0, free: 1 });
+    S.cart.push({ k: S.sess.flex ? 'online' : S.k, s: S.sess, qty: 1, price: 0, free: 1 });
   } else {
     S.cart = S.cart.filter(function (x) { return x.k !== S.k || x.free; });
     S.cart.push({ k: S.k, s: S.sess, qty: Math.max(1, Math.min(4, S.bq || 1)), price: c.price });

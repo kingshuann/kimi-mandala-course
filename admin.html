@@ -371,17 +371,11 @@ html:has(.wrap.in),html:has(.wrap.in) body{height:100%;overflow:hidden}
 .sw.on{background:#3F5A47}
 }
 
-.mtodo{background:#F5E4D4;border:0;border-radius:18px;padding:14px 16px 4px;margin:12px 0}
-.mtodo h3{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:#9A5530;margin-bottom:2px}
-.mtodo h3 i{width:8px;height:8px;border-radius:50%;background:#C0643A;box-shadow:0 0 0 4px rgba(192,100,58,.18)}
-.mtodo.ok{background:var(--card);padding-bottom:14px}.mtodo.ok h3{color:var(--muted)}
-.mtr{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;background:none;text-align:left;border-top:1px solid rgba(160,98,61,.18)}
-.mti{flex:0 0 auto;display:flex;align-items:center}
-.mti svg{width:20px;height:20px;fill:none;stroke:#A0623D;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.mtl{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--ink)}
-.mtl small{display:block;font-size:12px;font-weight:400;color:#A08672;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mtr b{flex:0 0 auto;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:#C0643A;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
-.mtr>svg{width:16px;height:16px;fill:none;stroke:#B9A898;stroke-width:1.7;flex:0 0 auto}
+.mtodo{background:#F5E4D4;border-radius:14px;padding:8px 12px 6px;margin:10px 0}
+.mtodo>small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#B0653E;margin-bottom:1px}
+.mtr{display:flex;align-items:center;gap:6px;width:100%;padding:3px 0;background:none;text-align:left;font-size:13px;line-height:1.5;color:var(--ink)}
+.mtr b{color:#B0532A;font-weight:700}
+.mtr .ar{margin-left:auto;color:#C29A82;font-size:15px}
 /* ---- 手機版（2026-12-09）：表格變卡片、月曆格子精簡 ---- */
 small.mob{display:none}
 @media (max-width:1023px){
@@ -679,12 +673,12 @@ function homeView(ms, os, monthOrders) {
     '<button class="gh" data-home="unpaid">待對帳 ' + unpaid + ' 筆<small>點進去對帳</small></button></div>';
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
   var low = (A.prods || []).filter(lowStock);
-  // 2026-12-09 Kimi：三個提醒合成一張「待辦事項」清單（跟電腦版一樣）
-  function mt(ic, lab, sub, n, attr) { return n ? '<button class="mtr" ' + attr + '><span class="mti">' + ic + '</span><span class="mtl">' + lab + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + n + '</b>' + IC2.chev + '</button>' : ''; }
-  var mts = mt(IC.sched, '學生的課要處理', '取消開課或延期', todo, 'data-tab="sched"') + mt(IC2.box, '對完帳還沒出貨', '', toShip, 'data-home="ship"') +
-    mt(IC2.candle, '庫存快沒了', low.map(function (p) { return esc(p.name) + ' 剩 ' + p.stock; }).join('、'), low.length, 'data-home="stock"');
-  var mtn = (todo ? 1 : 0) + (toShip ? 1 : 0) + (low.length ? 1 : 0);
-  x += mts ? '<div class="mtodo"><h3><i></i>待處理 ' + mtn + ' 件</h3>' + mts + '</div>' : '<div class="mtodo ok"><h3>今天沒有要處理的事 👍</h3></div>';
+  // 2026-12-09 Kimi：要馬上處理的事，一行一件、小小的、緊緊的，放在一塊暖橘底上
+  function mt(txt, attr) { return '<button class="mtr" ' + attr + '>' + txt + '<span class="ar">›</span></button>'; }
+  var mts = (todo ? mt('<b>' + todo + '</b> 位學生的課要處理（取消／延期）', 'data-tab="sched"') : '') +
+    (toShip ? mt('<b>' + toShip + '</b> 筆商品對完帳還沒出貨', 'data-home="ship"') : '') +
+    (low.length ? mt('庫存快沒了：' + low.map(function (p) { return esc(p.name) + ' 剩 <b>' + p.stock + '</b>'; }).join('、'), 'data-home="stock"') : '');
+  if (mts) x += '<div class="mtodo"><small>待處理</small>' + mts + '</div>';
   x += '<div class="stats"><div><small>本月上課人數</small><b>' + monthPeople + ' 人</b></div>' +
     '<div><small>本月訂單</small><b>' + monthOrders.length + ' 筆</b></div>' +
     '<div><small>本月金額（不含取消）</small><b>' + money(monthOrders.reduce(function (a, o) { return a + o.total; }, 0)) + '</b></div>' +

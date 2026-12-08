@@ -830,19 +830,20 @@ function renderCart() {
   var ship = hasP ? (prodSum >= 1500 ? 0 : 80) : 0;
   document.querySelectorAll('[data-ship]').forEach(function (e) { e.textContent = ship ? money(ship) : '免運'; });
   document.querySelectorAll('[data-shiprow],[data-shipform]').forEach(function (e) { e.style.display = hasP ? '' : 'none'; });
-  // 會員首購折 100（聯名商品不算）
-  var nonCollab = S.cart.filter(function (x) { return !(x.prod && x.prod.cat === 'collab'); }).reduce(function (a, x) { return a + x.price * x.qty; }, 0) - off - cr;
-  var mOff = window.memOff ? memOff(nonCollab) : 0;
-  // 兩人以上同行已享同行優惠，首購折 100 不併用（2026-11-25 Kimi 定案），會員的首購折留著下次用
-  // 但同一張購物車有商品、畫作（聯名除外）時，首購折改折在商品上（Kimi：只是不能折課程）
-  var grp = S.cart.some(function (x) { return !x.prod && !x.free && x.qty >= 2; }), wProd = 0;
-  if (grp) { var pAmt = S.cart.filter(function (x) { return x.prod && x.prod.cat !== 'collab'; }).reduce(function (a, x) { return a + x.price * x.qty; }, 0); mOff = window.memOff ? memOff(pAmt) : 0; wProd = mOff > 0; }
-  S.ckWProd = wProd;
+  // 會員折價券（2026-12-08 改三張 100 元）：每一堂課、每一件商品各可用一張，聯名商品不算
+  // 兩人以上同行的課已享同行優惠，不能再用券（2026-11-25 Kimi 定案）；同一張購物車的商品照樣可以用
+  var left = window.memLeft ? memLeft() : 0;
+  var eligC = S.cart.filter(function (x) { return !x.prod && !x.free && x.qty < 2 && x.price * x.qty - (x.credit || 0) >= 100; }).length;
+  var eligP = S.cart.filter(function (x) { return x.prod && x.prod.cat !== 'collab' && x.price * x.qty >= 100; }).length;
+  var nC = Math.min(left, eligC), nP = Math.min(left - nC, eligP);
+  var grp = S.cart.some(function (x) { return !x.prod && !x.free && x.qty >= 2; });
+  var mOff = (nC + nP) * 100, wProd = nP > 0;
+  S.ckWC = nC; S.ckWP = nP; S.ckWProd = wProd;
   S.ckAmt = sub - off - cr + ship; S.ckMOff = mOff;
   document.querySelectorAll('[data-moff]').forEach(function (e) { e.textContent = '− ' + money(mOff); });
   document.querySelectorAll('[data-mrow]').forEach(function (e) { e.style.display = mOff ? '' : 'none'; });
   if (window.memCkBanner) memCkBanner();
-  var mb = document.getElementById('ckMem'); if (grp && mb && window.MEM && !MEM.off && MEM.ready) mb.innerHTML = '<p class="mb-ok">🌿 兩人以上同行已享同行優惠，會員首購折 NT$100 不折課程' + (wProd ? '，已改折在這次購買的商品上' : MEM.user && MEM.welcome && MEM.welcome.eligible ? '，會幫你留著，買商品、畫作時可以用' : '') + '</p>';
+  var mb = document.getElementById('ckMem'); if (grp && mb && window.MEM && !MEM.off && MEM.ready) mb.innerHTML = '<p class="mb-ok">🌿 兩人以上同行已享同行優惠，同行的課不能再用折價券' + (mOff ? '，這次幫妳用了 ' + (nC + nP) + ' 張、折 ' + money(mOff) : left ? '，券會幫妳留著，下次報名或買商品時可以用' : '') + '</p>';
   document.querySelectorAll('[data-total]').forEach(function (e) { e.textContent = money(sub - off - cr - mOff + ship); });
   var t = document.getElementById('ckTitle'); if (t) t.textContent = hasP && !hasC ? '購物車結帳' : hasP ? '報名與購物結帳' : '報名結帳';
   var b = document.getElementById('ckBtn'); if (b) b.textContent = hasP ? '確認付款 ' + money(sub - off - cr - mOff + ship) : '送出報名';
@@ -1031,18 +1032,18 @@ document.addEventListener('DOMContentLoaded', function () {
         if (S.pay === 'linepay' && !(document.getElementById('ckLp') || {}).checked) { toast('LINE Pay 付款完成後，請勾選「我已完成付款」'); return; }
         var payNow = S.pay; S.lastSign = { name: nm, phone: ph };
         var btn = document.getElementById('ckBtn'); btn.disabled = true; btn.textContent = '送出中…';
-        var useW = S.ckMOff > 0;
+        var useW = S.ckWC || 0;
         var items = courses.map(function (x) { var s = x.s || {}; return { name: C(x.k).short + (x.free ? '（兩日進階班贈送）' : ''), detail: (x.k === 'coach' ? '開課陪跑計劃（單買・3 個月）' : s.flex ? '時間另約' : (s.location || '') + ' ' + dateLabel(s) + (s.time ? ' ' + s.time : '')) + '・' + x.qty + ' 人' + tTag(x) + compTag(x), companions: compList(x), k: x.k, qty: x.qty, price: x.price, sid: s.id || null, date: s.date || '', location: s.location || '', time: s.time || '' }; });
         var ord = null;
         function post(o) { return fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o) }); }
         // 一筆一筆送，避免同時寫入同一列；轉帳的話每筆報名再補上後五碼
         (window.memPlace ? memPlace({ kind: 'course', items: items, amount: S.ckAmt, use_welcome: useW, pay_method: PAYL[S.pay] || S.pay, last5: l5, name: nm, phone: ph, line_name: ln }) : Promise.resolve(null)).then(function (r) { ord = r; }).then(function () {
         var tag = (ord && ord.discount ? '｜會員折' + ord.discount : '') + (ord && ord.order_no ? '｜' + ord.order_no : '');
-        // 2026-12-05：會員首購折扣寫進第一筆有收費的課程「報名費」，試算表／工作台營業額才會對（折在商品上時不算）
-        var dLeft = ord && ord.discount && !S.ckWProd ? ord.discount : 0;
+        // 2026-12-05：會員折價券寫進課程「報名費」，試算表／工作台營業額才會對；2026-12-08 起一堂課折一張（100）
+        var dLeft = ord && ord.discount ? ord.discount : 0;
         return courses.reduce(function (p, x, xi) {
           var fee = x.k === 'teacher' || x.k === 'coach' || x.free ? x.price * x.qty - (x.credit || 0) : undefined;
-          if (dLeft && !x.free && x.price * x.qty > 0) { fee = (fee == null ? x.price * x.qty : fee) - dLeft; dLeft = 0; }
+          if (dLeft && !x.free && x.qty < 2 && x.price * x.qty - (x.credit || 0) >= 100) { fee = (fee == null ? x.price * x.qty : fee) - 100; dLeft -= 100; }
           var s = x.s || {}, rng = s.endDate && s.endDate !== s.date;
           if (x.k === 'coach') s = { flex: 0, date: '', location: '線上', time: '' };
           var payload = { course: x.k === 'online' ? 'beginner' : x.k, session: x.k === 'coach' ? '開課陪跑計劃' : s.flex ? '時間另約' : rng ? s.date + '~' + s.endDate : s.date,
@@ -1064,7 +1065,7 @@ document.addEventListener('DOMContentLoaded', function () {
           document.getElementById('dnMsg').innerHTML = m1;
           var dm2 = document.getElementById('dnMsg2'); if (dm2) { dm2.innerHTML = m2; dm2.hidden = false; }
           document.getElementById('dnList').innerHTML = courses.map(function (x) { return '<div><span>' + C(x.k).short + (x.free ? '（贈送）' : x.addon ? '＋陪跑計劃' : '') + '<small>' + (x.k === 'coach' ? '3 個月陪跑' : x.s && x.s.date ? '<span class="ph">' + dateLabel(x.s) + '</span> <span class="ph">' + (x.s.time || '') + '</span>' : '時間另約') + '</small></span><span>' + x.qty + ' 人</span></div>'; }).join('') +
-            (ord && ord.discount ? '<div><span>會員首購優惠</span><span>− ' + money(ord.discount) + '</span></div>' : '') + (ord ? '<div><span>實付</span><span>' + money(ord.total) + '</span></div>' : '');
+            (ord && ord.discount ? '<div><span>會員折價券</span><span>− ' + money(ord.discount) + '</span></div>' : '') + (ord ? '<div><span>實付</span><span>' + money(ord.total) + '</span></div>' : '');
           document.getElementById('dnLine').hidden = false;
           // 報名零基礎（沒報兩日進階班）→ 完成頁邀請下一步：兩日進階班
           var du = document.getElementById('dnUp'), isB = courses.some(function (x) { return (x.k === 'beginner' || x.k === 'online') && !x.free; }), hasT = courses.some(function (x) { return x.k === 'teacher'; });

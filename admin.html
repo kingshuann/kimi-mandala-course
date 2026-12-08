@@ -8,9 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
+@font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
+@font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-bd.woff2?v=1') format('woff2');font-weight:600 900;font-display:swap}
 :root{--bg:#EEE6D8;--card:#F5EFE5;--olive:#3E4733;--olive2:#58624A;--cream:#F3EDE2;--ink:#2F3328;--muted:#8C8676;--line:rgba(47,51,40,.14);--warn:#A0603A;--sage:#DCE0CC}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Noto Sans TC',-apple-system,sans-serif;}
+body{font-family:'LINE Seed TW','Noto Sans TC',-apple-system,sans-serif;}
 button,input,select,textarea{font-family:inherit}
 body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
 button,input,select,textarea{font:inherit;color:inherit}

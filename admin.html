@@ -11,7 +11,7 @@
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-bd.woff2?v=1') format('woff2');font-weight:600 900;font-display:swap}
-:root{--bg:#EEE6D8;--card:#F5EFE5;--olive:#3E4733;--olive2:#58624A;--cream:#F3EDE2;--ink:#2F3328;--muted:#8C8676;--line:rgba(47,51,40,.14);--warn:#A0603A;--sage:#DCE0CC}
+:root{--bg:#F3EEE5;--card:#FBF8F3;--olive:#3F5A47;--olive2:#6F8A72;--cream:#FBF8F3;--ink:#2B2B26;--muted:#8E877B;--line:#E6DDCF;--warn:#B5683F;--sage:#E4E9E0}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'LINE Seed TW','Noto Sans TC',-apple-system,sans-serif;}
 button,input,select,textarea{font-family:inherit}
@@ -370,6 +370,40 @@ html:has(.wrap.in),html:has(.wrap.in) body{height:100%;overflow:hidden}
 .mnav h2{color:#2B2B26}
 .sw.on{background:#3F5A47}
 }
+
+/* ---- 手機版（2026-12-09）：表格變卡片、月曆格子精簡 ---- */
+small.mob{display:none}
+@media (max-width:1023px){
+body{background:var(--bg)}
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.btn{background:var(--olive);color:#fff}.btn.gh{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.seg button.on{background:var(--olive);color:#fff;border-color:var(--olive)}
+.tw:has(table.cards){background:none;border:0;overflow:visible}
+table.cards{min-width:0}
+table.cards thead{display:none}
+table.cards tbody{display:grid;gap:10px}
+table.cards tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 2px 8px rgba(90,70,40,.04)}
+table.cards td{border:0;padding:0;font-size:13.5px;min-width:0}
+table.cards td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);margin-bottom:1px}
+table.cards td small{font-size:12px}
+.ocard .c-who{order:1;font-weight:700;font-size:15px}.ocard .c-amt{order:2;text-align:right;font-weight:700;font-size:15px}
+.ocard .c-items{order:3;grid-column:1/-1;padding:8px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.ocard .c-time{order:4}.ocard .c-no{order:5;text-align:right}.ocard .c-pay{order:6}.ocard .c-st{order:7;text-align:right;align-self:end}
+.ocard .c-note{order:8;grid-column:1/-1}.ocard .c-note input{width:100%;height:36px;border-radius:10px}
+.ocard .c-st select{height:34px;border-radius:99px;padding:0 12px;font-weight:600;font-size:12.5px;border:0;background:#EFE8DC}
+.ocard td.muted{grid-column:1/-1}
+table.mcard tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mcard .c-who{order:1;grid-column:1/3;font-weight:700;font-size:15px}.mcard .c-who small.mob{display:block;font-weight:400}
+.mcard .c-amt{order:2;text-align:right;font-weight:700;font-size:15px}
+.mcard .c-ph{display:none}
+.mcard .c-em{order:3;grid-column:1/-1;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcard .c-join{order:4}.mcard .c-bd{order:5}.mcard .c-oc{order:6;text-align:right}.mcard .c-nl{display:none}
+.chip{background:#DEE3D7;color:#5D6E55}.chip.t{background:#ECDDD2;color:#8F6651}.chip.x{background:#EEE9E1;color:#AAA295}
+.sg .chip,.cal .chip{font-size:10px;text-align:center;padding:1px 0;border-radius:5px}
+.cal .chip .cm{display:inline}
+.cal .chip .cm{font-size:0}.cal .chip .cm i.ok,.cal .chip .cm b,.cal .chip .cm em{font-size:10px}
+.cal .chip .cm em{margin-left:2px}
+}
 </style>
 </head>
 <body>
@@ -551,11 +585,11 @@ function render() {
     var cnt = {}; A.orders.forEach(function (o) { if (o.member_id && o.status !== '已取消') { cnt[o.member_id] = cnt[o.member_id] || [0, 0]; cnt[o.member_id][0]++; cnt[o.member_id][1] += o.total; } });
     var ml = ms.filter(function (m) { return !q || [m.name, m.phone, m.email].join(' ').toLowerCase().indexOf(q) >= 0; });
     body = '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
-      '<div class="tw"><table><thead><tr><th>加入日期</th><th>姓名</th><th>手機</th><th>生日</th><th>Email</th><th>電子報</th><th>訂單</th><th>消費金額</th></tr></thead><tbody>' +
+      '<div class="tw"><table class="cards mcard"><thead><tr><th>加入日期</th><th>姓名</th><th>手機</th><th>生日</th><th>Email</th><th>電子報</th><th>訂單</th><th>消費金額</th></tr></thead><tbody>' +
       (ml.length ? ml.map(function (m) {
         var c = cnt[m.id] || [0, 0];
         // 2026-12-08 折價券不在後台會員列表顯示（學生會員專區看得到，訂單上也有記折多少）
-        return '<tr class="click" data-mid="' + m.id + '"><td>' + dt(m.created_at) + '</td><td>' + esc(m.name) + '</td><td>' + esc(m.phone) + '</td><td>' + esc(m.birthday || '') + '</td><td>' + esc(m.email) + '</td><td>' + (m.newsletter ? '✓' : '—') + '</td><td>' + c[0] + '</td><td>' + money(c[1]) + '</td></tr>';
+        return '<tr class="click" data-mid="' + m.id + '"><td class="c-join" data-l="加入">' + dt(m.created_at) + '</td><td class="c-who">' + esc(m.name) + '<small class="mob">' + esc(m.phone) + '</small></td><td class="c-ph">' + esc(m.phone) + '</td><td class="c-bd" data-l="生日">' + esc(m.birthday || '—') + '</td><td class="c-em">' + esc(m.email) + '</td><td class="c-nl" data-l="電子報">' + (m.newsletter ? '✓' : '—') + '</td><td class="c-oc" data-l="訂單">' + c[0] + ' 筆</td><td class="c-amt">' + money(c[1]) + '</td></tr>';
       }).join('') : '<tr><td colspan="8" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>';
   } else {
     var m = A.members.filter(function (x) { return x.id === A.tab; })[0] || {};
@@ -788,15 +822,15 @@ function backfillEditor(mid) {
 }
 
 function orderTable(list) {
-  return '<div class="tw"><table><thead><tr><th>時間</th><th>編號</th><th>客人</th><th>內容</th><th>金額</th><th>付款</th><th>狀態</th><th>備註</th></tr></thead><tbody>' +
+  return '<div class="tw"><table class="cards ocard"><thead><tr><th>時間</th><th>編號</th><th>客人</th><th>內容</th><th>金額</th><th>付款</th><th>狀態</th><th>備註</th></tr></thead><tbody>' +
     (list.length ? list.map(function (o) {
-      return '<tr><td>' + dt(o.created_at, 1) + '<small>' + (o.kind === 'course' ? '課程' : '商品') + '</small></td><td>' + esc(o.order_no) + '</td>' +
-        '<td>' + esc(o.name) + '<small>' + esc(o.phone) + (o.line_name ? '・LINE ' + esc(o.line_name) : '') + '</small>' + (o.member_id ? '<span class="tag">會員</span>' : '') + '</td>' +
-        '<td>' + itemsText(o) + (o.kind === 'product' && o.ship_name ? '<small>📦 寄給 ' + esc(o.ship_name) + ' ' + esc(o.ship_phone || '') + '｜' + esc(o.ship_method || '') + '｜' + esc(o.ship_address || '') + '</small>' : '') + '</td><td>' + money(o.total) + (o.ship_fee ? '<small>含運費 ' + o.ship_fee + '</small>' : '') + (o.discount ? '<small>原 ' + money(o.amount) + '・會員折 ' + o.discount + '</small>' : '') + '</td>' +
-        '<td>' + esc(o.pay_method || '') + (o.last5 ? '<small>後五碼 ' + esc(o.last5) + '</small>' : '') + '</td>' +
-        (o.backfill ? '<td><span class="tag">補登</span> <button class="btn sm gh" data-bfdel="' + o.id + '">刪除</button></td>' :
-        '<td><select data-oid="' + o.id + '" class="st-' + esc(o.status) + '">' + STATUS.map(function (s) { return '<option' + (o.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></td>') +
-        '<td><input class="note" data-nid="' + o.id + '" value="' + esc(o.admin_note || '') + '" placeholder="備註"></td></tr>';
+      return '<tr><td class="c-time" data-l="時間">' + dt(o.created_at, 1) + '<small>' + (o.kind === 'course' ? '課程' : '商品') + '</small></td><td class="c-no" data-l="編號">' + esc(o.order_no) + '</td>' +
+        '<td class="c-who">' + esc(o.name) + '<small>' + esc(o.phone) + (o.line_name ? '・LINE ' + esc(o.line_name) : '') + '</small>' + (o.member_id ? '<span class="tag">會員</span>' : '') + '</td>' +
+        '<td class="c-items">' + itemsText(o) + (o.kind === 'product' && o.ship_name ? '<small>📦 寄給 ' + esc(o.ship_name) + ' ' + esc(o.ship_phone || '') + '｜' + esc(o.ship_method || '') + '｜' + esc(o.ship_address || '') + '</small>' : '') + '</td><td class="c-amt">' + money(o.total) + (o.ship_fee ? '<small>含運費 ' + o.ship_fee + '</small>' : '') + (o.discount ? '<small>原 ' + money(o.amount) + '・會員折 ' + o.discount + '</small>' : '') + '</td>' +
+        '<td class="c-pay" data-l="付款">' + esc(o.pay_method || '') + (o.last5 ? '<small>後五碼 ' + esc(o.last5) + '</small>' : '') + '</td>' +
+        (o.backfill ? '<td class="c-st"><span class="tag">補登</span> <button class="btn sm gh" data-bfdel="' + o.id + '">刪除</button></td>' :
+        '<td class="c-st"><select data-oid="' + o.id + '" class="st-' + esc(o.status) + '">' + STATUS.map(function (s) { return '<option' + (o.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></td>') +
+        '<td class="c-note"><input class="note" data-nid="' + o.id + '" value="' + esc(o.admin_note || '') + '" placeholder="備註"></td></tr>';
     }).join('') : '<tr><td colspan="8" class="muted">沒有符合的訂單</td></tr>') + '</tbody></table></div>';
 }
 
@@ -1136,7 +1170,7 @@ function schedView() {
   h += '</div><div class="sg-day">';
   // ---- 某一天 ----
   if (A.day) {
-    var list = A.sess.filter(function (s) { return s.date === A.day || (s.end_date && s.date < A.day && s.end_date >= A.day); });
+    var list = A.sess.filter(function (s) { return s.date === A.day || (s.end_date && s.date < A.day && s.end_date >= A.day); }).sort(function (a, b) { return (a.time_start || "").localeCompare(b.time_start || ""); });
     h += '<div class="day" id="dayBox"><h3>' + md(A.day) + (A.day < t ? '　<span class="muted">（已經過了）</span>' : '') + '</h3>' +
       '<div class="qk"><small class="t">① 選地區</small><div class="seg">' + CITIES.concat(['線上']).map(function (c) { return '<button data-city="' + c + '" class="' + (A.city === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>' +
       '<small class="t">② 點時段，馬上開好一堂（' + esc(A.city) + '）</small><div class="adds">' + SLOTS.map(function (x) { return '<button data-quick="' + x[0] + '">＋ ' + x[0] + '<small>' + x[1] + '–' + x[2] + '</small></button>'; }).join('') +

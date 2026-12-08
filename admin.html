@@ -931,7 +931,7 @@ function prodEditor(src) {
       (mode === 'buy' ? '<div class="fld"><button class="btn sm gh" data-vstart>＋ 這個商品有不同口味／款式（各自的價格和庫存）</button></div>' : '')) +
       '<div class="fld"><label>一句話介紹（商品卡上）</label><input id="pB" value="' + esc(p.brief || '') + '"></div>' +
       '<div class="fld"><label>詳細介紹（商品頁）</label><textarea id="pD" style="height:110px">' + esc(p.description || '') + '</textarea></div>' +
-      (mode === 'buy' ? '<div class="fld"><label>選項（例如香味、尺寸；選項後面寫 +NT$150 會自動加價）</label>' +
+      (mode === 'buy' ? '<div class="fld"><label>選項（例如香味、尺寸；價格填最便宜的，比較貴的選項後面寫 +NT$150 會自動加價）</label>' +
         p.opts.map(function (o) { return '<div class="og"><input value="' + esc(o.name) + '" placeholder="選項名稱，例如：香味"><textarea placeholder="一行一個，例如：&#10;白鼠尾草&#10;禮物包裝 +NT$150">' + esc((o.list || []).join('\n')) + '</textarea></div>'; }).join('') +
         '<button class="btn sm gh" data-padd>＋ 加一組選項</button><p class="hint">要刪掉一組，把名稱清空就好</p></div>' : '') +
       '<div class="fld"><label>規格（一行一項，格式「項目：內容」）</label><textarea id="pX" style="height:90px" placeholder="尺寸：直徑 15cm&#10;材質：木質畫板">' + esc(p.spec.map(function (r) { return r[0] + '：' + r[1]; }).join('\n')) + '</textarea></div>' +
@@ -980,6 +980,7 @@ function prodEditor(src) {
       if (busy) return toast('照片還在上傳，等一下喔');
       if (!p.name.trim()) return toast('請填商品名稱');
       if (mode === 'url' && !/^https?:\/\//.test(p.url || '')) return toast('請貼上完整的網址（https:// 開頭）');
+      if (mode === 'buy' && p.opts.some(function (o) { return o.list.some(function (x) { return /[−-]\s*NT\$/.test(x); }); })) return toast('選項不要用減價：價格填最便宜的那個，比較貴的選項寫「+NT$100」');
       p.ask = mode === 'ask'; if (mode !== 'url') p.url = '';
       if (p.active && !p.imgs.length && !confirm('還沒有照片，確定要上架嗎？')) return;
       if (vars && mode === 'buy') {

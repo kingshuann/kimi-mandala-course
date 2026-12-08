@@ -83,7 +83,7 @@ td input.note{height:32px;min-width:120px}
 .op{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:6px;white-space:nowrap;vertical-align:1px}.op.ok{background:var(--olive);color:#fff}.op.wt{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px currentColor}
 .odt{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;vertical-align:-6px;margin-right:12px}.odt svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.odt.ok{background:#7E9470}.odt.wt{background:#C9C6C1}.odt.no{border:1.5px dashed #A9A6A2;background:none}
 .olg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin:-4px 0 8px}.olg button{display:inline-flex;align-items:center;padding:4px 10px 4px 6px;border-radius:99px;border:1px solid transparent;color:var(--muted);font-size:12.5px;cursor:pointer}.olg button:hover{background:rgba(0,0,0,.04)}.olg button.on{border-color:var(--olive);color:var(--ink);font-weight:600;background:#fff}.olg button.clr{padding-left:10px;color:var(--olive)}.olg .odt{width:16px;height:16px;margin-right:4px;vertical-align:-3px}.olg .odt svg{width:10px;height:10px}
-.opl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.seg.sm button{padding:4px 10px;font-size:12px}.chip i.cn{font-style:normal;display:none}.chip em{font-style:normal;font-weight:700;margin-left:1px}
+.opl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.seg.sm button{padding:4px 10px;font-size:12px}.chip i.cn{font-style:normal;display:none}.chip em{font-style:normal;font-weight:700;margin-left:1px}.chip .cd{display:none}
 .day{margin-top:14px}
 .day h3{font-size:16px;color:var(--olive);margin-bottom:8px}
 .qk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
@@ -281,6 +281,21 @@ table.dt{min-width:0}
 .sg .cal .d{min-height:92px;background:#F9F6F0;border-radius:10px}
 .sg .cal .d.past{background:#F0EBE2}
 .sg .cal .d.sel{background:var(--sage)}
+.sg .cal .d{gap:4px;padding:6px}
+.sg .chip{display:block;white-space:normal;overflow:visible;padding:4px 5px 4px 6px;border-radius:7px;border-left:3px solid #8C9A80;font-size:11px;line-height:1.35;letter-spacing:0}
+.sg .chip.t{border-left-color:#C29A82}
+.sg .chip .cm{display:none}
+.sg .chip .cd{display:block}
+.sg .chip .c1,.sg .chip .c2,.sg .chip .c3{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden}
+.sg .chip .c1 b{font-weight:700}
+.sg .chip .sl{font-weight:500;opacity:.85}
+.sg .chip .cr{margin-left:auto;font-weight:700;font-size:10.5px}
+.sg .chip .ck{margin-left:auto;flex:0 0 auto;font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:#5D6E55;color:#fff;font-size:8.5px}
+.sg .chip.t .ck{background:#8F6651}
+.sg .chip .c2{font-size:10px;opacity:.9}
+.sg .chip .c2 time{font-variant-numeric:tabular-nums}
+.sg .chip .c3{margin-top:2px;font-size:10.5px}.sg .chip .lc{padding:0 5px;border-radius:99px;background:rgba(255,255,255,.65);font-weight:600}
+.sg .chip.x{text-decoration:none;border-left-color:#CFC8BC}.sg .chip.x .cd{text-decoration:line-through}
 .pl{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
 .ptb td{vertical-align:middle}.stk{width:72px;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-weight:600}.stk.lo{color:var(--warn);border-color:#E9C4BB}.ptb .pth{width:76px}.ptb .pth img,.ptb .pth .noimg{display:block;width:56px;height:56px;border-radius:12px;object-fit:cover;background:#e3ddd2}.ptb tr.off td{opacity:.55}.ptb tr.off td:last-child{opacity:1}.ptb td small{max-width:320px}
 .pr{background:#fff;border-radius:18px;padding:12px}
@@ -294,6 +309,10 @@ table.dt{min-width:0}
 :root{--olive:#3F5A47;--olive2:#6F8A72;--sage:#E4E9E0;--card:#FBF8F3;--cream:#FBF8F3;--ink:#2B2B26;--muted:#8E877B;--line:#E6DDCF;--warn:#B5683F}
 body{background:#EDE6DA}
 .wrap.in{margin-left:94px;background:#F6F2EA;border:1px solid #E6DDCF;border-left:0;border-radius:0 28px 28px 0;box-shadow:0 24px 60px rgba(90,70,40,.08)}
+/* 主畫面固定跟左邊選單一樣高，只在面板裡面捲動，上下不會有斷層 */
+html:has(.wrap.in),html:has(.wrap.in) body{height:100%;overflow:hidden}
+.wrap.in{position:fixed;top:18px;bottom:18px;left:94px;right:18px;margin:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#D9CFBF transparent}
+.sg-day{max-height:calc(100vh - 80px)}
 .side{width:76px;background:#F6F2EA;border:1px solid #E6DDCF;border-radius:28px 0 0 28px;box-shadow:none}
 .side .logo{background:#fff;border:1px solid #E6DDCF}
 .side svg{stroke:#7C7568}
@@ -621,6 +640,8 @@ function homeView(ms, os, monthOrders) {
 
 // ================= 電腦版（2026-12-08）：左側圖示側欄、頂部搜尋、統計卡、月曆 =================
 var DESK_MQ = window.matchMedia('(min-width:1024px)');
+// 電腦版是面板自己捲動，原本「回到最上面」改成捲面板
+(function () { var ws = window.scrollTo.bind(window); window.scrollTo = function (x, y) { var w = document.querySelector('.wrap.in'); if (DESK_MQ.matches && w) w.scrollTo(typeof x === 'object' ? x : { left: x || 0, top: y || 0 }); else ws.apply(window, arguments); }; })();
 function isDesk() { return DESK_MQ.matches; }
 (DESK_MQ.addEventListener ? function (f) { DESK_MQ.addEventListener('change', f); } : function (f) { DESK_MQ.addListener(f); })(function () { if (app.classList.contains('in')) render(); });
 var IC2 = {
@@ -981,9 +1002,13 @@ function schedView() {
   for (var i = 0; i < 42; i++) {
     var d = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + i), ds = ymd(d);
     if (i >= 35 && d.getMonth() !== m - 1) break;
-    var daySess = A.sess.filter(function (s) { return s.date === ds || (s.end_date && s.date < ds && s.end_date >= ds); });
+    var daySess = A.sess.filter(function (s) { return s.date === ds || (s.end_date && s.date < ds && s.end_date >= ds); }).sort(function (a, b) { return (a.time_start || '').localeCompare(b.time_start || ''); });
     h += '<div class="d' + (d.getMonth() !== m - 1 ? ' out' : '') + (ds < t ? ' past' : '') + (ds === t ? ' today' : '') + (ds === A.day ? ' sel' : '') + '" data-day="' + ds + '"><span class="n">' + d.getDate() + '</span>' +
-      daySess.map(function (s) { var n = heads(enrOf(s.id)); return '<span class="chip' + (s.course === 'teacher' ? ' t' : '') + (s.status !== '開放' ? ' x' : '') + '">' + (s.status === '開放' && openState(s).st === '確定開班' ? '<i class="ok">✓</i>' : '') + '<i class="cn">' + (s.course === 'teacher' ? '進階' : '初階') + '</i><b>' + slotOf(s) + '</b>' + esc(s.location.slice(0, 2)) + (n ? '<em>' + n + '</em>' : '') + '</span>'; }).join('') + '</div>';
+      daySess.map(function (s) { var n = heads(enrOf(s.id)); return '<span class="chip' + (s.course === 'teacher' ? ' t' : '') + (s.status !== '開放' ? ' x' : '') + '">' + '<span class="cm">' + (s.status === '開放' && openState(s).st === '確定開班' ? '<i class="ok">✓</i>' : '') + '<i class="cn">' + (s.course === 'teacher' ? '進階' : '初階') + '</i><b>' + slotOf(s) + '</b>' + esc(s.location.slice(0, 2)) + (n ? '<em>' + n + '</em>' : '') + '</span>' +
+        // 電腦版：兩行，第一行「初階・早上」＋開班勾勾和人數，第二行「時間＋縣市」
+        '<span class="cd"><span class="c1"><b>' + (s.course === 'teacher' ? '進階' : '初階') + '</b><span class="sl">' + (s.course === 'teacher' ? '整天' : { 早: '早上', 午: '下午', 晚: '晚上' }[slotOf(s)]) + '</span>' + (s.status === '開放' && openState(s).st === '確定開班' ? '<i class="ck">✓</i>' : '') + '</span>' +
+        '<span class="c2"><time>' + esc(s.time_start) + '–' + esc(s.time_end) + '</time></span>' +
+        '<span class="c3"><span class="lc">' + esc(s.location.slice(0, 2)) + '</span>' + (s.status === '開放' ? '<span class="cr">' + (n ? n + ' 人' : '0 人') + '</span>' : '') + '</span></span></span>'; }).join('') + '</div>';
   }
   h += '</div>';
 

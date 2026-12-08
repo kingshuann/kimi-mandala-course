@@ -79,7 +79,11 @@ td input.note{height:32px;min-width:120px}
 .chip{font-size:10.5px;line-height:1.25;border-radius:4px;padding:1px 2px;letter-spacing:-.02em;background:var(--sage);color:var(--olive);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.t{background:var(--olive);color:var(--cream)}
 .chip.x{background:#e3ddd2;color:#a39c8c;text-decoration:line-through}
-.chip b{font-weight:700}.chip i.cn{font-style:normal;display:none}.chip em{font-style:normal;font-weight:700;margin-left:1px}
+.chip b{font-weight:700}.chip i.ok{font-style:normal;font-weight:700;margin-right:1px}
+.op{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:6px;white-space:nowrap;vertical-align:1px}.op.ok{background:var(--olive);color:#fff}.op.wt{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px currentColor}
+.odt{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;vertical-align:-6px;margin-right:12px}.odt svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.odt.ok{background:#7E9470}.odt.wt{background:#C9C6C1}.odt.no{border:1.5px dashed #A9A6A2;background:none}
+.olg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:-4px 0 8px}.olg .odt{width:16px;height:16px;margin-right:4px;vertical-align:-3px}.olg .odt svg{width:10px;height:10px}
+.opl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.seg.sm button{padding:4px 10px;font-size:12px}.chip i.cn{font-style:normal;display:none}.chip em{font-style:normal;font-weight:700;margin-left:1px}
 .day{margin-top:14px}
 .day h3{font-size:16px;color:var(--olive);margin-bottom:8px}
 .qk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
@@ -227,6 +231,8 @@ table.dt{min-width:0}
 .dt tr:last-child td{border-bottom:0}
 .dt tr.click:hover{background:#F7F3EC}
 .dt td.ell{max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt tr.gm td{border-bottom:0}.dt tr.gc td{padding-top:4px}.dt tr.gm td{padding-bottom:4px}
+.slt{display:inline-block;min-width:38px;font-size:11.5px;color:var(--muted);margin-right:8px}
 .dt .cv{width:24px}.dt .cv svg{width:16px;height:16px}
 .pill{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;background:#EFEAE0;color:var(--muted)}
 .p-待對帳{background:#F6E5D6;color:#9A5530}.p-已對帳{background:#E2E8D5;color:#4E5E36}.p-已出貨{background:#DDE6E6;color:#3F5F60}.p-已完成{background:var(--olive);color:var(--cream)}.p-已取消{background:#ECE8E1;color:#A39C8C;text-decoration:line-through}
@@ -275,6 +281,7 @@ table.dt{min-width:0}
 .sg .cal .d.past{background:#F0EBE2}
 .sg .cal .d.sel{background:var(--sage)}
 .pl{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.ptb td{vertical-align:middle}.ptb .pth{width:76px}.ptb .pth img,.ptb .pth .noimg{display:block;width:56px;height:56px;border-radius:12px;object-fit:cover;background:#e3ddd2}.ptb tr.off td{opacity:.55}.ptb tr.off td:last-child{opacity:1}.ptb td small{max-width:320px}
 .pr{background:#fff;border-radius:18px;padding:12px}
 .pr img,.pr .noimg{width:72px;height:72px;border-radius:12px}
 .wrap.in .seg button{background:#fff}
@@ -492,12 +499,12 @@ function render() {
     var cnt = {}; A.orders.forEach(function (o) { if (o.member_id && o.status !== '已取消') { cnt[o.member_id] = cnt[o.member_id] || [0, 0]; cnt[o.member_id][0]++; cnt[o.member_id][1] += o.total; } });
     var ml = ms.filter(function (m) { return !q || [m.name, m.phone, m.email].join(' ').toLowerCase().indexOf(q) >= 0; });
     body = '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
-      '<div class="tw"><table><thead><tr><th>加入日期</th><th>姓名</th><th>手機</th><th>生日</th><th>Email</th><th>電子報</th><th>首購折 100</th><th>訂單</th><th>消費金額</th><th>事業</th></tr></thead><tbody>' +
+      '<div class="tw"><table><thead><tr><th>加入日期</th><th>姓名</th><th>手機</th><th>生日</th><th>Email</th><th>電子報</th><th>訂單</th><th>消費金額</th></tr></thead><tbody>' +
       (ml.length ? ml.map(function (m) {
-        var c = cnt[m.id] || [0, 0], exp = welcomeEnd(m);
-        var w = m.welcome_used_at ? '已用 ' + dt(m.welcome_used_at) : exp > new Date() ? '<span class="tag w">可用到 ' + dt(new Date(exp.getTime() - 1)) + '</span>' + (m.welcome_until ? '<small>取消開課退款後還給他</small>' : '') : '<span class="muted">已過期</span>';
-        return '<tr class="click" data-mid="' + m.id + '"><td>' + dt(m.created_at) + '</td><td>' + esc(m.name) + '</td><td>' + esc(m.phone) + '</td><td>' + esc(m.birthday || '') + '</td><td>' + esc(m.email) + '</td><td>' + (m.newsletter ? '✓' : '—') + '</td><td>' + w + '</td><td>' + c[0] + '</td><td>' + money(c[1]) + '</td><td>' + (BR[m.brand] || m.brand) + '</td></tr>';
-      }).join('') : '<tr><td colspan="10" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>';
+        var c = cnt[m.id] || [0, 0];
+        // 2026-12-08 折價券不在後台會員列表顯示（學生會員專區看得到，訂單上也有記折多少）
+        return '<tr class="click" data-mid="' + m.id + '"><td>' + dt(m.created_at) + '</td><td>' + esc(m.name) + '</td><td>' + esc(m.phone) + '</td><td>' + esc(m.birthday || '') + '</td><td>' + esc(m.email) + '</td><td>' + (m.newsletter ? '✓' : '—') + '</td><td>' + c[0] + '</td><td>' + money(c[1]) + '</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>';
   } else {
     var m = A.members.filter(function (x) { return x.id === A.tab; })[0] || {};
     var mo = A.orders.filter(function (o) { return o.member_id === m.id || (m.phone && o.phone === m.phone); });
@@ -651,9 +658,13 @@ function homeDesk(ms, os, monthOrders) {
     }).join('') : '<tr><td colspan="6" class="muted">還沒有訂單</td></tr>') + '</tbody></table></section>';
   // 接下來兩週的課
   x += '<section class="pn"><div class="ph2"><div><h3>接下來兩週的課</h3><p>點一堂就打開那天的排課</p></div><button class="btn gh sm" data-tab="sched">去排課 ›</button></div>' +
-    (up.length ? '<table class="dt"><thead><tr><th>日期</th><th>時間</th><th>課程</th><th>地點</th><th>報名人數</th><th></th></tr></thead><tbody>' + up.map(function (s) {
+    '<div class="olg"><span><i class="odt ok"><svg viewBox="0 0 16 16"><path d="M4.2 8.3l2.5 2.4 5-5.2"/></svg></i>確定開班</span><span><i class="odt wt"><svg viewBox="0 0 16 16"><path d="M4.2 8.3l2.5 2.4 5-5.2"/></svg></i>招生中</span><span><i class="odt no"></i>還沒有人報名（三人開班）</span></div>' +
+    (up.length ? '<table class="dt"><thead><tr><th>日期</th><th>時間</th><th>課程</th><th>地點</th><th>報名人數</th><th></th></tr></thead><tbody>' + up.map(function (s, i) {
+      // 同一天的班合在一起：日期只寫在第一列，後面標早上／下午／晚上
+      var first = !i || up[i - 1].date !== s.date, more = i < up.length - 1 && up[i + 1].date === s.date;
+      var slot = s.course === 'teacher' ? '<span class="slt">整天</span>' : '<span class="slt">' + { 早: '早上', 午: '下午', 晚: '晚上' }[slotOf(s)] + '</span>';
       var n = heads(enrOf(s.id));
-      return '<tr class="click" data-home="' + s.date + '"><td><b>' + sDate(s) + '</b></td><td>' + sTime(s) + '</td><td>' + '<span class="pill ' + (s.course === 'teacher' ? 'p-t' : 'p-b') + '">' + CNAME[s.course] + '</span></td><td>' + esc(s.location) + '</td>' +
+      return '<tr class="click' + (more ? ' gm' : '') + (first ? '' : ' gc') + '" data-home="' + s.date + '"><td>' + (first ? '<b>' + sDate(s) + '</b>' + (more ? '<small>同一天 ' + up.filter(function (z) { return z.date === s.date; }).length + ' 班</small>' : '') : '') + '</td><td>' + openDot(s) + slot + sTime(s) + '</td><td><span class="pill ' + (s.course === 'teacher' ? 'p-t' : 'p-b') + '">' + CNAME[s.course] + '</span></td><td>' + esc(s.location) + '</td>' +
         '<td>' + (n ? '<b>' + n + '</b> 人' : '<span class="muted">還沒有人</span>') + '</td><td class="cv">' + IC2.chev + '</td></tr>';
     }).join('') + '</tbody></table>' : '<p class="muted" style="padding:6px 2px">接下來兩週還沒有排課。<button class="btn sm" data-home="today">去開課</button></p>') + '</section>';
   x += '</div><div class="dr">';
@@ -723,7 +734,7 @@ function backfillEditor(mid) {
 function orderTable(list) {
   return '<div class="tw"><table><thead><tr><th>時間</th><th>編號</th><th>客人</th><th>內容</th><th>金額</th><th>付款</th><th>狀態</th><th>備註</th></tr></thead><tbody>' +
     (list.length ? list.map(function (o) {
-      return '<tr><td>' + dt(o.created_at, 1) + '<small>' + (BR[o.brand] || o.brand) + '・' + (o.kind === 'course' ? '課程' : '商品') + '</small></td><td>' + esc(o.order_no) + '</td>' +
+      return '<tr><td>' + dt(o.created_at, 1) + '<small>' + (o.kind === 'course' ? '課程' : '商品') + '</small></td><td>' + esc(o.order_no) + '</td>' +
         '<td>' + esc(o.name) + '<small>' + esc(o.phone) + (o.line_name ? '・LINE ' + esc(o.line_name) : '') + '</small>' + (o.member_id ? '<span class="tag">會員</span>' : '') + '</td>' +
         '<td>' + itemsText(o) + (o.kind === 'product' && o.ship_name ? '<small>📦 寄給 ' + esc(o.ship_name) + ' ' + esc(o.ship_phone || '') + '｜' + esc(o.ship_method || '') + '｜' + esc(o.ship_address || '') + '</small>' : '') + '</td><td>' + money(o.total) + (o.ship_fee ? '<small>含運費 ' + o.ship_fee + '</small>' : '') + (o.discount ? '<small>原 ' + money(o.amount) + '・會員折 ' + o.discount + '</small>' : '') + '</td>' +
         '<td>' + esc(o.pay_method || '') + (o.last5 ? '<small>後五碼 ' + esc(o.last5) + '</small>' : '') + '</td>' +
@@ -746,12 +757,32 @@ function prodView() {
   return '<div class="bar"><button class="btn" data-pnew>＋ 新增商品</button></div>' +
     '<div class="seg" style="margin-bottom:10px">' + [['all', '全部']].concat(PCATS, [['off', '已下架'], ['low', '庫存快沒了']]).map(function (x) {
       return '<button data-pcat="' + x[0] + '" class="' + (c === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-    (list.length ? '<div class="pl">' + list.map(function (p) {
+    (list.length && isDesk() ? prodTable(list) : list.length ? '<div class="pl">' + list.map(function (p) {
       var st = p.url ? '外部連結' : p.ask ? '私訊詢價' : p.stock > 0 ? '庫存 ' + p.stock : '<span style="color:var(--warn)">缺貨</span>';
       return '<div class="pr' + (p.active ? '' : ' off') + '" data-pid="' + esc(p.id) + '">' + (p.imgs && p.imgs[0] ? '<img src="' + esc(pImg(p.imgs[0])) + '" alt="">' : '<span class="noimg"></span>') +
         '<span class="pi"><b>' + esc(p.name) + '</b><small>' + money(p.price) + '・' + st + '</small><small>' + ((PCATS.filter(function (x) { return x[0] === p.cat; })[0] || [0, p.cat])[1]) + (p.active ? '' : '・下架中') + '</small></span>' +
         '<button class="sw' + (p.active ? ' on' : '') + '" data-pon="' + esc(p.id) + '" aria-label="上架"></button></div>';
     }).join('') + '</div>' : '<p class="muted">這裡還沒有商品。</p>');
+}
+// 電腦版（2026-12-09）：一個商品一排，資料一覽
+function soldOf(p) {
+  return A.orders.reduce(function (a, o) {
+    if (o.kind !== 'product' || o.status === '已取消') return a;
+    return a + (o.items || []).filter(function (x) { return x.name && x.name.indexOf(p.name) === 0; }).reduce(function (b, x) { return b + (x.qty || 1); }, 0);
+  }, 0);
+}
+function prodTable(list) {
+  return '<div class="tw"><table class="ptb"><thead><tr><th></th><th>商品</th><th>分類</th><th>價格</th><th>怎麼賣</th><th>庫存</th><th>已賣出</th><th>選項</th><th>上架</th></tr></thead><tbody>' +
+    list.map(function (p) {
+      var how = p.url ? '外部連結' : p.ask ? '私訊詢價' : '官網直接買';
+      var stock = p.url || p.ask ? '<span class="muted">—</span>' : p.stock > 0 ? (p.stock <= 2 ? '<b style="color:var(--warn)">' + p.stock + '</b>' : p.stock) : '<b style="color:var(--warn)">缺貨</b>';
+      var sold = p.url || p.ask ? '<span class="muted">—</span>' : soldOf(p) + ' 件';
+      var opts = (p.opts || []).map(function (o) { return esc(o.name) + ' ' + o.list.length + ' 種'; }).join('<br>') || '<span class="muted">—</span>';
+      return '<tr class="click prow' + (p.active ? '' : ' off') + '" data-pid="' + esc(p.id) + '"><td class="pth">' + (p.imgs && p.imgs[0] ? '<img src="' + esc(pImg(p.imgs[0])) + '" alt="">' : '<span class="noimg"></span>') + '</td>' +
+        '<td><b>' + esc(p.name) + '</b>' + (p.tag ? ' <span class="tag">' + esc(p.tag) + '</span>' : '') + (p.brief ? '<small>' + esc(p.brief) + '</small>' : '') + '</td>' +
+        '<td>' + ((PCATS.filter(function (x) { return x[0] === p.cat; })[0] || [0, p.cat])[1]) + '</td><td><b>' + money(p.price) + '</b></td><td>' + how + '</td><td>' + stock + '</td><td>' + sold + '</td><td>' + opts + '</td>' +
+        '<td><button class="sw' + (p.active ? ' on' : '') + '" data-pon="' + esc(p.id) + '" aria-label="上架"></button><small>' + (p.active ? '上架中' : '下架中') + '</small></td></tr>';
+    }).join('') + '</tbody></table></div>';
 }
 function prodSave(p, msg) {
   return sb.rpc('admin_product_save', { p: p }).then(function (r) {
@@ -856,7 +887,7 @@ function prodEditor(src) {
 function bindProducts() {
   app.querySelectorAll('[data-pcat]').forEach(function (b) { b.onclick = function () { A.pcat = b.dataset.pcat; render(); }; });
   app.querySelectorAll('[data-pnew]').forEach(function (b) { b.onclick = function () { prodEditor(null); }; });
-  app.querySelectorAll('.pr[data-pid]').forEach(function (r) {
+  app.querySelectorAll('.pr[data-pid],tr[data-pid]').forEach(function (r) {
     r.onclick = function (ev) {
       var p = A.prods.filter(function (x) { return x.id === r.dataset.pid; })[0]; if (!p) return;
       if (ev.target.closest('[data-pon]')) {
@@ -874,6 +905,15 @@ function bindProducts() {
 function orderOf(e) { return A.orders.filter(function (o) { return o.id === e.order_id; })[0] || {}; }
 function sessOf(id) { return A.sess.filter(function (s) { return s.id === id; })[0]; }
 function enrOf(sid, all) { return A.enr.filter(function (e) { return e.session_id === sid && (all || e.status === '正常' || e.status === '待處理' || e.status === '延期中'); }); }
+// 2026-12-08 開班狀態：初階班 外縣市要 3 人、台中和線上 1 人；進階班各地 1 人。Kimi 也可以手動改（存在備註最前面的【招生中】【確定開班】，官網看不到）
+var OPEN_TAG = /^【(招生中|確定開班)】/;
+function needOf(s) { return s.course === 'teacher' || s.mode === '線上' || s.location === '台中' || s.location === '線上' ? 1 : 3; }
+function openState(s) { var m = OPEN_TAG.exec(s.note || ''), n = heads(enrOf(s.id)), need = needOf(s); return { st: m ? m[1] : n >= need ? '確定開班' : '招生中', manual: !!m, n: n, need: need }; }
+function noteText(s) { return (s.note || '').replace(OPEN_TAG, ''); }
+// 主畫面課表前面的小圓圈：綠底勾＝確定開班；灰底勾＝招生中（一人開班的還沒人報，或三人開班的已有 1～2 人）；虛線圓圈＝三人開班的還沒任何人報名
+function openDot(s) { var o = openState(s), k = o.st === '確定開班' ? 'ok' : (o.need >= 3 && !o.n ? 'no' : 'wt'); var t = { ok: '確定開班', wt: '招生中', no: '招生中，還沒有人報名' }[k];
+  return '<i class="odt ' + k + '" title="' + t + '">' + (k === 'no' ? '' : '<svg viewBox="0 0 16 16"><path d="M4.2 8.3l2.5 2.4 5-5.2"/></svg>') + '</i>'; }
+function openPill(s) { var o = openState(s); return '<span class="op ' + (o.st === '確定開班' ? 'ok' : 'wt') + '">' + o.st + '</span>'; }
 function heads(list) { return list.filter(function (e) { return e.status === '正常'; }).reduce(function (a, e) { return a + (e.qty || 1); }, 0); }
 
 function schedView() {
@@ -885,7 +925,7 @@ function schedView() {
   var todo = A.enr.filter(function (e) { return e.status === '待處理'; });
   var post = A.enr.filter(function (e) { return e.status === '延期中'; });
   var unl = A.enr.filter(function (e) { return !e.session_id && e.status === '正常'; });
-  var low = A.sess.filter(function (s) { return s.status === '開放' && s.mode === '實體' && s.location !== '台中' && s.course === 'beginner' && s.date >= t && s.date <= addDays(t, 7) && heads(enrOf(s.id)) < 3; });
+  var low = A.sess.filter(function (s) { return s.status === '開放' && !OPEN_TAG.test(s.note || '') && s.mode === '實體' && s.location !== '台中' && s.course === 'beginner' && s.date >= t && s.date <= addDays(t, 7) && heads(enrOf(s.id)) < 3; });
   var li = [];
   todo.forEach(function (e) { var s = sessOf(e.session_id) || {}; li.push('<li><b>待處理</b>　' + esc(orderOf(e).name) + '（' + esc(e.label) + '）課已取消，要退款、改別堂或延期　<button class="btn sm gh" data-goday="' + (s.date || '') + '">去處理</button></li>'); });
   post.forEach(function (e) { li.push('<li><b>延期中</b>　' + esc(orderOf(e).name) + '（原 ' + esc(e.label) + '）還沒排新課　<button class="btn sm gh" data-mv="' + e.id + '">排新課</button></li>'); });
@@ -901,14 +941,14 @@ function schedView() {
   var monthCnt = A.sess.filter(function (s) { return s.date.slice(0, 7) === A.ym && s.status === '開放'; });
   h += '<div class="mnav"><button class="mbtn" data-mon="-1" aria-label="上個月">‹</button><div class="mt"><small>' + y + ' ・ ' + ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][m - 1] + '</small><h2>' + m + ' 月</h2>' +
     '<span>這個月 ' + monthCnt.length + ' 堂・' + monthCnt.reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0) + ' 人報名</span></div><button class="mbtn" data-mon="1" aria-label="下個月">›</button></div>' +
-    '<div class="legend"><span><i style="background:var(--sage)"></i>初階班（早／午／晚）</span><span><i style="background:var(--olive)"></i>進階班</span><span><i style="background:#e3ddd2"></i>已取消</span><span>數字＝報名人數</span></div>' +
+    '<div class="legend"><span><i style="background:var(--sage)"></i>初階班（早／午／晚）</span><span><i style="background:var(--olive)"></i>進階班</span><span><i style="background:#e3ddd2"></i>已取消</span><span>✓＝確定開班</span><span>數字＝報名人數</span></div>' +
     '<div class="cal" id="calGrid">' + ['一', '二', '三', '四', '五', '六', '日'].map(function (w, i) { return '<div class="wd' + (i > 4 ? ' we' : '') + '">' + w + '</div>'; }).join('');
   for (var i = 0; i < 42; i++) {
     var d = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + i), ds = ymd(d);
     if (i >= 35 && d.getMonth() !== m - 1) break;
     var daySess = A.sess.filter(function (s) { return s.date === ds || (s.end_date && s.date < ds && s.end_date >= ds); });
     h += '<div class="d' + (d.getMonth() !== m - 1 ? ' out' : '') + (ds < t ? ' past' : '') + (ds === t ? ' today' : '') + (ds === A.day ? ' sel' : '') + '" data-day="' + ds + '"><span class="n">' + d.getDate() + '</span>' +
-      daySess.map(function (s) { var n = heads(enrOf(s.id)); return '<span class="chip' + (s.course === 'teacher' ? ' t' : '') + (s.status !== '開放' ? ' x' : '') + '"><i class="cn">' + (s.course === 'teacher' ? '進階' : '初階') + '</i><b>' + slotOf(s) + '</b>' + esc(s.location.slice(0, 2)) + (n ? '<em>' + n + '</em>' : '') + '</span>'; }).join('') + '</div>';
+      daySess.map(function (s) { var n = heads(enrOf(s.id)); return '<span class="chip' + (s.course === 'teacher' ? ' t' : '') + (s.status !== '開放' ? ' x' : '') + '">' + (s.status === '開放' && openState(s).st === '確定開班' ? '<i class="ok">✓</i>' : '') + '<i class="cn">' + (s.course === 'teacher' ? '進階' : '初階') + '</i><b>' + slotOf(s) + '</b>' + esc(s.location.slice(0, 2)) + (n ? '<em>' + n + '</em>' : '') + '</span>'; }).join('') + '</div>';
   }
   h += '</div>';
 
@@ -932,8 +972,10 @@ function schedView() {
 function sessCard(s) {
   var es = enrOf(s.id, true), act = enrOf(s.id), n = heads(act), cx = s.status !== '開放';
   var h = '<div class="ss' + (cx ? ' cx' : '') + '"><div class="ss-h"><div><b>' + CNAME[s.course] + '　' + sTime(s) + '</b>' +
-    (cx ? '　<span class="tag o">已取消</span>' : '') + '<div class="muted">' + esc(s.mode === '線上' ? '線上課' : s.location + '教室') + '・' + sDate(s) + (s.note ? '・' + esc(s.note) : '') + '</div></div>' +
-    (cx ? '<div class="muted">還要處理 <b style="color:var(--warn);font-size:15px">' + act.filter(function (e) { return e.status === '待處理'; }).length + '</b> 位</div></div>' : '<div class="muted">報名 <b style="color:var(--olive);font-size:15px">' + n + '</b> 人' + (s.course === 'beginner' && s.mode === '實體' && s.location !== '台中' ? '／滿 3 人開班' : '') + '</div></div>');
+    (cx ? '　<span class="tag o">已取消</span>' : '') + '<div class="muted">' + esc(s.mode === '線上' ? '線上課' : s.location + '教室') + '・' + sDate(s) + (noteText(s) ? '・' + esc(noteText(s)) : '') + '</div></div>' +
+    (cx ? '<div class="muted">還要處理 <b style="color:var(--warn);font-size:15px">' + act.filter(function (e) { return e.status === '待處理'; }).length + '</b> 位</div></div>' : '<div class="muted">報名 <b style="color:var(--olive);font-size:15px">' + n + '</b> 人' + '／滿 ' + needOf(s) + ' 人開班</div></div>' +
+    (cx ? '' : (function () { var o = openState(s); return '<div class="opl">' + openPill(s) + '<span class="muted">' + (o.manual ? '妳手動設定的' : '照人數自動判斷') + '</span><span class="seg sm">' +
+      [['auto', '自動'], ['招生中', '招生中'], ['確定開班', '確定開班']].map(function (x) { var on = x[0] === 'auto' ? !o.manual : o.manual && o.st === x[0]; return '<button data-ost="' + x[0] + '" data-sid="' + s.id + '" class="' + (on ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</span></div>'; })()));
   es.forEach(function (e) {
     var o = orderOf(e), hs = (e.history || []).filter(function (x) { return x.from; }).map(function (x) { return '原 ' + esc(x.from) + ' → 改 ' + esc(x.to) + '（' + dt(x.at) + '）'; });
     var tag = e.status === '正常' ? '' : '<span class="tag' + (e.status === '待處理' ? ' o' : '') + '">' + e.status + (e.status === '已退款' && e.refund_amount != null ? ' ' + money(e.refund_amount) : '') + '</span> ';
@@ -963,13 +1005,13 @@ function editor(s) {
       '<div class="row2"><div class="fld"><label>開始</label><input type="time" id="eT1" value="' + e.time_start + '"></div><div class="fld"><label>結束</label><input type="time" id="eT2" value="' + e.time_end + '"></div></div>' +
       '<div class="fld"><label>上課方式</label><div class="seg"><button data-em="實體" class="' + (e.mode === '實體' ? 'on' : '') + '">實體課</button><button data-em="線上" class="' + (e.mode === '線上' ? 'on' : '') + '">線上課</button></div></div>' +
       (e.mode === '實體' ? '<div class="fld"><label>教室</label><div class="seg">' + CITIES.map(function (c) { return '<button data-el="' + c + '" class="' + (e.location === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div></div>' : '') +
-      '<div class="fld"><label>備註（只有妳看得到，選填）</label><input id="eN" value="' + esc(e.note || '') + '" placeholder="例如：團體包班、跟教室確認過了"></div>' +
+      '<div class="fld"><label>備註（只有妳看得到，選填）</label><input id="eN" value="' + esc(noteText(e)) + '" placeholder="例如：團體包班、跟教室確認過了"></div>' +
       (e.id && enrOf(e.id).length ? '<p class="muted">這堂已經有 ' + heads(enrOf(e.id)) + ' 人報名，存檔後他們的報名紀錄會一起改成新時間，並留下原本時間的紀錄。</p>' : '') +
       '<div class="mdl-f"><button class="btn gh" data-x>取消</button><button class="btn" id="eSave">存檔</button></div></div></div>';
   }
   function grab() {
     var g = function (id) { var x = document.getElementById(id); return x ? x.value : ''; };
-    e.date = g('eD') || e.date; e.time_start = g('eT1') || e.time_start; e.time_end = g('eT2') || e.time_end; e.note = g('eN');
+    e.date = g('eD') || e.date; e.time_start = g('eT1') || e.time_start; e.time_end = g('eT2') || e.time_end; var tg = OPEN_TAG.exec(e.note || ''); e.note = (tg ? tg[0] : '') + g('eN');
     if (e.course === 'teacher') e.end_date = g('eD2') || addDays(e.date, 1); else e.end_date = null;
   }
   draw();
@@ -1084,6 +1126,18 @@ function bindSched() {
     }, { passive: true });
     if (A.slide) { cg.classList.add('sl-' + A.slide); A.slide = ''; }
   }
+  root.querySelectorAll('[data-ost]').forEach(function (b) {
+    b.onclick = function () {
+      var x = sessOf(+b.dataset.sid); if (!x) return;
+      var e = JSON.parse(JSON.stringify(x)), v = b.dataset.ost;
+      e.note = (v === 'auto' ? '' : '【' + v + '】') + noteText(x);
+      b.disabled = true;
+      sb.rpc('admin_session_save', { p: e }).then(function (r) {
+        if (r.error) { b.disabled = false; return alert('存檔失敗：' + r.error.message); }
+        load(true).then(function () { toast(v === 'auto' ? '改回照人數自動判斷' : '已改成「' + v + '」'); });
+      });
+    };
+  });
   root.querySelectorAll('[data-mon]').forEach(function (b) { b.onclick = function () { var y = +A.ym.slice(0, 4), m = +A.ym.slice(5, 7) + (+b.dataset.mon); var d = new Date(y, m - 1, 1); A.ym = ymd(d).slice(0, 7); A.day = ''; A.slide = +b.dataset.mon > 0 ? 'l' : 'r'; render(); }; });
   root.querySelectorAll('[data-day]').forEach(function (c) { c.onclick = function () { A.day = c.dataset.day; render(); var db = document.getElementById('dayBox'); if (db) db.scrollIntoView({ block: 'start', behavior: 'smooth' }); }; });
   root.querySelectorAll('[data-goday]').forEach(function (b) { b.onclick = function () { if (!b.dataset.goday) return; A.day = b.dataset.goday; A.ym = A.day.slice(0, 7); render(); document.getElementById('dayBox').scrollIntoView({ block: 'start', behavior: 'smooth' }); }; });

@@ -655,12 +655,12 @@ function homeDesk(ms, os, monthOrders) {
     }).join('') : '<tr><td colspan="6" class="muted">還沒有訂單</td></tr>') + '</tbody></table></section>';
   // 接下來兩週的課
   x += '<section class="pn"><div class="ph2"><div><h3>接下來兩週的課</h3><p>點一堂就打開那天的排課</p></div><button class="btn gh sm" data-tab="sched">去排課 ›</button></div>' +
-    (up.length ? '<table class="dt"><thead><tr><th>日期</th><th>時間</th><th>課程</th><th>地點</th><th>報名人數</th><th></th></tr></thead><tbody>' + up.map(function (s, i) {
+    (up.length ? '<table class="dt"><thead><tr><th>狀態</th><th>日期</th><th>時間</th><th>課程</th><th>地點</th><th>報名人數</th><th></th></tr></thead><tbody>' + up.map(function (s, i) {
       // 同一天的班合在一起：日期只寫在第一列，後面標早上／下午／晚上
       var first = !i || up[i - 1].date !== s.date, more = i < up.length - 1 && up[i + 1].date === s.date;
       var slot = s.course === 'teacher' ? '' : '<span class="slt">' + { 早: '早上', 午: '下午', 晚: '晚上' }[slotOf(s)] + '</span>';
       var n = heads(enrOf(s.id));
-      return '<tr class="click' + (more ? ' gm' : '') + (first ? '' : ' gc') + '" data-home="' + s.date + '"><td>' + (first ? '<b>' + sDate(s) + '</b>' + (more ? '<small>同一天 ' + up.filter(function (z) { return z.date === s.date; }).length + ' 班</small>' : '') : '') + '</td><td>' + slot + sTime(s) + '</td><td>' + openPill(s) + '<span class="pill ' + (s.course === 'teacher' ? 'p-t' : 'p-b') + '">' + CNAME[s.course] + '</span></td><td>' + esc(s.location) + '</td>' +
+      return '<tr class="click' + (more ? ' gm' : '') + (first ? '' : ' gc') + '" data-home="' + s.date + '"><td>' + openPill(s) + '</td><td>' + (first ? '<b>' + sDate(s) + '</b>' + (more ? '<small>同一天 ' + up.filter(function (z) { return z.date === s.date; }).length + ' 班</small>' : '') : '') + '</td><td>' + slot + sTime(s) + '</td><td><span class="pill ' + (s.course === 'teacher' ? 'p-t' : 'p-b') + '">' + CNAME[s.course] + '</span></td><td>' + esc(s.location) + '</td>' +
         '<td>' + (n ? '<b>' + n + '</b> 人' : '<span class="muted">還沒有人</span>') + '</td><td class="cv">' + IC2.chev + '</td></tr>';
     }).join('') + '</tbody></table>' : '<p class="muted" style="padding:6px 2px">接下來兩週還沒有排課。<button class="btn sm" data-home="today">去開課</button></p>') + '</section>';
   x += '</div><div class="dr">';
@@ -921,7 +921,7 @@ function schedView() {
     if (i >= 35 && d.getMonth() !== m - 1) break;
     var daySess = A.sess.filter(function (s) { return s.date === ds || (s.end_date && s.date < ds && s.end_date >= ds); });
     h += '<div class="d' + (d.getMonth() !== m - 1 ? ' out' : '') + (ds < t ? ' past' : '') + (ds === t ? ' today' : '') + (ds === A.day ? ' sel' : '') + '" data-day="' + ds + '"><span class="n">' + d.getDate() + '</span>' +
-      daySess.map(function (s) { var n = heads(enrOf(s.id)); return '<span class="chip' + (s.course === 'teacher' ? ' t' : '') + (s.status !== '開放' ? ' x' : '') + '"><i class="cn">' + (s.course === 'teacher' ? '進階' : '初階') + '</i>' + (s.status === '開放' && openState(s).st === '確定開班' ? '<i class="ok">✓</i>' : '') + '<b>' + slotOf(s) + '</b>' + esc(s.location.slice(0, 2)) + (n ? '<em>' + n + '</em>' : '') + '</span>'; }).join('') + '</div>';
+      daySess.map(function (s) { var n = heads(enrOf(s.id)); return '<span class="chip' + (s.course === 'teacher' ? ' t' : '') + (s.status !== '開放' ? ' x' : '') + '">' + (s.status === '開放' && openState(s).st === '確定開班' ? '<i class="ok">✓</i>' : '') + '<i class="cn">' + (s.course === 'teacher' ? '進階' : '初階') + '</i><b>' + slotOf(s) + '</b>' + esc(s.location.slice(0, 2)) + (n ? '<em>' + n + '</em>' : '') + '</span>'; }).join('') + '</div>';
   }
   h += '</div>';
 

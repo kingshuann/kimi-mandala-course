@@ -658,7 +658,7 @@ function homeDesk(ms, os, monthOrders) {
     (up.length ? '<table class="dt"><thead><tr><th>狀態</th><th>日期</th><th>時間</th><th>課程</th><th>地點</th><th>報名人數</th><th></th></tr></thead><tbody>' + up.map(function (s, i) {
       // 同一天的班合在一起：日期只寫在第一列，後面標早上／下午／晚上
       var first = !i || up[i - 1].date !== s.date, more = i < up.length - 1 && up[i + 1].date === s.date;
-      var slot = s.course === 'teacher' ? '' : '<span class="slt">' + { 早: '早上', 午: '下午', 晚: '晚上' }[slotOf(s)] + '</span>';
+      var slot = s.course === 'teacher' ? '<span class="slt">整天</span>' : '<span class="slt">' + { 早: '早上', 午: '下午', 晚: '晚上' }[slotOf(s)] + '</span>';
       var n = heads(enrOf(s.id));
       return '<tr class="click' + (more ? ' gm' : '') + (first ? '' : ' gc') + '" data-home="' + s.date + '"><td>' + openPill(s) + '</td><td>' + (first ? '<b>' + sDate(s) + '</b>' + (more ? '<small>同一天 ' + up.filter(function (z) { return z.date === s.date; }).length + ' 班</small>' : '') : '') + '</td><td>' + slot + sTime(s) + '</td><td><span class="pill ' + (s.course === 'teacher' ? 'p-t' : 'p-b') + '">' + CNAME[s.course] + '</span></td><td>' + esc(s.location) + '</td>' +
         '<td>' + (n ? '<b>' + n + '</b> 人' : '<span class="muted">還沒有人</span>') + '</td><td class="cv">' + IC2.chev + '</td></tr>';

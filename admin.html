@@ -676,11 +676,11 @@ function homeView(ms, os, monthOrders) {
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
   var low = (A.prods || []).filter(lowStock);
   // 2026-12-09 Kimi：要馬上處理的事，一行一件、小小的、緊緊的，放在一塊暖橘底上
-  function mt(txt, attr) { return '<button class="mtr" ' + attr + '>' + txt + '<span class="ar">›</span></button>'; }
-  var mts = (todo ? mt('<b>' + todo + '</b> 位學生的課要處理（取消／延期）', 'data-tab="sched"') : '') +
-    (toShip ? mt('<b>' + toShip + '</b> 筆商品對完帳還沒出貨', 'data-home="ship"') : '') +
-    (low.length ? mt('庫存快沒了：' + low.map(function (p) { return esc(p.name) + ' 剩 <b>' + p.stock + '</b>'; }).join('、'), 'data-home="stock"') : '');
-  if (mts) x += '<div class="mtodo"><small>待處理</small>' + mts + '</div>';
+  var li = [];
+  if (todo) li.push('<li><b>待處理</b>　' + todo + ' 位學生的課已取消或延期，要退款、改別堂或延期　<button class="btn sm gh" data-tab="sched">去處理</button></li>');
+  if (toShip) li.push('<li><b>待出貨</b>　' + toShip + ' 筆商品對完帳還沒出貨　<button class="btn sm gh" data-home="ship">去出貨</button></li>');
+  low.forEach(function (p) { li.push('<li><b>庫存不足</b>　' + esc(p.name) + ' 只剩 ' + p.stock + ' 個　<button class="btn sm gh" data-home="stock">看商品</button></li>'); });
+  if (li.length) x += '<div class="alert">⚠️ 有 ' + li.length + ' 件事要處理<ul>' + li.join('') + '</ul></div>';
   x += '<div class="stats"><div><small>本月上課人數</small><b>' + monthPeople + ' 人</b></div>' +
     '<div><small>本月訂單</small><b>' + monthOrders.length + ' 筆</b></div>' +
     '<div><small>本月金額（不含取消）</small><b>' + money(monthOrders.reduce(function (a, o) { return a + o.total; }, 0)) + '</b></div>' +

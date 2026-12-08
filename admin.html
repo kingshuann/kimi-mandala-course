@@ -82,7 +82,7 @@ td input.note{height:32px;min-width:120px}
 .chip b{font-weight:700}.chip i.ok{font-style:normal;font-weight:700;margin-right:1px}
 .op{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:6px;white-space:nowrap;vertical-align:1px}.op.ok{background:var(--olive);color:#fff}.op.wt{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px currentColor}
 .odt{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;vertical-align:-6px;margin-right:12px}.odt svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.odt.ok{background:#7E9470}.odt.wt{background:#C9C6C1}.odt.no{border:1.5px dashed #A9A6A2;background:none}
-.olg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:-4px 0 8px}.olg .odt{width:16px;height:16px;margin-right:4px;vertical-align:-3px}.olg .odt svg{width:10px;height:10px}
+.olg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin:-4px 0 8px}.olg button{display:inline-flex;align-items:center;padding:4px 10px 4px 6px;border-radius:99px;border:1px solid transparent;color:var(--muted);font-size:12.5px;cursor:pointer}.olg button:hover{background:rgba(0,0,0,.04)}.olg button.on{border-color:var(--olive);color:var(--ink);font-weight:600;background:#fff}.olg button.clr{padding-left:10px;color:var(--olive)}.olg .odt{width:16px;height:16px;margin-right:4px;vertical-align:-3px}.olg .odt svg{width:10px;height:10px}
 .opl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.seg.sm button{padding:4px 10px;font-size:12px}.chip i.cn{font-style:normal;display:none}.chip em{font-style:normal;font-weight:700;margin-left:1px}
 .day{margin-top:14px}
 .day h3{font-size:16px;color:var(--olive);margin-bottom:8px}
@@ -574,7 +574,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof]');
   if (!t) return;
   var d = t.dataset;
   if (d.tab) { document.body.classList.remove('dopen'); A.tab = d.tab; A.q = ''; if (d.tab !== 'orders') { A.st = 'all'; A.kind = ''; } render(); window.scrollTo(0, 0); }
@@ -586,6 +586,7 @@ document.addEventListener('click', function (e) {
   else if (d.home === 'unpaid') { A.tab = 'orders'; A.st = '待對帳'; A.kind = ''; A.q = ''; render(); window.scrollTo(0, 0); }
   else if (d.home === 'ship') { A.tab = 'orders'; A.st = '已對帳'; A.kind = 'product'; A.q = ''; render(); window.scrollTo(0, 0); }
   else if (d.home === 'stock') { A.tab = 'products'; A.pcat = 'low'; render(); window.scrollTo(0, 0); }
+  else if (d.hof) { A.hof = A.hof === d.hof ? '' : d.hof; render(); }
   else if (d.hm) { var hp = (A.hym || today().slice(0, 7)).split('-'), hd = new Date(+hp[0], +hp[1] - 1 + (+d.hm), 1); A.hym = ymd(hd).slice(0, 7); render(); }
   else if (d.home && d.home.indexOf('o:') === 0) { A.tab = 'orders'; A.st = 'all'; A.kind = ''; A.q = d.home.slice(2); render(); window.scrollTo(0, 0); }
   else if (d.home && /^\d{4}-/.test(d.home)) { A.tab = 'sched'; A.day = d.home; A.ym = A.day.slice(0, 7); render(); var dd = document.getElementById('dayBox'); if (dd) dd.scrollIntoView({ block: 'start' }); }
@@ -678,9 +679,10 @@ function homeDesk(ms, os, monthOrders) {
       var it = (o.items || []).map(function (z) { return esc(z.name); }).join('、');
       return '<tr class="click" data-home="o:' + esc(o.order_no) + '"><td><b>' + esc(o.name) + '</b><small>' + esc(o.phone) + '</small></td><td class="ell">' + it + '<small>' + (o.kind === 'course' ? '課程' : '商品') + '</small></td><td><b>' + money(o.total) + '</b></td><td>' + esc(o.pay_method || '') + (o.last5 ? '<small>後五碼 ' + esc(o.last5) + '</small>' : '') + '</td><td>' + pill(o.status) + '</td><td class="muted">' + dt(o.created_at, 1) + '</td></tr>';
     }).join('') : '<tr><td colspan="6" class="muted">還沒有訂單</td></tr>') + '</tbody></table></section>';
+  if (A.hof) up = up.filter(function (s) { return openKey(s) === A.hof; });
   // 接下來兩週的課
   x += '<section class="pn"><div class="ph2"><div><h3>接下來兩週的課</h3><p>點一堂就打開那天的排課</p></div><button class="btn gh sm" data-tab="sched">去排課 ›</button></div>' +
-    '<div class="olg"><span><i class="odt ok"><svg viewBox="0 0 16 16"><path d="M4.2 8.3l2.5 2.4 5-5.2"/></svg></i>確定開班</span><span><i class="odt wt"><svg viewBox="0 0 16 16"><path d="M4.2 8.3l2.5 2.4 5-5.2"/></svg></i>招生中</span><span><i class="odt no"></i>還沒有人報名（三人開班）</span></div>' +
+    '<div class="olg' + (A.hof ? ' f' : '') + '">' + [['ok', '確定開班'], ['wt', '招生中'], ['no', '未開班']].map(function (z) { return '<button data-hof="' + z[0] + '" class="' + (A.hof === z[0] ? 'on' : '') + '"><i class="odt ' + z[0] + '">' + (z[0] === 'no' ? '' : '<svg viewBox="0 0 16 16"><path d="M4.2 8.3l2.5 2.4 5-5.2"/></svg>') + '</i>' + z[1] + '</button>'; }).join('') + (A.hof ? '<button data-hof="' + A.hof + '" class="clr">看全部 ✕</button>' : '') + '</div>' +
     (up.length ? '<table class="dt"><thead><tr><th>日期</th><th>時間</th><th>課程</th><th>地點</th><th>報名人數</th><th></th></tr></thead><tbody>' + up.map(function (s, i) {
       // 同一天的班合在一起：日期只寫在第一列，後面標早上／下午／晚上
       var first = !i || up[i - 1].date !== s.date, more = i < up.length - 1 && up[i + 1].date === s.date;
@@ -688,7 +690,7 @@ function homeDesk(ms, os, monthOrders) {
       var n = heads(enrOf(s.id));
       return '<tr class="click' + (more ? ' gm' : '') + (first ? '' : ' gc') + '" data-home="' + s.date + '"><td>' + (first ? '<b>' + sDate(s) + '</b>' + (more ? '<small>同一天 ' + up.filter(function (z) { return z.date === s.date; }).length + ' 班</small>' : '') : '') + '</td><td>' + openDot(s) + slot + sTime(s) + '</td><td><span class="pill ' + (s.course === 'teacher' ? 'p-t' : 'p-b') + '">' + CNAME[s.course] + '</span></td><td>' + esc(s.location) + '</td>' +
         '<td>' + (n ? '<b>' + n + '</b> 人' : '<span class="muted">還沒有人</span>') + '</td><td class="cv">' + IC2.chev + '</td></tr>';
-    }).join('') + '</tbody></table>' : '<p class="muted" style="padding:6px 2px">接下來兩週還沒有排課。<button class="btn sm" data-home="today">去開課</button></p>') + '</section>';
+    }).join('') + '</tbody></table>' : (A.hof ? '<p class="muted" style="padding:6px 2px">接下來兩週沒有這個狀態的課。</p>' : '<p class="muted" style="padding:6px 2px">接下來兩週還沒有排課。<button class="btn sm" data-home="today">去開課</button></p>')) + '</section>';
   x += '</div><div class="dr">';
   // 月曆
   var hym = A.hym || mon, y = +hym.slice(0, 4), m = +hym.slice(5, 7);
@@ -943,7 +945,8 @@ function needOf(s) { return s.course === 'teacher' || s.mode === '線上' || s.l
 function openState(s) { var m = OPEN_TAG.exec(s.note || ''), n = heads(enrOf(s.id)), need = needOf(s); return { st: m ? m[1] : n >= need ? '確定開班' : '招生中', manual: !!m, n: n, need: need }; }
 function noteText(s) { return (s.note || '').replace(OPEN_TAG, ''); }
 // 主畫面課表前面的小圓圈：綠底勾＝確定開班；灰底勾＝招生中（一人開班的還沒人報，或三人開班的已有 1～2 人）；虛線圓圈＝三人開班的還沒任何人報名
-function openDot(s) { var o = openState(s), k = o.st === '確定開班' ? 'ok' : (o.need >= 3 && !o.n ? 'no' : 'wt'); var t = { ok: '確定開班', wt: '招生中', no: '招生中，還沒有人報名' }[k];
+function openKey(s) { var o = openState(s); return o.st === '確定開班' ? 'ok' : (o.need >= 3 && !o.n ? 'no' : 'wt'); }
+function openDot(s) { var k = openKey(s); var t = { ok: '確定開班', wt: '招生中', no: '未開班（三人開班，還沒有人報名）' }[k];
   return '<i class="odt ' + k + '" title="' + t + '">' + (k === 'no' ? '' : '<svg viewBox="0 0 16 16"><path d="M4.2 8.3l2.5 2.4 5-5.2"/></svg>') + '</i>'; }
 function openPill(s) { var o = openState(s); return '<span class="op ' + (o.st === '確定開班' ? 'ok' : 'wt') + '">' + o.st + '</span>'; }
 function heads(list) { return list.filter(function (e) { return e.status === '正常'; }).reduce(function (a, e) { return a + (e.qty || 1); }, 0); }

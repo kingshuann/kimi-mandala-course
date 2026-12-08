@@ -81,8 +81,8 @@
     if (typeof sb === 'undefined' || !sb) { toast('商店暫時無法下單，請私訊官方 LINE 購買'); return; }
 
     btn.disabled = true; btn.textContent = '送出中…';
-    // 首購折：只有商品時折在商品；兩人以上同行報名時，首購折不折課程、改折在同一張購物車的商品（2026-11-25 Kimi）
-    var useW = S.ckMOff > 0 && (!courses.length || !!S.ckWProd), payNow = S.pay;
+    // 會員折價券：每件商品可用一張（聯名除外），張數在購物車算好（2026-12-08 改三張）
+    var useW = S.ckWP || 0, payNow = S.pay;
     sb.rpc('place_order', { p: { brand: typeof BRAND !== 'undefined' ? BRAND : 'mandala', kind: 'product',
       items: prods.map(function (x) { return { pid: x.prod.id, sel: selOf(x), qty: x.qty, name: x.prod.name }; }),
       use_welcome: useW, pay_method: (PAYL[S.pay] || S.pay) + (S.pay === 'linepay' ? '（已勾選付款完成）' : ''), last5: l5,
@@ -91,12 +91,12 @@
       btn.disabled = false;
       if (r.error) { toast(/庫存不足|下架|私訊/.test(r.error.message) ? r.error.message.replace(/^.*?(庫存不足|商品已下架|這件商品)/, '$1') : '送出失敗，請稍後再試，或私訊官方 LINE'); loadProducts(function () { renderCart(); }); return; }
       var o = r.data || {};
-      if (o.discount && window.MEM) MEM.welcome = Object.assign({}, MEM.welcome, { eligible: false });
+      if (o.discount && window.MEM && MEM.welcome) { var lf = Math.max(0, (MEM.welcome.left || 0) - o.discount / 100); MEM.welcome = Object.assign({}, MEM.welcome, { left: lf, eligible: lf > 0 && MEM.welcome.eligible }); }
       if (window.MEM && MEM.user && window.memLoad) setTimeout(function () { memLoad(MEM.user); }, 800);
       try { trk('purchase', { method: payNow, value: o.total }); } catch (x) {}
       var lines = prods.map(function (x) { return '<div><span>' + x.prod.name + (x.opt && x.opt !== '—' ? '（' + x.opt + '）' : '') + ' × ' + x.qty + '</span><span>' + money(x.price * x.qty) + '</span></div>'; }).join('') +
         (o.ship_fee ? '<div><span>運費</span><span>' + money(o.ship_fee) + '</span></div>' : '') +
-        (o.discount ? '<div><span>會員首購優惠</span><span>− ' + money(o.discount) + '</span></div>' : '') +
+        (o.discount ? '<div><span>會員折價券</span><span>− ' + money(o.discount) + '</span></div>' : '') +
         '<div><span>商品實付</span><span>' + money(o.total) + '</span></div>';
       S.cart = courses; updateCount();
       loadProducts();

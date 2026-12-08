@@ -106,6 +106,7 @@ td input.note{height:32px;min-width:120px}
 .mdl{position:fixed;inset:0;background:rgba(30,32,26,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .mdl-b{background:var(--cream);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px 22px}
 @media (min-width:640px){.mdl{align-items:center}.mdl-b{border-radius:16px}}
+.mx{position:sticky;top:0;float:right;z-index:2;width:36px;height:36px;margin:-4px -4px 0 8px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:16px;line-height:1;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}.mx:hover{background:#f2f0ec}
 .mdl-b h3{font-size:16px;color:var(--olive);margin-bottom:12px}
 .fld{margin-bottom:12px}
 .fld>label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
@@ -368,6 +369,21 @@ function sLabel(s) { return s.location + ' ' + sDate(s) + ' ' + sTime(s); }
 function slotOf(s) { if (s.course === 'teacher') return ''; var h = parseInt(s.time_start, 10); return h < 12 ? '早' : h < 18 ? '午' : '晚'; }
 function toast(t) { var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 3800); }
 function closeM() { mdl.innerHTML = ''; }
+// 2026-12-09 彈出視窗：右上角 ✕ 或點視窗外面就關掉；有改過還沒存，會先問一下
+var mSnap = null;
+function mState() { var b = mdl.querySelector('.mdl-b'); if (!b) return ''; return Array.prototype.map.call(b.querySelectorAll('input,textarea,select'), function (x) { return x.type === 'checkbox' ? x.checked : x.value; }).join('\u0001') + '|' + Array.prototype.map.call(b.querySelectorAll('.on,img'), function (x) { return x.textContent + (x.src || ''); }).join('\u0001'); }
+new MutationObserver(function () {
+  var b = mdl.querySelector('.mdl-b');
+  if (!b) { mSnap = null; return; }
+  if (mSnap === null) mSnap = mState();
+  if (!b.querySelector('.mx')) b.insertAdjacentHTML('afterbegin', '<button class="mx" data-mclose aria-label="關閉" title="關閉">✕</button>');
+}).observe(mdl, { childList: true, subtree: true });
+document.addEventListener('click', function (e) {
+  if (!(e.target.closest('[data-mclose]') || (e.target.classList && e.target.classList.contains('mdl')))) return;
+  e.stopPropagation(); e.preventDefault();
+  if (mSnap !== null && mState() !== mSnap && !confirm('剛剛改的還沒存檔，確定要關掉嗎？')) return;
+  closeM();
+}, true);
 
 if (!SB_URL || !SB_KEY) { app.innerHTML = '<div class="card login"><h1>imikdots 後台</h1><p class="muted">會員系統還沒連上資料庫（sb-config.js 還沒填）</p></div>'; }
 else {
@@ -837,7 +853,7 @@ function prodEditor(src) {
         '<button class="btn sm gh" data-padd>＋ 加一組選項</button><p class="hint">要刪掉一組，把名稱清空就好</p></div>' : '') +
       '<div class="fld"><label>規格（一行一項，格式「項目：內容」）</label><textarea id="pX" style="height:90px" placeholder="尺寸：直徑 15cm&#10;材質：木質畫板">' + esc(p.spec.map(function (r) { return r[0] + '：' + r[1]; }).join('\n')) + '</textarea></div>' +
       '<div class="row2"><div class="fld"><label>英文小標（選填）</label><input id="pE" value="' + esc(p.en || '') + '"></div><div class="fld"><label>角標（選填）</label><input id="pT" value="' + esc(p.tag || '') + '" placeholder="例如：新品"></div></div>' +
-      '<div class="fld"><label>上架</label><div class="seg"><button data-pa="1" class="' + (p.active ? 'on' : '') + '">上架，官網看得到</button><button data-pa="0" class="' + (p.active ? '' : 'on') + '">先下架</button></div></div>' +
+      '<div class="fld"><label>上架</label><div class="seg"><button data-pa="1" class="' + (p.active ? 'on' : '') + '">上架</button><button data-pa="0" class="' + (p.active ? '' : 'on') + '">下架</button></div></div>' +
       '<div class="mdl-f">' + (src ? '<button class="btn wr" data-prm style="margin-right:auto">刪除</button>' : '') + '<button class="btn gh" data-x>取消</button><button class="btn" id="pSave">存檔</button></div></div></div>';
     var f = document.getElementById('pF');
     if (f) f.onchange = function () {
@@ -870,7 +886,7 @@ function prodEditor(src) {
     else if (d.pdel != null) { p.imgs.splice(+d.pdel, 1); draw(); }
     else if (d.pleft != null) { var i = +d.pleft, t = p.imgs[i]; p.imgs[i] = p.imgs[i - 1]; p.imgs[i - 1] = t; draw(); }
     else if ('prm' in d) {
-      if (!confirm('刪除「' + p.name + '」？官網會馬上拿掉，刪了就救不回來。只想暫時不賣的話，改成「先下架」就好。')) return;
+      if (!confirm('刪除「' + p.name + '」？官網會馬上拿掉，刪了就救不回來。只想暫時不賣的話，改成「下架」就好。')) return;
       sb.rpc('admin_product_delete', { p_id: p.id }).then(function (r) { if (r.error) return alert(r.error.message); closeM(); load(true).then(function () { toast('已刪除'); }); });
     }
     else if (b.id === 'pSave') {

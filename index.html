@@ -814,6 +814,13 @@ img[src*="img_collab/beinside"]{object-position:74% 50% !important}
 .dk-front b{font-family:'Noto Serif TC',serif;font-weight:600;font-size:19px;letter-spacing:.16em}
 .dk-front p{font-family:'Noto Serif TC',serif;font-size:14px;line-height:1.9;color:#3B3934}
 #dkBtn.off{opacity:.45;pointer-events:none}
+.dk-box{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dk-rd{margin:-4px 0 16px;text-align:center}
+.dk-rh{display:block;font-size:11.5px;letter-spacing:.14em;color:var(--olive2);margin-bottom:8px}
+.dk-tabs{display:flex;justify-content:center;gap:6px;margin-bottom:10px}
+.dk-tabs button{font-size:13px;letter-spacing:.1em;padding:5px 12px;border-radius:99px;border:1px solid var(--olive2);color:var(--olive);background:transparent}
+.dk-tabs button.on{background:var(--olive);color:#F6F0E4;border-color:var(--olive)}
+#dkRt{font-family:'Noto Serif TC',serif;font-size:13.5px;line-height:1.85;color:#3B3934;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;min-height:76px}
 .dk-note{font-size:11.5px;color:var(--muted);margin-top:10px;letter-spacing:.06em}
 /* 魔法卡牌面 */
 .dk-card{width:200px !important;height:300px !important}
@@ -1665,6 +1672,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
       <div class="dk-back"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r=".6"/></svg></div>
       <div class="dk-front"><i class="dk-n" id="dkN"></i><span class="dk-emb" id="dkE"></span><b id="dkT"></b><small id="dkEn"></small><hr><p id="dkM"></p></div>
     </div></div>
+    <div class="dk-rd" id="dkRd" hidden><small class="dk-rh">看看不同面向的解讀</small><div class="dk-tabs" id="dkTabs"></div><p id="dkRt"></p></div>
     <button class="btn full" id="dkBtn">抽一張牌</button>
     <p class="dk-note" id="dkNote"></p>
   </div>
@@ -2121,6 +2129,32 @@ var DECK = [
   { n: 'XX', k: 'item', t: '星空斗篷', en: 'The Starry Cloak', m: '允許自己躲起來，\n好好休息一下。' },
   { n: 'XXI', k: 'item', t: '時光沙漏', en: 'The Hourglass', m: '不用急，\n屬於你的時間剛剛好。' }
 ];
+// 2026-12-09：每張牌的四個面向解讀（順序對應上面 DECK）：創業、工作、金錢、感情
+var DK_ASP = ['創業', '工作', '金錢', '感情'];
+var DK_READ = [
+  ["好消息正在路上。合作邀約或客人詢問可能突然出現，先把作品和介紹準備好，機會來時接得住。", "等待中的回覆快到了。這段時間把手邊的事做漂亮，結果會比你預期的好。", "有一筆錢正在路上，可能是回款、獎金或意外收入。先別急著花，等它真的到了再規劃。", "對方其實有在想你，只是還沒說出口。給彼此一點時間，訊息會來的。"],
+  ["用你最真實的樣子做品牌，你的溫柔就是別人學不來的特色，不用模仿誰。", "不必為了迎合而改變自己。用你擅長的方式做事，就會被看見。", "花錢買真心喜歡的東西，比衝動消費更讓人安心。今天適合整理帳目，留下真正需要的。", "溫柔不是軟弱。在關係裡保有自己的純粹，對的人會珍惜這份柔軟。"],
+  ["舊的方式走到盡頭了，是轉型的好時機。勇敢放下不再有效的做法，新的方向會浮現。", "一個階段結束了，下一個舞台正在準備。不要害怕改變，你會帶著經驗重新出發。", "過去的花費模式該更新了。重新整理收支，從今天開始，錢會慢慢回到你身邊。", "放下過去的傷，才有空間迎接新的開始。你值得一段全新的感情。"],
+  ["守住你的核心價值和老客人。比起一直衝新市場，先照顧好已經信任你的人。", "把重要的資料、作品和成果好好保存。今天適合整理、備份、收尾。", "適合存錢，不適合冒險。守住手上的資源，安全感就是最好的財富。", "好好珍惜身邊的人。一句謝謝、一個擁抱，就是最好的守護。"],
+  ["你心裡早就有答案了。那個一直想試的點子，相信直覺去做做看。", "第一印象通常是對的。對人、對事有疑慮時，聽聽心裡那個小小的聲音。", "對「太好的機會」多留個心眼。直覺覺得怪怪的，就先不要掏錢。", "你的感覺沒有錯。在關係裡相信自己感受到的，而不是別人說的。"],
+  ["一步一步建立你的事業版圖。每一篇貼文、每一位客人，都是在織你的網。", "慢慢累積的人脈和技能，會在某天連成一張網。今天的小努力不會白費。", "小錢慢慢存，也能織出一張安全網。設定一個小小的存錢目標吧。", "感情需要細心經營。一點一點的陪伴和用心，會織成很穩的關係。"],
+  ["你準備好了，不用等到完美才開始。今天就跨出第一步。", "該爭取的就去爭取。舉手、提案、說出想法，你比自己以為的更有份量。", "勇敢面對你的財務狀況。打開帳單、算清楚數字，比逃避更讓人安心。", "鼓起勇氣說出心裡話。誠實的表達，會讓關係更靠近。"],
+  ["事業正在悄悄轉變，雖然還看不到結果，但方向是對的。再給它一點時間。", "工作上的小改變正在發酵。最近的調整，很快就會看到成效。", "財務正在慢慢好轉。持續好習慣，改變會在不知不覺中出現。", "感情正在悄悄升溫。不用急著定義，享受這段慢慢靠近的過程。"],
+  ["先別急著衝。停下來想想：你真正想做的事業是什麼樣子？方向對了再出發。", "遇到卡關時，先停下來整理思緒。安靜一下，答案就會浮現。", "重大的金錢決定先緩一緩。多想一天，不會錯過真正的好機會。", "先聽聽自己的心：你在這段關係裡真正想要的是什麼？"],
+  ["持續學習就是最好的投資。每天精進一點點，作品和服務都會越來越好。", "把基本功練扎實。現在的累積，就是之後升遷和接案的底氣。", "從小地方開始理財。記帳、存零錢，每天一點點就會看見變化。", "感情也需要練習。學著表達、學著傾聽，每天都更靠近一點。"],
+  ["你不是一個人在努力。有貴人和支持者在身邊，記得開口請他們幫忙。", "有人在默默支持你、看見你的努力。今天適合向幫過你的人道謝。", "財務上會有人拉你一把。不懂的地方，找可靠的人問問看。", "有人一直默默守護著你。打開心，看看身邊那個一直都在的人。"],
+  ["時機正在成熟。適合規劃下一步、安排推出日期，宇宙正在幫你排好順序。", "現在是佈局的時候。看清大方向，該出手的時機自然會出現。", "財運跟著時機走。現在先規劃，不要追高，耐心等待對的時機。", "緣分有它的時間。該相遇的人，會在剛好的時候出現。"],
+  ["照顧好自己，事業才走得長久。累了就休息，你是品牌最重要的資產。", "工作再忙，也要記得吃飯、睡覺、喝水。照顧好身體，效率才會好。", "把錢花在讓自己更好的地方，例如健康、學習和休息，這是值得的投資。", "先好好愛自己，才能好好愛別人。今天對自己溫柔一點。"],
+  ["那件一直不敢做的事，今天就去做吧。勇敢一次，會打開新的可能。", "勇敢接下新挑戰。你的能力，配得上更大的舞台。", "為自己的價值開口。該調價就調價，該爭取的報酬就爭取。", "勇敢愛，也勇敢說不。為自己挺身而出，才是真正的愛。"],
+  ["用你的溫柔和力量經營事業。柔軟的品牌，也可以很有影響力。", "溫柔地堅持你的原則。你可以很好相處，同時也很有份量。", "女性的直覺也能用在理財上。相信自己的判斷，你比想像中更會管錢。", "擁抱自己的每一面。被愛之前，先接納完整的自己。"],
+  ["創造的力量在你手中。想做的課程、商品或企劃，現在就動手做吧。", "你有能力改變現況。主動提出想法，做你想做的改變。", "金錢的流向由你決定。重新規劃預算，讓錢為你工作。", "主動一點，關係就會不一樣。你想要的改變，可以從你開始。"],
+  ["放下不必要的事，讓事業輕裝上路。少做一點，反而能飛得更遠。", "放下完美主義。先把事情做完，再慢慢做好。", "斷捨離不必要的開銷。輕盈的生活，也會讓財務更自由。", "放下過去的包袱，讓心輕盈一點。新的感情需要空間。"],
+  ["你其實早就知道該往哪裡走。相信自己的判斷，不用再問那麼多人。", "答案其實就在眼前。換個角度看，你會發現早就有解法了。", "看清楚你的財務全貌。答案就在數字裡，靜下心算一算。", "你心裡已經有答案了。誠實面對自己的感受就好。"],
+  ["事業需要調配和實驗。試試不同的組合和做法，找到最適合你的配方。", "調整工作的節奏和方法。找到最適合自己的步調，事半功倍。", "慢慢調整你的理財配方。不用一次到位，找到適合自己的平衡。", "感情需要時間慢慢調和。給彼此一點空間，找到剛好的距離。"],
+  ["你過去的經驗就是最大的資產。把走過的路整理成課程或故事分享出去。", "把你的經驗寫下來、整理起來。你的知識比你以為的更有價值。", "你的專業可以變現。把會的事情整理成服務、商品或課程吧。", "過去的經驗讓你更懂得愛。不用後悔，那些都是成長的養分。"],
+  ["可以暫時不衝刺。休息一下、充電一下，再出發會更有力量。", "給自己一個喘息的空間。不是每件事都要馬上回覆、馬上完成。", "暫時不做大決定。先守住現在，等狀態好一點再出手。", "允許自己需要一點空間。好的關係，也懂得給彼此休息的時間。"],
+  ["不用跟別人比速度。按照自己的節奏經營，屬於你的時機剛剛好。", "不用急著證明自己。累積夠了，機會自然會來。", "理財是一輩子的事，慢慢來也沒關係。時間會是你最好的朋友。", "對的人會在對的時間出現。不急，好好過自己的生活就好。"]
+];
 var DK_EMB = {
   creature: '<svg viewBox="0 0 24 24"><path d="M12 4c2.5 2.6 2.5 5.4 0 8-2.5-2.6-2.5-5.4 0-8zM12 12c3.2-1.6 6-1 8 1.5-3.2 1.6-6 1-8-1.5zM12 12c-3.2-1.6-6-1-8 1.5 3.2 1.6 6 1 8-1.5zM12 12v8"/><circle cx="12" cy="12" r=".5"/></svg>',
   character: '<svg viewBox="0 0 24 24"><path d="M12 2.5l3 7.5H9z"/><path d="M6.5 10h11"/><circle cx="12" cy="14" r="3"/><path d="M6.5 21c.8-2.6 3-4 5.5-4s4.7 1.4 5.5 4"/><circle cx="12" cy="14" r=".4"/></svg>',
@@ -2130,16 +2164,17 @@ var DK_EMB = {
   var KEY = 'imk_magic_draw', WAIT = 10 * 60 * 1000, box = document.getElementById('dk');
   function get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
-  function show(i) { var c = DECK[i] || DECK[0]; document.getElementById('dkN').textContent = c.n; document.getElementById('dkE').innerHTML = '<img src="img_magic/card' + ('0' + DECK.indexOf(c)).slice(-2) + '.jpg" alt="">'; document.getElementById('dkT').textContent = c.t; document.getElementById('dkEn').textContent = c.en; document.getElementById('dkM').innerHTML = c.m.replace(/\n/g, '<br>'); }
+  function show(i) { var c = DECK[i] || DECK[0]; document.getElementById('dkN').textContent = c.n; document.getElementById('dkE').innerHTML = '<img src="img_magic/card' + ('0' + DECK.indexOf(c)).slice(-2) + '.jpg" alt="">'; document.getElementById('dkT').textContent = c.t; document.getElementById('dkEn').textContent = c.en; document.getElementById('dkM').innerHTML = c.m.replace(/\n/g, '<br>'); rd(DECK.indexOf(c), 0); }
+  function rd(ci, a) { var r = DK_READ[ci]; if (!r) return; document.getElementById('dkTabs').innerHTML = DK_ASP.map(function (x, j) { return '<button type="button" data-dka="' + ci + ',' + j + '"' + (j === a ? ' class="on"' : '') + '>' + x + '</button>'; }).join(''); document.getElementById('dkRt').textContent = r[a]; }
   function refresh() {
     var r = get(), btn = document.getElementById('dkBtn'), note = document.getElementById('dkNote'), card = document.getElementById('dkCard');
     if (r && Date.now() - r.at < WAIT) {
-      show(r.i); card.classList.add('flip');
+      show(r.i); card.classList.add('flip'); document.getElementById('dkRd').hidden = false;
       var m = Math.ceil((WAIT - (Date.now() - r.at)) / 60000);
       btn.disabled = true; btn.classList.add('off'); btn.textContent = '今天的訊息已經抽好了';
       note.textContent = '把這句話帶在身上，' + m + ' 分鐘後可以再抽一張。';
     } else {
-      card.classList.remove('flip'); btn.disabled = false; btn.classList.remove('off'); btn.textContent = '抽一張牌'; note.textContent = '每 10 分鐘可以抽一次';
+      card.classList.remove('flip'); document.getElementById('dkRd').hidden = true; btn.disabled = false; btn.classList.remove('off'); btn.textContent = '抽一張牌'; note.textContent = '每 10 分鐘可以抽一次';
     }
   }
   function openDeck() { refresh(); box.hidden = false; requestAnimationFrame(function () { box.classList.add('on'); }); }
@@ -2155,6 +2190,7 @@ var DK_EMB = {
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-deck]')) { e.preventDefault(); openDeck(); return; }
     if (e.target.closest('[data-dkx]')) { box.classList.remove('on'); setTimeout(function () { box.hidden = true; }, 250); return; }
+    var ta = e.target.closest('[data-dka]'); if (ta) { var v = ta.dataset.dka.split(','); rd(+v[0], +v[1]); if (window.trk) trk('draw_aspect', { aspect: DK_ASP[+v[1]] }); return; }
     if (e.target.closest('#dkBtn')) {
       var r = get(); if (r && Date.now() - r.at < WAIT) { refresh(); return; }
       var i = Math.floor(Math.random() * DECK.length); set({ at: Date.now(), i: i }); show(i);

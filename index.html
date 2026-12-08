@@ -1607,7 +1607,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
 
 <section class="pg" data-pg="goods"><div data-top></div>
   <div class="ttl"><span data-icon="leaf"></span><h1>商店</h1><p>Kimi 的原創畫作與療癒小物，把療癒帶回家。</p></div>
-  <div class="sp-tabs"><button class="on" data-sp="all">全部</button><button data-sp="art">原創畫作</button><button data-sp="energy">療癒小物</button><button data-sp="collab">聯名合作</button></div>
+  <div class="sp-tabs"><button class="on" data-sp="all">全部</button><button data-sp="art">原創畫作</button><button data-sp="energy">療癒小物</button><button data-sp="tools" hidden>工具耗材</button><button data-sp="collab">聯名合作</button></div>
   <div class="pgrid" id="pgrid"></div>
   <div class="sp-ship" hidden><b>運送說明</b>全館滿 NT$1,500 免運，未滿酌收 NT$80。原創畫作為單件作品，售出即下架。</div>
 </section>
@@ -1893,7 +1893,7 @@ var PRODUCTS = [
 function PI(src) { return src.indexOf('img/') === 0 ? IMG + src : src; }
 function pAdj(o) { var m = (o || '').match(/([+−-])NT\$(\d+)/); return m ? (m[1] === '+' ? 1 : -1) * (+m[2]) : 0; }
 var PD = { id: null, sel: [], qty: 1, pic: 0 };
-var SP_CATS = [['art', 'Original Art', '原創畫作'], ['energy', 'Healing', '療癒小物'], ['collab', 'Collab', '聯名合作']];
+var SP_CATS = [['art', 'Original Art', '原創畫作'], ['energy', 'Healing', '療癒小物'], ['tools', 'Supplies', '工具耗材'], ['collab', 'Collab', '聯名合作']];
 // 2026-12-04 Kimi：聯名合作要特別標註不適用折價券
 var SP_NOTE = { collab: '此區不適用 100 元折價券' };
 // 2026-12-05 Kimi：除了聯名合作，其他分類先顯示 Coming Soon（要開賣時把那一類從這裡拿掉）
@@ -1904,6 +1904,7 @@ function pCard(p) {
     '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p>' + (SP_NOTE[p.cat] ? '<p class="pnocp">' + SP_NOTE[p.cat] + '</p>' : '') + '<span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>團購 ↗</em>' : '') + '</span></button>';
 }
 function renderShop(cat) {
+  var ttb = document.querySelector('.sp-tabs [data-sp="tools"]'); if (ttb) ttb.hidden = !PRODUCTS.some(function (p) { return p.cat === 'tools'; }); // 2026-12-09 工具耗材：有商品才顯示這個分頁
   var shp = document.querySelector('.sp-ship'); if (shp) shp.hidden = true; // 2026-12-05 Kimi：運送說明暫時全部不顯示（要恢復改回 !!SP_SOON[cat]）
   var el = document.getElementById('pgrid'); setTimeout(function () { el.classList.remove('fx'); void el.offsetWidth; el.classList.add('fx'); }, 0);
   if (!cat || cat === 'all') {

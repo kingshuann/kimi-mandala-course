@@ -761,7 +761,7 @@ function orderTable(list) {
 }
 
 // ================= 商品 =================
-var PCATS = [['art', '原創畫作'], ['energy', '療癒小物'], ['collab', '聯名合作']];
+var PCATS = [['art', '原創畫作'], ['energy', '療癒小物'], ['tools', '工具耗材'], ['collab', '聯名合作']];
 var IMGBASE = /\/new\//.test(location.pathname) ? '../' : '';
 function pImg(src) { return !src ? '' : /^https?:/.test(src) ? src : src.indexOf('img/') === 0 ? IMGBASE + src : src; }
 function sellable(p) { return !p.ask && !p.url; }

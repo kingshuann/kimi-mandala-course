@@ -751,6 +751,7 @@ a.it{text-decoration:none;color:inherit}
 .pg.on > :not([data-top]):not(.tb){animation:pgFade .45s ease-out both}
 @media (prefers-reduced-motion:reduce){.pg.on > *{animation:none !important}}
 /* 缺貨：標示缺貨、按鈕變灰不能按 */
+.was{font-weight:400;color:var(--muted);text-decoration:line-through;margin-right:8px;font-size:.85em}.pd-p .was{font-size:15px;margin-right:0}.pd-p .sale{background:#B5683F !important;border-color:#B5683F !important;color:#fff !important}
 .pd-p .oos{background:#8C8676 !important;color:#fff !important}
 .pd-bar .btn.off{opacity:.4;pointer-events:none}
 /* 聯名商品圖是 2:1 橫幅（左字右商品），裁正方形時對準右邊的商品 */
@@ -1901,7 +1902,10 @@ var SP_NOTE = { collab: '此區不適用 100 元折價券' };
 var SP_SOON = { art: '原創畫作整理中，即將上架', energy: '療癒小物準備中，即將登場' };
 function spSoon(c) { return '<div class="sp-soon"><b>Coming Soon</b><p>' + SP_SOON[c] + '</p></div>'; }
 // 2026-12-09 多口味／款式：每個口味是一筆自己的商品（自己的價格、庫存），用規格裡隱藏的「#口味」綁成一組
-function vInfo(p) { var r = (p.spec || []).filter(function (x) { return x && x[0] && x[0].charAt(0) === '#'; })[0]; if (!r) return null; var i = String(r[1]).indexOf('|'); return i < 0 ? null : { t: r[0].slice(1) || '口味', g: r[1].slice(0, i), l: r[1].slice(i + 1) }; }
+function vInfo(p) { var r = (p.spec || []).filter(function (x) { return x && x[0] && x[0].charAt(0) === '#' && String(x[1]).indexOf('|') > 0; })[0]; if (!r) return null; var i = String(r[1]).indexOf('|'); return i < 0 ? null : { t: r[0].slice(1) || '口味', g: r[1].slice(0, i), l: r[1].slice(i + 1) }; }
+// 2026-12-09 特價：原價存在規格裡隱藏的「#原價」，price 是實際賣的價錢（下單照 price 算）
+function pOrig(p) { var r = (p.spec || []).filter(function (x) { return x && x[0] === '#原價'; })[0]; var o = r ? +r[1] : 0; return o > p.price ? o : 0; }
+function pMoney(p) { var o = pOrig(p); return o ? '<s class="was">' + money(o) + '</s>' + money(p.price) : money(p.price); }
 function vBase(p) { return vInfo(p) ? p.name.replace(/（[^（）]*）$/, '') : p.name; }
 function vSibs(p) { var v = vInfo(p); return v ? PRODUCTS.filter(function (x) { var w = vInfo(x); return w && w.g === v.g; }) : [p]; }
 function vOne(list) { var seen = {}; return list.filter(function (p) { var v = vInfo(p); if (!v) return true; if (seen[v.g]) return false; seen[v.g] = 1; return true; }); }
@@ -1909,9 +1913,9 @@ function pCard(p) {
   var ss = vSibs(p);
   if (ss.length > 1) { var lo = Math.min.apply(null, ss.map(function (x) { return x.price; })), hi = Math.max.apply(null, ss.map(function (x) { return x.price; }));
     return '<button class="pc" data-pid="' + p.id + '"><span class="pim"><img src="' + PI(p.imgs[0]) + '" alt="" loading="lazy">' + (p.tag ? '<i>' + p.tag + '</i>' : '') + '</span>' +
-      '<small>' + p.en + '</small><b>' + vBase(p) + '</b><p class="pbrief">' + (p.brief || '') + '</p>' + (SP_NOTE[p.cat] ? '<p class="pnocp">' + SP_NOTE[p.cat] + '</p>' : '') + '<span class="pp">' + money(lo) + (hi > lo ? ' 起' : '') + '</span></button>'; }
+      '<small>' + p.en + '</small><b>' + vBase(p) + '</b><p class="pbrief">' + (p.brief || '') + '</p>' + (SP_NOTE[p.cat] ? '<p class="pnocp">' + SP_NOTE[p.cat] + '</p>' : '') + '<span class="pp"><span>' + (function () { var m = ss.filter(function (x) { return x.price === lo; })[0]; return pMoney(m); })() + (hi > lo ? ' 起' : '') + '</span></span></button>'; }
   return '<button class="pc" data-pid="' + p.id + '"><span class="pim"><img src="' + PI(p.imgs[0]) + '" alt="" loading="lazy">' + (p.tag ? '<i>' + p.tag + '</i>' : '') + '</span>' +
-    '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p>' + (SP_NOTE[p.cat] ? '<p class="pnocp">' + SP_NOTE[p.cat] + '</p>' : '') + '<span class="pp">' + (p.ask ? '' : money(p.price)) + (p.ext ? '<em>團購 ↗</em>' : '') + '</span></button>';
+    '<small>' + p.en + '</small><b>' + p.name + '</b><p class="pbrief">' + (p.brief || '') + '</p>' + (SP_NOTE[p.cat] ? '<p class="pnocp">' + SP_NOTE[p.cat] + '</p>' : '') + '<span class="pp">' + (p.ask ? '' : '<span>' + pMoney(p) + '</span>') + (p.ext ? '<em>團購 ↗</em>' : '') + '</span></button>';
 }
 function renderShop(cat) {
   var ttb = document.querySelector('.sp-tabs [data-sp="tools"]'); if (ttb) ttb.hidden = !PRODUCTS.some(function (p) { return p.cat === 'tools'; }); // 2026-12-09 工具耗材：有商品才顯示這個分頁
@@ -1949,7 +1953,7 @@ function renderPD() {
     '<div class="pd-g' + (p.imgs.length > 1 ? ' pd-gt' : '') + '">' + (p.imgs.length > 1 ? '<div class="pd-th"><div id="pdTh">' + p.imgs.map(function (s, k) { return '<button class="' + (k === PD.pic ? 'on' : '') + '" data-pdt="' + k + '" aria-label="第' + (k + 1) + '張"><img src="' + PI(s) + '" alt=""></button>'; }).join('') + '</div></div>' : '') + '<div class="carw"><div class="pd-imgs" id="pdImgs">' + p.imgs.map(function (s) { return '<img src="' + PI(s) + '" alt="">'; }).join('') + '</div>' +
       (p.imgs.length > 1 ? '<button class="carr prev" data-pdp="-1" aria-label="上一張"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="carr next" data-pdp="1" aria-label="下一張"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</div>' +
     '</div>' + /* 2026-12-05 Kimi：小圓點改成左邊縮圖列 */
-    '<div class="pd-b"><small>' + p.en + '</small><h1>' + vBase(p) + '</h1>' + (p.ask ? '<p class="pd-ask">這是 Kimi 的單件原創作品。<br>若有意願收藏，歡迎私訊詢價 🤍</p>' : '<p class="pd-p">' + money(p.price) + (p.stock === 0 ? '<span class="oos">缺貨</span>' : '') + '</p>' +
+    '<div class="pd-b"><small>' + p.en + '</small><h1>' + vBase(p) + '</h1>' + (p.ask ? '<p class="pd-ask">這是 Kimi 的單件原創作品。<br>若有意願收藏，歡迎私訊詢價 🤍</p>' : '<p class="pd-p">' + pMoney(p) + (pOrig(p) ? '<span class="sale">特價</span>' : '') + (p.stock === 0 ? '<span class="oos">缺貨</span>' : '') + '</p>' +
     opts + '<p class="pd-l">數量</p><div class="pd-q"><button data-pq="-1">−</button><span>' + PD.qty + '</span><button data-pq="1">+</button></div>') +
     '<p class="pd-d">' + p.desc + '</p><dl class="pd-s">' + (p.spec || []).filter(function (r) { return !(r && r[0] && r[0].charAt(0) === '#'); }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
     '<details class="pd-x"><summary>運送與退換貨</summary><p>滿 NT$1,500 免運，未滿酌收 NT$80。下單後 3–5 個工作天出貨。手作商品如有瑕疵，收到 7 天內聯繫官方 LINE 協助換貨。原創畫作為單件作品，恕不退換。</p></details>' +

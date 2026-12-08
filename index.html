@@ -671,6 +671,15 @@ a.it{text-decoration:none;color:inherit}
 .pd-o{display:flex;flex-wrap:wrap;gap:8px}
 .pd-o button{padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:13.5px}
 .pd-o button.on{border-color:var(--olive);background:var(--olive);color:var(--cream)}
+.pd-oc{display:grid;gap:8px}
+.pd-oc button{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);transition:border-color .15s,background .15s}
+.pd-oc button i{flex:0 0 auto;width:16px;height:16px;margin-top:3px;border-radius:50%;border:1.5px solid var(--line);background:#fff}
+.pd-oc button.on{border-color:var(--olive);background:#fff;box-shadow:0 0 0 1px var(--olive)}
+.pd-oc button.on i{border:5px solid var(--olive)}
+.pd-oc span{display:block;flex:1}
+.pd-oc b{font-size:14.5px;font-weight:600;color:var(--ink)}
+.pd-oc em{font-style:normal;display:inline-block;margin-left:8px;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--sage,#E4E9E0);color:var(--olive);vertical-align:1px}
+.pd-oc small{display:block;margin-top:4px;font-size:12.5px;line-height:1.6;letter-spacing:.03em;color:var(--muted)}
 .pd-q{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
 .pd-q button{width:40px;height:38px;font-size:18px}.pd-q span{width:34px;text-align:center;font-size:15px}
 .pd-d{font-family:'Noto Serif TC',serif;font-size:14px;line-height:2;color:#3F4337;margin:22px 0 12px}
@@ -1931,6 +1940,9 @@ function renderShop_old(cat) {
 function renderPD() {
   var p = PRODUCTS.filter(function (x) { return x.id === PD.id; })[0]; if (!p) return;
   var opts = (p.opts || []).map(function (o, oi) {
+    // 2026-12-09：選項可寫成「名稱｜能量主題｜一句說明」，就會變成有說明的卡片
+    if (o.list.some(function (v) { return v.indexOf('｜') > 0; })) return '<p class="pd-l">' + o.name + '</p><div class="pd-oc">' + o.list.map(function (v, vi) { var z = v.split('｜');
+      return '<button class="' + (PD.sel[oi] === vi ? 'on' : '') + '" data-po="' + oi + ':' + vi + '"><i></i><span><b>' + z[0] + '</b>' + (z[1] ? '<em>' + z[1] + '</em>' : '') + (z[2] ? '<small>' + z[2] + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
     return '<p class="pd-l">' + o.name + '</p><div class="pd-o">' + o.list.map(function (v, vi) { return '<button class="' + (PD.sel[oi] === vi ? 'on' : '') + '" data-po="' + oi + ':' + vi + '">' + v + '</button>'; }).join('') + '</div>';
   }).join('');
   document.getElementById('pd').innerHTML =
@@ -1949,7 +1961,7 @@ function renderPD() {
   var im = document.getElementById('pdImgs');
   im.addEventListener('scroll', function () { var k = Math.round(im.scrollLeft / im.clientWidth); if (k !== PD.pic) { PD.pic = k; document.querySelectorAll('#pdTh button').forEach(function (d, j) { d.classList.toggle('on', j === k); if (j === k) { var th = d.parentNode; if (d.offsetTop < th.scrollTop || d.offsetTop + d.offsetHeight > th.scrollTop + th.clientHeight) th.scrollTo({ top: d.offsetTop - 4, behavior: 'smooth' }); } }); } }, { passive: true });
 }
-function unitPrice(p) { return p.price + (p.opts || []).reduce(function (a, o, oi) { return a + pAdj(o.list[PD.sel[oi]]); }, 0); }
+function unitPrice(p) { return p.price + (p.opts || []).reduce(function (a, o, oi) { return a + pAdj(o.list[PD.sel[oi]].split('｜')[0]); }, 0); }
 function openPD(id) {
   var p = PRODUCTS.filter(function (x) { return x.id === id; })[0];
   if (!p || SP_SOON[p.cat]) { go('goods'); return; } // 2026-12-05：Coming Soon 的分類不開商品頁
@@ -1960,7 +1972,7 @@ function addProduct(buy) {
   var _a = PRODUCTS.filter(function (x) { return x.id === PD.id; })[0]; if (_a && _a.ask) { window.open('https://lin.ee/5rqtuQw', '_blank', 'noopener'); return; }
   var _p = PRODUCTS.filter(function (x) { return x.id === PD.id; })[0]; if (_p && _p.stock === 0) { toast('這件商品目前缺貨'); return; }
   var p = PRODUCTS.filter(function (x) { return x.id === PD.id; })[0];
-  var optText = (p.opts || []).map(function (o, oi) { return o.list[PD.sel[oi]].replace(/\s*[+−-]NT\$\d+/, ''); }).join('・');
+  var optText = (p.opts || []).map(function (o, oi) { return o.list[PD.sel[oi]].split('｜')[0].replace(/\s*[+−-]NT\$\d+/, ''); }).join('・');
   var key = 'p:' + p.id + ':' + optText, ex = S.cart.filter(function (x) { return x.key === key; })[0];
   var maxQ = p.stock || 9;
   if (ex) ex.qty = Math.min(maxQ, ex.qty + PD.qty);

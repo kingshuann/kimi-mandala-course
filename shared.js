@@ -703,9 +703,9 @@ function renderTOpt() {
         '<button class="box ad adc' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-bdg">' + (S.tAdd ? '✓ 已加購' : '未加購・點一下加入') + '</span><img class="ad-img" src="img_class/addon-teach2.jpg" alt="老師在畫室指導學員" loading="lazy"><span class="ad-row"><span class="ad-t"><span class="ad-h">開課陪跑計劃<em class="ad-hp">+ NT$13,000</em></span><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small></span><span class="ad-c"></span></span></button>' +
         '<button class="adl" data-coach>看陪跑計劃內容 ›</button>';
       var utot = tp + (S.tAdd ? COACH.price : 0);
-      html += '<div class="tled"><p><span>兩日進階班：職人研修</span><span>' + money(tp) + '</span></p>' +
+      html += '<div class="tled"><p><span>初階班：零基礎入門（一起報）</span><span><s>' + money(bp) + '</s> 免費</span></p>' +
+        '<p><span>兩日進階班：職人研修</span><span>' + money(tp) + '</span></p>' +
         (S.tAdd ? '<p><span>加購開課陪跑計劃</span><span>+' + money(COACH.price) + '</span></p>' : '') +
-        '<p><span>初階班：零基礎入門（一起報）</span><span><s>' + money(bp) + '</s> 免費</span></p>' +
         '<p class="tot"><span>合計</span><b>' + money(utot) + '</b></p></div>';
       h.innerHTML = html;
       document.querySelectorAll('[data-pg="course"] .stk b').forEach(function (e) { e.textContent = money(utot); });
@@ -744,9 +744,9 @@ function renderTOpt() {
   var cr = S.tBase === 'kimi' ? (S.tCr || 0) : 0, tot = COURSES.teacher.price + (S.tAdd ? COACH.price : 0) - cr;
   if (S.tCodeHtml) html += '<div class="tcwrap">' + S.tCodeHtml + '</div>';
   // 2026-11-27 Kimi：像會計帳一樣一行一項，最後合計
-  html += '<div class="tled"><p><span>兩日進階班：職人研修</span><span>' + money(COURSES.teacher.price) + '</span></p>' +
+  html += '<div class="tled">' + (S.tBase === 'none' ? '<p><span>初階班：零基礎入門（一起報）</span><span><s>' + money(C('beginner').price) + '</s> 免費</span></p>' : '') +
+    '<p><span>兩日進階班：職人研修</span><span>' + money(COURSES.teacher.price) + '</span></p>' +
     (S.tAdd ? '<p><span>加購開課陪跑計劃</span><span>+' + money(COACH.price) + '</span></p>' : '') +
-    (S.tBase === 'none' ? '<p><span>初階班：零基礎入門（一起報）</span><span><s>' + money(C('beginner').price) + '</s> 免費</span></p>' : '') +
     (cr ? '<p><span>上過初階班・升級折抵</span><span>−' + money(cr) + '</span></p>' : '') +
     '<p class="tot"><span>合計</span><b>' + money(tot) + '</b></p></div>';
   h.innerHTML = html;
@@ -815,15 +815,16 @@ function addToCart() {
       S.tAdd == null ? '要不要加購開課陪跑計劃，選一下喔' : '';
     if (miss) { toast(miss); var o = document.querySelector('[data-topt]'); if (o) window.scrollTo({ top: o.getBoundingClientRect().top + pageYOffset - 120, behavior: 'smooth' }); return; }
     S.cart = S.cart.filter(function (x) { return x.k !== 'teacher' && !x.free; });
-    S.cart.push({ k: 'teacher', s: S.sess, qty: 1, price: c.price + (S.tAdd ? COACH.price : 0), addon: S.tAdd, base: S.tBase, credit: S.tBase === 'kimi' ? (S.tCr || 0) : 0, code: S.tBase === 'kimi' ? S.tCode || null : null });
+    // 2026-12-09 Kimi：購物車順序 初階 → 兩日進階 → 陪跑
     if (S.tBase === 'none') S.cart.push({ k: S.fSess.flex ? 'online' : 'beginner', s: S.fSess, qty: 1, price: 0, free: 1 });
+    S.cart.push({ k: 'teacher', s: S.sess, qty: 1, price: c.price + (S.tAdd ? COACH.price : 0), addon: S.tAdd, base: S.tBase, credit: S.tBase === 'kimi' ? (S.tCr || 0) : 0, code: S.tBase === 'kimi' ? S.tCode || null : null });
   } else if (S.uAdd === 1) {
     // 加購兩日進階班：兩日進階班＋這堂零基礎（贈送 0 元），跟兩日進階班頁「還沒上過，想一起報」一樣
     var um = !S.uSess ? '選一堂兩日進階班場次' : '';
     if (um) { toast(um); var uo = document.querySelector('[data-topt]'); if (uo) window.scrollTo({ top: uo.getBoundingClientRect().top + pageYOffset - 120, behavior: 'smooth' }); return; }
     S.cart = S.cart.filter(function (x) { return x.k !== 'teacher' && !x.free && x.k !== S.k; });
-    S.cart.push({ k: 'teacher', s: S.uSess, qty: 1, price: C('teacher').price + (S.tAdd ? COACH.price : 0), addon: S.tAdd, base: 'none', credit: 0, code: null });
     S.cart.push({ k: S.sess.flex ? 'online' : S.k, s: S.sess, qty: 1, price: 0, free: 1 });
+    S.cart.push({ k: 'teacher', s: S.uSess, qty: 1, price: C('teacher').price + (S.tAdd ? COACH.price : 0), addon: S.tAdd, base: 'none', credit: 0, code: null });
   } else {
     S.cart = S.cart.filter(function (x) { return x.k !== S.k || x.free; });
     S.cart.push({ k: S.k, s: S.sess, qty: Math.max(1, Math.min(4, S.bq || 1)), price: c.price });

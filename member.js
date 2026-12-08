@@ -66,7 +66,7 @@ function memOff(amount) { return MEM.user && MEM.welcome && MEM.welcome.eligible
 function memCkBanner() {
   var el = document.getElementById('ckMem'); if (!el) return;
   if (MEM.off || !MEM.ready) { el.innerHTML = ''; return; }
-  if (!MEM.user) { el.innerHTML = '<button class="mb-ban" data-go="me"><b>加入會員，首購折 NT$100</b><span>30 秒填好，這次報名就能用 →</span></button>'; return; }
+  if (!MEM.user) { if (!memPromoOn()) { el.innerHTML = ''; return; } el.innerHTML = '<button class="mb-ban" data-go="me"><b>加入會員，首購折 NT$100</b><span>12 月底前加入才享有，這次報名就能用 →</span></button>'; return; }
   var w = MEM.welcome;
   el.innerHTML = w && w.eligible ? '<p class="mb-ok">🌿 ' + memEsc(MEM.profile ? MEM.profile.name : '') + '，已幫妳套用會員首購折 NT$100</p>'
     : '<p class="mb-ok">🌿 已登入會員：' + memEsc(MEM.profile ? MEM.profile.name : MEM.user.email) + '</p>';
@@ -92,7 +92,8 @@ function memTicket(cls, title, l1, l2) {
 // ---- 新會員首購折 100 彈出視窗（活動結束時把 sb-config.js 的 PROMO_ON 改成 false）----
 // 什麼時候跳：①沒登入的人第一次逛網站（看過後 3 天內不再跳）②按「加入會員」時（每次進站只跳一次）
 var MEM_POP_SHOWN = false;
-function memPromoOn() { return typeof PROMO_ON === 'undefined' || PROMO_ON; }
+// 活動到 PROMO_END（台灣時間）為止，時間到彈窗和「加入會員折 100」提示自動收起來
+function memPromoOn() { return (typeof PROMO_ON === 'undefined' || PROMO_ON) && !(typeof PROMO_END === 'string' && Date.now() >= new Date(PROMO_END).getTime()); }
 // 彈窗樣式：sb-config.js 的 PROMO_STYLE（a 米色票根／b 深綠海報／c 橫式票券／d 底部滑出），網址加 ?pop=a～d 可直接預覽
 function memPromoStyle() {
   var m = /[?&]pop=([a-d])/.exec(location.search); if (m) return m[1];
@@ -102,7 +103,7 @@ function memPromoHTML(v, fromSignup) {
   var go = fromSignup ? '<button class="wpop-btn" data-pop="close">我知道了，開始填資料</button>'
                       : '<button class="wpop-btn" data-pop="join">加入會員・領取 NT$100</button>';
   var later = fromSignup ? '' : '<button class="wpop-later" data-pop="close">先逛逛</button>';
-  var rule = '<p class="wpop-rule">加入會員 30 天內有效・聯名商品除外・每人限用一次</p>';
+  var rule = '<p class="wpop-rule">12 月底前加入會員才享有<br>聯名商品除外・每人限用一次</p>';
   var x = '<button class="wpop-x" data-pop="close" aria-label="關閉">×</button>';
   if (v === 'b') return '<div class="wpop wpop-b" role="dialog" aria-label="新會員優惠">' + x +
     '<p class="wpop-script">Welcome</p><p class="wpop-sub">｜ 新會員見面禮 ｜</p>' +
@@ -115,12 +116,12 @@ function memPromoHTML(v, fromSignup) {
     '<div class="wpop-stub"><span>WELCOME</span></div></div>' + rule + go + later + '<p class="wpop-line"></p><p class="wpop-sig">@imikdots</p></div>';
   if (v === 'd') return '<div class="wpop wpop-d" role="dialog" aria-label="新會員優惠">' + x +
     '<div class="wpop-row"><div class="wpop-mini"><small>NT$</small><b>100</b><em>OFF</em></div>' +
-    '<div><p class="wpop-k">WELCOME GIFT</p><p class="wpop-h">加入會員送 $100 折價券</p><p class="wpop-tsm">第一次報名或購物自動折抵・30 天內有效</p></div></div>' +
+    '<div><p class="wpop-k">WELCOME GIFT</p><p class="wpop-h">加入會員送 $100 折價券</p><p class="wpop-tsm">第一次報名或購物自動折抵・12 月底前加入才享有</p></div></div>' +
     go + later + '</div>';
   return '<div class="wpop wpop-a" role="dialog" aria-label="新會員優惠">' + x +
     '<p class="wpop-k">WELCOME GIFT</p><p class="wpop-h">新會員見面禮</p>' +
     '<div class="wpop-tix"><p class="wpop-tk">SPECIAL COUPON</p><p class="wpop-amt"><small>NT$</small>100</p><p class="wpop-off">首 購 折 抵</p>' +
-    '<div class="wpop-stub">加入會員 30 天內有效</div></div>' +
+    '<div class="wpop-stub">12 月底前加入會員才享有</div></div>' +
     '<p class="wpop-rule">第一次報名課程或購物，結帳自動折抵<br>聯名商品除外・每人限用一次</p>' + go + later + '</div>';
 }
 function memPromo(fromSignup, force) {
@@ -178,7 +179,7 @@ function memRender() {
   var cp;
   if (w.eligible) { var left = Math.max(0, Math.ceil((new Date(w.expires) - Date.now()) / 864e5)); cp = memTicket('', '首購優惠券', '有效期限 ' + memDate(w.expires) + '・還剩 ' + left + ' 天', '結帳時自動折抵，聯名商品除外'); }
   else if (w.used_at) cp = memTicket('used', '首購優惠券', '已於 ' + memDate(w.used_at) + ' 使用', '謝謝妳的支持 🌿');
-  else cp = memTicket('used', '首購優惠券', '已過期', '加入會員 30 天內可使用');
+  else cp = memTicket('used', '首購優惠券', '已過期', '已超過使用期限');
   var od = MEM.orders || [];
   var list = od.length ? od.map(function (o) {
     var names = (o.items || []).map(function (x) { return memEsc(x.name) + (x.detail ? '<small>' + memEsc(x.detail) + '</small>' : ''); }).join('');

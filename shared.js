@@ -851,9 +851,9 @@ function renderCart() {
     var c = C(x.k);
     if (x.k === 'coach') return tpl.replace(/{img}/g, 'img_banner/teacher.jpg').replace(/{name}/g, c.short).replace(/{meta}/g, '單買・3 個月一對一陪跑' + (x.code ? '<br>優惠碼 ' + x.code + ' 折 ' + money(x.credit) : '')).replace(/{price}/g, money(x.price * x.qty)).replace(/{qty}/g, x.qty).replace(/{i}/g, i);
     var meta = (x.s.flex ? '線上・時間另約' : x.s.location + '・' + dateLabel(x.s) + (x.k === 'teacher' ? '' : '・' + x.s.time)) +
-      (x.k === 'teacher' ? (x.addon ? '<br>＋開課陪跑計劃' : '') + (x.base ? '<br>' + BASE_NAME[x.base] : '') : '') + (x.free ? '<br>兩日進階班贈送' : '');
+      (x.k === 'teacher' ? (x.addon ? '<br>＋開課陪跑計劃' : '') + (x.base ? '<br>' + BASE_NAME[x.base] : '') : '') + (x.free ? '<br>跟兩日進階班一起報・免費' : '');
     return tpl.replace(/{img}/g, (x.k === 'teacher' ? 'img_banner/teacher.jpg' : IMG + (x.k === 'online' ? 'img/work5.jpg' : 'img/mandala-beige.jpg')))
-      .replace(/{name}/g, c.short + (x.free ? '（贈送）' : '')).replace(/{meta}/g, meta).replace(/{price}/g, money(x.price * x.qty)).replace(/{qty}/g, x.qty).replace(/{i}/g, i);
+      .replace(/{name}/g, x.free ? '初階班：零基礎入門' : c.short).replace(/{meta}/g, meta).replace(/{price}/g, x.free ? '<s style="color:var(--muted);font-weight:400;margin-right:6px">' + money(x.k === 'online' || (x.s && x.s.flex) ? ONLINE.price : C('beginner').price) + '</s>NT$0' : money(x.price * x.qty)).replace(/{qty}/g, x.qty).replace(/{i}/g, i);
   }).join('');
   // 兩日進階班、贈送的零基礎一次一位，不能改人數；贈送的零基礎跟著兩日進階班，不能單獨刪
   S.cart.forEach(function (x, i) { if (x.k !== 'teacher' && x.k !== 'coach' && !x.free) return; var el = host.children[i]; if (!el) return; var q = el.querySelector('.qty'); if (q) q.style.visibility = 'hidden'; if (x.free) { var d = el.querySelector('.del'); if (d) d.style.visibility = 'hidden'; } });

@@ -1,0 +1,8 @@
+LINE Seed TW — Copyright © LY Corporation
+https://seed.line.me/index_tw.html
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org/open-font-license-official-text/
+
+本資料夾的 lineseed-tw-rg.woff2 / lineseed-tw-bd.woff2 是從 LINE Seed TW 1.400 Regular / Bold
+只保留常用字（Big5 常用字＋網站用到的字）縮小檔案，僅供本網站後台顯示使用。

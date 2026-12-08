@@ -282,22 +282,23 @@ table.dt{min-width:0}
 .sg .cal .d.past{background:#F0EBE2}
 .sg .cal .d.sel{background:var(--sage)}
 .sg .cal .d{gap:4px;padding:6px}
-.sg .chip{display:block;white-space:normal;overflow:visible;padding:4px 5px 4px 6px;border-radius:7px;border-left:3px solid #8C9A80;font-size:11px;line-height:1.35;letter-spacing:0}
-.sg .chip.t{border-left-color:#C29A82}
+.sg .chip,.sg .chip.t{display:block;white-space:normal;overflow:visible;padding:1px 2px 1px 7px;border-radius:0;background:none;border-left:2.5px solid #7E9071;color:#4F6046;font-size:11px;line-height:1.4;letter-spacing:0}
+.sg .chip+.chip{margin-top:4px}
+.sg .chip.t{border-left-color:#B07A5C;color:#8A573C}
 .sg .chip .cm{display:none}
 .sg .chip .cd{display:block}
 .sg .chip .c1,.sg .chip .c2,.sg .chip .c3{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden}
 .sg .chip .c1 b{font-weight:700}
 .sg .chip .sl{font-weight:500;opacity:.85}
-.sg .chip .cr{margin-left:auto;font-weight:700;font-size:10.5px}
+.sg .chip .cr{margin-left:auto;font-weight:600;font-size:10.5px;color:#857E72}
 .sg .chip .ck{margin-left:auto;flex:0 0 auto;font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:#5D6E55;color:#fff;font-size:8.5px}
 .sg .chip.t .ck{background:#8F6651}
-.sg .chip .c2{font-size:10px;opacity:.9}
+.sg .chip .c2{font-size:10px;color:#857E72}
 .sg .chip .c2 time{font-variant-numeric:tabular-nums}
-.sg .chip .c3{margin-top:2px;font-size:10.5px}.sg .chip .lc{padding:0 5px;border-radius:99px;background:rgba(255,255,255,.65);font-weight:600}
+.sg .chip .c3{margin-top:2px;font-size:10.5px}.sg .chip .lc{font-weight:600}
 .sg .chip.x{text-decoration:none;border-left-color:#CFC8BC}.sg .chip.x .cd{text-decoration:line-through}
 .pl{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-.ptb td{vertical-align:middle}.stk{width:72px;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-weight:600}.stk.lo{color:var(--warn);border-color:#E9C4BB}.ptb .pth{width:76px}.ptb .pth img,.ptb .pth .noimg{display:block;width:56px;height:56px;border-radius:12px;object-fit:cover;background:#e3ddd2}.ptb tr.off td{opacity:.55}.ptb tr.off td:last-child{opacity:1}.ptb td small{max-width:320px}
+.ptb td{vertical-align:middle}.ptb td.dh{width:22px;padding-right:0;cursor:grab;color:#B9B0A2}.ptb td.dh:hover{color:var(--olive)}.ptb td.dh svg{width:12px;height:18px;fill:currentColor;display:block}.ptb tr.dragging{opacity:.4}.ptb tr.dz-a td{box-shadow:inset 0 2px 0 var(--olive)}.ptb tr.dz-b td{box-shadow:inset 0 -2px 0 var(--olive)}.stk{width:72px;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-weight:600}.stk.lo{color:var(--warn);border-color:#E9C4BB}.ptb .pth{width:76px}.ptb .pth img,.ptb .pth .noimg{display:block;width:56px;height:56px;border-radius:12px;object-fit:cover;background:#e3ddd2}.ptb tr.off td{opacity:.55}.ptb tr.off td:last-child{opacity:1}.ptb td small{max-width:320px}
 .pr{background:#fff;border-radius:18px;padding:12px}
 .pr img,.pr .noimg{width:72px;height:72px;border-radius:12px}
 .wrap.in .seg button{background:#fff}
@@ -817,13 +818,13 @@ function soldOf(p) {
   }, 0);
 }
 function prodTable(list) {
-  return '<div class="tw"><table class="ptb"><thead><tr><th></th><th>商品</th><th>分類</th><th>價格</th><th>怎麼賣</th><th>庫存</th><th>已賣出</th><th>選項</th><th>上架</th></tr></thead><tbody>' +
+  return '<div class="tw"><table class="ptb"><thead><tr><th></th><th></th><th>商品</th><th>分類</th><th>價格</th><th>怎麼賣</th><th>庫存</th><th>已賣出</th><th>選項</th><th>上架</th></tr></thead><tbody>' +
     list.map(function (p) {
       var how = p.url ? '外部連結' : p.ask ? '私訊詢價' : '官網直接買';
       var stock = p.url || p.ask ? '<span class="muted">—</span>' : '<input class="stk' + (p.stock <= 2 ? ' lo' : '') + '" type="number" inputmode="numeric" min="0" value="' + (p.stock || 0) + '" data-stk="' + esc(p.id) + '" title="直接改數字，按 Enter 或點別的地方就存">' + (p.stock > 0 ? '' : '<small style="color:var(--warn)">缺貨</small>');
       var sold = p.url || p.ask ? '<span class="muted">—</span>' : soldOf(p) + ' 件';
       var opts = (p.opts || []).map(function (o) { return esc(o.name) + ' ' + o.list.length + ' 種'; }).join('<br>') || '<span class="muted">—</span>';
-      return '<tr class="click prow' + (p.active ? '' : ' off') + '" data-pid="' + esc(p.id) + '"><td class="pth">' + (p.imgs && p.imgs[0] ? '<img src="' + esc(pImg(p.imgs[0])) + '" alt="">' : '<span class="noimg"></span>') + '</td>' +
+      return '<tr class="click prow' + (p.active ? '' : ' off') + '" data-pid="' + esc(p.id) + '"><td class="dh" title="按住拖拉，調整官網的商品順序"><svg viewBox="0 0 12 18"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="3" cy="15" r="1.5"/><circle cx="9" cy="15" r="1.5"/></svg></td><td class="pth">' + (p.imgs && p.imgs[0] ? '<img src="' + esc(pImg(p.imgs[0])) + '" alt="">' : '<span class="noimg"></span>') + '</td>' +
         '<td><b>' + esc(p.name) + '</b>' + (p.tag ? ' <span class="tag">' + esc(p.tag) + '</span>' : '') + (p.brief ? '<small>' + esc(p.brief) + '</small>' : '') + '</td>' +
         '<td>' + ((PCATS.filter(function (x) { return x[0] === p.cat; })[0] || [0, p.cat])[1]) + '</td><td><b>' + money(p.price) + '</b></td><td>' + how + '</td><td>' + stock + '</td><td>' + sold + '</td><td>' + opts + '</td>' +
         '<td><button class="sw' + (p.active ? ' on' : '') + '" data-pon="' + esc(p.id) + '" aria-label="上架"></button><small>' + (p.active ? '上架中' : '下架中') + '</small></td></tr>';
@@ -929,7 +930,35 @@ function prodEditor(src) {
     }
   };
 }
+// 2026-12-09 拖拉排序：在目前看到的清單裡換位置，存成每個商品的 sort（官網照 sort 排）
+function prodMove(id, target, after) {
+  var vis = [].map.call(app.querySelectorAll('tr[data-pid]'), function (r) { return r.dataset.pid; });
+  var nv = vis.filter(function (x) { return x !== id; }); nv.splice(nv.indexOf(target) + (after ? 1 : 0), 0, id);
+  if (nv.join() === vis.join()) return;
+  var full = A.prods.map(function (p) { return p.id; }), j = 0;
+  full = full.map(function (x) { return vis.indexOf(x) >= 0 ? nv[j++] : x; });
+  var by = {}; A.prods.forEach(function (p) { by[p.id] = p; });
+  var ch = [];
+  full.forEach(function (pid, k) { var p = by[pid], ns = (k + 1) * 10; if (p.sort !== ns) { var q = JSON.parse(JSON.stringify(p)); q.sort = ns; ch.push(q); } });
+  A.prods = full.map(function (pid) { return by[pid]; }); render();
+  Promise.all(ch.map(function (q) { return sb.rpc('admin_product_save', { p: q }); })).then(function (rs) {
+    var bad = rs.filter(function (r) { return r.error; })[0];
+    if (bad) { alert('排序存檔失敗：' + bad.error.message); load(true); return; }
+    load(true).then(function () { toast(A.prods.map(function (p) { return p.id; }).join() === full.join() ? '順序已存好，官網也會照這個順序' : '順序沒有存進去，跟 Claude 說一聲'); });
+  });
+}
 function bindProducts() {
+  var dragId = null;
+  function clr() { app.querySelectorAll('.dz-a,.dz-b').forEach(function (x) { x.classList.remove('dz-a', 'dz-b'); }); }
+  app.querySelectorAll('tr[data-pid]').forEach(function (r) {
+    var h = r.querySelector('.dh'); if (!h) return;
+    h.onmousedown = function () { r.draggable = true; };
+    r.ondragstart = function (e) { dragId = r.dataset.pid; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); r.classList.add('dragging'); };
+    r.ondragend = function () { r.draggable = false; r.classList.remove('dragging'); clr(); dragId = null; };
+    r.ondragover = function (e) { if (!dragId || dragId === r.dataset.pid) return; e.preventDefault(); var b = r.getBoundingClientRect(), af = e.clientY > b.top + b.height / 2; clr(); r.classList.add(af ? 'dz-b' : 'dz-a'); };
+    r.ondrop = function (e) { e.preventDefault(); var af = r.classList.contains('dz-b'), id = dragId; clr(); if (id && id !== r.dataset.pid) prodMove(id, r.dataset.pid, af); };
+  });
+  document.addEventListener('mouseup', function () { app.querySelectorAll('tr[draggable="true"]').forEach(function (r) { if (!r.classList.contains('dragging')) r.draggable = false; }); }, { once: true });
   app.querySelectorAll('[data-stk]').forEach(function (i) {
     i.onkeydown = function (e) { if (e.key === 'Enter') i.blur(); };
     i.onchange = function () {
@@ -943,7 +972,7 @@ function bindProducts() {
   app.querySelectorAll('[data-pnew]').forEach(function (b) { b.onclick = function () { prodEditor(null); }; });
   app.querySelectorAll('.pr[data-pid],tr[data-pid]').forEach(function (r) {
     r.onclick = function (ev) {
-      if (ev.target.closest('[data-stk]')) return;
+      if (ev.target.closest('[data-stk],.dh')) return;
       var p = A.prods.filter(function (x) { return x.id === r.dataset.pid; })[0]; if (!p) return;
       if (ev.target.closest('[data-pon]')) {
         var q = JSON.parse(JSON.stringify(p)); q.active = !p.active;

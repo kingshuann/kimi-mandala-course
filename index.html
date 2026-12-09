@@ -832,7 +832,8 @@ img[src*="img_collab/beinside"]{object-position:74% 50% !important}
 .al-face p{font-family:'Noto Serif TC',serif;font-size:13px;line-height:1.75;color:#3B3934}
 .al-meta{font-size:11.5px;color:var(--muted);margin-bottom:14px;letter-spacing:.06em}
 .al-rt{font-family:'Noto Serif TC',serif;font-size:13.5px;line-height:1.85;color:#3B3934;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left}
-.al-me{margin:0 0 14px}
+.al-me{margin:0}
+.al-hr{border:0;border-top:1px solid var(--line);margin:22px 0 8px}
 /* 彩虹卡抽牌視窗 */
 .mkm{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;opacity:0;transition:opacity .25s}
 .mkm.on{opacity:1}.mkm[hidden]{display:none}
@@ -2260,7 +2261,7 @@ document.addEventListener('DOMContentLoaded', renderUpcoming);
 // 結帳頁：購物車有課程時才顯示「報名資料」
 (function () { var r = window.renderCart; if (!r) return; window.renderCart = function () { r.apply(this, arguments); var f = document.querySelector('[data-signform]'); if (f) f.style.display = S.cart.some(function (x) { return !x.prod; }) ? '' : 'none'; }; })();
 </script>
-<script src="album.js?v=1209a"></script>
+<script src="album.js?v=1209c"></script>
 <script src="shop-live.js?v=1208u"></script>
 <script>
 // 點點月刊：go('issue:1') 顯示第 1 期（之後新增一期就多一個 data-issue）

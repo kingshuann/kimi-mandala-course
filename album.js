@@ -89,7 +89,7 @@
       return '<button type="button" class="al-c got" data-alc="' + i + '"><img src="' + img(i) + '" alt="" loading="lazy">' + (g.n > 1 ? '<em>×' + g.n + '</em>' : '') + '<small>' + c.t + '</small></button>';
     }).join('');
     var foot = guest()
-      ? '<div class="al-save"><b>收藏簿目前只存在這支手機裡</b><p>換手機、清除瀏覽器紀錄就會不見。加入會員就能永久保存，還送 3 張 NT$100 折價券 🌿</p><button class="btn full" data-alsign>加入會員，保存我的收藏簿</button><button class="al-lg" data-alsign="login">已經是會員？登入同步</button></div>'
+      ? '<div class="al-save"><b>收藏簿目前只存在這支手機裡</b><p>換手機、清除瀏覽器紀錄就會不見。加入會員就能永久保存，還送 NT$300 折價券 🌿</p><button class="btn full" data-alsign>加入會員，保存我的收藏簿</button><button class="al-lg" data-alsign="login">已經是會員？登入同步</button></div>'
       : (window.MEM && MEM.user ? '<p class="al-ok">🌿 收藏簿已存在妳的會員帳號，換手機登入也看得到</p>' : '');
     document.getElementById('alBody').innerHTML =
       '<small class="dk-ey">MY CARD ALBUM</small><h3>我的牌卡收藏簿</h3>' +

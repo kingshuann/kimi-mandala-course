@@ -146,7 +146,7 @@
   function meEntry() {
     var b = document.getElementById('meBox'); if (!b || !window.MEM || !MEM.user || b.querySelector('.al-me')) return;
     var d = document.createElement('div'); d.className = 'al-me';
-    d.innerHTML = '<p class="lbl">Card Album　牌卡收藏簿</p><button type="button" class="al-strip" data-album><span class="al-ic">' + bookIcon + '</span><span class="al-st"><em>我的牌卡收藏簿</em><small>已收集 ' + have() + ' / ' + N + ' 張</small></span><span class="al-go">打開 ›</span></button>';
+    d.innerHTML = '<p class="lbl">Collection　我的祕密收藏</p><button type="button" class="al-strip" data-album><span class="al-ic">' + bookIcon + '</span><span class="al-st"><em>我的牌卡收藏簿</em><small>已收集 ' + have() + ' / ' + N + ' 張</small></span><span class="al-go">打開 ›</span></button>';
     var pf = b.querySelector('.mb-pf'); if (pf) pf.after(d); else b.appendChild(d);
     var hr = document.createElement('hr'); hr.className = 'al-hr'; d.after(hr);
   }

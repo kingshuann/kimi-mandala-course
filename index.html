@@ -2142,7 +2142,7 @@ document.addEventListener('click', function (e) {
   c.querySelectorAll('.cx').forEach(function (x) { x.classList.remove('fx'); void x.offsetWidth; if (open) x.classList.add('fx'); });
 });
 
-// 魔法卡抽牌：10 分鐘內只能抽一次（記在這台裝置的瀏覽器）
+// 魔法卡抽牌：12 小時內只能抽一次（2026-12-09 Kimi 從 10 分鐘改成 12 小時）（記在這台裝置的瀏覽器）
 // 原創魔法卡 22 張（0～XXI）：之後要改文字直接改這裡
 var DECK = [
   { n: '0', k: 'creature', t: '信使貓頭鷹', en: 'The Messenger Owl', m: '好消息正在路上，\n耐心等它飛來。' },
@@ -2200,7 +2200,7 @@ var DK_EMB = {
   item: '<svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><circle cx="18" cy="18" r="1.6"/><circle cx="6" cy="17" r="1"/><circle cx="12" cy="20" r=".5"/></svg>'
 };
 (function () {
-  var KEY = 'imk_magic_draw', WAIT = 10 * 60 * 1000, box = document.getElementById('dk');
+  var KEY = 'imk_magic_draw', WAIT = 12 * 60 * 60 * 1000, box = document.getElementById('dk');
   function get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
   function show(i) { var c = DECK[i] || DECK[0]; document.getElementById('dkN').textContent = c.n; document.getElementById('dkE').innerHTML = '<img src="img_magic/card' + ('0' + DECK.indexOf(c)).slice(-2) + '.jpg" alt="">'; document.getElementById('dkT').textContent = c.t; document.getElementById('dkEn').textContent = c.en; document.getElementById('dkM').innerHTML = c.m.replace(/\n/g, '<br>'); rd(DECK.indexOf(c), 0); }
@@ -2209,11 +2209,11 @@ var DK_EMB = {
     var r = get(), btn = document.getElementById('dkBtn'), note = document.getElementById('dkNote'), card = document.getElementById('dkCard');
     if (r && Date.now() - r.at < WAIT) {
       show(r.i); card.classList.add('flip'); document.getElementById('dkRd').hidden = false;
-      var m = Math.ceil((WAIT - (Date.now() - r.at)) / 60000);
+      var m = Math.ceil((WAIT - (Date.now() - r.at)) / 60000), hh = Math.floor(m / 60), left = hh ? hh + ' 小時' + (m % 60 ? ' ' + (m % 60) + ' 分鐘' : '') : m + ' 分鐘';
       btn.disabled = true; btn.classList.add('off'); btn.textContent = '今天的訊息已經抽好了';
-      note.textContent = '把這句話帶在身上，' + m + ' 分鐘後可以再抽一張。';
+      note.textContent = '把這句話帶在身上，' + left + '後可以再抽一張。';
     } else {
-      card.classList.remove('flip'); document.getElementById('dkRd').hidden = true; btn.disabled = false; btn.classList.remove('off'); btn.textContent = '抽一張牌'; note.textContent = '每 10 分鐘可以抽一次';
+      card.classList.remove('flip'); document.getElementById('dkRd').hidden = true; btn.disabled = false; btn.classList.remove('off'); btn.textContent = '抽一張牌'; note.textContent = '每 12 小時可以抽一次';
     }
   }
   function openDeck() { refresh(); box.hidden = false; requestAnimationFrame(function () { box.classList.add('on'); }); }

@@ -91,15 +91,14 @@ function memTicket(cls, title, l1, l2) {
     '<div class="mb-tk-r"><span class="mb-tk-t">' + title + '</span><span>' + l1 + '</span><span>' + l2 + '</span></div></div>';
 }
 
-// ---- 新會員首購折 100 彈出視窗（活動結束時把 sb-config.js 的 PROMO_ON 改成 false）----
+// ---- 新會員 NT$300 折價券彈出視窗（活動結束時把 sb-config.js 的 PROMO_ON 改成 false）----
 // 什麼時候跳：①沒登入的人第一次逛網站（看過後 3 天內不再跳）②按「加入會員」時（每次進站只跳一次）
 var MEM_POP_SHOWN = false;
 // 活動到 PROMO_END（台灣時間）為止，時間到彈窗和「加入會員折 100」提示自動收起來
 function memPromoOn() { return (typeof PROMO_ON === 'undefined' || PROMO_ON) && !(typeof PROMO_END === 'string' && Date.now() >= new Date(PROMO_END).getTime()); }
-// 彈窗樣式：sb-config.js 的 PROMO_STYLE（a 米色票根／b 深綠海報／c 橫式票券／d 底部滑出），網址加 ?pop=a～d 可直接預覽
+// 彈窗樣式：2026-12-14 起只留 b 深綠海報（NT$300）
 function memPromoStyle() {
-  var m = /[?&]pop=([a-d])/.exec(location.search); if (m) return m[1];
-  return typeof PROMO_STYLE === 'string' ? PROMO_STYLE : 'a';
+  return 'b'; // 2026-12-14：只剩 NT$300 這一版
 }
 function memPromoHTML(v, fromSignup) {
   var go = fromSignup ? '<button class="wpop-btn" data-pop="close">我知道了，開始填資料</button>'
@@ -112,19 +111,7 @@ function memPromoHTML(v, fromSignup) {
     '<div class="wpop-tix"><p class="wpop-tk">MEMBER COUPON</p><p class="wpop-amt"><small>NT$</small>300</p>' +
     '<p class="wpop-tline"></p><p class="wpop-tnote">一堂課或一件商品折 NT$100<br>可以分次使用</p></div>' + rule +
     '<div class="wpop-bar">' + go + '</div>' + (fromSignup ? '' : '<button class="wpop-later" data-pop="close">先逛逛</button>') + '</div>';
-  if (v === 'c') return '<div class="wpop wpop-c" role="dialog" aria-label="新會員優惠">' + x +
-    '<p class="wpop-line"></p><p class="wpop-k">COUPON</p><p class="wpop-h">加入會員，首購折 $100</p>' +
-    '<div class="wpop-tix"><div class="wpop-main"><p class="wpop-amt"><small>NT$</small>100<em>OFF</em></p><p class="wpop-tnote">新會員首購優惠券</p><p class="wpop-tsm">課程報名・線上購物都能用</p></div>' +
-    '<div class="wpop-stub"><span>WELCOME</span></div></div>' + rule + go + later + '<p class="wpop-line"></p><p class="wpop-sig">@imikdots</p></div>';
-  if (v === 'd') return '<div class="wpop wpop-d" role="dialog" aria-label="新會員優惠">' + x +
-    '<div class="wpop-row"><div class="wpop-mini"><small>NT$</small><b>100</b><em>OFF</em></div>' +
-    '<div><p class="wpop-k">WELCOME GIFT</p><p class="wpop-h">加入會員送 $100 折價券</p><p class="wpop-tsm">第一次報名或購物自動折抵・12 月底前加入才享有</p></div></div>' +
-    go + later + '</div>';
-  return '<div class="wpop wpop-a" role="dialog" aria-label="新會員優惠">' + x +
-    '<p class="wpop-k">WELCOME GIFT</p><p class="wpop-h">新會員見面禮</p>' +
-    '<div class="wpop-tix"><p class="wpop-tk">SPECIAL COUPON</p><p class="wpop-amt"><small>NT$</small>100</p><p class="wpop-off">首 購 折 抵</p>' +
-    '<div class="wpop-stub">12 月底前加入會員才享有</div></div>' +
-    '<p class="wpop-rule">第一次報名課程或購物，結帳自動折抵<br>聯名商品除外・每人限用一次</p>' + go + later + '</div>';
+  return memPromoHTML('b', fromSignup); // 2026-12-14：只留 NT$300 這一版，舊的 100 元首購樣式拿掉
 }
 function memPromo(fromSignup, force) {
   if (!force && (!memPromoOn() || MEM.user || MEM.off || MEM_POP_SHOWN || document.getElementById('mbPop'))) return;

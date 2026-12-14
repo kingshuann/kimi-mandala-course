@@ -287,3 +287,9 @@ body:has(#mbPop) .fab{opacity:0;pointer-events:none}
 .vtb-r>span:nth-child(3){background:#3E4733;color:#F3EEE6;font-weight:500;border-top-color:rgba(243,238,230,.14)}
 .vtb-h>*{padding-top:10px;padding-bottom:8px;font-size:11px;letter-spacing:.14em;font-weight:500}
 .vtb-h>span:nth-child(3){opacity:1;color:#E5DFC9}
+/* 2026-12-14 學生頁：會員專區「我的作品和課堂照片」 */
+.mw-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.mw-t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--card2);border:1px solid var(--line);padding:0}
+.mw-t img{width:100%;height:100%;object-fit:cover;display:block}
+.mw-t em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:10.5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.5));padding:10px 5px 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw-d{display:block;width:100%;text-align:left;font:inherit;color:inherit}.mw-d small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}

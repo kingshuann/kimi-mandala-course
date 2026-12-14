@@ -411,6 +411,27 @@ table.mcard tr{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cal .chip .cm{font-size:0}.cal .chip .cm i.ok,.cal .chip .cm b,.cal .chip .cm em{font-size:10px}
 .cal .chip .cm em{margin-left:2px}
 }
+/* 學生頁（2026-12-14） */
+.sx{display:grid;gap:10px;margin:0 0 14px}
+@media (min-width:900px){.sx{grid-template-columns:1fr 1fr}}
+.sx-c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.sx-c h4{font-size:14px;color:var(--olive);margin-bottom:8px}.sx-c h4 small{font-weight:400;font-size:11px}
+.sx-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.sx-h h4{margin:0}
+.sc-l>div{padding:6px 0;border-top:1px dashed var(--line)}.sc-l>div:first-child{border-top:0}
+.sc-l small{display:block;color:var(--muted);font-size:11.5px}
+.sm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.sm-t{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#e3ddd2;padding:0;border:0}
+.sm-t img{width:100%;height:100%;object-fit:cover;display:block}
+.sm-t .pub{position:absolute;left:4px;top:4px;font-style:normal;font-size:10px;background:var(--olive);color:var(--cream);padding:0 6px;border-radius:99px}
+.sm-t em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:10px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));padding:8px 4px 3px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-f{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;font-size:26px}.sm-f small{font-size:10.5px;padding:0 6px;word-break:break-all;line-height:1.3;margin-top:4px}
+.sx-n{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:#fff}
+.sx-lk{display:flex;gap:6px}.sx-lk input{flex:1;min-width:0;font-size:12px}
+.lk{background:none;border:0;padding:0;color:var(--olive);text-decoration:underline;font:inherit;cursor:pointer}
+.tk{display:grid;gap:4px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;margin-bottom:6px}
+.tk label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}.tk small{display:block;color:var(--muted);font-size:11px}
+.ck{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:6px}
+.tk input,.ck input{width:auto!important;height:auto!important;flex:none;margin-top:3px}
 </style>
 </head>
 <body>
@@ -419,11 +440,12 @@ table.mcard tr{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=1208t"></script>
+<script src="admin-students.js?v=1214a"></script>
 <script>
 // imikdots 後台：排課、看會員、訂單，改對帳狀態，匯出電子報名單
 // 排課（2026-11-23）：場次存在 Supabase，官網直接讀；每次改完會請 Google 試算表跟著同步
 var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwBrx3RqcjnG-TIbsNJlAx_rC7WWA3s8NONsc-Fm_FZ_QUwrJo0A_H5UOTe7S3D_YD-NA/exec';
-var A = { city: (function () { try { return localStorage.getItem('imk_city') || '台中'; } catch (e) { return '台中'; } })(), tab: 'home', brand: 'mandala', q: '', st: 'all', members: [], orders: [], sess: [], enr: [], ym: '', day: '', who: null, schedOff: false };
+var A = { city: (function () { try { return localStorage.getItem('imk_city') || '台中'; } catch (e) { return '台中'; } })(), tab: 'home', brand: 'mandala', q: '', st: 'all', members: [], orders: [], sess: [], enr: [], ym: '', day: '', who: null, schedOff: false, stu: [], media: [], stuOff: true, surl: {} };
 var app = document.getElementById('app'), mdl = document.getElementById('mdl');
 var STATUS = ['待對帳', '已對帳', '已出貨', '已完成', '已取消'];
 var BR = { mandala: '曼陀羅', ronin: '浪人' };
@@ -549,7 +571,8 @@ function load(keep) {
     sb.rpc('admin_sessions'),
     sb.from('enrollments').select('*').order('id').limit(10000),
     sb.from('products').select('*').order('sort').order('created_at').limit(2000)
-  ]).then(function (r) {
+  ].concat(stuQ())).then(function (r) {
+    stuSet(r[5], r[6]);
     A.prodOff = !!r[4].error; A.prods = r[4].data || [];
     A.members = r[0].data || []; A.orders = r[1].data || [];
     A.schedOff = !!r[2].error; A.sess = r[2].data || []; A.enr = r[3].data || [];
@@ -597,12 +620,15 @@ function render() {
         var c = cnt[m.id] || [0, 0];
         // 2026-12-08 折價券不在後台會員列表顯示（學生會員專區看得到，訂單上也有記折多少）
         return '<tr class="click" data-mid="' + m.id + '"><td class="c-join" data-l="加入">' + dt(m.created_at) + '</td><td class="c-who">' + esc(m.name) + '<small class="mob">' + esc(m.phone) + '</small></td><td class="c-ph">' + esc(m.phone) + '</td><td class="c-bd" data-l="生日">' + esc(m.birthday || '—') + '</td><td class="c-em">' + esc(m.email) + '</td><td class="c-nl" data-l="電子報">' + (m.newsletter ? '✓' : '—') + '</td><td class="c-oc" data-l="訂單">' + c[0] + ' 筆</td><td class="c-amt">' + money(c[1]) + '</td></tr>';
-      }).join('') : '<tr><td colspan="8" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>';
+      }).join('') : '<tr><td colspan="8" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>' + stuList(q);
+  } else if (String(A.tab).indexOf('stu:') === 0) {
+    body = stuPage(A.tab.slice(4));
   } else {
     var m = A.members.filter(function (x) { return x.id === A.tab; })[0] || {};
     var mo = A.orders.filter(function (o) { return o.member_id === m.id || (m.phone && o.phone === m.phone); });
     body = '<button class="btn gh back" data-tab="members">← 回會員列表</button>' +
       '<div class="card" style="margin-bottom:12px"><b style="font-size:16px">' + esc(m.name) + '</b><p class="muted">' + esc(m.phone) + '・' + esc(m.email) + '・生日 ' + esc(m.birthday || '未填') + '・' + dt(m.created_at) + ' 加入</p></div>' +
+      stuSection(stuOfMember(m), m) +
       '<div class="bar" style="justify-content:space-between;align-items:center"><p class="muted">這位會員的所有訂單（含同一支手機沒登入時下的單）</p>' +
       '<button class="btn gh" data-bf="' + esc(m.id) + '" style="flex:none">＋ 補登過去紀錄</button></div>' + orderTable(mo);
   }
@@ -1211,7 +1237,8 @@ function sessCard(s) {
       '<small>' + esc(o.phone || '') + (o.line_name ? '・LINE ' + esc(o.line_name) : '') + (o.order_no ? '・' + esc(o.order_no) : '') + (o.discount ? '・用了 ' + Math.round(o.discount / 100) + ' 張折價券' : '') + (o.pay_method ? '・' + esc(o.pay_method) : '') + '</small>' +
       (hs.length ? '<div class="hist">' + hs.join('<br>') + '</div>' : '') + '</div><div class="acts">' + acts + '</div></div>';
   });
-  h += '<div class="ss-a">' + (cx ? '<button class="btn sm gh" data-reopen="' + s.id + '">恢復開課</button>' : '<button class="btn sm gh" data-edit="' + s.id + '">改時間／地點</button>') +
+  var nm = sessMediaCount(s.id);
+  h += '<div class="ss-a">' + (act.length && !cx ? '<button class="btn sm" data-sup="' + s.id + '">＋ 上傳照片／作品／資料' + (nm ? '（已有 ' + nm + ' 個）' : '') + '</button>' : '') + (cx ? '<button class="btn sm gh" data-reopen="' + s.id + '">恢復開課</button>' : '<button class="btn sm gh" data-edit="' + s.id + '">改時間／地點</button>') +
     (act.length ? (cx ? '' : '<button class="btn sm wr" data-cancel="' + s.id + '">取消開課</button>') : '<button class="btn sm wr" data-del="' + s.id + '">✕ 刪除這堂</button>') + '</div></div>';
   return h;
 }
@@ -1451,6 +1478,7 @@ function bind() {
       sb.rpc('admin_backfill_delete', { p_id: +b.dataset.bfdel }).then(function (r) { if (r.error) return alert(r.error.message); load(true).then(function () { toast('已刪除'); }); });
     };
   });
+  stuBind();
   if (A.tab === 'sched') bindSched();
   if (A.tab === 'products') bindProducts();
   document.querySelectorAll('[data-oid]').forEach(function (s) {

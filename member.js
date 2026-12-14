@@ -10,7 +10,15 @@ var sb = null;
     MEM.authHash = h.slice(1);
     history.replaceState(null, '', location.pathname + location.search + '#' + (/type=recovery/.test(h) ? 'reset' : 'me'));
   }
+  // 2026-12-14 學生頁：老師傳的個人加入連結 #join:<代碼>，加入會員（或登入）後把上課作品連到這個帳號
+  var j = /^#join:([0-9a-f-]{36})$/i.exec(h);
+  if (j) {
+    try { localStorage.setItem('imk_join', j[1]); } catch (e) {}
+    MEM.mode = 'signup';
+    history.replaceState(null, '', location.pathname + location.search + '#me');
+  }
 })();
+function memJoinTok() { try { return localStorage.getItem('imk_join') || ''; } catch (e) { return ''; } }
 
 function memEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function memDate(d) { if (!d) return ''; var x = new Date(d); return x.getFullYear() + '/' + (x.getMonth() + 1) + '/' + x.getDate(); }
@@ -25,6 +33,8 @@ function memInit() {
     if (q.get('access_token') && q.get('refresh_token')) p = sb.auth.setSession({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token') });
     else if (q.get('error_description')) MEM.msg = '連結已經失效或用過了，請重新申請一次';
   }
+  if (memJoinTok()) sb.rpc('join_name', { p_token: memJoinTok() }).then(function (r) { if (r.data) { MEM.joinName = r.data; memRender(); } });
+  memGallery();
   p.catch(function () {}).then(function () { return sb.auth.getSession(); }).then(function (r) {
     return memLoad(r.data.session ? r.data.session.user : null);
   }).then(memPromoAuto);
@@ -35,15 +45,22 @@ function memInit() {
 }
 
 function memLoad(user) {
-  MEM.user = user; MEM.profile = null; MEM.welcome = null; MEM.orders = null; MEM.admin = false;
+  MEM.user = user; MEM.profile = null; MEM.welcome = null; MEM.orders = null; MEM.admin = false; MEM.stu = null;
   if (!user) { MEM.ready = true; memAfter(); return Promise.resolve(); }
-  return Promise.all([
+  // 用個人加入連結來的：先把學生檔連到這個帳號，再讀作品
+  var tok = memJoinTok();
+  var claim = tok ? sb.rpc('claim_student', { p_token: tok }).then(function (r) {
+    if (r.data === 'ok' || r.data === 'used') { try { localStorage.removeItem('imk_join'); } catch (e) {} }
+    if (r.data === 'ok') setTimeout(function () { toast('上課的作品已經放進妳的會員專區了 🌿'); }, 600);
+  }).catch(function () {}) : Promise.resolve();
+  return claim.then(function () { return Promise.all([
     sb.from('members').select('*').eq('id', user.id).maybeSingle(),
     sb.rpc('my_welcome'),
     sb.from('orders').select('order_no,created_at,kind,items,amount,discount,total,status,pay_method').eq('member_id', user.id).order('created_at', { ascending: false }),
-    sb.rpc('admin_account').then(function (r) { return r.error ? sb.rpc('is_admin') : r; })
-  ]).then(function (r) {
-    MEM.profile = r[0].data; MEM.welcome = r[1].data; MEM.orders = r[2].data || []; MEM.admin = !!r[3].data;
+    sb.rpc('admin_account').then(function (r) { return r.error ? sb.rpc('is_admin') : r; }),
+    sb.rpc('my_student')
+  ]); }).then(function (r) {
+    MEM.profile = r[0].data; MEM.welcome = r[1].data; MEM.orders = r[2].data || []; MEM.admin = !!r[3].data; MEM.stu = r[4].error ? null : r[4].data;
   }).catch(function () {}).then(function () { MEM.ready = true; memAfter(); });
 }
 
@@ -148,6 +165,7 @@ function memRender() {
   var msg = MEM.msg ? '<p class="mb-msg">' + memEsc(MEM.msg) + '</p>' : '';
   if (!MEM.user) {
     var m = MEM.mode;
+    if (memJoinTok()) msg = '<p class="mb-msg">' + (MEM.joinName ? memEsc(MEM.joinName) + '，' : '') + 'Kimi 老師幫妳保留了上課的作品照片。加入會員就看得到；已經是會員的話，直接登入就好 🌿</p>' + msg;
     var tabs = '<div class="mb-tabs"><button data-mm="login" class="' + (m === 'login' ? 'on' : '') + '">登入</button><button data-mm="signup" class="' + (m === 'signup' ? 'on' : '') + '">加入會員</button></div>';
     if (m === 'signup') box.innerHTML = tabs + msg +
       '<div class="fm"><input id="mbName" placeholder="姓名" autocomplete="name"><input id="mbPhone" type="tel" inputmode="numeric" placeholder="手機號碼" autocomplete="tel">' +
@@ -178,7 +196,7 @@ function memRender() {
       '<div class="mb-od-n">' + names + '</div><div class="mb-od-t">' + (o.discount ? '<s>' + money(o.amount) + '</s> ' : '') + money(o.total) + '</div></div>';
   }).join('') : '<p class="mb-p">還沒有紀錄，報名課程後會出現在這裡 🌿</p>';
   box.innerHTML = msg + cp + '<p class="mb-hi">' + memEsc(p.name || '') + '，歡迎回來</p>' +
-    '<p class="lbl">My Records　我的報名與訂單</p>' + list +
+    '<p class="lbl">My Records　我的報名與訂單</p>' + list + memWorks() +
     '<p class="lbl">Profile　會員資料</p><div class="mb-card mb-pf">' +
     '<div><span>手機</span><b>' + memEsc(p.phone || '') + '</b></div><div><span>生日</span><b>' + memEsc(p.birthday || '未填') + '</b></div><div><span>Email</span><b>' + memEsc(p.email || MEM.user.email) + '</b></div>' +
     '<label class="mb-agree" style="margin:8px 0 0"><input type="checkbox" id="mbNews"' + (p.newsletter ? ' checked' : '') + '> 收到 imikdots 電子報</label></div>' +
@@ -284,3 +302,55 @@ document.addEventListener('DOMContentLoaded', memInit);
 
 // 預覽用：網址加 ?pop=a～d 會直接跳出該款彈窗（不管有沒有登入）
 if (/[?&]pop=[a-d]/.test(location.search)) window.addEventListener('load', function () { setTimeout(function () { memPromo(false, true); }, 600); });
+
+// ---- 2026-12-14 學生頁：我的作品、課堂照片、課堂資料（老師在後台上傳的） ----
+var MEM_URL = {};
+function memIsImg(p) { return /\.(jpe?g|png|webp|gif)$/i.test(p || ''); }
+function memWorks() {
+  var med = MEM.stu && MEM.stu.media || [];
+  if (!med.length) return '';
+  setTimeout(memUrls, 0);
+  var grid = function (l) {
+    return '<div class="mw-g">' + l.map(function (x) {
+      return '<button class="mw-t" data-mwp="' + memEsc(x.path) + '"><img data-mwi="' + memEsc(x.path) + '" alt="' + memEsc(x.caption || x.kind) + '"><em>' + memEsc(x.label || x.caption || x.kind) + '</em></button>';
+    }).join('') + '</div>';
+  };
+  var of = function (k) { return med.filter(function (x) { return x.kind === k; }); };
+  var w = of('作品'), c = of('課堂照'), d = of('課堂資料');
+  return (w.length ? '<p class="lbl">My Works　我的作品</p>' + grid(w) : '') +
+    (c.length ? '<p class="lbl">Class Photos　課堂照片</p>' + grid(c) : '') +
+    (d.length ? '<p class="lbl">Class Notes　課堂資料</p>' + d.map(function (x) {
+      return '<button class="mb-od mw-d" data-mwd="' + memEsc(x.path) + '"><span>' + (memIsImg(x.path) ? '🖼 ' : '📄 ') + memEsc(x.file_name || '檔案') + '</span><small>' + memEsc([x.label, x.caption].filter(Boolean).join('・')) + '</small></button>';
+    }).join('') : '');
+}
+function memUrls() {
+  var need = {};
+  document.querySelectorAll('img[data-mwi]').forEach(function (im) { var p = im.dataset.mwi; if (MEM_URL[p]) im.src = MEM_URL[p]; else need[p] = 1; });
+  var paths = Object.keys(need); if (!paths.length || !sb) return;
+  sb.storage.from('student-media').createSignedUrls(paths, 3600).then(function (r) {
+    (r.data || []).forEach(function (x) { if (x.signedUrl) MEM_URL[x.path] = x.signedUrl; });
+    document.querySelectorAll('img[data-mwi]').forEach(function (im) { if (MEM_URL[im.dataset.mwi]) im.src = MEM_URL[im.dataset.mwi]; });
+  });
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-mwp],[data-mwd]'); if (!b || !sb) return;
+  var p = b.dataset.mwp || b.dataset.mwd, w = window.open('', '_blank');
+  sb.storage.from('student-media').createSignedUrl(p, 600, b.dataset.mwd ? { download: true } : undefined).then(function (r) {
+    if (r.data && w) w.location = r.data.signedUrl; else if (w) w.close();
+  });
+});
+
+// ---- 網站學生作品集：後台勾「放上網站」的作品，排在最前面 ----
+function memGallery() {
+  if (!sb) return;
+  sb.rpc('gallery_items').then(function (r) {
+    var list = r.data || []; if (r.error || !list.length) return;
+    ['basic', 'teacher'].forEach(function (k) {
+      var box = document.querySelector('[data-sg="' + k + '"]'); if (!box) return;
+      var mine = list.filter(function (x) { return (k === 'teacher') === /進階/.test(x.course || ''); }); if (!mine.length) return;
+      var g = box.querySelector('.sgrid');
+      if (!g) { g = document.createElement('div'); g.className = 'sgrid'; box.appendChild(g); var n = box.querySelector('.snote'); if (n) n.textContent = '兩日進階班同學的作品 🌿'; }
+      g.insertAdjacentHTML('afterbegin', mine.map(function (x) { return '<img src="' + memEsc(x.url) + '" alt="' + memEsc(x.caption || '學員作品') + '" loading="lazy">'; }).join(''));
+    });
+  });
+}

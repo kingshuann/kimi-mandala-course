@@ -226,7 +226,7 @@ function sessPick(mine, cur) {
   return '<select id="uS"><option value="">不確定是哪一堂／排課裡找不到</option>' +
     (my.length ? '<optgroup label="他報名過的">' + my.map(opt).join('') + '</optgroup>' : '') +
     (past.length ? '<optgroup label="其他上過的班次">' + past.map(opt).join('') + '</optgroup>' : '') + '</select>' +
-    (my.length ? '' : '<p class="hint">他在網站沒有報名紀錄，從下面所有上過的班次裡挑。舊班次不在排課裡的話，先到「排課」那天補開一堂（已經過去的日期也可以開），這裡就選得到。</p>');
+    (my.length ? '' : '<p class="hint">他在網站沒有報名紀錄，從下面所有上過的班次裡挑。找不到那堂課的話，先選「不確定」，再跟 Claude 說是哪天的課，建好之後這裡就選得到。</p>');
 }
 
 // 從學生頁上傳

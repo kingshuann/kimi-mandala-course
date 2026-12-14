@@ -441,7 +441,7 @@ table.mcard tr{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=1208t"></script>
-<script src="admin-students.js?v=1215b"></script>
+<script src="admin-students.js?v=1215c"></script>
 <script>
 // imikdots 後台：排課、看會員、訂單，改對帳狀態，匯出電子報名單
 // 排課（2026-11-23）：場次存在 Supabase，官網直接讀；每次改完會請 Google 試算表跟著同步
@@ -1213,14 +1213,14 @@ function schedView() {
   // ---- 某一天 ----
   if (A.day) {
     var list = shownSess().filter(function (s) { return s.date === A.day || (s.end_date && s.date < A.day && s.end_date >= A.day); }).sort(function (a, b) { return (a.time_start || "").localeCompare(b.time_start || ""); });
-    var past = A.day < t, qkOn = !past || A.oldAdd === A.day;
+    var past = A.day < t;
     h += '<div class="day" id="dayBox"><h3>' + md(A.day) + (past ? '　<span class="muted">（已經過了）</span>' : '') + '</h3>' +
-      (past && !qkOn ? '' : '<div class="qk">' + (past ? '<small class="t">補登一堂舊課（給以前上過、排課裡找不到的課）</small>' : '') + '<small class="t">① 選地區</small><div class="seg">' + CITIES.concat(['線上']).map(function (c) { return '<button data-city="' + c + '" class="' + (A.city === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>' +
+      (past ? '' : '<div class="qk">' + '<small class="t">① 選地區</small><div class="seg">' + CITIES.concat(['線上']).map(function (c) { return '<button data-city="' + c + '" class="' + (A.city === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>' +
       '<small class="t">② 點時段，馬上開好一堂（' + esc(A.city) + '）</small><div class="adds">' + SLOTS.map(function (x) { return '<button data-quick="' + x[0] + '">＋ ' + x[0] + '<small>' + x[1] + '–' + x[2] + '</small></button>'; }).join('') +
       (A.city === '線上' ? '' : '<button data-quick="師資班">＋ 進階班<small>' + md(A.day) + '～' + md(addDays(A.day, 1)) + '</small></button>') + '</div>' +
       '<button class="more" data-add="自訂">要改時間或其他設定？點這裡自訂</button></div>') +
       (list.length ? list.map(sessCard).join('') : '<p class="muted">' + (past ? '這天沒有開課。' : '這天還沒有課，點上面的按鈕開一堂。') + '</p>') +
-      (past && !qkOn ? '<button class="more" data-oldadd="1" style="margin-top:10px">＋ 補登一堂舊課</button>' : '') + '</div>';
+      '</div>';
   } else {
     h += '<p class="muted" style="margin-top:12px">點月曆上的日期就可以開課、看報名、改時間。</p>';
   }
@@ -1408,7 +1408,6 @@ function bindSched() {
       : { course: 'beginner', date: A.day, time_start: x[1], time_end: x[2], mode: on ? '線上' : '實體', location: A.city, note: nt };
   }
   root.querySelectorAll('[data-city]').forEach(function (b) { b.onclick = function () { A.city = b.dataset.city; try { localStorage.setItem('imk_city', A.city); } catch (e) {} render(); var db = document.getElementById('dayBox'); if (db) db.scrollIntoView({ block: 'start' }); }; });
-  root.querySelectorAll('[data-oldadd]').forEach(function (b) { b.onclick = function () { A.oldAdd = A.day; render(); var db = document.getElementById('dayBox'); if (db) db.scrollIntoView({ block: 'start' }); }; });
   root.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () { editor(draft('早上')); }; });
   root.querySelectorAll('[data-quick]').forEach(function (b) {
     b.onclick = function () {

@@ -309,14 +309,18 @@ function memIsImg(p) { return /\.(jpe?g|png|webp|gif)$/i.test(p || ''); }
 function memWorks() {
   var med = MEM.stu && MEM.stu.media || [];
   if (!med.length) return '';
-  var pics = med.filter(function (x) { return x.kind !== '課堂資料' && memIsImg(x.path); }), docs = med.filter(function (x) { return x.kind === '課堂資料' || !memIsImg(x.path); });
   setTimeout(memUrls, 0);
-  return '<p class="lbl">My Works　我的作品和課堂照片</p>' +
-    (pics.length ? '<div class="mw-g">' + pics.map(function (x) {
-      return '<button class="mw-t" data-mwp="' + memEsc(x.path) + '"><img data-mwi="' + memEsc(x.path) + '" alt="' + memEsc(x.caption || x.kind) + '"><em>' + memEsc(x.label || x.kind) + '</em></button>';
-    }).join('') + '</div>' : '') +
-    (docs.length ? '<p class="lbl">Class Notes　課堂資料</p>' + docs.map(function (x) {
-      return '<button class="mb-od mw-d" data-mwd="' + memEsc(x.path) + '"><span>📄 ' + memEsc(x.file_name || '檔案') + '</span><small>' + memEsc([x.label, x.caption].filter(Boolean).join('・')) + '</small></button>';
+  var grid = function (l) {
+    return '<div class="mw-g">' + l.map(function (x) {
+      return '<button class="mw-t" data-mwp="' + memEsc(x.path) + '"><img data-mwi="' + memEsc(x.path) + '" alt="' + memEsc(x.caption || x.kind) + '"><em>' + memEsc(x.label || x.caption || x.kind) + '</em></button>';
+    }).join('') + '</div>';
+  };
+  var of = function (k) { return med.filter(function (x) { return x.kind === k; }); };
+  var w = of('作品'), c = of('課堂照'), d = of('課堂資料');
+  return (w.length ? '<p class="lbl">My Works　我的作品</p>' + grid(w) : '') +
+    (c.length ? '<p class="lbl">Class Photos　課堂照片</p>' + grid(c) : '') +
+    (d.length ? '<p class="lbl">Class Notes　課堂資料</p>' + d.map(function (x) {
+      return '<button class="mb-od mw-d" data-mwd="' + memEsc(x.path) + '"><span>' + (memIsImg(x.path) ? '🖼 ' : '📄 ') + memEsc(x.file_name || '檔案') + '</span><small>' + memEsc([x.label, x.caption].filter(Boolean).join('・')) + '</small></button>';
     }).join('') : '');
 }
 function memUrls() {

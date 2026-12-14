@@ -3,6 +3,17 @@
 // 資料表：students、student_media（SQL 在 Kimi 電腦「光之村系統整合/學生頁_資料庫設定.sql」，不放公開 repo）
 // 檔案：student-media（不公開，只有後台和學生本人看得到）；勾「放上網站」的作品另外複製一份到 gallery（公開）
 var STU_COURSES = ['初階班', '進階班', '其他'];
+var STU_KINDS = ['作品', '課堂照', '課堂資料'];
+var STU_UPHINT = {
+  作品: '學生自己畫的作品。勾「放上網站」才會出現在網站學生作品集，不勾就只有學生自己看得到。',
+  課堂照: '上課過程的照片，只有收到的學生看得到，不會放上網站。',
+  課堂資料: '測牌結果、講義、PDF 都可以，只有收到的學生看得到，不會放上網站。'
+};
+var STU_HINT = {
+  作品: '學生自己畫的作品。學生在會員專區看得到；勾「放上網站」才會出現在網站學生作品集。',
+  課堂照: '上課過程的照片。整堂課的照片到「排課」那堂課上傳，一次給全班比較快。',
+  課堂資料: '測牌結果、講義、PDF 這類檔案，只有這位學生看得到，不會放上網站。'
+};
 
 function dg(p) { return String(p || '').replace(/\D/g, ''); }
 function stuQ() {
@@ -60,15 +71,16 @@ function thumbs(list) {
 function stuSection(st, m) {
   if (A.stuOff) return '<div class="card" style="margin:12px 0"><b>學生頁還差一步</b><p class="muted" style="margin-top:6px">資料庫還沒加上學生頁的設定。請把「光之村系統整合/學生頁_資料庫設定.sql」貼進 Supabase 的 SQL Editor 按一次 Run，再回來按「重新整理資料」。</p></div>';
   var key = st ? 's:' + st.id : 'm:' + m.id;
-  var med = mediaOf(st), works = med.filter(function (x) { return x.kind !== '課堂資料'; }), docs = med.filter(function (x) { return x.kind === '課堂資料'; });
+  var med = mediaOf(st), of = function (k) { return med.filter(function (x) { return x.kind === k; }); };
   var main = st && st.with_id ? stuById(st.with_id) : null;
   var comps = st ? A.stu.filter(function (x) { return x.with_id === st.id; }) : [];
   var h = '<div class="sx">';
   h += '<div class="sx-c"><h4>上過的課</h4>' + stuCourseHtml(stuCourses(st, m)) + '</div>';
-  h += '<div class="sx-c"><div class="sx-h"><h4>作品和課堂照片</h4><button class="btn sm" data-sup1="' + key + '" data-kind="作品">＋ 上傳</button></div>' +
-    (works.length ? thumbs(works) : '<p class="muted">還沒有照片。上傳一次，學生在會員專區就看得到；勾「放上網站」才會出現在網站學生作品集。</p>') + '</div>';
-  h += '<div class="sx-c"><div class="sx-h"><h4>課堂資料</h4><button class="btn sm gh" data-sup1="' + key + '" data-kind="課堂資料">＋ 上傳</button></div>' +
-    (docs.length ? thumbs(docs) : '<p class="muted">測牌結果、講義這類只給這位學生的檔案，放這裡。整堂課都要給的，到「排課」那堂課上傳比較快。</p>') + '</div>';
+  STU_KINDS.forEach(function (k) {
+    var l = of(k);
+    h += '<div class="sx-c"><div class="sx-h"><h4>' + k + '</h4><button class="btn sm" data-sup1="' + key + '" data-kind="' + k + '">＋ 上傳' + k + '</button></div>' +
+      (l.length ? thumbs(l) : '<p class="muted">' + STU_HINT[k] + '</p>') + '</div>';
+  });
   h += '<div class="sx-c"><h4>老師備註 <small class="muted">只有後台看得到</small></h4><textarea class="sx-n" data-snote="' + key + '" placeholder="例如：喜歡藍綠色、想開課、手比較會抖">' + esc(st ? st.note : '') + '</textarea></div>';
   h += '<div class="sx-c"><h4>一起報名的人</h4>' +
     (main ? '<p>和 <button class="lk" data-sgo="' + main.id + '">' + esc(main.name) + '</button> 一起報名</p>' : '') +
@@ -132,14 +144,12 @@ function stuUpload(o) {
   function draw() {
     var pick = o.people.length > 1;
     mdl.innerHTML = '<div class="mdl" id="mBg"><div class="mdl-b"><h3>' + esc(o.title) + '</h3>' +
-      '<div class="fld"><label>這是</label><div class="seg">' + (o.kinds || ['作品', '課堂照', '課堂資料']).map(function (k) { return '<button data-uk="' + k + '" class="' + (st.kind === k ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div>' +
-        '<p class="hint">' + { 作品: '學生畫的作品。可以勾「放上網站」。', 課堂照: '上課的照片，勾到的學生都看得到。', 課堂資料: '測牌結果、講義、PDF 都可以，只有勾到的學生看得到。' }[st.kind] + '</p></div>' +
-      (pick ? '<div class="fld"><label>給誰（' + o.people.filter(function (p) { return p.on; }).length + ' 位）</label><div class="tk">' +
+      '<p class="hint" style="margin:-6px 0 12px">' + STU_UPHINT[st.kind] + '</p>' +
+      (pick ? '<div class="fld"><label>給誰（' + o.people.filter(function (p) { return p.on; }).length + ' 位）' + (st.kind === '作品' ? '　勾這次上傳的作品是誰畫的' : '') + '</label><div class="tk">' +
         o.people.map(function (p, i) { return '<label><input type="checkbox" data-up="' + i + '"' + (p.on ? ' checked' : '') + '> ' + esc(p.name) + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</label>'; }).join('') +
         '</div><button class="lk" data-uall>全部勾</button>　<button class="lk" data-unone>全部不勾</button></div>' : '') +
-      (o.session_id ? '' : '<div class="fld"><label>哪一堂課（不確定可以不選）</label><div class="seg">' + STU_COURSES.map(function (c) { return '<button data-uc="' + c + '" class="' + (st.course === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>' +
-        '<input id="uL" value="' + esc(st.label) + '" placeholder="例如：2025 年 3 月台中初階班（選填）" style="margin-top:6px">' +
-        (o.choices && o.choices.length ? '<div class="seg sm" style="margin-top:6px">' + o.choices.map(function (c, i) { return '<button data-uch="' + i + '">' + esc(c.label) + '</button>'; }).join('') + '</div>' : '') + '</div>') +
+      (o.session_id ? '' : '<div class="fld"><label>哪一堂課</label>' + sessPick(o.mine || [], st.sid) +
+        (st.sid ? '' : '<p class="hint">不確定是哪一堂的話，選大概是哪一種課就好</p><div class="seg">' + STU_COURSES.map(function (c) { return '<button data-uc="' + c + '" class="' + (st.course === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>') + '</div>') +
       '<div class="fld"><label>檔案（可以一次選好幾個）</label><div><label class="btn gh" style="display:inline-block">' + (st.files.length ? '已選 ' + st.files.length + ' 個，重選' : '選檔案') +
         '<input type="file" id="uF" multiple ' + (st.kind === '課堂資料' ? '' : 'accept="image/*"') + ' hidden></label></div></div>' +
       '<div class="fld"><label>說明（選填）</label><input id="uC" value="' + esc(st.cap) + '" placeholder="例如：第一幅作品"></div>' +
@@ -151,17 +161,18 @@ function stuUpload(o) {
   function grab() {
     var g = function (id) { var x = document.getElementById(id); return x ? x.value.trim() : null; };
     if (g('uC') != null) st.cap = g('uC');
-    if (g('uL') != null) st.label = g('uL');
+    var ss = document.getElementById('uS');
+    if (ss) { st.sid = +ss.value || null; var s0 = st.sid && sessOf(st.sid); st.label = s0 ? sLabel(s0) + ' ' + CNAME[s0.course] : ''; if (s0) st.course = CNAME[s0.course]; }
     var p = document.getElementById('uP'); if (p) st.pub = p.checked;
   }
+  if (o.mine && o.mine.length) st.sid = o.mine[0];
   draw();
+  mdl.onchange = function (ev) { if (ev.target.id === 'uS') { grab(); draw(); } };
   mdl.onclick = function (ev) {
     var t = ev.target, b;
     if (st.busy) return;
     if (t.id === 'mBg' || t.closest('[data-x]')) return closeM();
-    if ((b = t.closest('[data-uk]'))) { grab(); st.kind = b.dataset.uk; if (st.kind !== '作品') st.pub = false; if (o.onKind) o.onKind(st.kind, o.people); draw(); return; }
     if ((b = t.closest('[data-uc]'))) { grab(); st.course = b.dataset.uc; draw(); return; }
-    if ((b = t.closest('[data-uch]'))) { grab(); var c = o.choices[+b.dataset.uch]; st.label = c.label; st.course = c.course; st.sid = c.sid; draw(); return; }
     if (t.matches('[data-up]')) { o.people[+t.dataset.up].on = t.checked; grab(); draw(); return; }
     if (t.closest('[data-uall]') || t.closest('[data-unone]')) { var v = !!t.closest('[data-uall]'); o.people.forEach(function (p) { p.on = v; }); grab(); draw(); return; }
     if (t.closest('[data-uok]')) {
@@ -207,28 +218,38 @@ function stuUpload(o) {
   };
 }
 
+// 選班次：這位學生報名過的排最前面，再來是排課裡所有已經上過的班次（新到舊），最後可以選不確定
+function sessPick(mine, cur) {
+  var t = today(), opt = function (s) { return '<option value="' + s.id + '"' + (s.id === cur ? ' selected' : '') + '>' + esc(sLabel(s) + ' ' + CNAME[s.course]) + '</option>'; };
+  var my = mine.map(sessOf).filter(Boolean);
+  var past = A.sess.filter(function (s) { return s.date <= t && s.status === '開放' && mine.indexOf(s.id) < 0; }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+  return '<select id="uS"><option value="">不確定是哪一堂／排課裡找不到</option>' +
+    (my.length ? '<optgroup label="他報名過的">' + my.map(opt).join('') + '</optgroup>' : '') +
+    (past.length ? '<optgroup label="其他上過的班次">' + past.map(opt).join('') + '</optgroup>' : '') + '</select>' +
+    (my.length ? '' : '<p class="hint">他在網站沒有報名紀錄，從下面所有上過的班次裡挑。舊班次不在排課裡的話，先到「排課」那天補開一堂（已經過去的日期也可以開），這裡就選得到。</p>');
+}
+
 // 從學生頁上傳
 function stuUploadOne(key, kind) {
   var st = key.indexOf('s:') === 0 ? stuById(key.slice(2)) : null;
   var m = key.indexOf('m:') === 0 ? A.members.filter(function (x) { return x.id === key.slice(2); })[0] : memOfStu(st);
-  var choices = stuCourses(st || stuOfMember(m), m).filter(function (r) { return r.sid; }).map(function (r) { return { label: r.w + ' ' + r.t, course: r.t, sid: r.sid }; });
-  stuUpload({ title: '上傳給 ' + ((st && st.name) || (m && m.name)), kind: kind, choices: choices,
+  var mine = stuCourses(st || stuOfMember(m), m).filter(function (r) { return r.sid; }).map(function (r) { return r.sid; });
+  stuUpload({ title: '上傳' + kind + '給 ' + ((st && st.name) || (m && m.name)), kind: kind, mine: mine,
     people: [{ name: '', on: true, info: function () { return stuFromKey(key); } }] });
 }
 
 // 從排課那堂課上傳：這堂的學生（和一起報名的人）都列出來
-function stuUploadSess(sid) {
+function stuUploadSess(sid, kind) {
   var s = sessOf(+sid) || sessOf(sid); if (!s) return;
   var people = [];
   enrOf(s.id).filter(function (e) { return e.status === '正常'; }).forEach(function (e) {
     var od = orderOf(e), info = { name: od.name, phone: od.phone, line_name: od.line_name, member_id: od.member_id };
     var ex = (od.member_id && A.stu.filter(function (x) { return x.member_id === od.member_id; })[0]) || (dg(od.phone) && A.stu.filter(function (x) { return dg(x.phone) === dg(od.phone); })[0]);
-    people.push({ name: od.name || '（沒有姓名）', sub: (e.qty > 1 ? e.qty + ' 人一起報名的主要報名人' : '') + (od.member_id ? '' : (e.qty > 1 ? '・' : '') + '還不是會員'), on: true, info: function () { return stuEnsure(info); } });
-    if (ex) A.stu.filter(function (c) { return c.with_id === ex.id; }).forEach(function (c) { people.push({ name: c.name, sub: '和 ' + (od.name || '') + ' 一起報名', on: true, info: function () { return Promise.resolve(c); } }); });
+    people.push({ name: od.name || '（沒有姓名）', sub: (e.qty > 1 ? e.qty + ' 人一起報名的主要報名人' : '') + (od.member_id ? '' : (e.qty > 1 ? '・' : '') + '還不是會員'), on: kind !== '作品', info: function () { return stuEnsure(info); } });
+    if (ex) A.stu.filter(function (c) { return c.with_id === ex.id; }).forEach(function (c) { people.push({ name: c.name, sub: '和 ' + (od.name || '') + ' 一起報名', on: kind !== '作品', info: function () { return Promise.resolve(c); } }); });
   });
   if (!people.length) return alert('這堂還沒有學生');
-  stuUpload({ title: CNAME[s.course] + '　' + sLabel(s), kind: '課堂照', session_id: s.id, course: CNAME[s.course], label: sLabel(s) + ' ' + CNAME[s.course], people: people,
-    onKind: function (k, ps) { if (k === '作品') ps.forEach(function (p) { p.on = false; }); } });
+  stuUpload({ title: '上傳' + kind + '：' + CNAME[s.course] + '　' + sLabel(s), kind: kind, session_id: s.id, course: CNAME[s.course], label: sLabel(s) + ' ' + CNAME[s.course], people: people });
 }
 
 // 點一張照片：看大圖、放上網站、刪除
@@ -306,8 +327,8 @@ function stuEditor(st, withId) {
 }
 
 // 排課那堂課上，已上傳幾個檔案
-function sessMediaCount(sid) {
-  var p = {}; A.media.forEach(function (x) { if (x.session_id === sid) p[x.path] = 1; }); return Object.keys(p).length;
+function sessMediaCount(sid, k) {
+  var p = {}; A.media.forEach(function (x) { if (x.session_id === sid && (!k || x.kind === k)) p[x.path] = 1; }); return Object.keys(p).length;
 }
 
 // 照片縮圖：不公開的檔案要先拿臨時網址（一小時有效）
@@ -326,7 +347,7 @@ function stuBind() {
   document.querySelectorAll('[data-snew]').forEach(function (b) { b.onclick = function () { stuEditor(null); }; });
   document.querySelectorAll('[data-sedit]').forEach(function (b) { b.onclick = function () { stuEditor(stuById(b.dataset.sedit)); }; });
   document.querySelectorAll('[data-sup1]').forEach(function (b) { b.onclick = function () { stuUploadOne(b.dataset.sup1, b.dataset.kind); }; });
-  document.querySelectorAll('[data-sup]').forEach(function (b) { b.onclick = function () { stuUploadSess(b.dataset.sup); }; });
+  document.querySelectorAll('[data-sup]').forEach(function (b) { b.onclick = function () { stuUploadSess(b.dataset.sup, b.dataset.kind); }; });
   document.querySelectorAll('[data-smid]').forEach(function (b) { b.onclick = function () { stuMediaView(b.dataset.smid); }; });
   document.querySelectorAll('[data-scomp]').forEach(function (b) { b.onclick = function () { stuFromKey(b.dataset.scomp).then(function (s) { stuEditor(null, s.id); }).catch(function (e) { alert(e.message || e); }); }; });
   document.querySelectorAll('[data-scopy]').forEach(function (b) {

@@ -430,6 +430,7 @@ table.mcard tr{grid-template-columns:repeat(3,minmax(0,1fr))}
 .lk{background:none;border:0;padding:0;color:var(--olive);text-decoration:underline;font:inherit;cursor:pointer}
 .tk{display:grid;gap:4px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;margin-bottom:6px}
 .tk label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}.tk small{display:block;color:var(--muted);font-size:11px}
+.ss-up{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
 .ck{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:6px}
 .tk input,.ck input{width:auto!important;height:auto!important;flex:none;margin-top:3px}
 </style>
@@ -440,7 +441,7 @@ table.mcard tr{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=1208t"></script>
-<script src="admin-students.js?v=1214a"></script>
+<script src="admin-students.js?v=1215a"></script>
 <script>
 // imikdots 後台：排課、看會員、訂單，改對帳狀態，匯出電子報名單
 // 排課（2026-11-23）：場次存在 Supabase，官網直接讀；每次改完會請 Google 試算表跟著同步
@@ -1237,8 +1238,8 @@ function sessCard(s) {
       '<small>' + esc(o.phone || '') + (o.line_name ? '・LINE ' + esc(o.line_name) : '') + (o.order_no ? '・' + esc(o.order_no) : '') + (o.discount ? '・用了 ' + Math.round(o.discount / 100) + ' 張折價券' : '') + (o.pay_method ? '・' + esc(o.pay_method) : '') + '</small>' +
       (hs.length ? '<div class="hist">' + hs.join('<br>') + '</div>' : '') + '</div><div class="acts">' + acts + '</div></div>';
   });
-  var nm = sessMediaCount(s.id);
-  h += '<div class="ss-a">' + (act.length && !cx ? '<button class="btn sm" data-sup="' + s.id + '">＋ 上傳照片／作品／資料' + (nm ? '（已有 ' + nm + ' 個）' : '') + '</button>' : '') + (cx ? '<button class="btn sm gh" data-reopen="' + s.id + '">恢復開課</button>' : '<button class="btn sm gh" data-edit="' + s.id + '">改時間／地點</button>') +
+  if (act.length && !cx) h += '<div class="ss-up"><span class="muted">給這堂學生：</span>' + STU_KINDS.map(function (k) { var nm = sessMediaCount(s.id, k); return '<button class="btn sm gh" data-sup="' + s.id + '" data-kind="' + k + '">＋ ' + k + (nm ? '（' + nm + '）' : '') + '</button>'; }).join('') + '</div>';
+  h += '<div class="ss-a">' + (cx ? '<button class="btn sm gh" data-reopen="' + s.id + '">恢復開課</button>' : '<button class="btn sm gh" data-edit="' + s.id + '">改時間／地點</button>') +
     (act.length ? (cx ? '' : '<button class="btn sm wr" data-cancel="' + s.id + '">取消開課</button>') : '<button class="btn sm wr" data-del="' + s.id + '">✕ 刪除這堂</button>') + '</div></div>';
   return h;
 }

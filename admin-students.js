@@ -222,7 +222,7 @@ function stuUpload(o) {
 function sessPick(mine, cur) {
   var t = today(), opt = function (s) { return '<option value="' + s.id + '"' + (s.id === cur ? ' selected' : '') + '>' + esc(sLabel(s) + ' ' + CNAME[s.course]) + '</option>'; };
   var my = mine.map(sessOf).filter(Boolean);
-  var past = A.sess.filter(function (s) { return s.date <= t && s.status === '開放' && mine.indexOf(s.id) < 0; }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+  var past = shownSess().filter(function (s) { return s.date <= t && s.status === '開放' && mine.indexOf(s.id) < 0; }).sort(function (a, b) { return b.date.localeCompare(a.date); });
   return '<select id="uS"><option value="">不確定是哪一堂／排課裡找不到</option>' +
     (my.length ? '<optgroup label="他報名過的">' + my.map(opt).join('') + '</optgroup>' : '') +
     (past.length ? '<optgroup label="其他上過的班次">' + past.map(opt).join('') + '</optgroup>' : '') + '</select>' +

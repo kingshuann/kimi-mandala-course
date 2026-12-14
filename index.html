@@ -1693,8 +1693,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
   <div class="dn-list" id="dnList"></div>
   <div class="pi" id="dnPay" hidden></div>
   <div class="dn-up" id="dnUp" hidden></div>
-  <button class="btn full" data-go="goods">繼續逛逛</button><button class="btn full ghost" data-go="home" style="margin-top:10px">回首頁</button>
-  <p class="sec" id="dnNote">商品訂單目前是模擬畫面；課程報名會直接送到 Kimi 的報名表</p></div>
+  <button class="btn full" data-go="goods">繼續逛逛</button><button class="btn full ghost" data-go="home" style="margin-top:10px">回首頁</button></div>
 </section>
 
 
@@ -1773,7 +1772,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
 <section class="pg" data-pg="news"><div data-top="sub"></div>
   <div class="ttl"><span data-icon="leaf"></span><small class="ey">NEWS</small><h1>最新消息</h1><p>課程、新服務與活動，都會先在這裡公告。</p></div>
   <div class="nws">
-    <button class="nw nw-hot" data-login><small>2026.11　活動</small><b>網站全新改版！註冊會員送 NT$100 折價券</b><span>12/31 前註冊會員，即享 NT$100 折價券，可折抵第一筆訂單，使用期限到 2027/3/31。</span></button>
+    <button class="nw nw-hot" data-login><small>2026.11　活動</small><b>網站全新改版！加入會員送 NT$300 折價券</b><span>12 月底前加入會員，送 NT$300 折價券：一堂課或一件商品折 NT$100，可以分次使用，用到 2027/6/30（聯名商品除外）。</span></button>
     <button class="nw" data-go="shop"><small>2026.11　課程</small><b>初階班全台開班中</b><span>台中、桃園等地近期都有場次，1 人也能報名線上課。</span></button>
     <button class="nw" data-soon><small>即將登場　好物</small><b>能量蠟燭</b><span>手繪點點曼陀羅燭台，點亮一盞療癒燭光。</span></button>
     <!-- 2026-12-04 Kimi：塔羅牌占卜暫時不做，從最新消息拿掉 -->
@@ -1807,7 +1806,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
     <h3>退換貨（商品）</h3>
     <ul><li>依消費者保護法，商品享有<b>收到後 7 天的鑑賞期</b>，期間內可以申請退貨，不需說明理由。</li><li>鑑賞期不是試用期，退回的商品請保持完整，包含所有配件、贈品與原包裝。</li><li>收到的商品有瑕疵或寄錯，請在收到後 7 天內拍照私訊我們，我們會負責更換或退款。</li><li>依你指定內容客製的商品，製作前會先跟你確認；依法屬於客製化商品，不適用 7 天鑑賞期。</li><li>申請方式：<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>，告訴我們訂單編號和退貨原因。</li></ul>
     <h3>退款方式</h3>
-    <ul><li>確認收到退回的商品後，約 7 個工作天內退款到你提供的銀行帳戶。</li><li>如果有使用首購折扣，退款金額以實際付款金額計算。</li></ul>
+    <ul><li>確認收到退回的商品後，約 7 個工作天內退款到你提供的銀行帳戶。</li><li>如果有使用會員折價券，退款金額以實際付款金額計算。</li></ul>
     <h3>課程報名與退費</h3>
     <ul><li>台中班、線上課 1 人就開班；台中以外的縣市滿 3 人才開班。最晚於開課前一週通知，未成功開班<b>全額退費</b>，也可延期或轉讓。</li><li>完成付款後，如因個人因素無法參加，可以延期補課或轉讓他人，恕不退費。</li><li>因老師或場地因素取消開課，可選擇全額退費、改到其他場次或延期。</li></ul>
     <h3>聯絡我們</h3>
@@ -1858,7 +1857,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
 <script src="shared.js?v=1209a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=1208t"></script>
-<script src="member.js?v=1209b"></script>
+<script src="member.js?v=1214a"></script>
 <script>
 // 橫幅輪播：無限循環。頭尾各放一張複製頁，滑到複製頁時瞬間跳回真的那頁，看起來就像一直轉下去
 (function () {
@@ -1944,7 +1943,7 @@ function pAdj(o) { var m = (o || '').match(/([+−-])NT\$(\d+)/); return m ? (m[
 var PD = { id: null, sel: [], qty: 1, pic: 0 };
 var SP_CATS = [['art', 'Original Art', '原創畫作'], ['energy', 'Healing', '療癒小物'], ['tools', 'Supplies', '工具耗材'], ['collab', 'Collab', '聯名合作']];
 // 2026-12-04 Kimi：聯名合作要特別標註不適用折價券
-var SP_NOTE = { collab: '此區不適用 100 元折價券' };
+var SP_NOTE = { collab: '此區不適用會員折價券' };
 // 2026-12-05 Kimi：除了聯名合作，其他分類先顯示 Coming Soon（要開賣時把那一類從這裡拿掉）
 var SP_SOON = { art: '原創畫作整理中，即將上架', energy: '療癒小物準備中，即將登場' };
 function spSoon(c) { return '<div class="sp-soon"><b>Coming Soon</b><p>' + SP_SOON[c] + '</p></div>'; }

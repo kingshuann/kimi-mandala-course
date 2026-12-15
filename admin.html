@@ -566,19 +566,6 @@ html,body{overflow-x:hidden;max-width:100%}
 .nzn{padding:12px 0 14px;border-top:1px solid var(--line)}.nzs>h2+.nzn{border-top:0}.nzn .kk{display:block;font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:2px}.nzn h3{font-size:18px;line-height:1.4;margin:0;color:var(--ink)}.nzn .sb{margin:5px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
 .nzn details{margin-top:6px}.nzn summary{font-size:12.5px;color:var(--olive2);cursor:pointer;list-style:none}.nzn summary::-webkit-details-marker{display:none}.nzn details[open] summary{display:none}.nzn .bd p{margin:8px 0 0;font-size:14px;line-height:1.8}.nzn .bd a{font-size:12.5px;color:var(--olive2)}
 .nzn .hu{margin-top:9px;background:var(--sage);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.6;color:var(--olive)}.nzn .hu b{display:block;font-size:11.5px;font-weight:500;letter-spacing:.08em}
-/* ---- 2026-12-16 Kimi：整體改黑白灰；有分事業的頁面（店舖總覽、訂單、會員、商品庫存）曼陀羅用原本的米白綠、浪人用灰藍；頂欄、底欄、選單永遠黑白灰 ---- */
-body.th-mono,.top,.bnav,.drw,.side,.acm{--bg:#F2F2F3;--bg2:#E7E7E9;--card:#FFFFFF;--cream:#FFFFFF;--olive:#1C1C1E;--olive2:#6E6E73;--ink:#1C1C1E;--muted:#8E8E93;--line:#E3E3E6;--sage:#ECECEE;--warn:#B5683F}
-body.th-man{--bg:#F3EEE5;--bg2:#EDE6DA;--card:#FBF8F3;--cream:#FBF8F3;--olive:#3F5A47;--olive2:#6F8A72;--ink:#2B2B26;--muted:#8E877B;--line:#E6DDCF;--sage:#E4E9E0;--warn:#B5683F}
-body.th-ron{--bg:#EEF1F5;--bg2:#E2E7EE;--card:#FFFFFF;--cream:#FFFFFF;--olive:#3A4759;--olive2:#7C899C;--ink:#27303C;--muted:#8B95A4;--line:#DCE2EA;--sage:#E2E7EE;--warn:#B5683F}
-body.th-mono,body.th-man,body.th-ron{background:var(--bg);transition:background-color .25s}
-.bnav{background:rgba(250,250,251,.96)}.bnav button.on{background:#1c1c1e12}.bnav button.mealb span{box-shadow:0 4px 12px rgba(0,0,0,.25)}
-.top{background:transparent}
-@media (min-width:820px){
-body.th-mono,body.th-man,body.th-ron{background:var(--bg2)}
-.wrap.in{background:var(--bg);border-color:var(--line)}
-.side{background:#F8F8F9;border-color:#E3E3E6}
-.wrap.in{scrollbar-color:#cfcfd4 transparent}
-}
 </style>
 </head>
 <body>
@@ -592,7 +579,6 @@ body.th-mono,body.th-man,body.th-ron{background:var(--bg2)}
 // imikdots 後台：排課、看會員、訂單，改對帳狀態，匯出電子報名單
 // 排課（2026-11-23）：場次存在 Supabase，官網直接讀；每次改完會請 Google 試算表跟著同步
 var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwBrx3RqcjnG-TIbsNJlAx_rC7WWA3s8NONsc-Fm_FZ_QUwrJo0A_H5UOTe7S3D_YD-NA/exec';
-document.body.classList.add('th-mono');
 var A = { city: (function () { try { return localStorage.getItem('imk_city') || '台中'; } catch (e) { return '台中'; } })(), tab: 'home', brand: 'mandala', q: '', st: 'all', members: [], orders: [], sess: [], enr: [], ym: '', day: '', who: null, schedOff: false, stu: [], media: [], stuOff: true, surl: {} };
 var app = document.getElementById('app'), mdl = document.getElementById('mdl');
 var STATUS = ['待對帳', '已對帳', '已出貨', '已完成', '已取消'];
@@ -884,8 +870,6 @@ function render() {
   var tot = unreadAll();
   if (tot) head = head.replace('aria-label="選單">' + IC.menu, 'aria-label="選單">' + IC.menu + '<i class="bd">' + (tot > 99 ? '99+' : tot) + '</i>');
   app.innerHTML = head + deskHead(cur) + bseg + body;
-  var th = BIZ[cur] ? 'th-man' : RBIZ[cur] ? 'th-ron' : 'th-mono'; // 2026-12-16 Kimi：看配色就知道是哪個事業的頁
-  ['th-mono', 'th-man', 'th-ron'].forEach(function (c) { document.body.classList.toggle(c, c === th); });
   app.classList.add('in');
   chrome();
   bind();
@@ -1116,7 +1100,7 @@ function chrome() {
   function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) && !(n[0] === 'soon:msg' && !A.lm.off) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
   // 2026-12-15 Kimi：手機的側邊選單不放代辦、身心健康（底欄已經有）；電腦版沒有底欄，側欄照放
   function mk(drawer) { return NAV_GROUPS.map(function (g, i) {
-    if (!g[0]) return g[1].filter(function (n) { return !drawer || ['todo', 'soon:msg', 'soon:body'].indexOf(n[0]) < 0; /* 2026-12-16 Kimi：手機底欄有客服，選單不重複放；電腦版側欄照放 */ }).map(it).join('');
+    if (!g[0]) return g[1].filter(function (n) { return !drawer || ['todo', 'soon:body'].indexOf(n[0]) < 0; }).map(it).join('');
     var open = A.gopen[i];
     var gu = open ? 0 : g[1].reduce(function (a, n) { return a + navUnread(n[0]); }, 0);
     return '<button class="all' + (open ? ' op' : '') + '" data-grp="' + i + '"><span>' + g[0] + '</span>' + bdg(gu) + IC3.down + '</button>' + (open ? g[1].map(it).join('') : '');

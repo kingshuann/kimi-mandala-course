@@ -1160,7 +1160,7 @@ function myTodoBox() {
   if (!mine.length) return '<div class="todo"><p class="tdone">今天沒有到期的代辦 👍</p></div>';
   return '<div class="todo">' + mine.map(function (y) { return tdRow(y); }).join('') + '</div>';
 }
-function shopBox(os) {
+function shopBox(os, home) {
   var unpaid = os.filter(function (o) { return o.status === '待對帳'; }).length;
   var todo = A.enr.filter(function (e) { return e.status === '待處理' || e.status === '延期中'; }).length;
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
@@ -1168,7 +1168,7 @@ function shopBox(os) {
   var tds = [['待對帳', unpaid, 'data-home="unpaid"'], ['學生課程', todo, 'data-tab="sched"'], ['人數不足', weak.length, weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'],
     ['待出貨', toShip, 'data-home="ship"'], ['快沒貨', low.length, 'data-home="stock"']];
   // 2026-12-16 浪人的店舖提醒：等浪人網路訂單、庫存、LINE 接上後放進 A.rAlert（現在只有測試版有假資料）
-  var ra = A.rAlert; if (ra) tds = [['待出貨', ra.ship || 0, 'data-tab="rshop"', '浪人'], ['快沒貨', ra.low || 0, 'data-tab="rshop"', '浪人'], ['等回覆', ra.wait || 0, 'data-tab="soon:msg"', '浪人']].concat(tds); // 浪人放前面，跟營業額一樣浪人在先
+  var ra = home && A.rAlert; if (ra) tds = [['待出貨', ra.ship || 0, 'data-tab="rshop"', '浪人'], ['快沒貨', ra.low || 0, 'data-tab="rshop"', '浪人'], ['等回覆', ra.wait || 0, 'data-tab="soon:msg"', '浪人']].concat(tds); // 浪人放前面，跟營業額一樣浪人在先
   var on = tds.filter(function (z) { return z[1]; });
   // 2026-12-15 Kimi：店舖提醒做成小卡片，一張一件事，數字大、字小，點一下進去處理
   // 「等回覆」＝曼陀羅 LINE 官方帳號裡客人在等妳回的訊息，第 4 段接上前先顯示 —
@@ -1669,7 +1669,7 @@ function homeMe(os, monthOrders) {
   x += '<p class="sec">今天要處理</p>' + myTodoBox() + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
   // 首頁不放「今天吃了什麼」，她會到身心健康裡記；2026-12-16 Kimi：電腦版也不分兩欄，店舖接在今天要處理下面
   x += '</div><div>';
-  x += '<p class="sec">店舖提醒</p>' + shopBox(os);
+  x += '<p class="sec">店舖提醒</p>' + shopBox(os, true);
   var wk = weakSess().map(function (s) { return s.id; });
   var up = A.sess.filter(function (s) { return s.status === '開放' && s.date >= t && s.date <= addDays(t, 13); }).sort(function (a, b) { return (a.date + a.time_start).localeCompare(b.date + b.time_start); });
   x += '<p class="sec">接下來兩週的課</p>' + (up.length ? '<div class="up">' + up.slice(0, 6).map(function (s) {

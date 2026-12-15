@@ -177,6 +177,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .tdr span{flex:1;min-width:0}.tdr b{font-weight:500;color:var(--ink)}.tdr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.tdr em{font-style:normal}.tdr em.late{color:var(--warn)}.tdr em.pd{color:var(--olive)}.tdr.pend{background:var(--sage)}
 @keyframes slL{from{opacity:.3;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes slR{from{opacity:.3;transform:translateX(-28px)}to{opacity:1;transform:none}}#app.slL{animation:slL .22s ease-out}#app.slR{animation:slR .22s ease-out}
 body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
+.co{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.coh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;background:none;border:0;padding:0;text-align:left}.coh b{font-size:15px;display:block}.coh small{font-size:12px;color:var(--muted)}.cos{font-size:12px;color:var(--warn);white-space:nowrap}.cos.ok{color:var(--olive)}.con{font-size:13px;margin:8px 0 0;display:flex;justify-content:space-between;gap:10px}.con span{color:var(--muted);white-space:nowrap}.cot{font-size:12px;color:var(--muted);letter-spacing:.08em;margin:14px 0 4px;border-top:1px solid var(--line);padding-top:10px}.cop{font-size:13px;line-height:1.6}.cor{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}.cor span:last-child{text-align:right}.okt{color:var(--olive)}.com{font-size:13px;padding:4px 0;line-height:1.5}.com b{margin-right:8px;color:var(--olive)}.com small{display:block;font-size:11.5px;color:var(--muted)}
 .rvp{margin:-2px 0 8px}.rvp button{padding:4px 12px;font-size:12.5px}.rvd{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;color:var(--muted)}.rvd b{color:var(--ink);font-size:14px;margin-left:2px}.rvd span{display:block;font-size:11px}.up .wk .r{color:var(--warn);font-weight:600}.up .ow{color:var(--warn)}.hn{font-size:13px;margin:0 2px 12px}.stl .na b{color:var(--muted)}.kd{font-style:normal;font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:5px}
 .stl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stl button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px}.stl b{font-size:20px;line-height:1.1;color:var(--warn);font-weight:700}.stl span{font-size:12px;line-height:1.35;color:var(--ink)}.wrap.in .stl button{background:#fff;border-radius:16px}.stok{font-size:12px;color:var(--muted);margin:6px 2px 0}
 @media(min-width:1024px){.stl{grid-template-columns:repeat(3,1fr)}}
@@ -617,11 +618,12 @@ function load(keep) {
     sb.rpc('admin_sessions'),
     sb.from('enrollments').select('*').order('id').limit(10000),
     sb.from('products').select('*').order('sort').order('created_at').limit(2000)
-  ].concat(stuQ()).concat([sb.from('todos').select('*').order('created_at').limit(5000), sb.from('admin_seen').select('seen').maybeSingle(), sb.from('bookmarks').select('*').order('saved_at', { ascending: false }).limit(5000)])).then(function (r) {
+  ].concat(stuQ()).concat([sb.from('todos').select('*').order('created_at').limit(5000), sb.from('admin_seen').select('seen').maybeSingle(), sb.from('bookmarks').select('*').order('saved_at', { ascending: false }).limit(5000), sb.from('collabs').select('*').order('sort').limit(500)])).then(function (r) {
     stuSet(r[5], r[6]);
-    var tr = r[r.length - 3]; A.todoOff = !!tr.error; A.todos = tr.data || [];
-    var br = r[r.length - 1]; A.bmOff = !!br.error; A.bm = br.data || [];
-    var sr = r[r.length - 2]; if (!sr.error) { A.seenDb = true; var ds = (sr.data && sr.data.seen) || {}; Object.keys(ds).forEach(function (k) { if (!A.seen[k] || ds[k] > A.seen[k]) A.seen[k] = ds[k]; }); }
+    var tr = r[r.length - 4]; A.todoOff = !!tr.error; A.todos = tr.data || [];
+    var br = r[r.length - 2]; A.bmOff = !!br.error; A.bm = br.data || [];
+    var cr = r[r.length - 1]; A.coOff = !!cr.error; A.co = cr.data || [];
+    var sr = r[r.length - 3]; if (!sr.error) { A.seenDb = true; var ds = (sr.data && sr.data.seen) || {}; Object.keys(ds).forEach(function (k) { if (!A.seen[k] || ds[k] > A.seen[k]) A.seen[k] = ds[k]; }); }
     A.prodOff = !!r[4].error; A.prods = r[4].data || [];
     A.members = r[0].data || []; A.orders = r[1].data || [];
     A.schedOff = !!r[2].error; A.sess = r[2].data || []; A.enr = r[3].data || [];
@@ -725,6 +727,8 @@ function render() {
         // 2026-12-08 折價券不在後台會員列表顯示（學生會員專區看得到，訂單上也有記折多少）
         return '<tr class="click" data-mid="' + m.id + '"><td class="c-join" data-l="加入">' + dt(m.created_at) + '</td><td class="c-who">' + esc(m.name) + (isNew('members', m.created_at) ? ' <i class="nw">新</i>' : '') + '<small class="mob">' + esc(m.phone) + '</small></td><td class="c-ph">' + esc(m.phone) + '</td><td class="c-bd" data-l="生日">' + esc(m.birthday || '—') + '</td><td class="c-em">' + esc(m.email) + '</td><td class="c-nl" data-l="電子報">' + (m.newsletter ? '✓' : '—') + '</td><td class="c-oc" data-l="訂單">' + c[0] + ' 筆</td><td class="c-amt">' + money(c[1]) + '</td></tr>';
       }).join('') : '<tr><td colspan="8" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>' + stuList(q);
+  } else if (A.tab === 'soon:collab' && !A.coOff) {
+    body = collabView();
   } else if (isSoon(A.tab)) {
     body = soonView(A.tab.slice(5));
   } else if (String(A.tab).indexOf('stu:') === 0) {
@@ -785,7 +789,7 @@ var SOON = {
   rorders: ['浪人新網站上線後接上', '浪人官網的訂單收在這裡，跟曼陀羅一樣看得到誰買了什麼、付款了沒。'],
   rmembers: ['浪人新網站上線後接上', '浪人官網的新會員註冊會出現在這裡，有新的會跳紅點。'],
   rsvc: ['浪人新網站上線後接上', '穿孔預約和現場服務的紀錄：哪天、誰、做了什麼。'],
-  collab: [0, '現在進行中的合作專案：跟誰、做到哪、下一步是什麼。'],
+  collab: [0, '品牌合作專案：跟誰、做到哪、下一步是什麼。原本記在光之村 App，要搬進網站資料庫才會顯示在這裡。'],
   ipplan: [0, 'Kimi 個人 IP 的方向、課程和產品計畫，還有接下來要推的事。'],
   books: [3, '記帳試算表接進來，每筆收支和這個月的結餘都在這裡看。'],
   report: [2, '舊監控台的各式報表搬到這裡。'],
@@ -916,14 +920,16 @@ function chrome() {
   }).join('');
   if (!A.gopen) A.gopen = { 0: 1, 1: 1 };
   var cg = groupOf(cur); if (A.lastCur !== cur) { A.gopen[cg] = 1; A.lastCur = cur; }
-  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length ? '<i class="tg">還在做</i>' : '') + '</button>'; }
-  var menu = NAV_GROUPS.map(function (g, i) {
-    if (!g[0]) return g[1].map(it).join('');
+  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
+  // 2026-12-15 Kimi：手機的側邊選單不放代辦、身心健康（底欄已經有）；電腦版沒有底欄，側欄照放
+  function mk(drawer) { return NAV_GROUPS.map(function (g, i) {
+    if (!g[0]) return g[1].filter(function (n) { return !drawer || ['todo', 'soon:body'].indexOf(n[0]) < 0; }).map(it).join('');
     var open = A.gopen[i];
     var gu = open ? 0 : g[1].reduce(function (a, n) { return a + navUnread(n[0]); }, 0);
     return '<button class="all' + (open ? ' op' : '') + '" data-grp="' + i + '"><span>' + g[0] + '</span>' + bdg(gu) + IC3.down + '</button>' + (open ? g[1].map(it).join('') : '');
-  }).join('');
-  document.getElementById('drw').innerHTML = '<h2>光之村後台</h2>' + menu +
+  }).join(''); }
+  var menu = mk(false);
+  document.getElementById('drw').innerHTML = '<h2>光之村後台</h2>' + mk(true) +
     '<hr><button data-act="reload">' + IC.reload + '重新整理資料</button><a href="./" target="_blank">' + IC.web + '打開官網看看</a><button data-act="out">' + IC.out + '登出</button>' +
     '<p class="sub">' + esc(A.who && A.who.email || '') + '</p>';
   var sd = document.getElementById('side');
@@ -933,7 +939,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-bcat],[data-gtab],[data-rvp]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-bcat],[data-gtab],[data-rvp],[data-co]');
   if (!t) return;
   var d = t.dataset;
   if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; render(); window.scrollTo(0, 0); return; }
@@ -948,6 +954,7 @@ document.addEventListener('click', function (e) {
   else if (d.tarea != null) { A.tarea = d.tarea; render(); }
   else if (d.bcat != null) { A.bcat = d.bcat; render(); }
   else if (d.rvp) { A.rvp = d.rvp; render(); }
+  else if (d.co) { A.coOpen = A.coOpen === d.co ? '' : d.co; render(); }
   else if ('meal' in d) saveMeal();
   else if (d.act === 'reload') { document.body.classList.remove('dopen'); load(); }
   else if (d.act === 'acct') { A.acct = !A.acct; render(); }
@@ -1008,6 +1015,24 @@ function shopBox(os) {
   return '<div class="stl">' + on.map(function (z) { return '<button ' + z[2] + '><b>' + z[1] + '</b><span>' + z[0] + '</span></button>'; }).join('') +
     '<button data-tab="soon:msg" class="na"><b>—</b><span>等回覆</span></button></div>' +
     (on.length < tds.length ? '<p class="stok">' + (on.length ? '其他 ' + (tds.length - on.length) + ' 項都處理好了' : '店舖都處理好了 👍') + '</p>' : '');
+}
+// ── 合作專案（2026-12-15）：從光之村 App 搬過來的品牌合作，一個專案一張卡，點開看條件、會議紀錄、交付進度 ──
+function collabView() {
+  var l = (A.co || []).slice();
+  if (!l.length) return '<p class="muted">還沒有合作專案</p>';
+  return l.map(function (c) {
+    var dv = c.deliverables || [], dn = dv.filter(function (z) { return z.done; }).length, op = A.coOpen === c.id;
+    var x = '<div class="co' + (op ? ' op' : '') + '"><button class="coh" data-co="' + esc(c.id) + '"><span><b>' + esc(c.name) + '</b><small>' + esc(c.contact ? '窗口 ' + c.contact : '') + (c.period ? '・' + esc(c.period) : '') + '</small></span><span class="cos' + (c.status === '已完成' ? ' ok' : '') + '">' + esc(c.status || '') + '</span></button>';
+    x += '<p class="con">' + (c.next ? '下一步：' + esc(c.next) : esc(c.status_note || '')) + (dv.length ? '<span>交付 ' + dn + '／' + dv.length + '</span>' : '') + '</p>';
+    if (op) {
+      if (c.mine) x += '<p class="cot">合作內容</p><p class="cop">' + esc(c.mine) + '</p>';
+      if ((c.terms || []).length) x += '<p class="cot">條件</p>' + c.terms.map(function (t) { return '<p class="cor"><span>' + esc(t.l) + '</span><span class="' + (t.ok ? '' : 'ow') + '">' + esc(t.v) + '</span></p>'; }).join('');
+      if (dv.length) x += '<p class="cot">交付</p>' + dv.map(function (z) { return '<p class="cor"><span>' + esc(z.t) + '</span><span class="' + (z.done ? 'okt' : 'muted') + '">' + (z.done ? '完成' : '還沒') + '</span></p>'; }).join('');
+      (c.results || []).forEach(function (rz) { if (rz.note) x += '<p class="cot">成效：' + esc(rz.l) + '</p><p class="cop">' + esc(rz.note) + '</p>'; });
+      if ((c.meetings || []).length) x += '<p class="cot">往來紀錄</p>' + c.meetings.slice().reverse().map(function (m) { return '<p class="com"><b>' + esc(m.d) + '</b>' + esc(m.r) + '<small>' + esc(m.who || '') + '</small></p>'; }).join('');
+    }
+    return x + '</div>';
+  }).join('') + '<p class="muted" style="font-size:12px;margin:8px 2px">點專案名稱可以展開看細節。</p>';
 }
 // ── 收藏夾（2026-12-15）：妳私訊光之村小精靈的網址，小精靈存進試算表「收藏夾（小精靈自動存）」並自動分類，這裡跟著顯示 ──
 function bmView() {

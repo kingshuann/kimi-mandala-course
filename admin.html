@@ -153,7 +153,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .sr p{font-size:11.5px;color:var(--muted);letter-spacing:.08em;padding:8px 12px 2px;margin:0}.sr p.no{padding:12px;letter-spacing:0;font-size:13px}
 .sr button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 12px;font-size:14px;color:var(--ink)}.sr button:hover{background:var(--sage)}.sr button small{display:block;font-size:12px;color:var(--muted)}
 .top .gs{display:flex;align-items:center;border:1px solid var(--line);flex:1;max-width:none;height:38px;padding:0 12px;gap:8px;border-radius:10px;background:#fff}.top .gs svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--muted);stroke-width:2}.top .gs input{font-size:14px;min-width:0}
-.gs input::-webkit-search-cancel-button,.gs input::-webkit-search-decoration{display:none;-webkit-appearance:none}.gs input{-webkit-appearance:none;appearance:none;background:none;border-radius:0;padding:0;box-shadow:none}.apt{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--olive);text-align:center;margin:0 0 8px}@media(min-width:1024px){.apt{display:none}}.ptl{font-size:18px;margin:2px 2px 12px;letter-spacing:.04em}
+.gs input::-webkit-search-cancel-button,.gs input::-webkit-search-decoration{display:none;-webkit-appearance:none}.gs input{-webkit-appearance:none;appearance:none;background:none;border-radius:0;padding:0;box-shadow:none}.top .apt{font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--olive);white-space:nowrap;flex:none}.top .acc{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;flex:none}.top .acn{font-size:12.5px;color:var(--ink);max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top .av{width:32px;height:32px;border-radius:50%;font-size:14px}.acm{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;margin:-4px 0 12px}.acm b{display:block;font-size:14px}.acm small{font-size:12px;color:var(--muted)}.acm button{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--olive);font-size:13px}.acm svg{width:18px;height:18px;fill:none;stroke:var(--olive);stroke-width:1.7}.ptl{font-size:18px;margin:2px 2px 12px;letter-spacing:.04em}
 .drw .tg,.side .tg{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:17px}
 .drw button.all,.side button.all{color:var(--muted);font-weight:700;font-size:12.5px;letter-spacing:.08em;margin-top:4px}.drw button.all svg:last-child,.side button.all svg:last-child{margin-left:auto;width:16px;height:16px;transition:transform .2s}.drw button.all.op svg:last-child,.side button.all.op svg:last-child{transform:rotate(180deg)}
 .bnav button.mealb{color:var(--olive);font-weight:700}.bnav button.mealb span{width:44px;height:44px;margin-top:-20px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(63,90,71,.35)}.bnav button.mealb span svg{stroke:var(--cream);stroke-width:2.2}.bnav button.mealb.on{background:none}
@@ -679,11 +679,14 @@ function navGo(dir) {
 
 function render() {
   navTrack(); markSeen();
+  if (A.acctTab !== A.tab) { A.acct = false; A.acctTab = A.tab; }
   var ms = A.members.filter(byBrand), os = A.orders.filter(byBrand);
   var now = new Date(), ym = now.getFullYear() + '-' + now.getMonth();
   var monthOrders = os.filter(function (o) { var d = new Date(o.created_at); return d.getFullYear() + '-' + d.getMonth() === ym && o.status !== '已取消' && !o.backfill; });
   var cur = navKey();
-  var head = '<p class="apt">光之村後台</p><div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button>' + gsBox('gsm', '搜尋功能頁／訂單／會員／代辦') + (cur === 'meal' ? '' : '<button class="ham" data-tab="meal" aria-label="記一餐">' + IC3.plus + '</button>') + '</div>' +
+  // 2026-12-15 Kimi：頂欄 三條線｜光之村後台｜搜尋框｜右上角登入頭像（左邊寫現在是誰在用，之後 Lucas 也會有自己的帳號）
+  var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><b class="apt">光之村後台</b>' + gsBox('gsm', '搜尋訂單、會員、代辦') + '<button class="acc" data-act="acct" aria-label="帳號"><span class="acn">' + esc(whoName()) + '</span><span class="av">' + esc(whoName().slice(0, 1)) + '</span></button></div>' +
+    (A.acct ? '<div class="acm"><p><b>' + esc(whoName()) + '</b><small>' + esc(A.who && A.who.email || '') + '</small></p><button data-act="out">' + IC.out + '登出</button></div>' : '') +
     (A.tab === 'home' ? '' : '<h2 class="ptl">' + esc(A.tab === cur ? (navLabel(cur) || '會員') : stuOrMemberName()) + '</h2>');
   var body = '';
   var q = A.q.toLowerCase();
@@ -756,14 +759,14 @@ var IC = {
   out: '<svg viewBox="0 0 24 24"><path d="M14 5H6.5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1H14M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>'
 };
 var NAVS = [['home', '主畫面'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員']];
-// 2026-12-15 合併後台：選單分 6 類（每天、曼陀羅店務、浪人、錢、自媒體、知識和生活），還沒接好的頁先放說明（soon:）
+// 2026-12-15 合併後台：選單第一層直接放常用頁，下面分 4 類（曼陀羅店務、浪人、錢、自媒體），還沒接好的頁先放說明（soon:）
 var NAV_GROUPS = [
-  ['每天', [['home', '首頁'], ['todo', '代辦'], ['soon:news', '晨報'], ['soon:body', '身心健康'], ['meal', '記一餐']]],
+  // 2026-12-15 Kimi：第一層不要「每天」小標，直接放；拿掉記一餐（右上角＋還是可以記）；知識和生活那區搬上來
+  ['', [['home', '首頁'], ['todo', '代辦'], ['soon:news', '晨報'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['bm', '收藏夾'], ['soon:body', '身心健康']]],
   ['曼陀羅店務', [['shop', '店舖'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:msg', '客人訊息'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
   ['浪人', [['soon:rsales', '浪人營業額'], ['soon:rstock', '浪人庫存']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
-  ['自媒體', [['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]],
-  ['知識和生活', [['bm', '收藏夾'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨']]]];
+  ['自媒體', [['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]]];
 // 2026-12-15 Kimi：底欄改成 首頁、代辦、客人訊息、身心健康、更多（打開側邊選單）；晨報、店舖、記一餐都在選單裡
 var BNAV = [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客人訊息'], ['soon:body', '身心健康'], ['more', '更多']];
 function unreadAll() { return ['members', 'orders', 'bm', 'news', 'weekly', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0); }
@@ -817,7 +820,7 @@ var IC3 = {
 };
 function isSoon(k) { return String(k).indexOf('soon:') === 0; }
 function navIc(k) { return isSoon(k) ? IC3[k.slice(5)] : (IC[k] || IC3[k]); }
-function navLabel(k) { var all = []; NAV_GROUPS.forEach(function (g) { all = all.concat(g[1]); }); var n = all.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : ''; }
+function navLabel(k) { var all = [['meal', '記一餐']]; NAV_GROUPS.forEach(function (g) { all = all.concat(g[1]); }); var n = all.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : ''; }
 function groupOf(k) { for (var i = 0; i < NAV_GROUPS.length; i++) if (NAV_GROUPS[i][1].some(function (x) { return x[0] === k; })) return i; return 1; }
 // ── 未讀紅點（像 LINE）：有新的會員、訂單、晨報、一週回顧…進來，選單和底欄會出現紅色數字，點進去看過就消失 ──
 // 「看過到哪」記在資料庫 admin_seen（手機和電腦同步），這支裝置也留一份
@@ -853,7 +856,7 @@ function stuOrMemberName() {
 function gsFind(q) {
   q = q.trim().toLowerCase(); if (!q) return [];
   var has = function (arr) { return arr.join(' ').toLowerCase().indexOf(q) >= 0; }, out = [];
-  var pages = []; NAV_GROUPS.forEach(function (g) { g[1].forEach(function (n) { if (has([n[1], g[0]])) pages.push(['頁面', n[1], g[0], n[0], '']); }); });
+  var pages = []; NAV_GROUPS.forEach(function (g) { g[1].forEach(function (n) { if (has([n[1], g[0]])) pages.push(['頁面', n[1], g[0] || '常用', n[0], '']); }); }); if (has(['記一餐 吃了什麼 飲食'])) pages.push(['頁面', '記一餐', '身心健康', 'meal', '']);
   out = out.concat(pages.slice(0, 5));
   out = out.concat(A.orders.filter(function (o) { return has([o.order_no, o.name, o.phone, o.line_name, o.last5, (o.items || []).map(function (x) { return x.name + ' ' + (x.detail || ''); }).join(' ')]); }).slice(0, 5)
     .map(function (o) { return ['訂單', (o.order_no || '') + '　' + (o.name || ''), o.status + '・' + money(o.total), 'orders', o.order_no || o.name]; }));
@@ -904,6 +907,7 @@ function chrome() {
   var cg = groupOf(cur); if (A.lastCur !== cur) { A.gopen[cg] = 1; A.lastCur = cur; }
   function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length ? '<i class="tg">還在做</i>' : '') + '</button>'; }
   var menu = NAV_GROUPS.map(function (g, i) {
+    if (!g[0]) return g[1].map(it).join('');
     var open = A.gopen[i];
     var gu = open ? 0 : g[1].reduce(function (a, n) { return a + navUnread(n[0]); }, 0);
     return '<button class="all' + (open ? ' op' : '') + '" data-grp="' + i + '"><span>' + g[0] + '</span>' + bdg(gu) + IC3.down + '</button>' + (open ? g[1].map(it).join('') : '');
@@ -935,6 +939,7 @@ document.addEventListener('click', function (e) {
   else if (d.rvp) { A.rvp = d.rvp; render(); }
   else if ('meal' in d) saveMeal();
   else if (d.act === 'reload') { document.body.classList.remove('dopen'); load(); }
+  else if (d.act === 'acct') { A.acct = !A.acct; render(); }
   else if (d.act === 'out') { document.body.classList.remove('dopen'); sb.auth.signOut().then(function () { location.reload(); }); }
   else if (d.home === 'today') { A.tab = 'sched'; A.day = today(); A.ym = A.day.slice(0, 7); render(); var db = document.getElementById('dayBox'); if (db) db.scrollIntoView({ block: 'start' }); }
   else if (d.home === 'unpaid') { A.tab = 'orders'; A.st = '待對帳'; A.kind = ''; A.q = ''; render(); window.scrollTo(0, 0); }
@@ -1171,9 +1176,11 @@ function deskHead(cur) {
   return '<div class="dtop">' + gsBox('gq', '搜尋功能頁、訂單、會員、學生、代辦…') +
     '<div class="dtr"><button class="ib" data-act="reload" title="重新整理資料">' + IC.reload + '</button>' +
     '<button class="ib" data-home="unpaid" title="待對帳">' + IC2.bell + (A.orders.some(function (o) { return o.status === '待對帳' && byBrand(o); }) ? '<i class="dot"></i>' : '') + '</button>' +
-    '<div class="me"><span class="av">K</span><span><b>Kimi</b><small>' + esc(em) + '</small></span></div></div></div>' +
+    '<div class="me"><span class="av">' + esc(whoName().slice(0, 1)) + '</span><span><b>' + esc(whoName()) + '</b><small>' + esc(em) + '</small></span></div></div></div>' +
     '<div class="dhd"><div><h2>' + title + '</h2><p>' + sub + '</p></div><div class="dact">' + acts + '</div></div>';
 }
+// 現在登入的人：目前只有 Kimi；之後幫 Lucas 開帳號時，從管理員資料表帶名字
+function whoName() { return (A.who && A.who.user_metadata && A.who.user_metadata.name) || 'Kimi'; }
 function pill(s) { return '<span class="pill p-' + esc(s) + '">' + esc(s) + '</span>'; }
 function homeDesk(ms, os, monthOrders) {
   var t = today(), end = addDays(t, 13), mon = t.slice(0, 7);

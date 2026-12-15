@@ -184,7 +184,7 @@ body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
 .hsg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.hsg button,.hsg>div{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;min-width:0}.hsg small{display:block;font-size:12px;color:var(--muted)}.hsg b{display:block;font-size:17px;color:var(--ink);margin-top:2px}.hbr{margin-top:8px}.hbr b{font-size:19px}.hsg i{font-style:normal;color:var(--muted);margin:0 3px;font-weight:400}.rvp{margin:-2px 0 8px}.rvp button{padding:4px 12px;font-size:12.5px}.rvd{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;color:var(--muted)}.rvd b{color:var(--ink);font-size:14px;margin-left:2px}.rvd span{display:block;font-size:11px}.up .wk .r{color:var(--warn);font-weight:600}.up .ow{color:var(--warn)}.hn{font-size:13px;margin:0 2px 12px}.stl .na b{color:var(--muted)}.stl em{font-style:normal;font-size:10.5px;color:var(--muted);letter-spacing:.04em}.kd{font-style:normal;font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:5px}
 .stl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stl>button,.stl>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px}.stl b{font-size:20px;line-height:1.1;color:var(--warn);font-weight:700}.stl span{font-size:12px;line-height:1.35;color:var(--ink)}.wrap.in .stl>button,.wrap.in .stl>div{background:#fff;border-radius:16px}.stok{font-size:12px;color:var(--muted);margin:6px 2px 0}
 @media(min-width:820px){.stl{grid-template-columns:repeat(3,1fr)}}
-.stg span{font-size:12px;white-space:nowrap}.mdl.mc{align-items:center;padding:20px}.stk{display:flex;flex-wrap:wrap;gap:8px}.stk button{display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font:inherit;color:inherit;text-align:left}.stk b{font-size:14px;font-weight:500}.stk small{font-size:11.5px;color:var(--warn)}.mdl.mc .mdl-b{border-radius:18px;max-width:420px;padding:18px 16px 16px}.stp button{display:flex;align-items:center;gap:10px;padding:12px 14px}.stp button span{flex:1}.stp button b{color:var(--warn);font-weight:600;white-space:nowrap}.stp .stb{font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
+.stg span{font-size:12px;white-space:nowrap}.bizs{margin:0 0 12px}.mdl.mc{align-items:center;padding:20px}.stk{display:flex;flex-wrap:wrap;gap:8px}.stk button{display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font:inherit;color:inherit;text-align:left}.stk b{font-size:14px;font-weight:500}.stk small{font-size:11.5px;color:var(--warn)}.mdl.mc .mdl-b{border-radius:18px;max-width:420px;padding:18px 16px 16px}.stp button{display:flex;align-items:center;gap:10px;padding:12px 14px}.stp button span{flex:1}.stp button b{color:var(--warn);font-weight:600;white-space:nowrap}.stp .stb{font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
 .bmr{color:inherit;text-decoration:none;align-items:center}.bmr .chev{flex:none;margin-left:auto}.bmr small.bmm{color:var(--muted)}
 .tadd{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.tadd input,.tadd select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-size:14px}.tadd #tdT{flex:1 1 100%}.tadd #tdD{flex:1}.tadd select{flex:1}
 .tseg{margin-bottom:4px;flex-wrap:wrap}.lk{display:block;margin:-4px 2px 12px auto;font-size:12.5px;color:var(--olive);background:none;border:0}.tshow{display:flex;align-items:center;gap:6px;width:100%;margin-top:16px;padding:4px 2px;background:none;border:0;font-size:13px;color:var(--muted);letter-spacing:.08em}.tshow svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.8;margin-left:auto;transition:transform .2s}.tshow.op svg{transform:rotate(180deg)}
@@ -808,6 +808,7 @@ function render() {
     (A.tab === 'home' ? '' : '<h2 class="ptl">' + esc(A.tab === cur ? (pageLabel(cur) || '會員') : stuOrMemberName()) + '</h2>');
   var body = '';
   var q = A.q.toLowerCase();
+  var bseg = bizSeg();
   if (A.tab === 'home') {
     body = homeMe(os, monthOrders);
   } else if (A.tab === 'todo') {
@@ -868,7 +869,7 @@ function render() {
   }
   var tot = unreadAll();
   if (tot) head = head.replace('aria-label="選單">' + IC.menu, 'aria-label="選單">' + IC.menu + '<i class="bd">' + (tot > 99 ? '99+' : tot) + '</i>');
-  app.innerHTML = head + deskHead(cur) + body;
+  app.innerHTML = head + deskHead(cur) + bseg + body;
   app.classList.add('in');
   chrome();
   bind();
@@ -889,18 +890,22 @@ var IC = {
 };
 var NAVS = [['home', '主畫面'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員']];
 // 2026-12-15 合併後台：選單第一層直接放常用頁，下面分 5 類（曼陀羅店務、浪人、個人 IP、錢、自媒體），還沒接好的頁先放說明（soon:）
+// 2026-12-16 Kimi：選單不再照事業分（參考騏藝後台）。同一種東西放一起（店舖總覽、訂單、會員、商品庫存），進去之後上面再切浪人／曼陀羅
 var NAV_GROUPS = [
-  // 2026-12-16 Kimi：客服之後也會有浪人、美業，不屬於曼陀羅店務，放第一層
-  // 2026-12-15 Kimi：第一層不要「每天」小標，直接放；拿掉記一餐（右上角＋還是可以記）；知識和生活那區搬上來
-  ['', [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客服'], ['soon:news', '晨報'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['bm', '收藏夾'], ['soon:body', '身心健康']]],
-  // 2026-12-15 Kimi：個人 IP 放在曼陀羅前面
-  ['個人 IP', [['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
-  ['曼陀羅店務', [['shop', '店舖'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
-  // 2026-12-15 Kimi：浪人要跟曼陀羅一樣完整（新網站前台她在設計，後台 POS 綁 EasyStore）；個人 IP 和自媒體分開（自媒體＝社群媒體）
-  // 2026-12-15 Kimi：子項目不用加「浪人」前綴；營業額併進店舖，不另開一頁
-  ['浪人', [['rshop', '店舖'], ['soon:rorders', '訂單'], ['soon:rmembers', '會員'], ['soon:rsvc', '現場服務'], ['soon:rstock', '庫存']]],
+  ['', [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客服'], ['shop', '店舖總覽'], ['orders', '訂單'], ['members', '會員'], ['soon:news', '晨報'], ['bm', '收藏夾'], ['soon:body', '身心健康']]],
+  ['商品', [['products', '商品庫存'], ['soon:ticket', '優惠券']]],
+  ['課程與服務', [['sched', '排課'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:rsvc', '現場服務']]],
+  ['內容與行銷', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費'], ['soon:site', '網站內容'], ['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
-  ['自媒體', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]]];
+  ['閱讀', [['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨']]]];
+// 兩個事業都有的頁：選單放曼陀羅那頁，頁面上面切到浪人那頁
+var BIZ = { shop: 'rshop', orders: 'soon:rorders', members: 'soon:rmembers', products: 'soon:rstock' }, RBIZ = {};
+Object.keys(BIZ).forEach(function (k) { RBIZ[BIZ[k]] = k; });
+function bizSeg() {
+  var m = BIZ[A.tab] ? A.tab : RBIZ[A.tab]; if (!m) return '';
+  A.biz = BIZ[A.tab] ? 'm' : 'r';
+  return '<div class="seg bizs"><button data-tab="' + m + '" class="' + (A.biz === 'm' ? 'on' : '') + '">曼陀羅</button><button data-tab="' + BIZ[m] + '" class="' + (A.biz === 'r' ? 'on' : '') + '">浪人</button></div>';
+}
 // 2026-12-15 Kimi：底欄改成 首頁、代辦、客人訊息、身心健康、更多（打開側邊選單）；晨報、店舖、記一餐都在選單裡
 var BNAV = [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客服'], ['soon:body', '身心健康'], ['more', '更多']];
 function unreadAll() { return ['members', 'orders', 'bm', 'news', 'weekly', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0); }
@@ -965,7 +970,7 @@ IC3.ct = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4
 IC3.ipplan = '<svg viewBox="0 0 24 24"><path d="m12 3.5 2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.4l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>';
 function navIc(k) { return isSoon(k) ? IC3[k.slice(5)] : (IC[k] || IC3[k]); }
 // 浪人那區的子項目叫「店舖」「訂單」，頁面標題前面補上浪人，才不會跟曼陀羅的搞混
-function pageLabel(k) { var l = navLabel(k); if (!l) return ''; var g = NAV_GROUPS.filter(function (x) { return x[1].some(function (y) { return y[0] === k; }); })[0]; return g && g[0] === '浪人' ? (k === 'rshop' ? '浪人店舖' : '浪人・' + l) : l; }
+function pageLabel(k) { return navLabel(RBIZ[k] || k); }
 function navLabel(k) { var all = [['meal', '記一餐']]; NAV_GROUPS.forEach(function (g) { all = all.concat(g[1]); }); var n = all.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : ''; }
 function groupOf(k) { for (var i = 0; i < NAV_GROUPS.length; i++) if (NAV_GROUPS[i][1].some(function (x) { return x[0] === k; })) return i; return 2; }
 // ── 未讀紅點（像 LINE）：有新的會員、訂單、晨報、一週回顧…進來，選單和底欄會出現紅色數字，點進去看過就消失 ──
@@ -1090,6 +1095,7 @@ function chrome() {
     return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '"><span class="bi">' + navIc(n[0]) + bdg(navUnread(n[0])) + '</span>' + n[1] + '</button>';
   }).join('');
   if (!A.gopen) A.gopen = { 0: 1, 1: 1, 2: 1 };
+  cur = RBIZ[cur] || cur; // 浪人那頁也亮在同一個選單項目
   var cg = groupOf(cur); if (A.lastCur !== cur) { A.gopen[cg] = 1; A.lastCur = cur; }
   function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) && !(n[0] === 'soon:msg' && !A.lm.off) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
   // 2026-12-15 Kimi：手機的側邊選單不放代辦、身心健康（底欄已經有）；電腦版沒有底欄，側欄照放
@@ -1114,7 +1120,7 @@ document.addEventListener('click', function (e) {
   if (!t) return;
   var d = t.dataset;
   if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; render(); window.scrollTo(0, 0); return; }
-  if (d.tab) { document.body.classList.remove('dopen'); A.tab = d.tab; A.q = ''; if (d.tab !== 'orders') { A.st = 'all'; A.kind = ''; } render(); window.scrollTo(0, 0); }
+  if (d.tab) { document.body.classList.remove('dopen'); A.tab = d.tab; if (A.biz === 'r' && BIZ[d.tab] && t.closest('#drw,#side')) A.tab = BIZ[d.tab]; /* 選單點進去，回到上次看的事業 */ A.q = ''; if (d.tab !== 'orders') { A.st = 'all'; A.kind = ''; } render(); window.scrollTo(0, 0); }
   else if ('menu' in d) document.body.classList.add('dopen');
   else if ('dclose' in d) document.body.classList.remove('dopen');
   else if (d.grp != null) { A.gopen[+d.grp] = A.gopen[+d.grp] ? 0 : 1; chrome(); }

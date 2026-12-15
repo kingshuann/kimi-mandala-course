@@ -151,7 +151,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .rv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:4px}
 .rvt b{font-size:22px;color:var(--olive)}.rvt span{font-size:12.5px;color:var(--muted);margin-left:6px}
 .rvb{height:7px;border-radius:9px;background:var(--line);margin:8px 0 10px;overflow:hidden}.rvb i{display:block;height:100%;background:var(--olive2);border-radius:9px}
-.rvs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rvs button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px}.rvs small{display:block;font-size:11.5px;color:var(--muted)}.rvs b{font-size:15px;color:var(--ink)}.rvs em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.rvs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:8px}.rvs button{text-align:left;background:none;border:0;padding:0 2px}.rvs button+button{border-left:1px solid var(--line);padding-left:12px}.rvs small{display:block;font-size:11.5px;color:var(--muted)}.rvs b{font-size:15px;color:var(--ink)}.rvs em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
 .ml{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.ml>.btn{align-self:flex-start}
 .mr{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--line)}.mr:last-of-type{border-bottom:0}.mr b{color:var(--olive)}.mr small{color:var(--muted)}
 .mr img,.mr .mi{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:0 0 auto;background:var(--sage);display:flex;align-items:center;justify-content:center}.mr .mi svg{width:20px;height:20px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -161,7 +161,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .todo button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font-size:12.5px;color:var(--ink)}
 .todo button b{font-size:19px;color:var(--warn);line-height:1.2}.todo button.z{opacity:.55}.todo button.z b{color:var(--muted)}
 .todo p{grid-column:1/-1;background:var(--sage);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--olive)}
-.soon{text-align:center;padding:26px 18px!important}.soon .si{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--sage);align-items:center;justify-content:center;margin-bottom:8px}.soon .si svg{width:22px;height:22px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.soon b{display:block;font-size:16px;color:var(--olive);margin-bottom:4px}.soon .stg{margin-top:12px;display:inline-block;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:3px 12px}
+.soon{text-align:center;padding:26px 18px!important}.soon .si{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--sage);align-items:center;justify-content:center;margin-bottom:8px}.soon .si svg{width:22px;height:22px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.soon b{display:block;font-size:16px;color:var(--olive);margin-bottom:4px}.soon .stg{margin-top:10px;font-size:12px;color:var(--muted)}
 .drw button.on{background:#3e47331a;font-weight:700;color:var(--olive)}
 .drw hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
 .drw .sub{margin-top:auto;font-size:11.5px;color:var(--muted);padding:0 10px}
@@ -845,7 +845,7 @@ function homeMe(os, monthOrders) {
   x += '</div><div>';
   var ml = mealsToday();
   x += '<p class="sec">今天吃了什麼</p><div class="ml">' + (ml.length ? ml.map(function (m) {
-    return '<div class="mr">' + (m.img ? '<img src="' + m.img + '" alt="">' : '<span class="mi">' + IC3.meal + '</span>') + '<span><b>' + esc(m.kind) + '</b>　<small>' + ('0' + new Date(m.at).getHours()).slice(-2) + ':' + ('0' + new Date(m.at).getMinutes()).slice(-2) + '</small><br>' + esc(m.text) + '</span></div>';
+    return '<div class="mr">' + (m.img ? '<img src="' + m.img + '" alt="">' : '') + '<span><b>' + esc(m.kind) + '</b>　<small>' + ('0' + new Date(m.at).getHours()).slice(-2) + ':' + ('0' + new Date(m.at).getMinutes()).slice(-2) + '</small><br>' + esc(m.text) + '</span></div>';
   }).join('') : '<p class="muted">今天還沒記。</p>') + '<button class="btn" data-tab="meal">＋ 記一餐</button></div>';
   x += '</div></div>';
   return x;
@@ -853,7 +853,7 @@ function homeMe(os, monthOrders) {
 function mealView() {
   var h = new Date().getHours();
   if (!A.mealKind) A.mealKind = h < 10 ? '早餐' : h < 15 ? '午餐' : h < 21 ? '晚餐' : '點心';
-  var x = '<div class="card mealf"><div class="fld"><label>哪一餐</label><div class="seg">' + ['早餐', '午餐', '晚餐', '點心'].map(function (k) { return '<button data-mk="' + k + '" class="' + (A.mealKind === k ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' +
+  var x = '<div class="mealf"><div class="fld"><label>哪一餐</label><div class="seg">' + ['早餐', '午餐', '晚餐', '點心'].map(function (k) { return '<button data-mk="' + k + '" class="' + (A.mealKind === k ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' +
     '<div class="fld"><label>吃了什麼</label><textarea id="mealT" placeholder="例如：雞腿便當、半碗飯、燙青菜">' + esc(A.mealDraft || '') + '</textarea></div>' +
     '<div class="fld"><label>照片（可以不放）</label><input type="file" id="mealP" accept="image/*"><div id="mealPv"></div></div>' +
     '<button class="btn" data-meal style="width:100%;padding:11px">記下來</button>' +

@@ -567,7 +567,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .nzn details{margin-top:6px}.nzn summary{font-size:12.5px;color:var(--olive2);cursor:pointer;list-style:none}.nzn summary::-webkit-details-marker{display:none}.nzn details[open] summary{display:none}.nzn .bd p{margin:8px 0 0;font-size:14px;line-height:1.8}.nzn .bd a{font-size:12.5px;color:var(--olive2)}
 .nzn .hu{margin-top:9px;background:var(--sage);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.6;color:var(--olive)}.nzn .hu b{display:block;font-size:11.5px;font-weight:500;letter-spacing:.08em}
 .ngh{margin:4px 12px 4px;font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
-.prs{font-size:13px;color:var(--muted);margin:2px 2px 12px}.prs b{color:var(--ink);font-size:15px}.cos.ok{color:var(--olive)}.cos.mu{color:var(--muted)}.ow{color:var(--warn)}.prb{display:block;width:100%;margin-top:10px;padding:9px 12px;border-radius:10px;border:0;background:var(--olive);color:#fff;font-size:13.5px;font-weight:600;text-align:center}.pri{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}.pri .con{margin-top:6px}.prp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 0}.prp i{height:4px;border-radius:2px;background:var(--line)}.prp i.on{background:var(--olive2)}
+.prs{font-size:13px;color:var(--muted);margin:2px 2px 12px}.prs b{color:var(--ink);font-size:15px}.cos.ok{color:var(--olive)}.cos.mu{color:var(--muted)}.ow{color:var(--warn)}.prb{display:block;width:100%;margin-top:10px;padding:9px 12px;border-radius:10px;border:0;background:var(--olive);color:#fff;font-size:13.5px;font-weight:600;text-align:center}.pri2{padding:6px 0;border-top:1px dashed var(--line);margin-top:6px}.pri{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}.pri .con{margin-top:6px}.prp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 0}.prp i{height:4px;border-radius:2px;background:var(--line)}.prp i.on{background:var(--olive2)}
 </style>
 </head>
 <body>
@@ -923,7 +923,7 @@ var SOON = {
   rphoto: [0, '浪人客人穿好、戴上飾品的照片收在這裡，之後發文、做作品集可以直接挑。'],
   supply: [0, '曼陀羅的畫布、畫筆、顏料、包裝盒記剩多少，快用完會提醒；要補貨就開進貨單，月底可以盤點。'],
   rsupply: [0, '浪人的耳針、消毒用品、包裝盒記剩多少，快用完會提醒；要補貨就開進貨單，月底可以盤點。'],
-  pre: [0, '曼陀羅的客製畫收在這裡：誰訂了什麼畫、訂金收了沒、畫到哪、完成後尾款收了沒。'],
+  pre: [0, '曼陀羅的客製畫收在這裡，一位客人一張單：訂了哪幾幅、訂金和尾款收了沒。'],
   rpre: [0, '浪人的耳環預購單收在這裡，一位客人一張單：預購打 9 折、下單一次付清。看得到每樣東西到了沒，全部到齊就通知客人來拿。'],
   ticket: [0, '會員折價券和優惠碼集中在這裡管。'],
   site: [0, '改官網上的文字和照片。'],
@@ -1102,20 +1102,16 @@ function preView(r) {
       return y + '</div>';
     }).join('') + '<p class="muted" style="font-size:12px;margin:8px 2px">測試版：內容是假的。按「通知」現在不會真的傳訊息；之後接 EasyStore，進貨匯入就自動標「到了」。</p>';
   }
-  var m = (A.pre.m || []), STEP = ['排隊中', '畫畫中', '畫好了', '已交件'], ps = [];
-  m.forEach(function (c) { ps = ps.concat(c.items); });
-  var x2 = '<p class="prs">還在畫 <b>' + ps.filter(function (o) { return o.step < 2; }).length + '</b> 幅・畫好等尾款 <b>' + ps.filter(function (o) { return o.step >= 2 && !o.balPaid; }).length + '</b> 幅</p>';
+  var m = (A.pre.m || []);
+  function stOf(c) { var it = c.items; return it.some(function (o) { return !o.depPaid; }) ? ['等訂金', 'w'] : it.some(function (o) { return !o.balPaid; }) ? ['等尾款', 'mu'] : ['都收了', 'ok']; }
+  var x2 = '<p class="prs">等訂金 <b>' + m.filter(function (c) { return stOf(c)[0] === '等訂金'; }).length + '</b> 位・等尾款 <b>' + m.filter(function (c) { return stOf(c)[0] === '等尾款'; }).length + '</b> 位</p>';
   return x2 + m.map(function (c) {
-    var op = A.preOpen === c.id, tot = c.items.reduce(function (a, o) { return a + o.total; }, 0);
-    var done = c.items.every(function (o) { return o.step === 3 && o.balPaid; }), owe = c.items.some(function (o) { return (!o.depPaid) || (o.step >= 2 && !o.balPaid); });
-    var y = '<div class="co"><button class="coh" data-pro="' + c.id + '"><span><b>' + esc(c.who) + '</b><small>' + c.items.length + ' 幅・總價 ' + nt(tot) + '</small></span><span class="cos ' + (done ? 'ok' : owe ? '' : 'mu') + '">' + (done ? '都交件了' : owe ? '有錢還沒收' : '進行中') + '</span></button>';
+    var op = A.preOpen === c.id, tot = c.items.reduce(function (a, o) { return a + o.total; }, 0), st = stOf(c);
+    var y = '<div class="co"><button class="coh" data-pro="' + c.id + '"><span><b>' + esc(c.who) + '</b><small>' + c.items.length + ' 幅・總價 ' + nt(tot) + '</small></span><span class="cos ' + (st[1] === 'w' ? '' : st[1]) + '">' + st[0] + '</span></button>';
     y += c.items.map(function (o) {
-      var bal = o.total - o.dep;
-      return '<div class="pri"><p class="cor"><span><b>' + esc(o.what) + '</b><small class="muted">　' + esc(o.size) + (o.due ? '・希望 ' + md(o.due) + ' 前' : '') + '</small></span><span class="' + (o.step === 3 ? 'okt' : 'muted') + '">' + STEP[o.step] + '</span></p>' +
-        '<div class="prp">' + STEP.map(function (t, i) { return '<i class="' + (i <= o.step ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
-        '<p class="con"><span class="' + (o.depPaid ? 'okt' : 'ow') + '">訂金 ' + nt(o.dep) + (o.depPaid ? ' 已收' : ' 還沒收') + '</span><span class="' + (o.balPaid ? 'okt' : o.step >= 2 ? 'ow' : 'muted') + '">尾款 ' + nt(bal) + (o.balPaid ? ' 已收' : o.step >= 2 ? ' 該收了' : ' 畫好再收') + '</span></p></div>';
+      return '<p class="cor pri2"><span>' + esc(o.what) + '<small class="muted">　' + esc(o.size) + '</small></span><span><span class="' + (o.depPaid ? 'okt' : 'ow') + '">訂金' + (o.depPaid ? '已收' : '還沒收') + '</span>・<span class="' + (o.balPaid ? 'okt' : 'muted') + '">尾款' + (o.balPaid ? '已收' : '還沒收') + '</span></span></p>';
     }).join('');
-    if (op) c.items.forEach(function (o) { if (o.note) y += '<p class="cot">' + esc(o.what) + '</p><p class="cop">' + esc(o.note) + '</p>'; });
+    if (op) y += '<p class="cot">金額</p>' + c.items.map(function (o) { return '<p class="cor"><span>' + esc(o.what) + '</span><span>訂金 ' + nt(o.dep) + '・尾款 ' + nt(o.total - o.dep) + '</span></p>'; }).join('') + c.items.filter(function (o) { return o.note; }).map(function (o) { return '<p class="cot">' + esc(o.what) + '</p><p class="cop">' + esc(o.note) + '</p>'; }).join('');
     return y + '</div>';
   }).join('') + '<p class="muted" style="font-size:12px;margin:8px 2px">測試版：內容是假的。</p>';
 }

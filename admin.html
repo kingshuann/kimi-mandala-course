@@ -179,7 +179,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
 .co{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.coh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;background:none;border:0;padding:0;text-align:left}.coh b{font-size:15px;display:block}.coh small{font-size:12px;color:var(--muted)}.cos{font-size:12px;color:var(--warn);white-space:nowrap}.cos.ok{color:var(--olive)}.con{font-size:13px;margin:8px 0 0;display:flex;justify-content:space-between;gap:10px}.con span{color:var(--muted);white-space:nowrap}.cot{font-size:12px;color:var(--muted);letter-spacing:.08em;margin:14px 0 4px;border-top:1px solid var(--line);padding-top:10px}.cop{font-size:13px;line-height:1.6}.cor{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}.cor span:last-child{text-align:right}.okt{color:var(--olive)}.com{font-size:13px;padding:4px 0;line-height:1.5}.com b{margin-right:8px;color:var(--olive)}.com small{display:block;font-size:11.5px;color:var(--muted)}
 .bmc{font-size:12.5px;color:var(--muted);margin:4px 2px 8px}
-.rvp{margin:-2px 0 8px}.rvp button{padding:4px 12px;font-size:12.5px}.rvd{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;color:var(--muted)}.rvd b{color:var(--ink);font-size:14px;margin-left:2px}.rvd span{display:block;font-size:11px}.up .wk .r{color:var(--warn);font-weight:600}.up .ow{color:var(--warn)}.hn{font-size:13px;margin:0 2px 12px}.stl .na b{color:var(--muted)}.kd{font-style:normal;font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:5px}
+.rvp{margin:-2px 0 8px}.rvp button{padding:4px 12px;font-size:12.5px}.rvd{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;color:var(--muted)}.rvd b{color:var(--ink);font-size:14px;margin-left:2px}.rvd span{display:block;font-size:11px}.up .wk .r{color:var(--warn);font-weight:600}.up .ow{color:var(--warn)}.hn{font-size:13px;margin:0 2px 12px}.stl .na b{color:var(--muted)}.stl em{font-style:normal;font-size:10.5px;color:var(--muted);letter-spacing:.04em}.kd{font-style:normal;font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:5px}
 .stl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stl button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px}.stl b{font-size:20px;line-height:1.1;color:var(--warn);font-weight:700}.stl span{font-size:12px;line-height:1.35;color:var(--ink)}.wrap.in .stl button{background:#fff;border-radius:16px}.stok{font-size:12px;color:var(--muted);margin:6px 2px 0}
 @media(min-width:1024px){.stl{grid-template-columns:repeat(3,1fr)}}
 .bmr{color:inherit;text-decoration:none;align-items:center}.bmr .chev{flex:none;margin-left:auto}.bmr small.bmm{color:var(--muted)}
@@ -619,12 +619,13 @@ function load(keep) {
     sb.rpc('admin_sessions'),
     sb.from('enrollments').select('*').order('id').limit(10000),
     sb.from('products').select('*').order('sort').order('created_at').limit(2000)
-  ].concat(stuQ()).concat([sb.from('todos').select('*').order('created_at').limit(5000), sb.from('admin_seen').select('seen').maybeSingle(), sb.from('bookmarks').select('*').order('saved_at', { ascending: false }).limit(5000), sb.from('collabs').select('*').order('sort').limit(500)])).then(function (r) {
+  ].concat(stuQ()).concat([sb.from('todos').select('*').order('created_at').limit(5000), sb.from('admin_seen').select('seen').maybeSingle(), sb.from('bookmarks').select('*').order('saved_at', { ascending: false }).limit(5000), sb.from('collabs').select('*').order('sort').limit(500), sb.from('ronin_daily').select('*').order('date').limit(1000)])).then(function (r) {
     stuSet(r[5], r[6]);
-    var tr = r[r.length - 4]; A.todoOff = !!tr.error; A.todos = tr.data || [];
-    var br = r[r.length - 2]; A.bmOff = !!br.error; A.bm = br.data || [];
-    var cr = r[r.length - 1]; A.coOff = !!cr.error; A.co = cr.data || [];
-    var sr = r[r.length - 3]; if (!sr.error) { A.seenDb = true; var ds = (sr.data && sr.data.seen) || {}; Object.keys(ds).forEach(function (k) { if (!A.seen[k] || ds[k] > A.seen[k]) A.seen[k] = ds[k]; }); }
+    var tr = r[r.length - 5]; A.todoOff = !!tr.error; A.todos = tr.data || [];
+    var br = r[r.length - 3]; A.bmOff = !!br.error; A.bm = br.data || [];
+    var cr = r[r.length - 2]; A.coOff = !!cr.error; A.co = cr.data || [];
+    var rd = r[r.length - 1]; A.rdOff = !!rd.error; A.rd = rd.data || []; // 浪人每日營業額（EasyStore，每天早上 6 點更新到前一天）
+    var sr = r[r.length - 4]; if (!sr.error) { A.seenDb = true; var ds = (sr.data && sr.data.seen) || {}; Object.keys(ds).forEach(function (k) { if (!A.seen[k] || ds[k] > A.seen[k]) A.seen[k] = ds[k]; }); }
     A.prodOff = !!r[4].error; A.prods = r[4].data || [];
     A.members = r[0].data || []; A.orders = r[1].data || [];
     A.schedOff = !!r[2].error; A.sess = r[2].data || []; A.enr = r[3].data || [];
@@ -1013,8 +1014,9 @@ function shopBox(os) {
   var on = tds.filter(function (z) { return z[1]; });
   // 2026-12-15 Kimi：店舖提醒做成小卡片，一張一件事，數字大、字小，點一下進去處理
   // 「等回覆」＝曼陀羅 LINE 官方帳號裡客人在等妳回的訊息，第 4 段接上前先顯示 —
-  return '<div class="stl">' + on.map(function (z) { return '<button ' + z[2] + '><b>' + z[1] + '</b><span>' + z[0] + '</span></button>'; }).join('') +
-    '<button data-tab="soon:msg" class="na"><b>—</b><span>等回覆</span></button></div>' +
+  // 2026-12-15 Kimi：曼陀羅和浪人的提醒放在一起，每張小卡標小字是哪一邊（浪人的快沒貨、網路訂單接上 EasyStore／新網站後才會出現）
+  return '<div class="stl">' + on.map(function (z) { return '<button ' + z[2] + '><b>' + z[1] + '</b><span>' + z[0] + '</span><em>' + (z[3] || '曼陀羅') + '</em></button>'; }).join('') +
+    '<button data-tab="soon:msg" class="na"><b>—</b><span>等回覆</span><em>曼陀羅</em></button></div>' +
     (on.length < tds.length ? '<p class="stok">' + (on.length ? '其他 ' + (tds.length - on.length) + ' 項都處理好了' : '店舖都處理好了 👍') + '</p>' : '');
 }
 // ── 合作專案（2026-12-15）：從光之村 App 搬過來的品牌合作，一個專案一張卡，點開看條件、會議紀錄、交付進度 ──
@@ -1138,15 +1140,23 @@ function rvOrders(os, p) {
 function homeMe(os, monthOrders) {
   var h = new Date().getHours(), hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
   var p = A.rvp || 'm', po = p === 'm' ? monthOrders : rvOrders(os, p);
-  var mand = po.reduce(function (a, o) { return a + o.total; }, 0), pct = Math.round(mand / GOAL * 100);
-  var t = today(), tdo = os.filter(function (o) { return ymd(new Date(o.created_at)) === t && o.status !== '已取消' && !o.backfill; });
+  var mand = po.reduce(function (a, o) { return a + o.total; }, 0);
+  // 2026-12-15 Kimi：浪人跟曼陀羅合在一起看（Lucas 之後也會看），浪人數字來自 EasyStore 每日營業額
+  var rg = rvRange(p), rOn = !A.rdOff && (A.rd || []).length;
+  var rIn = function (a, b) { return (A.rd || []).filter(function (z) { return z.date >= a && z.date < b; }); };
+  var rsum = function (l, k) { return l.reduce(function (a, z) { return a + (+z[k] || 0); }, 0); };
+  var ron = rOn ? rsum(rIn(ymd(rg[0]), ymd(rg[1])), 'total') : 0;
+  var t = today(), wd = (new Date().getDay() + 6) % 7, wk0 = addDays(t, -wd), wkL = rOn ? rIn(wk0, addDays(wk0, 7)) : [];
+  var tot = mand + ron, pct = Math.round(tot / GOAL * 100);
+  var tdo = os.filter(function (o) { return ymd(new Date(o.created_at)) === t && o.status !== '已取消' && !o.backfill; });
   var x = isDesk() ? '' : '<p class="hi">' + hi + '，Kimi 老大 ✨</p>';
   x += '<div class="me2"><div>';
   x += '<p class="sec">營業額</p><div class="seg rvp">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '" class="' + (p === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="rv"><div class="rvt"><b>' + money(mand) + '</b><span>' + (p === 'y' ? po.length + ' 筆訂單' : '／' + money(GOAL) + '・' + pct + '%') + '</span></div>' +
+    '<div class="rv"><div class="rvt"><b>' + money(tot) + '</b><span>' + (p === 'y' ? '曼陀羅＋浪人' : '／' + money(GOAL) + '・' + pct + '%') + '</span></div>' +
     (p === 'y' ? '' : '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
-    '<div class="rvs"><button data-tab="orders"><small>曼陀羅</small><b>' + money(mand) + '</b></button><button data-tab="soon:rsales"><small>浪人</small><b>—</b><em>第 3 段接上</em></button></div>' +
-    '<p class="rvd">今天賣了 <b>' + tdo.length + ' 筆・' + money(tdo.reduce(function (a, o) { return a + o.total; }, 0)) + '</b><span>浪人接上後一起算</span></p></div>';
+    '<div class="rvs"><button data-tab="orders"><small>曼陀羅</small><b>' + money(mand) + '</b><em>' + po.length + ' 筆訂單</em></button>' +
+    '<button data-tab="soon:rsales"><small>浪人</small><b>' + (rOn ? money(ron) : '—') + '</b><em>' + (rOn ? '本週 ' + money(rsum(wkL, 'total')) + '・來店 ' + rsum(wkL, 'count') + ' 人' : '第 3 段接上') + '</em></button></div>' +
+    '<p class="rvd">今天曼陀羅賣了 <b>' + tdo.length + ' 筆・' + money(tdo.reduce(function (a, o) { return a + o.total; }, 0)) + '</b><span>浪人的數字每天早上更新到前一天</span></p></div>';
   x += '<p class="sec">今天要處理</p>' + myTodoBox() + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
   // 首頁不放「今天吃了什麼」，她會到身心健康裡記；電腦版右欄放店舖
   x += '</div><div>';

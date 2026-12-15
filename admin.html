@@ -1221,7 +1221,7 @@ function shopBox(os, home) {
   A.stg = on;
   if (!on.length) return '<p class="stok">店舖都處理好了 👍</p>';
   return '<div class="stl stg" style="grid-template-columns:repeat(' + Math.max(on.length, 2) + ',1fr)">' + on.map(function (g, i) {
-    return '<button ' + (g.l.length === 1 ? g.l[0][3] : 'data-stg="' + i + '"') + '><b>' + g.n + '</b><span>' + g.t + '</span></button>';
+    return '<button ' + (g.l.length === 1 || g.t === '客人等回覆' ? g.l[0][3] : 'data-stg="' + i + '"')  /* 2026-12-16 Kimi：等回覆直接進客服，不分事業 */ + '><b>' + g.n + '</b><span>' + g.t + '</span></button>';
   }).join('') + '</div>' + (on.length < G.length ? '<p class="stok">其他 ' + (G.length - on.length) + ' 類都處理好了</p>' : '');
 }
 // 店舖提醒的小視窗：列出這一類裡浪人、曼陀羅各有什麼，點一行就到原本處理的地方

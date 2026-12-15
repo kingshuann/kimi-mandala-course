@@ -566,6 +566,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .nzn{padding:12px 0 14px;border-top:1px solid var(--line)}.nzs>h2+.nzn{border-top:0}.nzn .kk{display:block;font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:2px}.nzn h3{font-size:18px;line-height:1.4;margin:0;color:var(--ink)}.nzn .sb{margin:5px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
 .nzn details{margin-top:6px}.nzn summary{font-size:12.5px;color:var(--olive2);cursor:pointer;list-style:none}.nzn summary::-webkit-details-marker{display:none}.nzn details[open] summary{display:none}.nzn .bd p{margin:8px 0 0;font-size:14px;line-height:1.8}.nzn .bd a{font-size:12.5px;color:var(--olive2)}
 .nzn .hu{margin-top:9px;background:var(--sage);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.6;color:var(--olive)}.nzn .hu b{display:block;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+.ngh{margin:4px 12px 4px;font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -892,14 +893,15 @@ var NAVS = [['home', '主畫面'], ['sched', '排課'], ['orders', '訂單'], ['
 // 2026-12-15 合併後台：選單第一層直接放常用頁，下面分 5 類（曼陀羅店務、浪人、個人 IP、錢、自媒體），還沒接好的頁先放說明（soon:）
 // 2026-12-16 Kimi：選單不再照事業分（參考騏藝後台）。同一種東西放一起（店舖總覽、訂單、會員、商品庫存），進去之後上面再切浪人／曼陀羅
 var NAV_GROUPS = [
-  ['', [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客服'], ['shop', '店舖總覽'], ['orders', '訂單'], ['members', '會員'], ['soon:news', '晨報'], ['bm', '收藏夾'], ['soon:body', '身心健康']]],
-  ['商品', [['products', '商品庫存'], ['soon:ticket', '優惠券']]],
+  ['', [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客服'], ['shop', '店舖總覽'], ['soon:news', '晨報'], ['bm', '收藏夾'], ['soon:body', '身心健康']]],
+  ['電商管理', [['orders', '訂單'], ['soon:pre', '預購追蹤'], ['products', '商品庫存'], ['soon:ticket', '優惠券']]],
+  ['會員系統', [['members', '會員']]],
   ['課程與服務', [['sched', '排課'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:rsvc', '現場服務']]],
   ['內容與行銷', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費'], ['soon:site', '網站內容'], ['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
-  ['閱讀', [['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨']]]];
+['閱讀', [['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨']]]];
 // 兩個事業都有的頁：選單放曼陀羅那頁，頁面上面切到浪人那頁
-var BIZ = { shop: 'rshop', orders: 'soon:rorders', members: 'soon:rmembers', products: 'soon:rstock' }, RBIZ = {};
+var BIZ = { shop: 'rshop', orders: 'soon:rorders', 'soon:pre': 'soon:rpre', members: 'soon:rmembers', products: 'soon:rstock' }, RBIZ = {};
 Object.keys(BIZ).forEach(function (k) { RBIZ[BIZ[k]] = k; });
 function bizSeg() {
   var m = BIZ[A.tab] ? A.tab : RBIZ[A.tab]; if (!m) return '';
@@ -915,6 +917,8 @@ var SOON = {
   msg: [4, '曼陀羅 LINE 官方帳號的訊息收在這裡：客服 AI 回了什麼、妳也可以直接接手回。'],
   att: [0, '每堂課誰到了、誰沒到，點一下就記好。'],
   photo: [0, '學生交的作品照放這裡，可以放上作品牆，也會出現在學生自己的頁面。'],
+  pre: [0, '預購和客製單收在這裡：誰訂了什麼、付了多少訂金、預計哪天到貨；到貨時可以一次通知所有訂的人。曼陀羅的客製畫也算在這裡。'],
+  rpre: [0, '浪人的耳環預購收在這裡：誰訂了哪一款、付了多少、哪天到貨；到貨時一次通知所有訂的人。'],
   ticket: [0, '會員折價券和優惠碼集中在這裡管。'],
   site: [0, '改官網上的文字和照片。'],
   rsales: [3, 'EasyStore 的每天營業額接進來，看浪人這個月賣了多少。'],
@@ -963,7 +967,7 @@ var IC3 = {
   down: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>'
 };
 function isSoon(k) { return String(k).indexOf('soon:') === 0; }
-IC3.rshop = IC3.shop; IC3.rorders = IC.orders; IC3.rmembers = IC.members;
+IC3.pre = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4"/><path d="m9.5 14.5 1.8 1.8 3.4-3.4"/></svg>'; IC3.rpre = IC3.pre; IC3.rshop = IC3.shop; IC3.rorders = IC.orders; IC3.rmembers = IC.members;
 IC3.rsvc = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14.5l2 2 4-4"/></svg>';
 IC3.collab = '<svg viewBox="0 0 24 24"><circle cx="8.5" cy="9" r="3"/><circle cx="15.5" cy="9" r="3"/><path d="M3.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M10.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg>';
 IC3.ct = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
@@ -1078,7 +1082,7 @@ function soonView(k) {
     var d = new Date(f.at); return '<div class="tdr"><span><b>' + esc(f.title) + (isNew(k, f.at) ? ' <i class="nw">新</i>' : '') + '</b><small>' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + WEEK[d.getDay()] + '）' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' 進來</small></span></div>';
   }).join('') + '</div><p class="muted" style="font-size:12px;margin:8px 2px">測試版：內容是假的，第 2 段接上舊監控台後才會有真的。</p>';
   var s = SOON[k] || [0, ''];
-  return '<div class="card soon"><span class="si">' + IC3[k] + '</span><b>' + navLabel('soon:' + k) + '</b><p class="muted">' + s[1] + '</p>' +
+  return '<div class="card soon"><span class="si">' + IC3[k] + '</span><b>' + pageLabel('soon:' + k) + '</b><p class="muted">' + s[1] + '</p>' +
     '<p class="stg">' + (typeof s[0] === 'string' ? s[0] + '，現在還沒有資料' : s[0] ? '第 ' + s[0] + ' 段會接上，現在還沒有資料' : '還在排要什麼時候做') + '</p></div>';
 }
 function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'todo', 'meal', 'bm', 'ct', 'shop', 'rshop', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
@@ -1094,13 +1098,13 @@ function chrome() {
     if (n[0] === 'meal') return '<button data-tab="meal" class="mealb' + (cur === 'meal' ? ' on' : '') + '"><span>' + IC3.plus + '</span>記一餐</button>';
     return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '"><span class="bi">' + navIc(n[0]) + bdg(navUnread(n[0])) + '</span>' + n[1] + '</button>';
   }).join('');
-  if (!A.gopen) A.gopen = { 0: 1, 1: 1, 2: 1 };
+  if (!A.gopen) A.gopen = { 1: 1, 2: 1, 3: 1 };
   cur = RBIZ[cur] || cur; // 浪人那頁也亮在同一個選單項目
   var cg = groupOf(cur); if (A.lastCur !== cur) { A.gopen[cg] = 1; A.lastCur = cur; }
   function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) && !(n[0] === 'soon:msg' && !A.lm.off) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
   // 2026-12-15 Kimi：手機的側邊選單不放代辦、身心健康（底欄已經有）；電腦版沒有底欄，側欄照放
   function mk(drawer) { return NAV_GROUPS.map(function (g, i) {
-    if (!g[0]) return g[1].filter(function (n) { return !drawer || ['todo', 'soon:msg', 'soon:body'].indexOf(n[0]) < 0; }).map(it).join('');
+    if (!g[0]) return '<p class="ngh">常用</p>' + g[1].filter(function (n) { return !drawer || ['todo', 'soon:msg', 'soon:body'].indexOf(n[0]) < 0; }).map(it).join('');
     var open = A.gopen[i];
     var gu = open ? 0 : g[1].reduce(function (a, n) { return a + navUnread(n[0]); }, 0);
     return '<button class="all' + (open ? ' op' : '') + '" data-grp="' + i + '"><span>' + g[0] + '</span>' + bdg(gu) + IC3.down + '</button>' + (open ? g[1].map(it).join('') : '');

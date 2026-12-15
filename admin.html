@@ -542,7 +542,14 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmq{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.lmq::-webkit-scrollbar{display:none}.lmq button{flex:none;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;font-size:13px;color:var(--olive)}
 .lmi{display:flex;gap:8px;align-items:flex-end}.lmi textarea{flex:1;min-width:0;border:1px solid var(--line);border-radius:20px;padding:8px 14px;font:inherit;font-size:16px;line-height:1.4;resize:none;background:#F7F6F2;outline:none;max-height:120px}.lmi textarea:focus{border-color:var(--olive);background:#fff}
 .lmsd{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--olive);display:flex;align-items:center;justify-content:center;padding:0}.lmsd svg{width:19px;height:19px;fill:#fff;margin-left:-2px}.lmsd[disabled],.lmi textarea[disabled]{opacity:.45}.lmsd.ing{opacity:.5}
-@media (min-width:900px){.lmpg.has .lmo{display:block}body.lmopen{overflow:auto}.lmw{grid-template-columns:320px minmax(0,1fr);align-items:start}.lmw.has .lml,.lmpc{display:block}.lmbk{display:none}.lml{max-height:72vh;overflow-y:auto}.lmc{position:static;height:74vh;border:1px solid var(--line);border-radius:16px;overflow:hidden}.lmh{padding:8px 12px}}
+@media (min-width:900px){.lmpg.has .lmo{display:block}body.lmopen{overflow:auto}.lmbk{display:none}
+.lmw{grid-template-columns:340px minmax(0,1fr);align-items:stretch;gap:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;height:70vh;min-height:440px}
+.lmw.has .lml,.lmpc{display:flex}.lml{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:#FBFAF7}
+.lml .lmf{padding:12px 12px 8px;margin:0;border-bottom:1px solid var(--line)}.lml .lmsq{margin:8px 12px 0;width:auto}.lml .lmhint{margin:8px 14px 0}
+#lmL{flex:1;min-height:0;overflow-y:auto}.lmr{padding:12px 14px}.lmr.on{background:#EEF0E6}
+.lmv{min-height:0;display:flex;flex-direction:column}.lmc{position:static;inset:auto;flex:1;min-height:0;z-index:auto}.lmh{padding:12px 16px}.lmns{padding:6px 18px}.lmm{padding:14px 18px}.lmcp{padding:10px 16px 12px}.lmb{max-width:68%}
+.lmpc{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#F5F3EE;color:var(--muted);font-size:14px;padding:0}.lmpc svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.4;opacity:.5}}
+
 </style>
 </head>
 <body>
@@ -839,11 +846,12 @@ var IC = {
 var NAVS = [['home', '主畫面'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員']];
 // 2026-12-15 合併後台：選單第一層直接放常用頁，下面分 5 類（曼陀羅店務、浪人、個人 IP、錢、自媒體），還沒接好的頁先放說明（soon:）
 var NAV_GROUPS = [
+  // 2026-12-16 Kimi：客服之後也會有浪人、美業，不屬於曼陀羅店務，放第一層
   // 2026-12-15 Kimi：第一層不要「每天」小標，直接放；拿掉記一餐（右上角＋還是可以記）；知識和生活那區搬上來
-  ['', [['home', '首頁'], ['todo', '代辦'], ['soon:news', '晨報'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['bm', '收藏夾'], ['soon:body', '身心健康']]],
+  ['', [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客服'], ['soon:news', '晨報'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['bm', '收藏夾'], ['soon:body', '身心健康']]],
   // 2026-12-15 Kimi：個人 IP 放在曼陀羅前面
   ['個人 IP', [['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
-  ['曼陀羅店務', [['shop', '店舖'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:msg', '客服'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
+  ['曼陀羅店務', [['shop', '店舖'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
   // 2026-12-15 Kimi：浪人要跟曼陀羅一樣完整（新網站前台她在設計，後台 POS 綁 EasyStore）；個人 IP 和自媒體分開（自媒體＝社群媒體）
   // 2026-12-15 Kimi：子項目不用加「浪人」前綴；營業額併進店舖，不另開一頁
   ['浪人', [['rshop', '店舖'], ['soon:rorders', '訂單'], ['soon:rmembers', '會員'], ['soon:rsvc', '現場服務'], ['soon:rstock', '庫存']]],
@@ -1296,6 +1304,7 @@ function lmReady(a) { var c = A.lm.ch[a || A.lm.acct]; return !!(c && c.has_secr
 function lmWait(a) { return (A.lm.cts || []).filter(function (c) { return c.acct === (a || 'mandala') && c.status === 'wait'; }).length; }
 function lmCur() { return A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && c.user_id === A.lm.cur; })[0]; }
 // 2026-12-16 Kimi：對話有指定給誰回；浪人預設給 Lucas，其他都是 Kimi
+function lmMe() { return /lucas/i.test(whoName()) ? 'Lucas' : 'Kimi'; }
 function lmOwner(c) { return c.owner || (c.acct === 'ronin' ? 'Lucas' : 'Kimi'); }
 function lmCount(st) { return A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && c.status === st; }).length; }
 function lmName(c) { return c.nick || c.name || 'LINE 客人（' + String(c.user_id).slice(-4) + '）'; }
@@ -1305,10 +1314,10 @@ function lmT(at) { if (!at) return ''; var d = ymd(new Date(at)), t = today(); r
 function lmAv(c) { return c.pic ? '<img class="lav" src="' + esc(c.pic) + '" alt="">' : '<span class="lav">' + esc(lmName(c).slice(0, 1)) + '</span>'; }
 function lmList() {
   var q = (A.lm.sq || '').trim().toLowerCase();
-  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === whoName()) && (!q || [c.name, c.nick, c.note, c.last_text].join(' ').toLowerCase().indexOf(q) >= 0); });
+  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, c.note, c.last_text].join(' ').toLowerCase().indexOf(q) >= 0); });
   if (!l.length) return '<p class="muted lme">' + (q ? '找不到「' + esc(A.lm.sq) + '」' : A.lm.mine && A.lm.f === 'all' ? '沒有交給妳的對話' : A.lm.f === 'wait' ? '沒有在等妳回的客人 👍' : A.lm.f === 'check' ? '沒有要檢查的 👍' : '還沒有客人訊息') + '</p>';
   return l.map(function (c) {
-    return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmOwner(c) !== whoName() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
+    return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
   }).join('');
 }
 function lmBubbles() {
@@ -1357,8 +1366,8 @@ function msgView() {
   x += '<div class="lmw' + (A.lm.cur ? ' has' : '') + '"><div class="lml"><div class="seg tseg lmf"><button data-lmf="wait" class="' + (A.lm.f === 'wait' ? 'on' : '') + '">要回的 ' + w + '</button><button data-lmf="all" class="' + (A.lm.f === 'all' ? 'on' : '') + '">全部</button><button data-lmf="check" class="' + (A.lm.f === 'check' ? 'on' : '') + '">要檢查 ' + lmCount('check') + '</button>' +
     '<button data-lmmine class="lmic' + (A.lm.mine ? ' on' : '') + '" title="只看交給我的" aria-label="只看交給我的">' + LM_IC.me + '</button><button data-lmsrch class="lmic' + (A.lm.sOpen ? ' on' : '') + '" title="搜尋" aria-label="搜尋">' + LM_IC.q + '</button></div>' +
     (A.lm.sOpen ? '<input id="lmSq" class="lmsq" type="search" autocomplete="off" placeholder="搜尋客人名字、備註、訊息" value="' + esc(A.lm.sq || '') + '">' : '') +
-    (A.lm.mine ? '<p class="muted lmhint">只看交給' + esc(whoName()) + '的，再按一次人像看全部</p>' : '') + '<div id="lmL">' + lmList() + '</div></div>' +
-    '<div class="lmv">' + (A.lm.cur ? lmConv() : '<p class="muted lme lmpc">點左邊的客人看對話</p>') + '</div></div>';
+    (A.lm.mine ? '<p class="muted lmhint">只看交給' + esc(lmMe()) + '的，再按一次人像看全部</p>' : '') + '<div id="lmL">' + lmList() + '</div></div>' +
+    '<div class="lmv">' + (A.lm.cur ? lmConv() : '<div class="lmpc"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>點左邊的客人看對話</div>') + '</div></div>';
   return '<div class="lmpg' + (A.lm.cur ? ' has' : '') + '">' + x + '</div>';
 }
 function lmPaint() {
@@ -1369,6 +1378,7 @@ function lmPaint() {
 }
 function lmAfter() {
   lmGrow();
+  lmFit();
   var m = document.getElementById('lmM'); if (m) m.scrollTop = m.scrollHeight;
   var q = document.getElementById('lmQt');
   if (q && A.lm.quota && A.lm.quota.used != null) q.textContent = '本月已傳 ' + A.lm.quota.used + (A.lm.quota.limit ? '／' + A.lm.quota.limit : '') + ' 則';
@@ -1377,6 +1387,8 @@ function lmAfter() {
     sb.functions.invoke('line-send', { body: { acct: A.lm.acct, action: 'quota' } }).then(function (r) { if (r.data) { A.lm.quota = r.data; var e = document.getElementById('lmQt'); if (e && r.data.used != null) e.textContent = '本月已傳 ' + r.data.used + (r.data.limit ? '／' + r.data.limit : '') + ' 則'; } });
   }
 }
+function lmFit() { var w = document.querySelector('.lmw'); if (!w) return; if (!window.matchMedia('(min-width:900px)').matches) { w.style.height = ''; return; } w.style.height = Math.max(440, window.innerHeight - (w.getBoundingClientRect().top + window.scrollY) - 28) + 'px'; }
+window.addEventListener('resize', function () { if (A.tab === 'soon:msg') lmFit(); });
 function lmGrow() { var t = document.getElementById('lmTx'); if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; } }
 function lmOpen(uid) {
   A.lm.cur = uid; A.lm.noteEd = 0; render(); window.scrollTo(0, 0);
@@ -1656,7 +1668,7 @@ function deskHead(cur) {
   } else if (A.tab === 'bm') {
     title = '收藏夾'; sub = '私訊小精靈的網址，自動分好類';
   } else if (A.tab === 'soon:msg' && !A.lm.off) {
-    title = '客服'; sub = '曼陀羅 LINE 的客人訊息，直接在這裡回';
+    title = '客服'; sub = '各品牌 LINE 的客人訊息，直接在這裡回';
   } else if (A.tab === 'meal') {
     title = '記一餐'; sub = '吃完一餐就記一下';
   } else {

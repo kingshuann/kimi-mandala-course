@@ -520,6 +520,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .tdr.qrow{align-items:flex-start}
 .lma{margin-bottom:10px}.lma button[disabled]{opacity:.45}.lmw{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.lml,.lmv,.lmc,.lmm,.lmi,.lmq,.lmnote{min-width:0;max-width:100%}.lmw.has .lml,.lmpc{display:none}.lml .seg{margin-bottom:6px}
 .lmr{display:flex;align-items:center;gap:10px;width:100%;padding:10px 6px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;border-radius:0}.lmr.on{background:var(--sage)}.lmr>span:not(.lav){flex:1;min-width:0}.lmr b{display:block;font-size:14px}.lmr small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmr em{font-style:normal;font-size:11.5px;color:var(--muted);flex:none;align-self:flex-start;margin-top:2px}
+.lmf button{flex:none}.lmic{width:38px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}.lmic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}.lmsq{width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 6px;background:#fff;font-size:14px}.lmhint{font-size:12px;margin:0 2px 4px}.lwo{font-style:normal;font-size:11px;background:#E3E7EF;color:#4A5A7A;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}.lmown{color:var(--olive);cursor:pointer;text-decoration:none}
 .lav{width:38px;height:38px;min-width:38px;max-width:38px;border-radius:50%;flex:none;object-fit:cover;background:var(--sage);color:var(--olive);display:inline-flex;align-items:center;justify-content:center;font-size:15px}.lwt{font-style:normal;font-size:11px;background:#F6E1DC;color:#A0473A;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 .lmc{display:flex;flex-direction:column;gap:8px}.lmh{display:flex;align-items:center;gap:10px}.lmh>span:not(.lav){flex:1;min-width:0}.lmh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmh b{display:block;font-size:15px}.lmh small{color:var(--muted);font-size:12px}.lmh .btn{flex:none}.lmbk{border:0;background:none;font-size:28px;line-height:1;color:var(--olive);padding:0 4px}
 .lmnote{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}.lmnote input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;font-size:13px}
@@ -1254,6 +1255,7 @@ function collabView() {
 // ── 客人訊息（2026-12-16 Kimi：曼陀羅 LINE 官方帳號的客人訊息收在這裡，直接在這裡回；先做曼陀羅，浪人、美業之後接）──
 //    客人傳來的：LINE → line-webhook（同時轉給 Make，Gmail 通知照舊）→ line_contacts / line_msgs
 //    妳回的：line-send 從 LINE 傳出去（算進每月免費則數）。在 LINE App 裡回的不會出現在這裡
+var LM_IC = { me: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6"/></svg>', q: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>' };
 var LM_ACCTS = [['mandala', '曼陀羅'], ['ronin', '浪人'], ['beauty', '美業']];
 A.lm = { off: true, acct: 'mandala', f: 'wait', cts: [], msgs: [], quick: [], ch: {}, cur: '', surl: {}, quota: null };
 function lmLoad() {
@@ -1281,16 +1283,20 @@ function lmSign() {
 function lmReady(a) { var c = A.lm.ch[a || A.lm.acct]; return !!(c && c.has_secret && c.has_token); }
 function lmWait(a) { return (A.lm.cts || []).filter(function (c) { return c.acct === (a || 'mandala') && c.status === 'wait'; }).length; }
 function lmCur() { return A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && c.user_id === A.lm.cur; })[0]; }
+// 2026-12-16 Kimi：對話有指定給誰回；浪人預設給 Lucas，其他都是 Kimi
+function lmOwner(c) { return c.owner || (c.acct === 'ronin' ? 'Lucas' : 'Kimi'); }
+function lmCount(st) { return A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && c.status === st; }).length; }
 function lmName(c) { return c.nick || c.name || 'LINE 客人（' + String(c.user_id).slice(-4) + '）'; }
 function lmHm(at) { var d = new Date(at); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 function lmDay(at) { var d = ymd(new Date(at)), t = today(); return d === t ? '今天' : d === addDays(t, -1) ? '昨天' : md(d); }
 function lmT(at) { if (!at) return ''; var d = ymd(new Date(at)), t = today(); return d === t ? lmHm(at) : d === addDays(t, -1) ? '昨天' : (+d.slice(5, 7)) + '/' + (+d.slice(8)); }
 function lmAv(c) { return c.pic ? '<img class="lav" src="' + esc(c.pic) + '" alt="">' : '<span class="lav">' + esc(lmName(c).slice(0, 1)) + '</span>'; }
 function lmList() {
-  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && (A.lm.f === 'all' || c.status === 'wait'); });
-  if (!l.length) return '<p class="muted lme">' + (A.lm.f === 'wait' ? '沒有在等妳回的客人 👍' : '還沒有客人訊息') + '</p>';
+  var q = (A.lm.sq || '').trim().toLowerCase();
+  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === whoName()) && (!q || [c.name, c.nick, c.note, c.last_text].join(' ').toLowerCase().indexOf(q) >= 0); });
+  if (!l.length) return '<p class="muted lme">' + (q ? '找不到「' + esc(A.lm.sq) + '」' : A.lm.mine && A.lm.f === 'all' ? '沒有交給妳的對話' : A.lm.f === 'wait' ? '沒有在等妳回的客人 👍' : A.lm.f === 'check' ? '沒有要檢查的 👍' : '還沒有客人訊息') + '</p>';
   return l.map(function (c) {
-    return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
+    return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmOwner(c) !== whoName() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
   }).join('');
 }
 function lmBubbles() {
@@ -1309,8 +1315,8 @@ function lmBubbles() {
 function lmConv() {
   var c = lmCur(); if (!c) return '<p class="muted lme">點客人看對話</p>';
   var ok = lmReady();
-  return '<div class="lmc"><div class="lmh"><button class="lmbk" data-lmc="" aria-label="回到名單">‹</button>' + lmAv(c) + '<span><b>' + esc(lmName(c)) + '</b><small>' + (c.status === 'wait' ? '在等妳回' : '已經回好了') + '</small></span>' +
-    (c.status === 'wait' ? '<button class="btn gh" data-lmdone="1">回好了</button>' : '<button class="btn gh" data-lmdone="0">改成要回</button>') + '</div>' +
+  return '<div class="lmc"><div class="lmh"><button class="lmbk" data-lmc="" aria-label="回到名單">‹</button>' + lmAv(c) + '<span><b>' + esc(lmName(c)) + '</b><small>' + (c.status === 'wait' ? '在等回覆' : c.status === 'check' ? 'AI 回好了，等妳檢查' : '已經回好了') + '・<a class="lmown" data-lmown>' + esc(lmOwner(c)) + ' 負責 ›</a></small></span>' +
+    (c.status !== 'done' ? '<button class="btn gh" data-lmdone="1">' + (c.status === 'check' ? '檢查好了' : '回好了') + '</button>' : '<button class="btn gh" data-lmdone="0">改成要回</button>') + '</div>' +
     '<label class="lmnote">備註<input id="lmNote" autocomplete="off" placeholder="例：住新竹、想上零基礎班（只有妳看得到）" value="' + esc(c.note || '') + '"></label>' +
     '<div class="lmm" id="lmM">' + lmBubbles() + '</div>' +
     (ok && A.lm.quick.length ? '<div class="lmq noswipe">' + A.lm.quick.filter(function (q) { return !q.acct || q.acct === A.lm.acct; }).map(function (q) { return '<button data-lmq="' + esc(q.id) + '" title="' + esc(q.text) + '">' + esc(q.text) + '</button>'; }).join('') + '</div>' : '') +
@@ -1332,9 +1338,12 @@ function msgView() {
   var a = A.lm.acct, all = A.lm.cts.filter(function (c) { return c.acct === a; }), w = lmWait(a);
   var x = '<div class="seg tseg lma">' + LM_ACCTS.map(function (z) { return z[0] === a ? '<button class="on">' + z[1] + '</button>' : '<button disabled>' + z[1] + '・還沒接</button>'; }).join('') + '</div>';
   x += lmSetup();
-  x += '<div class="lmw' + (A.lm.cur ? ' has' : '') + '"><div class="lml"><div class="seg tseg"><button data-lmf="wait" class="' + (A.lm.f === 'wait' ? 'on' : '') + '">要回的 ' + w + '</button><button data-lmf="all" class="' + (A.lm.f === 'all' ? 'on' : '') + '">全部 ' + all.length + '</button></div><div id="lmL">' + lmList() + '</div></div>' +
+  x += '<div class="lmw' + (A.lm.cur ? ' has' : '') + '"><div class="lml"><div class="seg tseg lmf"><button data-lmf="wait" class="' + (A.lm.f === 'wait' ? 'on' : '') + '">要回的 ' + w + '</button><button data-lmf="all" class="' + (A.lm.f === 'all' ? 'on' : '') + '">全部</button><button data-lmf="check" class="' + (A.lm.f === 'check' ? 'on' : '') + '">要檢查 ' + lmCount('check') + '</button>' +
+    '<button data-lmmine class="lmic' + (A.lm.mine ? ' on' : '') + '" title="只看交給我的" aria-label="只看交給我的">' + LM_IC.me + '</button><button data-lmsrch class="lmic' + (A.lm.sOpen ? ' on' : '') + '" title="搜尋" aria-label="搜尋">' + LM_IC.q + '</button></div>' +
+    (A.lm.sOpen ? '<input id="lmSq" class="lmsq" type="search" autocomplete="off" placeholder="搜尋客人名字、備註、訊息" value="' + esc(A.lm.sq || '') + '">' : '') +
+    (A.lm.mine ? '<p class="muted lmhint">只看交給' + esc(whoName()) + '的，再按一次人像看全部</p>' : '') + '<div id="lmL">' + lmList() + '</div></div>' +
     '<div class="lmv">' + (A.lm.cur ? lmConv() : '<p class="muted lme lmpc">點左邊的客人看對話</p>') + '</div></div>';
-  return x + '<p class="muted" style="font-size:12px;margin:10px 2px">從這裡回覆會從曼陀羅 LINE 傳出去，算進 LINE 每月免費的 200 則<span id="lmQt"></span>。在 LINE App 裡回的不會出現在這裡，回完記得按「回好了」。</p>';
+  return x + '<p class="muted" style="font-size:12px;margin:10px 2px">「要檢查」是 AI 客服已經回完、等妳看一下對話的（AI 客服做好後才會有）。從這裡回覆會從曼陀羅 LINE 傳出去，算進 LINE 每月免費的 200 則<span id="lmQt"></span>。在 LINE App 裡回的不會出現在這裡，回完記得按「回好了」。</p>';
 }
 function lmPaint() {
   var l = document.getElementById('lmL'), m = document.getElementById('lmM');
@@ -1384,14 +1393,18 @@ function lmSave() {
     toast('存好了，接著換 Webhook URL'); lmLoad().then(function () { render(); });
   });
 }
+document.addEventListener('input', function (e) { if (e.target.id === 'lmSq') { A.lm.sq = e.target.value; var el = document.getElementById('lmL'); if (el) el.innerHTML = lmList(); } });
 document.addEventListener('change', function (e) {
   if (e.target.id !== 'lmNote') return; var c = lmCur(); if (!c) return; var v = e.target.value.trim();
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; toast('備註存好了'); });
 });
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy]'); if (!t) return;
+  var t = e.target.closest('[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy]'); if (!t) return;
   var d = t.dataset;
-  if (d.lmc != null) lmOpen(d.lmc);
+  if ('lmmine' in d) { A.lm.mine = !A.lm.mine; render(); }
+  else if ('lmsrch' in d) { A.lm.sOpen = !A.lm.sOpen; if (!A.lm.sOpen) A.lm.sq = ''; render(); var si = document.getElementById('lmSq'); if (si) si.focus(); }
+  else if ('lmown' in d) { var oc = lmCur(); if (oc) { var nw = lmOwner(oc) === 'Kimi' ? 'Lucas' : 'Kimi'; sb.from('line_contacts').update({ owner: nw }).eq('acct', oc.acct).eq('user_id', oc.user_id).then(function (r) { if (r.error) return toast('沒改成功'); oc.owner = nw; toast('改成 ' + nw + ' 負責'); render(); }); } }
+  else if (d.lmc != null) lmOpen(d.lmc);
   else if (d.lmf) { A.lm.f = d.lmf; render(); }
   else if (d.lmdone != null) lmSet(d.lmdone === '1' ? 'done' : 'wait');
   else if ('lmsend' in d) lmSend();

@@ -971,7 +971,7 @@ function homeView(ms, os, monthOrders) {
   return x;
 }
 
-// ================= 首頁（2026-12-15 合併後台）：營業額、今天要處理、今天吃了什麼 =================
+// ================= 首頁（2026-12-15 合併後台）：營業額、今天要處理、店舖提醒 =================
 var GOAL = 250000;
 // 2026-12-15 Kimi：妳的代辦（有圓圈、可打勾）和網站自己算的店舖提醒（沒圓圈、點進去處理）分開放
 function myTodoBox() {
@@ -1073,12 +1073,9 @@ function homeMe(os, monthOrders) {
     '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>' +
     '<div class="rvs"><button data-tab="orders"><small>曼陀羅</small><b>' + money(mand) + '</b></button><button data-tab="soon:rsales"><small>浪人</small><b>—</b><em>第 3 段接上</em></button></div></div>';
   x += '<p class="sec">今天要處理</p>' + myTodoBox() + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
-  x += '<p class="sec">店舖提醒</p>' + shopBox(os);
+  // 2026-12-15 Kimi：首頁不放「今天吃了什麼」，她會到身心健康裡記；電腦版右欄放店舖提醒
   x += '</div><div>';
-  var ml = mealsToday();
-  x += '<p class="sec">今天吃了什麼</p><div class="ml">' + (ml.length ? ml.map(function (m) {
-    return '<div class="mr">' + (m.img ? '<img src="' + m.img + '" alt="">' : '') + '<span><b>' + esc(m.kind) + '</b>　<small>' + ('0' + new Date(m.at).getHours()).slice(-2) + ':' + ('0' + new Date(m.at).getMinutes()).slice(-2) + '</small><br>' + esc(m.text) + '</span></div>';
-  }).join('') : '<p class="muted">今天還沒記。</p>') + '<button class="btn" data-tab="meal">＋ 記一餐</button></div>';
+  x += '<p class="sec">店舖提醒</p>' + shopBox(os);
   x += '</div></div>';
   return x;
 }

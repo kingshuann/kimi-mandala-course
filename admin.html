@@ -1100,7 +1100,7 @@ function chrome() {
   function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) && !(n[0] === 'soon:msg' && !A.lm.off) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
   // 2026-12-15 Kimi：手機的側邊選單不放代辦、身心健康（底欄已經有）；電腦版沒有底欄，側欄照放
   function mk(drawer) { return NAV_GROUPS.map(function (g, i) {
-    if (!g[0]) return g[1].filter(function (n) { return !drawer || ['todo', 'soon:body'].indexOf(n[0]) < 0; }).map(it).join('');
+    if (!g[0]) return g[1].filter(function (n) { return !drawer || ['todo', 'soon:msg', 'soon:body'].indexOf(n[0]) < 0; }).map(it).join('');
     var open = A.gopen[i];
     var gu = open ? 0 : g[1].reduce(function (a, n) { return a + navUnread(n[0]); }, 0);
     return '<button class="all' + (open ? ' op' : '') + '" data-grp="' + i + '"><span>' + g[0] + '</span>' + bdg(gu) + IC3.down + '</button>' + (open ? g[1].map(it).join('') : '');

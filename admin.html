@@ -843,14 +843,14 @@ var NAV_GROUPS = [
   ['', [['home', '首頁'], ['todo', '代辦'], ['soon:news', '晨報'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['bm', '收藏夾'], ['soon:body', '身心健康']]],
   // 2026-12-15 Kimi：個人 IP 放在曼陀羅前面
   ['個人 IP', [['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
-  ['曼陀羅店務', [['shop', '店舖'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:msg', '客人訊息'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
+  ['曼陀羅店務', [['shop', '店舖'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:msg', '客服'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
   // 2026-12-15 Kimi：浪人要跟曼陀羅一樣完整（新網站前台她在設計，後台 POS 綁 EasyStore）；個人 IP 和自媒體分開（自媒體＝社群媒體）
   // 2026-12-15 Kimi：子項目不用加「浪人」前綴；營業額併進店舖，不另開一頁
   ['浪人', [['rshop', '店舖'], ['soon:rorders', '訂單'], ['soon:rmembers', '會員'], ['soon:rsvc', '現場服務'], ['soon:rstock', '庫存']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
   ['自媒體', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]]];
 // 2026-12-15 Kimi：底欄改成 首頁、代辦、客人訊息、身心健康、更多（打開側邊選單）；晨報、店舖、記一餐都在選單裡
-var BNAV = [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客人訊息'], ['soon:body', '身心健康'], ['more', '更多']];
+var BNAV = [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客服'], ['soon:body', '身心健康'], ['more', '更多']];
 function unreadAll() { return ['members', 'orders', 'bm', 'news', 'weekly', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0); }
 var SOON = {
   news: [2, '每天早上的晨報：昨天和這個月的營業額、今天要做的事、新聞。'],
@@ -1656,7 +1656,7 @@ function deskHead(cur) {
   } else if (A.tab === 'bm') {
     title = '收藏夾'; sub = '私訊小精靈的網址，自動分好類';
   } else if (A.tab === 'soon:msg' && !A.lm.off) {
-    title = '客人訊息'; sub = '曼陀羅 LINE 的客人訊息，直接在這裡回';
+    title = '客服'; sub = '曼陀羅 LINE 的客人訊息，直接在這裡回';
   } else if (A.tab === 'meal') {
     title = '記一餐'; sub = '吃完一餐就記一下';
   } else {

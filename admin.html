@@ -490,6 +490,34 @@ html,body{overflow-x:hidden;max-width:100%}
 @media(max-width:420px){.top{gap:7px}.top .apt{font-size:14px;letter-spacing:.02em}.top .acn{max-width:40px}.top .gs{padding:0 9px;gap:6px}}
 /* iPhone 點輸入框時字小於 16px 會自動放大，放大後整頁就能左右滑 */
 @media(max-width:1023px){input,select,textarea{font-size:16px!important}}
+/* 內容創作 */
+.ctr em.cst,.cst{font-style:normal;font-size:12px;color:var(--warn);white-space:nowrap;margin-left:auto;align-self:center}
+.cst.ok{color:var(--olive)}.cst.wt{color:#8A5A3C}.cst.gone{color:var(--muted)}
+.ctb{margin:0 0 6px;padding:0}
+.ctt{font-size:18px;margin:2px 0 2px}
+.ctm{font-size:12.5px;color:var(--muted);margin:2px 0}
+.sech{font-size:11.5px;color:var(--muted);letter-spacing:0;margin-left:8px;font-weight:400}
+.ctg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ctg>i{font-style:normal;font-size:12px;color:var(--muted);text-align:center;display:none}
+.ctpn{grid-column:1/-1;font-size:12.5px;color:var(--olive);margin:8px 0 0;font-weight:500}
+.ctc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 9px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12.5px;line-height:1.45}
+.ctc small{font-size:11px;color:var(--muted)}
+.ctc span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ctc em{font-style:normal;font-size:11px;color:var(--olive)}
+.ctc.pk{background:var(--sage);border-color:var(--olive)}.ctc.pk small{color:var(--olive);font-weight:700}
+.ctc.on{box-shadow:0 0 0 2px var(--olive)}
+.ctn{font-size:12.5px;color:var(--muted);margin:8px 2px 0}.ctn .ow{display:block;color:var(--warn)}
+.ctd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ctd .cor span:first-child{color:var(--muted);flex:none;min-width:48px}
+.ctd .cor span:last-child{text-align:left;flex:1}
+.ctpk{margin:10px 0 2px}
+.cot span{float:right;letter-spacing:0}
+.ctx{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:13.5px;line-height:1.65;margin:6px 0 2px;padding:0}
+.cts{margin-bottom:4px}
+@media(min-width:1024px){.ctg>i{display:block}.ctc{font-size:13px;padding:10px}}
+.qin{display:flex;gap:6px;margin-top:6px}.qin input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}.qin .btn{flex:none;padding:7px 12px}
+.qa{color:var(--olive)!important}.tpj{display:inline-block;font-size:11.5px;color:var(--olive);background:var(--sage);border-radius:6px;padding:1px 7px;margin:0 0 3px;text-decoration:none;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}.tpj+b{display:block}.tby{margin:2px 0 6px}.tk{display:inline-block;font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;margin:0 6px 3px 0;vertical-align:top;background:#F3E3D3;color:#9A5B2E}.tk-decide{background:#F6E1DC;color:#A0473A}.tk-lucas{background:#E3E7EF;color:#4A5A7A}.tk-wait{background:#EEE;color:#777}.tpj~b,.tk~b{display:block}.tpj+.tk{margin-left:6px}.tdx{display:flex;align-items:center;gap:4px;margin-top:6px;padding:4px 10px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:12.5px;color:var(--olive)}.tdx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .2s}.tdx.op svg{transform:rotate(180deg)}.tdr.tdk{padding-left:30px;background:rgba(0,0,0,.015)}.tdr.tdk b{font-size:14px}.qop{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qop .btn{height:32px;padding:0 12px;font-size:13px}.tcl{color:var(--olive);cursor:pointer;text-decoration:none}
+.tdr.qrow{align-items:flex-start}
 </style>
 </head>
 <body>
@@ -640,6 +668,7 @@ function load(keep) {
     A.members = r[0].data || []; A.orders = r[1].data || [];
     A.schedOff = !!r[2].error; A.sess = r[2].data || []; A.enr = r[3].data || [];
     render();
+    return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
   });
 }
 
@@ -692,6 +721,7 @@ function navGo(dir) {
 })();
 
 function render() {
+  if (String(A.tab).indexOf('ct:') === 0) { A.ctId = A.tab.slice(3); A.ctCell = 0; A.tab = 'ct'; }
   navTrack(); markSeen();
   if (A.acctTab !== A.tab) { A.acct = false; A.acctTab = A.tab; }
   var ms = A.members.filter(byBrand), os = A.orders.filter(byBrand);
@@ -714,6 +744,8 @@ function render() {
     body = bmView();
   } else if (A.tab === 'rshop') {
     body = rshopView();
+  } else if (A.tab === 'ct') {
+    body = ctView();
   } else if (A.tab === 'shop') {
     body = isDesk() ? homeDesk(ms, os, monthOrders) : homeView(ms, os, monthOrders);
   } else if (A.tab === 'sched') {
@@ -788,7 +820,7 @@ var NAV_GROUPS = [
   // 2026-12-15 Kimi：子項目不用加「浪人」前綴；營業額併進店舖，不另開一頁
   ['浪人', [['rshop', '店舖'], ['soon:rorders', '訂單'], ['soon:rmembers', '會員'], ['soon:rsvc', '現場服務'], ['soon:rstock', '庫存']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
-  ['自媒體', [['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]]];
+  ['自媒體', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]]];
 // 2026-12-15 Kimi：底欄改成 首頁、代辦、客人訊息、身心健康、更多（打開側邊選單）；晨報、店舖、記一餐都在選單裡
 var BNAV = [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客人訊息'], ['soon:body', '身心健康'], ['more', '更多']];
 function unreadAll() { return ['members', 'orders', 'bm', 'news', 'weekly', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0); }
@@ -849,6 +881,7 @@ function isSoon(k) { return String(k).indexOf('soon:') === 0; }
 IC3.rshop = IC3.shop; IC3.rorders = IC.orders; IC3.rmembers = IC.members;
 IC3.rsvc = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14.5l2 2 4-4"/></svg>';
 IC3.collab = '<svg viewBox="0 0 24 24"><circle cx="8.5" cy="9" r="3"/><circle cx="15.5" cy="9" r="3"/><path d="M3.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M10.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg>';
+IC3.ct = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
 IC3.ipplan = '<svg viewBox="0 0 24 24"><path d="m12 3.5 2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.4l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>';
 function navIc(k) { return isSoon(k) ? IC3[k.slice(5)] : (IC[k] || IC3[k]); }
 // 浪人那區的子項目叫「店舖」「訂單」，頁面標題前面補上浪人，才不會跟曼陀羅的搞混
@@ -896,6 +929,7 @@ function gsFind(q) {
   out = out.concat(A.members.filter(function (m) { return has([m.name, m.phone, m.email]); }).slice(0, 5).map(function (m) { return ['會員', m.name, m.phone || m.email || '', m.id, '']; }));
   out = out.concat((A.stu || []).filter(function (x) { return has([x.name, x.phone, x.line_name, x.note]); }).slice(0, 5).map(function (x) { return ['學生', x.name, x.line_name || x.note || '', 'stu:' + x.id, '']; }));
   out = out.concat((A.bm || []).filter(function (x) { return has([x.title, x.summary, x.source, x.category, x.note, x.url]); }).slice(0, 5).map(function (x) { return ['收藏', x.title, (x.category || '未分類') + (x.source ? '・' + x.source : ''), 'bm', '']; }));
+  out = out.concat((A.ct || []).filter(function (x) { return has([x.title, x.brand, x.status, x.source]); }).slice(0, 5).map(function (x) { return ['內容', x.title, (x.status || '') + '・' + md(String(x.created_at).slice(0, 10)), 'ct:' + x.id, '']; }));
   out = out.concat((A.todos || []).filter(function (x) { return has([x.title, x.note, x.area]); }).slice(0, 5).map(function (x) { return ['代辦', x.title, x.done ? '已完成' : (x.due ? x.due.slice(5).replace('-', '/') + ' 到期' : '沒有日期'), 'todo', '']; }));
   return out;
 }
@@ -923,7 +957,7 @@ function soonView(k) {
   return '<div class="card soon"><span class="si">' + IC3[k] + '</span><b>' + navLabel('soon:' + k) + '</b><p class="muted">' + s[1] + '</p>' +
     '<p class="stg">' + (typeof s[0] === 'string' ? s[0] + '，現在還沒有資料' : s[0] ? '第 ' + s[0] + ' 段會接上，現在還沒有資料' : '還在排要什麼時候做') + '</p></div>';
 }
-function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'todo', 'meal', 'bm', 'shop', 'rshop', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
+function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'todo', 'meal', 'bm', 'ct', 'shop', 'rshop', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
 function chrome() {
   var cur = navKey(), bn = document.getElementById('bnav');
   if (!bn) {
@@ -957,7 +991,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-bcat],[data-gtab],[data-rvp],[data-co]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
   if (!t) return;
   var d = t.dataset;
   if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; render(); window.scrollTo(0, 0); return; }
@@ -970,9 +1004,21 @@ document.addEventListener('click', function (e) {
   else if ('tadd' in d) todoAdd();
   else if ('tshow' in d) { A.tshow = !A.tshow; render(); }
   else if (d.tarea != null) { A.tarea = d.tarea; render(); }
+  else if (d.tby != null) { A.tby = d.tby; render(); }
+  else if (d.tkind != null) { A.tkind = d.tkind; render(); }
+  else if (d.tdx) { A.tdx = A.tdx || {}; A.tdx[d.tdx] = !A.tdx[d.tdx]; render(); }
+  else if (d.tdpk) tdPick(d.tdpk);
   else if (d.bcat != null) { A.bcat = d.bcat; render(); window.scrollTo(0, 0); }
   else if (d.rvp) { A.rvp = d.rvp; render(); }
   else if (d.co) { A.coOpen = A.coOpen === d.co ? '' : d.co; render(); }
+  else if (d.ct != null) { A.ctId = d.ct; A.ctCell = 0; render(); window.scrollTo(0, 0); }
+  else if (d.ctst != null) { A.ctSt = d.ctst; render(); }
+  else if (d.ctc) { A.ctCell = A.ctCell === +d.ctc ? 0 : +d.ctc; render(); var dl = document.getElementById('ctD'); if (dl && A.ctCell) dl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else if (d.cts) ctAct('status', d.cts);
+  else if (d.ctp) ctAct('pick');
+  else if (d.ctf) ctAct('fmt', d.ctf);
+  else if (d.ctcp) ctCopy(d.ctcp);
+  else if (d.ctqa) ctAnswer(d.ctqa);
   else if ('meal' in d) saveMeal();
   else if (d.act === 'reload') { document.body.classList.remove('dopen'); load(); }
   else if (d.act === 'acct') { A.acct = !A.acct; render(); }
@@ -1018,7 +1064,7 @@ var GOAL = 250000;
 function myTodoBox() {
   var mine = todosNow();
   if (!mine.length) return '<div class="todo"><p class="tdone">今天沒有到期的代辦 👍</p></div>';
-  return '<div class="todo">' + mine.map(tdRow).join('') + '</div>';
+  return '<div class="todo">' + mine.map(function (y) { return tdRow(y); }).join('') + '</div>';
 }
 function shopBox(os) {
   var unpaid = os.filter(function (o) { return o.status === '待對帳'; }).length;
@@ -1057,6 +1103,120 @@ function rshopView() {
     '<button class="tdr" data-tab="soon:rstock"><span><b>快沒貨</b><small>接上 EasyStore 庫存後，快沒貨的商品會列在這裡（第 3 段）</small></span></button>' +
     '<button class="tdr" data-tab="soon:rorders"><span><b>網路訂單</b><small>浪人新網站上線後，網路下單的會列在這裡；現場的到 EasyStore 看</small></span></button></div>';
   return x;
+}
+// ── 內容創作（2026-12-16 Kimi）：確定要做的內容一篇一張卡，九宮格用點的挑，初稿、定稿、成效都放在同一張卡，不再散在對話和 Obsidian ──
+var CT_ST = ['列隊等待中', '準備中', '待審', '已定稿', '已排程', '完成發佈', '垃圾桶'];
+var CT_FMT = ['Threads 短脆', 'Threads 長脆', 'Reels 口播', 'Reels 字卡', 'IG 輪播', 'FB 長文', 'YouTube'];
+var CT_DIR = ['啟發', '教育', '權威'];
+function ctCur() { return (A.ct || []).filter(function (c) { return String(c.id) === String(A.ctId); })[0]; }
+function ctPicked(c) { return (c.cells || []).filter(function (z) { return z.pick; }); }
+function ctDrafts(c) { return (c.cells || []).reduce(function (a, z) { return a + (z.drafts || []).length; }, 0); }
+function ctStCls(st) { return st === '垃圾桶' ? ' gone' : (st === '完成發佈' || st === '已排程' || st === '已定稿') ? ' ok' : st === '待審' ? ' wt' : ''; }
+function ctView() {
+  if (A.ctOff) return '<div class="card soon"><span class="si">' + IC3.ct + '</span><b>內容創作</b><p class="muted">內容表還沒建好，建好就能用。</p></div>';
+  var c = A.ctId ? ctCur() : null;
+  if (c) return ctCard(c);
+  var all = A.ct || [], st = A.ctSt || '';
+  var l = all.filter(function (x) { return st ? x.status === st : x.status !== '垃圾桶'; });
+  var x = '<div class="seg tseg"><button data-ctst="" class="' + (st ? '' : 'on') + '">全部 ' + all.filter(function (y) { return y.status !== '垃圾桶'; }).length + '</button>' +
+    CT_ST.map(function (s) { var n = all.filter(function (y) { return y.status === s; }).length; return n ? '<button data-ctst="' + s + '" class="' + (st === s ? 'on' : '') + '">' + s + ' ' + n + '</button>' : ''; }).join('') + '</div>';
+  if (!l.length) return x + '<p class="muted" style="padding:14px 2px">' + (all.length ? '這個狀態沒有內容' : '還沒有內容。跟我說要做哪一篇，我會把九宮格放進來。') + '</p>';
+  x += '<div class="todo">' + l.map(function (c) {
+    var pk = ctPicked(c).length, dr = ctDrafts(c);
+    var meta = [md(String(c.created_at).slice(0, 10)) + ' 建立', c.brand || '', pk ? '選了 ' + pk + ' 格' : '還沒挑格子', dr ? '初稿 ' + dr + ' 篇' : ''].filter(Boolean).join('・');
+    return '<button class="tdr ctr" data-ct="' + esc(c.id) + '"><span><b>' + esc(c.title) + '</b><small>' + meta + '</small></span><em class="cst' + ctStCls(c.status) + '">' + esc(c.status || '') + '</em></button>';
+  }).join('') + '</div>';
+  return x + '<p class="muted" style="font-size:12px;margin:8px 2px">之後寫好的稿都會放進這裡，一篇一張卡。</p>';
+}
+function ctCard(c) {
+  var cells = c.cells || [], pk = ctPicked(c), au = pk.filter(function (z) { return z.dir === '權威'; }).length;
+  var x = '<button class="lk ctb" data-ct="">‹ 全部內容</button>';
+  x += '<h3 class="ctt">' + esc(c.title) + '</h3><p class="ctm">' + [md(String(c.created_at).slice(0, 10)) + ' 建立', c.brand || '', c.source || ''].filter(Boolean).map(esc).join('・') + '</p>';
+  x += '<p class="sec">狀態</p><div class="seg sm cts">' + CT_ST.map(function (s) { return '<button data-cts="' + s + '" class="' + (c.status === s ? 'on' : '') + '">' + s + '</button>'; }).join('') + '</div>';
+  if (cells.length) {
+    x += '<p class="sec">九宮格<span class="sech">點格子看內容、選要做的</span></p><div class="ctg"><i></i>' + CT_DIR.map(function (d) { return '<i>' + d + '</i>'; }).join('');
+    (c.pains || []).forEach(function (pn, pi) {
+      x += '<p class="ctpn">痛點' + '一二三'.charAt(pi) + '：' + esc(pn) + '</p>';
+      cells.filter(function (z) { return z.pain === pi; }).forEach(function (z) {
+        var dn = (z.drafts || []).length;
+        x += '<button class="ctc' + (z.pick ? ' pk' : '') + (A.ctCell === z.n ? ' on' : '') + '" data-ctc="' + z.n + '"><small>' + z.n + (z.pick ? ' ✓' : '') + '</small><span>' + esc(z.angle) + '</span>' + (dn ? '<em>初稿 ' + dn + '</em>' : (z.fmts || []).length ? '<em>' + esc(z.fmts.join('、')) + '</em>' : '') + '</button>';
+      });
+    });
+    x += '</div><p class="ctn">選了 ' + pk.length + ' 格' + (pk.length ? '：' + pk.map(function (z) { return z.n; }).join('、') : '') + (pk.length && au < 2 ? '<span class="ow">權威型只選了 ' + au + ' 格，建議至少 2 格</span>' : '') + '</p>';
+    var z = cells.filter(function (y) { return y.n === A.ctCell; })[0];
+    if (z) {
+      x += '<div id="ctD"><p class="sec">第 ' + z.n + ' 格｜' + z.dir + '型</p><div class="ctd">' +
+        '<p class="cor"><span>角度</span><span>' + esc(z.angle) + '</span></p>' + (z.ta ? '<p class="cor"><span>TA</span><span>' + esc(z.ta) + '</span></p>' : '') +
+        (z.tpl ? '<p class="cor"><span>寫法</span><span>' + esc(z.tpl) + '</span></p>' : '') + (z.open ? '<p class="cor"><span>開場句</span><span>' + esc(z.open) + '</span></p>' : '') +
+        '<button class="btn' + (z.pick ? ' gh' : '') + ' ctpk" data-ctp="1">' + (z.pick ? '不做這格' : '要做這格') + '</button>' +
+        '<p class="cot">做成</p><div class="seg sm">' + CT_FMT.map(function (f) { return '<button data-ctf="' + f + '" class="' + ((z.fmts || []).indexOf(f) >= 0 ? 'on' : '') + '">' + f + '</button>'; }).join('') + '</div>';
+      (z.drafts || []).forEach(function (dr, i) {
+        x += '<p class="cot">' + esc(dr.fmt || '初稿') + (dr.at ? '<span>' + esc(dr.at) + '</span>' : '') + '</p>' + (dr.ta ? '<p class="ctm">TA：' + esc(dr.ta) + '</p>' : '') +
+          '<pre class="ctx">' + esc(dr.text || '') + '</pre><button class="lk" data-ctcp="' + z.n + ':' + i + '">複製這篇</button>';
+        if (dr.prompt) x += '<p class="cot">提詞版</p><pre class="ctx">' + esc(dr.prompt) + '</pre><button class="lk" data-ctcp="' + z.n + ':' + i + ':p">複製提詞版</button>';
+        if (dr.ending) x += '<p class="ctm">結尾：' + esc(dr.ending) + '</p>';
+      });
+      if (!(z.drafts || []).length) x += '<p class="ctm" style="margin-top:12px">' + (z.pick ? '還沒寫。跟我說「寫' + esc(c.title) + '」，寫好會放回這格。' : '要做的話按「要做這格」，再選做成什麼。') + '</p>';
+      x += '</div></div>';
+    }
+  }
+  var gd = c.drafts || [];
+  if (gd.length) { x += '<p class="sec">稿子</p><div class="ctd">'; gd.forEach(function (dr, i) { x += (i ? '<p class="cot">' : '<p class="cot" style="border-top:0;margin-top:0;padding-top:0">') + esc(dr.fmt || '稿子') + (dr.at ? '<span>' + esc(dr.at) + '</span>' : '') + '</p><pre class="ctx">' + esc(dr.text || '') + '</pre><button class="lk" data-ctcp="0:' + i + '">複製這篇</button>'; }); x += '</div>'; }
+  if (c.link && /^https:\/\//.test(c.link)) x += '<p class="ctm" style="margin-top:8px"><a href="' + esc(c.link) + '" target="_blank" rel="noopener noreferrer">打開完整版 ›</a></p>';
+  var qs = ctQs(c);
+  if (qs.length) x += '<p class="sec">要妳回答的<span class="sech">回答後 AI 都看得到</span></p><div class="todo">' + qs.map(ctQRow).join('') + '</div>';
+  if ((c.todo || []).length) x += '<p class="sec">需要妳補的</p><div class="todo">' + c.todo.map(function (t) { return '<div class="tdr"><span><b>' + esc(t) + '</b></span></div>'; }).join('') + '</div>';
+  return x + '<p class="muted" style="font-size:12px;margin:10px 2px">挑好格子跟我說「寫' + esc(c.title) + '」，稿子寫好會放回這張卡。</p>';
+}
+// 2026-12-16 Kimi：要問妳的問題不再寫在稿子裡，變成一筆代辦掛在這張卡上（todos.card = 'ct:卡的 id'）；妳在這裡回答，答案存進代辦，任何對話都讀得到
+function ctQs(c) { return (A.todos || []).filter(function (t) { return t.card === 'ct:' + c.id; }).sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0) || a.id - b.id; }); }
+// 要妳決定：有選項就按；要妳回答／問 Lucas：打字送出。答案存進這筆代辦的 answer
+function tdAsk(t) {
+  if (t.done) return '';
+  if (t.kind === 'decide' && t.opts && t.opts.length) return '<span class="qop">' + t.opts.map(function (o, i) { return '<button class="btn gh" data-tdpk="' + t.id + '|' + i + '">' + esc(o) + '</button>'; }).join('') + '</span>' + tdAskIn(t, '其他想法');
+  if (t.kind === 'answer' || t.kind === 'lucas' || t.kind === 'decide' || t.card) return tdAskIn(t, t.kind === 'lucas' ? '打 Lucas 的回答' : '打妳的回答');
+  return '';
+}
+function tdAskIn(t, ph) { return '<span class="qin"><input id="qa' + t.id + '" placeholder="' + ph + '" value="' + esc(A.qaDraft && A.qaDraft[t.id] || '') + '"><button class="btn" data-ctqa="' + t.id + '">送出</button></span>'; }
+function ctQRow(t) {
+  if (t.done) return '<div class="tdr dn"><span><b>' + esc(t.title) + '</b>' + (t.answer ? '<small class="qa">妳的回答：' + esc(t.answer) + '</small>' : '<small>已處理</small>') + '</span></div>';
+  return '<div class="tdr qrow"><span>' + tdKindTag(t) + '<b>' + esc(t.title) + '</b>' + (t.note ? '<small>' + esc(t.note) + '</small>' : '') + (t.due ? '<small>' + dueTxt(t) + '</small>' : '') + tdAsk(t) + '</span></div>';
+}
+function tdPick(v) {
+  var a = String(v).split('|'), t = (A.todos || []).filter(function (x) { return String(x.id) === a[0]; })[0]; if (!t || !t.opts) return;
+  var ans = t.opts[+a[1]], now = new Date().toISOString();
+  t.answer = ans; t.done = true; t.done_at = now; render();
+  sb.from('todos').update({ answer: ans, done: true, done_at: now }).eq('id', t.id).then(function (r) { if (r.error) { t.done = false; t.answer = null; render(); toast('沒存到，再按一次'); } else toast('選了「' + ans + '」，AI 下次會照這個做'); });
+}
+function ctAnswer(id) {
+  var t = (A.todos || []).filter(function (x) { return String(x.id) === String(id); })[0]; if (!t) return;
+  var el = document.getElementById('qa' + id), v = el ? el.value.trim() : '';
+  if (!v) { toast('先打回答再送出'); return; }
+  var now = new Date().toISOString();
+  t.answer = v; t.done = true; t.done_at = now; if (A.qaDraft) delete A.qaDraft[id];
+  render();
+  sb.from('todos').update({ answer: v, done: true, done_at: now }).eq('id', t.id).then(function (r) { if (r.error) { t.done = false; t.answer = null; render(); toast('沒存到，網路好一點再送一次'); } else toast('收到，AI 下次會照這個做'); });
+}
+document.addEventListener('input', function (e) { if (e.target.id && e.target.id.indexOf('qa') === 0) { A.qaDraft = A.qaDraft || {}; A.qaDraft[e.target.id.slice(2)] = e.target.value; } });
+function ctAct(k, v) {
+  var c = ctCur(); if (!c) return;
+  var patch = {};
+  if (k === 'status') { c.status = v; patch.status = v; }
+  else {
+    var z = (c.cells || []).filter(function (y) { return y.n === A.ctCell; })[0]; if (!z) return;
+    if (k === 'pick') { z.pick = !z.pick; if (!z.pick) z.fmts = []; }
+    else { z.fmts = z.fmts || []; var i = z.fmts.indexOf(v); if (i >= 0) z.fmts.splice(i, 1); else { z.fmts.push(v); z.pick = true; } }
+    patch.cells = c.cells;
+  }
+  patch.updated_at = new Date().toISOString();
+  render();
+  sb.from('contents').update(patch).eq('id', c.id).then(function (r) { if (r.error) toast('沒存到，網路好一點再按一次'); });
+}
+function ctCopy(k) {
+  var c = ctCur(); if (!c) return;
+  var a = k.split(':'), z = +a[0] ? (c.cells || []).filter(function (y) { return y.n === +a[0]; })[0] : c, dr = z && (z.drafts || [])[+a[1]]; if (!dr) return;
+  var t = a[2] ? dr.prompt : dr.text;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('已複製'); }, function () { prompt('複製下面這段：', t); });
 }
 // ── 合作專案（2026-12-15）：從光之村 App 搬過來的品牌合作，一個專案一張卡，點開看條件、會議紀錄、交付進度 ──
 function collabView() {
@@ -1112,7 +1272,12 @@ function bmView() {
 document.addEventListener('input', function (e) { if (e.target.id === 'bmq') { A.bmq = e.target.value; var el = document.getElementById('bmL'); if (el) el.innerHTML = bmList(); } });
 // ── 代辦：妳自己的代辦都在這（todos 表），打勾就結案 ──
 var AREAS = ['曼陀羅', '浪人', '紋繡', '錢', '生活'];
-function todoOpen() { return (A.todos || []).filter(function (x) { return !x.done; }); }
+// 2026-12-16 Kimi：代辦照光之村 App 分種類（要做／要妳決定／要妳回答／問 Lucas／等別人），掛專案，大項可展開細項（parent_id）
+var KINDS = [['do', '要做'], ['decide', '要妳決定'], ['answer', '要妳回答'], ['lucas', '問 Lucas'], ['wait', '等別人']];
+function kindOf(x) { return x.kind || 'do'; }
+function tdKindTag(x) { var k = kindOf(x); if (k === 'do') return ''; var n = KINDS.filter(function (y) { return y[0] === k; })[0]; return '<i class="tk tk-' + k + '">' + (n ? n[1] : k) + '</i>'; }
+function todoOpen() { return (A.todos || []).filter(function (x) { return !x.done && !x.parent_id; }); }
+function tdKids(x) { return (A.todos || []).filter(function (y) { return y.parent_id && String(y.parent_id) === String(x.id); }).sort(function (a, b) { return a.id - b.id; }); }
 function todosNow() { var t = today(); return todoOpen().filter(function (x) { return x.due && x.due <= t; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); }
 function dueTxt(x) {
   if (!x.due) return '';
@@ -1120,25 +1285,45 @@ function dueTxt(x) {
   var md = (d.getMonth() + 1) + '/' + d.getDate() + '（' + WEEK[d.getDay()] + '）';
   return n < 0 ? '<em class="late">' + md + ' 到期・過了 ' + (-n) + ' 天</em>' : n === 0 ? '<em class="late">今天到期</em>' : md + ' 到期';
 }
-function tdRow(x) {
-  var meta = [x.done ? '' : dueTxt(x), x.area ? esc(x.area) : ''].filter(Boolean).join('・');
-  var pd = !!TPEND[x.id];
-  return '<div class="tdr' + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span><b>' + esc(x.title) + '</b>' + (meta ? '<small>' + meta + '</small>' : '') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</span></div>';
+// 代辦屬於哪個專案：card 欄位 ct:<內容卡 id> 或 co:<合作專案 id>
+function tdProj(x) {
+  var k = x.card ? String(x.card) : ''; if (!k) return x.proj ? { k: 'p:' + x.proj, t: x.proj, tab: '' } : null;
+  if (k.indexOf('ct:') === 0) { var c = (A.ct || []).filter(function (y) { return 'ct:' + y.id === k; })[0]; return c ? { k: k, t: c.title, tab: k } : null; }
+  if (k.indexOf('co:') === 0) { var o = (A.co || []).filter(function (y) { return 'co:' + y.id === k; })[0]; return o ? { k: k, t: o.name, tab: 'soon:collab' } : null; }
+  return null;
 }
+function tdRow(x, noProj, kid) {
+  var pj = tdProj(x), ks = kid ? [] : tdKids(x), kd = ks.filter(function (y) { return y.done; }).length;
+  var meta = [x.done ? '' : dueTxt(x), x.area && !kid ? esc(x.area) : '', x.who && x.who !== 'Kimi' ? esc(x.who) + ' 負責' : ''].filter(Boolean).join('・');
+  if (x.answer) meta += (meta ? '<br>' : '') + '<span class="qa">' + (kindOf(x) === 'lucas' || (kid && kindOf(x) === 'answer' && tdLucasParent(x)) ? '回答' : '妳的回答') + '：' + esc(x.answer) + '</span>';
+  var pd = !!TPEND[x.id], op = A.tdx && A.tdx[x.id];
+  var pjTag = pj && !noProj && !kid ? (pj.tab ? '<a data-gtab="' + esc(pj.tab) + '" class="tpj">' + esc(pj.t) + ' ›</a>' : '<i class="tpj">' + esc(pj.t) + '</i>') : '';
+  var h = '<div class="tdr' + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span>' + pjTag + (kid ? '' : tdKindTag(x)) + '<b>' + esc(x.title) + '</b>' + (meta ? '<small>' + meta + '</small>' : '') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') +
+    (ks.length ? '<button class="tdx' + (op ? ' op' : '') + '" data-tdx="' + x.id + '">' + (op ? '收起' : '展開') + ' ' + ks.length + ' 項・做完 ' + kd + IC3.down + '</button>' : (x.done || pd ? '' : tdAsk(x))) + '</span></div>';
+  if (ks.length && op) h += ks.map(function (y) { return tdRow(y, 1, 1); }).join('');
+  return h;
+}
+function tdLucasParent(x) { var p = (A.todos || []).filter(function (y) { return String(y.id) === String(x.parent_id); })[0]; return p && kindOf(p) === 'lucas'; }
 function todoView() {
   if (A.todoOff) return '<p class="muted" style="padding:20px 2px">代辦表還沒建好，建好就能用。</p>';
   var t = today(), wk = addDays(t, 7), op = todoOpen();
-  if (A.tarea) op = op.filter(function (x) { return x.area === A.tarea; });
+  if (A.tkind) op = op.filter(function (x) { return kindOf(x) === A.tkind; });
   op.sort(function (a, b) { return (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : 0; });
   var grp = [['過期', function (x) { return x.due && x.due < t; }], ['今天', function (x) { return x.due === t; }], ['7 天內', function (x) { return x.due && x.due > t && x.due <= wk; }], ['之後', function (x) { return x.due && x.due > wk; }], ['沒有日期', function (x) { return !x.due; }]];
   // Kimi 不在這裡新增代辦（都是跟 AI 講），所以上面不放新增框
   var x = '';
-  x += '<div class="seg tseg"><button data-tarea="" class="' + (A.tarea ? '' : 'on') + '">全部 ' + todoOpen().length + '</button>' + AREAS.map(function (a) { var c = todoOpen().filter(function (y) { return y.area === a; }).length; return c ? '<button data-tarea="' + a + '" class="' + (A.tarea === a ? 'on' : '') + '">' + a + ' ' + c + '</button>' : ''; }).join('') + '</div>';
+  x += '<div class="seg tseg"><button data-tkind="" class="' + (A.tkind ? '' : 'on') + '">全部 ' + todoOpen().length + '</button>' + KINDS.map(function (k) { var c = todoOpen().filter(function (y) { return kindOf(y) === k[0]; }).length; return c ? '<button data-tkind="' + k[0] + '" class="' + (A.tkind === k[0] ? 'on' : '') + '">' + k[1] + ' ' + c + '</button>' : ''; }).join('') + '</div>';
+  x += '<div class="seg sm tby"><button data-tby="" class="' + (A.tby ? '' : 'on') + '">按日期</button><button data-tby="p" class="' + (A.tby ? 'on' : '') + '">按專案</button></div>';
   var any = 0;
-  grp.forEach(function (g) { var l = op.filter(g[1]); if (!l.length) return; any = 1; x += '<p class="sec">' + g[0] + '・' + l.length + '</p><div class="todo tdl">' + l.map(tdRow).join('') + '</div>'; });
+  if (A.tby) {
+    var pm = {}, po = [];
+    op.forEach(function (y) { var pj = tdProj(y), k = pj ? pj.k : ''; if (!pm[k]) { pm[k] = { pj: pj, l: [] }; po.push(k); } pm[k].l.push(y); });
+    po.sort(function (a, b) { return !a ? 1 : !b ? -1 : 0; });
+    po.forEach(function (k) { var g = pm[k]; any = 1; x += '<p class="sec">' + (g.pj ? (g.pj.tab ? '<a data-gtab="' + esc(g.pj.tab) + '" class="tcl">' + esc(g.pj.t) + ' ›</a>' : esc(g.pj.t)) : '沒有掛專案') + '・' + g.l.length + '</p><div class="todo tdl">' + g.l.map(function (y) { return tdRow(y, 1); }).join('') + '</div>'; });
+  } else grp.forEach(function (g) { var l = op.filter(g[1]); if (!l.length) return; any = 1; x += '<p class="sec">' + g[0] + '・' + l.length + '</p><div class="todo tdl">' + l.map(function (y) { return tdRow(y); }).join('') + '</div>'; });
   if (!any) x += '<p class="muted" style="padding:14px 2px">沒有要做的事 👍</p>';
-  var dn = (A.todos || []).filter(function (y) { return y.done; }).sort(function (a, b) { return (b.done_at || '') < (a.done_at || '') ? -1 : 1; });
-  if (dn.length) x += '<button class="tshow' + (A.tshow ? ' op' : '') + '" data-tshow><span>已完成・' + dn.length + '</span>' + IC3.down + '</button>' + (A.tshow ? '<div class="todo tdl">' + dn.slice(0, 50).map(tdRow).join('') + '</div>' : '');
+  var dn = (A.todos || []).filter(function (y) { return y.done && !y.parent_id; }).sort(function (a, b) { return (b.done_at || '') < (a.done_at || '') ? -1 : 1; });
+  if (dn.length) x += '<button class="tshow' + (A.tshow ? ' op' : '') + '" data-tshow><span>已完成・' + dn.length + '</span>' + IC3.down + '</button>' + (A.tshow ? '<div class="todo tdl">' + dn.slice(0, 50).map(function (y) { return tdRow(y); }).join('') + '</div>' : '');
   return x;
 }
 // 打勾後先停在原地 3 秒，這 3 秒內再點一下就取消（防誤點），3 秒後才移到已完成
@@ -1267,6 +1452,8 @@ function deskHead(cur) {
     acts = '<button class="btn gh" data-home="unpaid">去對帳</button><button class="btn" data-home="today">＋ 開課</button>';
   } else if (A.tab === 'todo') {
     title = '代辦'; sub = '打勾就結案，不會再被提醒';
+  } else if (A.tab === 'ct') {
+    title = '內容創作'; sub = '確定要做的內容：挑格子、初稿、定稿都在同一張卡';
   } else if (A.tab === 'bm') {
     title = '收藏夾'; sub = '私訊小精靈的網址，自動分好類';
   } else if (A.tab === 'meal') {

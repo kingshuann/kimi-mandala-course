@@ -1167,6 +1167,8 @@ function shopBox(os) {
   var low = (A.prods || []).filter(lowStock), weak = weakSess();
   var tds = [['待對帳', unpaid, 'data-home="unpaid"'], ['學生課程', todo, 'data-tab="sched"'], ['人數不足', weak.length, weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'],
     ['待出貨', toShip, 'data-home="ship"'], ['快沒貨', low.length, 'data-home="stock"']];
+  // 2026-12-16 浪人的店舖提醒：等浪人網路訂單、庫存、LINE 接上後放進 A.rAlert（現在只有測試版有假資料）
+  var ra = A.rAlert; if (ra) tds = [['待出貨', ra.ship || 0, 'data-tab="rshop"', '浪人'], ['快沒貨', ra.low || 0, 'data-tab="rshop"', '浪人'], ['等回覆', ra.wait || 0, 'data-tab="soon:msg"', '浪人']].concat(tds); // 浪人放前面，跟營業額一樣浪人在先
   var on = tds.filter(function (z) { return z[1]; });
   // 2026-12-15 Kimi：店舖提醒做成小卡片，一張一件事，數字大、字小，點一下進去處理
   // 「等回覆」＝曼陀羅 LINE 官方帳號裡客人在等妳回的訊息，第 4 段接上前先顯示 —
@@ -1656,12 +1658,14 @@ function homeMe(os, monthOrders) {
   var eOk = (A.enr || []).filter(function (e) { return e.status === '正常' && sd[e.session_id]; });
   var seen = {}; eOk.forEach(function (e) { var w = ob[e.order_id]; if (w && sd[e.session_id] < rgA) seen[w] = 1; });
   var stN = 0, stO = 0; eOk.forEach(function (e) { var d = sd[e.session_id]; if (d >= rgA && d < rgB) { var q = e.qty || 1; if (seen[ob[e.order_id]]) stO += q; else stN += q; } });
-  var pl = { m: '本月', pm: '上月', y: '今年' }[p];
+  var pl = { m: '本月', pm: '上月', y: '今年' }[p], rcu = A.rCust && A.rCust[p]; // 浪人新客／舊客：等 EasyStore 客人資料接上（現在只有測試版有假資料）
   x += '<div class="hsg">' +
     '<button data-tab="rshop"><small>浪人' + pl + '來客</small><b>' + (rOn ? rc + ' 人' : '—') + '</b></button>' +
     '<button data-tab="sched"><small>曼陀羅' + pl + '學生</small><b>' + (stN + stO) + ' 人</b></button>' +
+    (rcu ? '<button data-tab="rshop"><small>浪人新客／舊客</small><b>' + (rcu.n || 0) + '<i>／</i>' + (rcu.o || 0) + '</b></button>' : '') +
+    '<button data-tab="sched"><small>曼陀羅新生／舊生</small><b>' + stN + '<i>／</i>' + stO + '</b></button>' +
     '<button data-tab="rshop"><small>浪人客單價</small><b>' + (rOn && rc ? money(Math.round(rsum(rL, 'total') / rc)) : '—') + '</b></button>' +
-    '<button data-tab="sched"><small>曼陀羅新生／舊生</small><b>' + stN + '<i>／</i>' + stO + '</b></button></div>';
+    (rcu ? '<button data-tab="orders"><small>曼陀羅客單價</small><b>' + (po.length ? money(Math.round(mand / po.length)) : '—') + '</b></button>' : '') + '</div>';
   x += '<p class="sec">今天要處理</p>' + myTodoBox() + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
   // 首頁不放「今天吃了什麼」，她會到身心健康裡記；2026-12-16 Kimi：電腦版也不分兩欄，店舖接在今天要處理下面
   x += '</div><div>';

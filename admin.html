@@ -606,9 +606,10 @@ function load(keep) {
     sb.rpc('admin_sessions'),
     sb.from('enrollments').select('*').order('id').limit(10000),
     sb.from('products').select('*').order('sort').order('created_at').limit(2000)
-  ].concat(stuQ()).concat([sb.from('todos').select('*').order('created_at').limit(5000)])).then(function (r) {
+  ].concat(stuQ()).concat([sb.from('todos').select('*').order('created_at').limit(5000), sb.from('admin_seen').select('seen').maybeSingle()])).then(function (r) {
     stuSet(r[5], r[6]);
-    var tr = r[r.length - 1]; A.todoOff = !!tr.error; A.todos = tr.data || [];
+    var tr = r[r.length - 2]; A.todoOff = !!tr.error; A.todos = tr.data || [];
+    var sr = r[r.length - 1]; if (!sr.error) { A.seenDb = true; var ds = (sr.data && sr.data.seen) || {}; Object.keys(ds).forEach(function (k) { if (!A.seen[k] || ds[k] > A.seen[k]) A.seen[k] = ds[k]; }); }
     A.prodOff = !!r[4].error; A.prods = r[4].data || [];
     A.members = r[0].data || []; A.orders = r[1].data || [];
     A.schedOff = !!r[2].error; A.sess = r[2].data || []; A.enr = r[3].data || [];
@@ -789,7 +790,7 @@ function navIc(k) { return isSoon(k) ? IC3[k.slice(5)] : (IC[k] || IC3[k]); }
 function navLabel(k) { var all = []; NAV_GROUPS.forEach(function (g) { all = all.concat(g[1]); }); var n = all.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : ''; }
 function groupOf(k) { for (var i = 0; i < NAV_GROUPS.length; i++) if (NAV_GROUPS[i][1].some(function (x) { return x[0] === k; })) return i; return 1; }
 // ── 未讀紅點（像 LINE）：有新的會員、訂單、晨報、週報…進來，選單和底欄會出現紅色數字，點進去看過就消失 ──
-// 「看過到哪」先記在這支手機／電腦上；正式版改記在資料庫，手機和電腦就會同步
+// 「看過到哪」記在資料庫 admin_seen（手機和電腦同步），這支裝置也留一份
 var SEEN_KEY = 'imk_seen';
 A.seen = (function () { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch (e) { return {}; } })();
 A.seen0 = window.ADMIN_SEEN_DEFAULT || new Date().toISOString(); // 第一次打開：之前的都當看過，不會一次跳一堆
@@ -807,7 +808,8 @@ function navUnread(tab) { var k = rdKey(tab); return k ? unread(k) : 0; }
 function bdg(n) { return n ? '<i class="bd">' + (n > 99 ? '99+' : n) + '</i>' : ''; }
 function markSeen() {
   var k = rdKey(A.tab);
-  if (k && A.lastSeenTab !== A.tab) { A.prevSeen[k] = seenOf(k); A.seen[k] = new Date().toISOString(); try { localStorage.setItem(SEEN_KEY, JSON.stringify(A.seen)); } catch (e) {} }
+  if (k && A.lastSeenTab !== A.tab) { A.prevSeen[k] = seenOf(k); A.seen[k] = new Date().toISOString(); try { localStorage.setItem(SEEN_KEY, JSON.stringify(A.seen)); } catch (e) {}
+    if (A.seenDb && A.who && A.who.id) sb.from('admin_seen').upsert({ user_id: A.who.id, seen: A.seen, updated_at: new Date().toISOString() }).then(function () {}); }
   A.lastSeenTab = A.tab;
 }
 function isNew(k, t) { return t && A.prevSeen[k] && t > A.prevSeen[k]; }

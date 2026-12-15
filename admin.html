@@ -164,7 +164,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .tdr{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-top:1px solid var(--line);font-size:13.5px}.todo>.tdr:first-child{border-top:0}
 .tdr .ck{flex:none;width:20px;height:20px;border:1.5px solid var(--olive);border-radius:50%;margin-top:1px;display:flex;align-items:center;justify-content:center;background:none;padding:0}
 .tdr .ck svg{width:13px;height:13px;fill:none;stroke:var(--cream);stroke-width:3}.tdr.dn .ck{background:var(--olive)}.tdr.dn b{text-decoration:line-through;color:var(--muted);font-weight:400}
-.tdr span{flex:1;min-width:0}.tdr b{font-weight:500;color:var(--ink)}.tdr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.tdr em{font-style:normal}.tdr em.late{color:var(--warn)}
+.tdr span{flex:1;min-width:0}.tdr b{font-weight:500;color:var(--ink)}.tdr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.tdr em{font-style:normal}.tdr em.late{color:var(--warn)}.tdr em.pd{color:var(--olive)}.tdr.pend{background:var(--sage)}
 .tadd{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.tadd input,.tadd select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-size:14px}.tadd #tdT{flex:1 1 100%}.tadd #tdD{flex:1}.tadd select{flex:1}
 .tseg{margin-bottom:4px;flex-wrap:wrap}.lk{display:block;margin:-4px 2px 12px auto;font-size:12.5px;color:var(--olive);background:none;border:0}.tshow{display:flex;align-items:center;gap:6px;width:100%;margin-top:16px;padding:4px 2px;background:none;border:0;font-size:13px;color:var(--muted);letter-spacing:.08em}.tshow svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.8;margin-left:auto;transition:transform .2s}.tshow.op svg{transform:rotate(180deg)}
 @media(min-width:1024px){.tadd #tdT{flex:3 1 0}}
@@ -617,7 +617,36 @@ function itemsText(o) { return (o.items || []).map(function (x) { return esc(x.n
 function welcomeEnd(m) { var a = new Date(m.created_at) < new Date('2027-01-01T00:00:00+08:00') ? new Date('2027-06-30T23:59:59+08:00').getTime() : new Date(m.created_at).getTime() + (m.welcome_left == null ? 30 * 864e5 : 0), b = m.welcome_until ? new Date(m.welcome_until).getTime() : 0; return new Date(Math.max(a, b)); }
 function welcomeLeft(m) { return m.welcome_left == null ? (m.welcome_used_at ? 0 : 1) : m.welcome_left; }
 
+// ── 左右滑換頁：往右滑回上一頁、往左滑到下一頁（像瀏覽器的上一頁／下一頁）──
+var HST = { back: [], fwd: [], last: null, nav: 0 };
+function navSnap() { return { tab: A.tab, st: A.st, kind: A.kind, q: A.q, day: A.day, ym: A.ym, pcat: A.pcat, tarea: A.tarea }; }
+function navTrack() {
+  var cur = navSnap();
+  if (HST.last && HST.last.tab !== cur.tab && !HST.nav) { HST.back.push(HST.last); if (HST.back.length > 50) HST.back.shift(); HST.fwd = []; }
+  HST.nav = 0; HST.last = cur;
+}
+function navGo(dir) {
+  var from = dir < 0 ? HST.back : HST.fwd, to = dir < 0 ? HST.fwd : HST.back;
+  if (!from.length) { toast(dir < 0 ? '已經是第一頁' : '沒有下一頁'); return; }
+  to.push(navSnap()); var s = from.pop(); Object.keys(s).forEach(function (k) { A[k] = s[k]; });
+  HST.nav = 1; document.body.classList.remove('dopen'); render(); window.scrollTo(0, 0);
+}
+(function () {
+  var sx = 0, sy = 0, st = 0, ok = false;
+  document.addEventListener('touchstart', function (e) {
+    var t = e.touches[0]; ok = e.touches.length === 1 && !e.target.closest('input,textarea,select,.tw,.seg,.noswipe,.drw') && !document.body.classList.contains('dopen');
+    sx = t.clientX; sy = t.clientY; st = Date.now();
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!ok) return; ok = false; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    if (sx < 24 || sx > window.innerWidth - 24) return; // 螢幕最邊邊留給手機自己的返回手勢
+    navGo(dx > 0 ? -1 : 1);
+  }, { passive: true });
+})();
+
 function render() {
+  navTrack();
   var ms = A.members.filter(byBrand), os = A.orders.filter(byBrand);
   var now = new Date(), ym = now.getFullYear() + '-' + now.getMonth();
   var monthOrders = os.filter(function (o) { var d = new Date(o.created_at); return d.getFullYear() + '-' + d.getMonth() === ym && o.status !== '已取消' && !o.backfill; });
@@ -862,7 +891,9 @@ function dueTxt(x) {
 }
 function tdRow(x) {
   var meta = [x.done ? '' : dueTxt(x), x.area ? esc(x.area) : ''].filter(Boolean).join('・');
-  return '<div class="tdr' + (x.done ? ' dn' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done ? IC3.ok : '') + '</button><span><b>' + esc(x.title) + '</b>' + (meta ? '<small>' + meta + '</small>' : '') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</span></div>';
+  var pd = !!TPEND[x.id];
+  if (pd) meta = '<em class="pd">3 秒後移到已完成，點錯再點一下就取消</em>';
+  return '<div class="tdr' + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span><b>' + esc(x.title) + '</b>' + (meta ? '<small>' + meta + '</small>' : '') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</span></div>';
 }
 function todoView() {
   if (A.todoOff) return '<p class="muted" style="padding:20px 2px">代辦表還沒建好，建好就能用。</p>';
@@ -879,11 +910,17 @@ function todoView() {
   if (dn.length) x += '<button class="tshow' + (A.tshow ? ' op' : '') + '" data-tshow><span>已完成・' + dn.length + '</span>' + IC3.down + '</button>' + (A.tshow ? '<div class="todo tdl">' + dn.slice(0, 50).map(tdRow).join('') + '</div>' : '');
   return x;
 }
+// 打勾後先停在原地 3 秒，這 3 秒內再點一下就取消（防誤點），3 秒後才移到已完成
+var TPEND = {};
+function todoSave(x, v) {
+  var at = v ? new Date().toISOString() : null; x.done = v; x.done_at = at; render();
+  sb.from('todos').update({ done: v, done_at: at }).eq('id', x.id).then(function (r) { if (r.error) { x.done = !v; render(); alert('存檔失敗，再按一次試試'); } });
+}
 function todoToggle(id) {
   var x = (A.todos || []).filter(function (y) { return String(y.id) === String(id); })[0]; if (!x) return;
-  var v = !x.done, at = v ? new Date().toISOString() : null;
-  x.done = v; x.done_at = at; render(); toast(v ? '完成了，結案 ✓' : '改回沒做完');
-  sb.from('todos').update({ done: v, done_at: at }).eq('id', x.id).then(function (r) { if (r.error) { x.done = !v; render(); alert('存檔失敗，再按一次試試'); } });
+  if (TPEND[x.id]) { clearTimeout(TPEND[x.id]); delete TPEND[x.id]; render(); return; }
+  if (x.done) { todoSave(x, false); toast('改回沒做完'); return; }
+  TPEND[x.id] = setTimeout(function () { delete TPEND[x.id]; todoSave(x, true); }, 3000); render();
 }
 function todoAdd() {
   var tt = (A.tdDraft || '').trim(); if (!tt) { toast('先寫要做什麼'); return; }

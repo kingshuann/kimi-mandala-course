@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>imikdots 後台</title>
+<title>光之村後台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -153,7 +153,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .sr p{font-size:11.5px;color:var(--muted);letter-spacing:.08em;padding:8px 12px 2px;margin:0}.sr p.no{padding:12px;letter-spacing:0;font-size:13px}
 .sr button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 12px;font-size:14px;color:var(--ink)}.sr button:hover{background:var(--sage)}.sr button small{display:block;font-size:12px;color:var(--muted)}
 .top .gs{display:flex;align-items:center;border:1px solid var(--line);flex:1;max-width:none;height:38px;padding:0 12px;gap:8px;border-radius:10px;background:#fff}.top .gs svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--muted);stroke-width:2}.top .gs input{font-size:14px;min-width:0}
-.gs input::-webkit-search-cancel-button{display:none}.ptl{font-size:18px;margin:2px 2px 12px;letter-spacing:.04em}
+.gs input::-webkit-search-cancel-button,.gs input::-webkit-search-decoration{display:none;-webkit-appearance:none}.gs input{-webkit-appearance:none;appearance:none;background:none;border-radius:0;padding:0;box-shadow:none}.apt{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--olive);text-align:center;margin:0 0 8px}@media(min-width:1024px){.apt{display:none}}.ptl{font-size:18px;margin:2px 2px 12px;letter-spacing:.04em}
 .drw .tg,.side .tg{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:17px}
 .drw button.all,.side button.all{color:var(--muted);font-weight:700;font-size:12.5px;letter-spacing:.08em;margin-top:4px}.drw button.all svg:last-child,.side button.all svg:last-child{margin-left:auto;width:16px;height:16px;transition:transform .2s}.drw button.all.op svg:last-child,.side button.all.op svg:last-child{transform:rotate(180deg)}
 .bnav button.mealb{color:var(--olive);font-weight:700}.bnav button.mealb span{width:44px;height:44px;margin-top:-20px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(63,90,71,.35)}.bnav button.mealb span svg{stroke:var(--cream);stroke-width:2.2}.bnav button.mealb.on{background:none}
@@ -528,7 +528,7 @@ document.addEventListener('click', function (e) {
   closeM();
 }, true);
 
-if (!SB_URL || !SB_KEY) { app.innerHTML = '<div class="card login"><h1>imikdots 後台</h1><p class="muted">會員系統還沒連上資料庫（sb-config.js 還沒填）</p></div>'; }
+if (!SB_URL || !SB_KEY) { app.innerHTML = '<div class="card login"><h1>光之村後台</h1><p class="muted">會員系統還沒連上資料庫（sb-config.js 還沒填）</p></div>'; }
 else {
   var sb = supabase.createClient(SB_URL, SB_KEY, { auth: { detectSessionInUrl: false, persistSession: true } });
   sb.auth.getSession().then(function (r) { start(r.data.session && r.data.session.user); });
@@ -536,7 +536,7 @@ else {
 
 function loginView(msg) {
   ['bnav', 'drw', 'side'].forEach(function (id) { var x = document.getElementById(id); if (x) x.remove(); }); app.classList.remove('in');
-  app.innerHTML = '<div class="card login"><h1>imikdots 後台</h1><p class="muted">用妳在網站註冊的會員帳號登入</p>' + (msg ? '<p class="msg">' + esc(msg) + '</p>' : '') +
+  app.innerHTML = '<div class="card login"><h1>光之村後台</h1><p class="muted">用妳在網站註冊的會員帳號登入</p>' + (msg ? '<p class="msg">' + esc(msg) + '</p>' : '') +
     '<input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="密碼" autocomplete="current-password"><button class="btn" id="go">登入</button></div>';
   document.getElementById('go').onclick = function () {
     var b = this; b.disabled = true; b.textContent = '登入中…';
@@ -559,7 +559,7 @@ function start(user) {
 // ---- 兩步驟驗證（手機 App：Google Authenticator／Microsoft Authenticator 都可以）----
 function mfaBox(inner) {
   ['bnav', 'drw', 'side'].forEach(function (id) { var x = document.getElementById(id); if (x) x.remove(); }); app.classList.remove('in');
-  app.innerHTML = '<div class="card login"><h1>imikdots 後台</h1>' + inner + '<button class="mb-x" id="mfaOut" style="background:none;border:0;color:var(--muted);font-size:12.5px;text-decoration:underline">登出，換帳號</button></div>';
+  app.innerHTML = '<div class="card login"><h1>光之村後台</h1>' + inner + '<button class="mb-x" id="mfaOut" style="background:none;border:0;color:var(--muted);font-size:12.5px;text-decoration:underline">登出，換帳號</button></div>';
   document.getElementById('mfaOut').onclick = function () { sb.auth.signOut().then(function () { location.reload(); }); };
 }
 function mfaGate() {
@@ -683,7 +683,7 @@ function render() {
   var now = new Date(), ym = now.getFullYear() + '-' + now.getMonth();
   var monthOrders = os.filter(function (o) { var d = new Date(o.created_at); return d.getFullYear() + '-' + d.getMonth() === ym && o.status !== '已取消' && !o.backfill; });
   var cur = navKey();
-  var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button>' + gsBox('gsm', '搜尋功能頁／訂單／會員／代辦') + (cur === 'meal' ? '' : '<button class="ham" data-tab="meal" aria-label="記一餐">' + IC3.plus + '</button>') + '</div>' +
+  var head = '<p class="apt">光之村後台</p><div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button>' + gsBox('gsm', '搜尋功能頁／訂單／會員／代辦') + (cur === 'meal' ? '' : '<button class="ham" data-tab="meal" aria-label="記一餐">' + IC3.plus + '</button>') + '</div>' +
     (A.tab === 'home' ? '' : '<h2 class="ptl">' + esc(A.tab === cur ? (navLabel(cur) || '會員') : stuOrMemberName()) + '</h2>');
   var body = '';
   var q = A.q.toLowerCase();
@@ -908,12 +908,12 @@ function chrome() {
     var gu = open ? 0 : g[1].reduce(function (a, n) { return a + navUnread(n[0]); }, 0);
     return '<button class="all' + (open ? ' op' : '') + '" data-grp="' + i + '"><span>' + g[0] + '</span>' + bdg(gu) + IC3.down + '</button>' + (open ? g[1].map(it).join('') : '');
   }).join('');
-  document.getElementById('drw').innerHTML = '<h2>imikdots 後台</h2>' + menu +
+  document.getElementById('drw').innerHTML = '<h2>光之村後台</h2>' + menu +
     '<hr><button data-act="reload">' + IC.reload + '重新整理資料</button><a href="./" target="_blank">' + IC.web + '打開官網看看</a><button data-act="out">' + IC.out + '登出</button>' +
     '<p class="sub">' + esc(A.who && A.who.email || '') + '</p>';
   var sd = document.getElementById('side');
   if (!sd) { document.body.insertAdjacentHTML('beforeend', '<aside class="side" id="side"></aside>'); sd = document.getElementById('side'); }
-  sd.innerHTML = '<button class="lg" data-tab="home" aria-label="首頁"><span class="logo"><img src="img/admin-avatar.jpg?v=1208b" alt="Kimi"></span>imikdots 後台</button><div class="sn">' + menu +
+  sd.innerHTML = '<button class="lg" data-tab="home" aria-label="首頁"><span class="logo"><img src="img/admin-avatar.jpg?v=1208b" alt="Kimi"></span>光之村後台</button><div class="sn">' + menu +
     '</div><div class="sn sb"><a href="./" target="_blank">' + IC.web + '<span>打開官網</span></a><button data-act="out">' + IC.out + '<span>登出</span></button></div>';
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到

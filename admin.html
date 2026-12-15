@@ -568,6 +568,12 @@ html,body{overflow-x:hidden;max-width:100%}
 .nzn .hu{margin-top:9px;background:var(--sage);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.6;color:var(--olive)}.nzn .hu b{display:block;font-size:11.5px;font-weight:500;letter-spacing:.08em}
 .ngh{margin:4px 12px 4px;font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
 .prs{font-size:13px;color:var(--muted);margin:2px 2px 12px}.prs b{color:var(--ink);font-size:15px}.cos.ok{color:var(--olive)}.cos.mu{color:var(--muted)}.ow{color:var(--warn)}.prb{display:block;width:100%;margin-top:10px;padding:9px 12px;border-radius:10px;border:0;background:var(--olive);color:#fff;font-size:13.5px;font-weight:600;text-align:center}.pri2{padding:6px 0;border-top:1px dashed var(--line);margin-top:6px}.pri{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}.pri .con{margin-top:6px}.prp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 0}.prp i{height:4px;border-radius:2px;background:var(--line)}.prp i.on{background:var(--olive2)}
+.pgst{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}.pgst div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 15px}.pgst small{display:block;font-size:12.5px;color:var(--muted)}.pgst b{display:block;font-size:22px;font-weight:700;color:var(--ink);line-height:1.3}.pgst b.ow{color:var(--warn)}.pgst b.okt{color:var(--olive)}.pgst em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.pgh{font-size:13px;letter-spacing:.12em;color:var(--olive2);margin:18px 2px 8px}.pgh small{display:block;letter-spacing:0;font-size:12px;color:var(--muted);margin-top:2px}.pgt{font-size:14px;line-height:1.8;margin:0 2px 12px}.pgn{font-size:12px;margin:10px 2px}.pgsg{margin-bottom:12px}
+.pgb p{display:grid;grid-template-columns:92px 1fr 74px;align-items:center;gap:10px;font-size:13px;margin:6px 0}.pgb i{height:8px;background:var(--sage);border-radius:9px;overflow:hidden}.pgb u{display:block;height:100%;background:var(--olive2);border-radius:9px}.pgb b{text-align:right;font-weight:600}
+.pgc>div{display:flex;align-items:flex-end;gap:3px;height:120px}.pgc span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.pgc i{width:100%;max-width:22px;background:var(--olive2);border-radius:4px 4px 0 0}.pgc i.z{background:var(--line)}.pgc small{font-size:9.5px;color:var(--muted);margin-top:3px}.pgc p{font-size:12px;margin-top:8px}
+.pgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:12px}.pgg figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.pgg img,.pge{display:flex;width:100%;aspect-ratio:1;object-fit:cover;background:var(--sage);align-items:center;justify-content:center;color:var(--muted);font-size:12px}.pgg figcaption{padding:8px 10px;font-size:12.5px}.pgg figcaption small{display:block;color:var(--muted);font-size:11px}
+.pgk{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;text-align:left;font-size:13.5px}.pgk:first-of-type{border-top:0}.pgk i{flex:none;width:20px;height:20px;border:1.5px solid var(--olive2);border-radius:6px;display:flex;align-items:center;justify-content:center}.pgk.on i{background:var(--olive);border-color:var(--olive)}.pgk.on i svg{width:14px;stroke:#fff}.pgk small{display:block;color:var(--muted);font-size:12px}.pgk.on span{color:var(--muted)}.pgct{font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -858,6 +864,8 @@ function render() {
     body = preView(A.tab === 'soon:rpre');
   } else if (A.tab === 'soon:msg' && !A.lm.off) {
     body = msgView();
+  } else if (isSoon(A.tab) && A.pg && A.pg[A.tab.slice(5)]) {
+    body = pgView(A.tab.slice(5));
   } else if (isSoon(A.tab)) {
     body = soonView(A.tab.slice(5));
   } else if (String(A.tab).indexOf('stu:') === 0) {
@@ -1115,6 +1123,40 @@ function preView(r) {
     return y + '</div>';
   }).join('') + '<p class="muted" style="font-size:12px;margin:8px 2px">測試版：內容是假的。</p>';
 }
+// 2026-12-16 Kimi：還空著的頁先設計出來看樣子。每頁是一串區塊（數字、分頁、清單、長條圖、照片牆…），內容先放在 A.pg，接上真的資料後換成資料庫
+function pgView(k) {
+  var P = A.pg[k] || [], sg = (A.pgSeg = A.pgSeg || {})[k], tone = { ok: 'okt', w: 'ow', mu: 'muted' };
+  var s0 = P.filter(function (b) { return b.seg; })[0]; if (s0 && !sg) sg = s0.seg[0];
+  function tn(t) { return t ? ' class="' + (tone[t] || '') + '"' : ''; }
+  return P.map(function (b, bi) {
+    if (b.in && b.in !== sg) return '';
+    var id = k + '|' + bi;
+    if (b.seg) return '<div class="seg pgsg">' + b.seg.map(function (x) { return '<button data-pgs="' + k + '|' + esc(x) + '" class="' + (x === sg ? 'on' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+    if (b.stats) return '<div class="pgst">' + b.stats.map(function (x) { return '<div><small>' + esc(x[0]) + '</small><b' + tn(x[3]) + '>' + esc(x[1]) + '</b>' + (x[2] ? '<em>' + esc(x[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>';
+    if (b.h) return '<p class="pgh">' + esc(b.h) + (b.sub ? '<small>' + esc(b.sub) + '</small>' : '') + '</p>';
+    if (b.text) return '<p class="pgt">' + esc(b.text) + '</p>';
+    if (b.note) return '<p class="muted pgn">' + esc(b.note) + '</p>';
+    if (b.btn) return '<button class="prb" data-pgb="' + esc(b.btn) + '">' + esc(b.btn) + ' ›</button>';
+    if (b.list) return '<div class="co pgl">' + b.list.map(function (x) { return '<p class="cor"><span>' + esc(x[0]) + (x[3] ? '<small class="muted">　' + esc(x[3]) + '</small>' : '') + '</span><span' + tn(x[2]) + '>' + esc(x[1]) + '</span></p>'; }).join('') + '</div>';
+    if (b.bars) { var mx = Math.max.apply(null, b.bars.map(function (x) { return x[1]; })) || 1;
+      return '<div class="co pgb">' + b.bars.map(function (x) { return '<p><span>' + esc(x[0]) + '</span><i><u style="width:' + Math.round(x[1] / mx * 100) + '%"></u></i><b>' + (b.fmt ? b.fmt.replace('#', Number(x[1]).toLocaleString()) : Number(x[1]).toLocaleString()) + '</b></p>'; }).join('') + '</div>'; }
+    if (b.cols) { var mc = Math.max.apply(null, b.cols.map(function (x) { return x[1]; })) || 1;
+      return '<div class="co pgc"><div>' + b.cols.map(function (x) { return '<span title="' + esc(x[0] + '：' + Number(x[1]).toLocaleString()) + '"><i style="height:' + Math.max(2, Math.round(x[1] / mc * 100)) + '%"' + (x[1] ? '' : ' class="z"') + '></i><small>' + esc(x[0]) + '</small></span>'; }).join('') + '</div>' + (b.cap ? '<p class="muted">' + esc(b.cap) + '</p>' : '') + '</div>'; }
+    if (b.grid) return '<div class="pgg">' + b.grid.map(function (x) { return '<figure>' + (x.img ? '<img src="' + esc(x.img) + '" alt="">' : '<span class="pge">' + esc(x.ph || '照片') + '</span>') + '<figcaption><b>' + esc(x.cap) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</figcaption></figure>'; }).join('') + '</div>';
+    if (b.chk) { var ck = (A.pgChk = A.pgChk || {});
+      return '<div class="co">' + (b.title ? '<p class="pgct">' + esc(b.title) + '</p>' : '') + b.chk.map(function (x, i) { var key = id + '|' + i, on = key in ck ? ck[key] : x[1];
+        return '<button class="pgk' + (on ? ' on' : '') + '" data-pgk="' + key + '" data-v="' + (on ? 1 : 0) + '"><i>' + (on ? IC3.ok : '') + '</i><span>' + esc(x[0]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span></button>'; }).join('') + '</div>'; }
+    if (b.rows) return b.rows.map(function (x, i) {
+      var key = id + '|' + i, op = A.pgOpen === key, more = x.more && x.more.length;
+      var hd = '<span><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span>' + (x.r ? '<span class="cos ' + (x.rt || '') + '">' + esc(x.r) + '</span>' : '');
+      var y = '<div class="co">' + (more ? '<button class="coh" data-pgo="' + key + '">' + hd + '</button>' : '<div class="coh">' + hd + '</div>');
+      if (x.lines) y += x.lines.map(function (l) { return '<p class="cor"><span>' + esc(l[0]) + '</span><span' + tn(l[2]) + '>' + esc(l[1] || '') + '</span></p>'; }).join('');
+      if (op) y += x.more.map(function (m) { return typeof m === 'string' ? '<p class="cop" style="margin-top:8px">' + esc(m) + '</p>' : '<p class="cot">' + esc(m[0]) + '</p><p class="cop">' + esc(m[1]) + '</p>'; }).join('');
+      return y + '</div>';
+    }).join('');
+    return '';
+  }).join('');
+}
 function soonView(k) {
   var fl = (A.feeds[k] || []).slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   if (fl.length) return '<div class="todo">' + fl.map(function (f) {
@@ -1159,7 +1201,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-pgs],[data-pgo],[data-pgk],[data-pgb],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
   if (!t) return;
   var d = t.dataset;
   if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; render(); window.scrollTo(0, 0); return; }
@@ -1178,6 +1220,10 @@ document.addEventListener('click', function (e) {
   else if (d.tdpk) tdPick(d.tdpk);
   else if (d.bcat != null) { A.bcat = d.bcat; render(); window.scrollTo(0, 0); }
   else if (d.rvp) { A.rvp = d.rvp; render(); }
+  else if (d.pgs) { var ps = d.pgs.split('|'); (A.pgSeg = A.pgSeg || {})[ps[0]] = ps[1]; A.pgOpen = ''; render(); }
+  else if (d.pgo) { A.pgOpen = A.pgOpen === d.pgo ? '' : d.pgo; render(); }
+  else if (d.pgk) { (A.pgChk = A.pgChk || {})[d.pgk] = d.v !== '1'; render(); }
+  else if (d.pgb) { if (window.toast) toast('測試版：這顆按鈕還沒有作用'); }
   else if (d.pro) { A.preOpen = A.preOpen === d.pro ? '' : d.pro; render(); }
   else if (d.prn) { var bt = (A.pre.r || []).filter(function (z) { return z.id === d.prn; })[0]; if (bt) { bt.notified = true; render(); } }
   else if (d.co) { A.coOpen = A.coOpen === d.co ? '' : d.co; render(); }
@@ -1845,7 +1891,7 @@ function deskHead(cur) {
     title = '記一餐'; sub = '吃完一餐就記一下';
   } else {
     var nv = NAVS.filter(function (n) { return n[0] === cur; })[0] || NAVS[0];
-    title = A.tab === cur ? (pageLabel(cur) || nv[1]) : '會員資料'; sub = cur === 'soon:news' && A.br && !A.brOff ? '每天早上整理好，一頁看完' : isSoon(cur) ? ((A.feeds[cur.slice(5)] || []).length ? '有新的會標紅色「新」' : '這頁還在做') : A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';
+    title = A.tab === cur ? (pageLabel(cur) || nv[1]) : '會員資料'; sub = cur === 'soon:news' && A.br && !A.brOff ? '每天早上整理好，一頁看完' : isSoon(cur) ? (A.pg && A.pg[cur.slice(5)] ? '樣子先做好，還在接資料' : (A.feeds[cur.slice(5)] || []).length ? '有新的會標紅色「新」' : '這頁還在做') : A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';
     if (A.tab === 'sched') acts = '<button class="btn" data-home="today">＋ 開課</button>';
   }
   var em = (A.who && A.who.email) || '';

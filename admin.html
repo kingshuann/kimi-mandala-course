@@ -552,14 +552,18 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmpc{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#F5F3EE;color:var(--muted);font-size:14px;padding:0}.lmpc svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.4;opacity:.5}}
 
 /* 2026-12-16 晨報：上面一眼看完（直接讀後台），下面新聞卡（每天早上雲端寫進 briefs 表） */
-.nzh{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 10px}.nzh b{font-size:18px;color:var(--olive);letter-spacing:.06em}.nzh span{font-size:12.5px;color:var(--muted)}
-.nzg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nzg button,.nzg div{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;min-width:0}
+.nzw{max-width:760px;margin:0 auto}
+.nzd{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}.nzd button{border:0;background:none;font-size:22px;color:var(--muted);padding:4px 12px;line-height:1}.nzd button:disabled{opacity:.25}.nzd div{text-align:center}.nzd b{display:block;font-size:22px;color:var(--ink);letter-spacing:.06em}.nzd small{font-size:12.5px;color:var(--muted);letter-spacing:.1em}
+.nzq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}.nzq i{display:block;font-style:normal;font-size:15px;line-height:1.6;color:var(--olive)}.nzq ol{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.7}.nzq .lb{display:block;font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:3px}
+.nzg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nzg button{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;min-width:0}
 .nzg small{display:block;font-size:12px;color:var(--muted)}.nzg b{display:block;font-size:16px;color:var(--ink);margin-top:1px}.nzg em{display:block;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nzg .hot b{color:var(--warn)}
-.nzl{display:flex;flex-direction:column;gap:10px}.nzc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.nzc .tg{display:inline-block;font-size:11.5px;color:var(--olive);background:var(--sage);border-radius:999px;padding:1px 9px;margin-bottom:5px}.nzc h3{font-size:15.5px;line-height:1.45;margin:0 0 4px;color:var(--ink)}
-.nzc p{margin:0;font-size:13.5px;line-height:1.65}.nzc .why{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);color:var(--olive)}.nzc .why b{font-weight:700}.nzc .src{display:block;margin-top:6px;font-size:12px;color:var(--muted)}.nzc .src a{color:var(--muted)}
-.nzp{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.nzp::-webkit-scrollbar{display:none}.nzp button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;color:var(--ink)}.nzp button.on{background:var(--olive);border-color:var(--olive);color:var(--cream)}
-@media(min-width:820px){.nzg{grid-template-columns:repeat(4,minmax(0,1fr))}.nzl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.nzs{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 6px;margin-top:12px}.nzs>h2{font-size:12.5px;font-weight:400;color:var(--muted);letter-spacing:.1em;margin:0 0 4px}.nzs>h2 b{font-size:16px;font-weight:500;color:var(--ink);letter-spacing:.04em;margin-right:6px}
+.nzs h4{font-size:12.5px;font-weight:400;color:var(--muted);letter-spacing:.1em;margin:12px 0 2px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.nzi{padding:9px 0;border-bottom:1px dashed var(--line)}.nzi:last-child{border-bottom:0}.nzi b{display:block;font-size:14.5px;color:var(--ink);line-height:1.5}.nzi p{margin:2px 0 0;font-size:13.5px;line-height:1.65;color:#4a463f}.nzi .ac{display:inline-block;font-size:11.5px;border-radius:999px;padding:0 8px;margin-left:4px;background:var(--sage);color:var(--olive);vertical-align:1px}.nzi .ac.no{background:#EEE9E0;color:var(--muted)}.nzi a{font-size:12.5px;color:var(--olive2)}
+.nzn{padding:12px 0 14px;border-top:1px solid var(--line)}.nzs>h2+.nzn{border-top:0}.nzn .kk{display:block;font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:2px}.nzn h3{font-size:18px;line-height:1.4;margin:0;color:var(--ink)}.nzn .sb{margin:5px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.nzn details{margin-top:6px}.nzn summary{font-size:12.5px;color:var(--olive2);cursor:pointer;list-style:none}.nzn summary::-webkit-details-marker{display:none}.nzn details[open] summary{display:none}.nzn .bd p{margin:8px 0 0;font-size:14px;line-height:1.8}.nzn .bd a{font-size:12.5px;color:var(--olive2)}
+.nzn .hu{margin-top:9px;background:var(--sage);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.6;color:var(--olive)}.nzn .hu b{display:block;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+@media(min-width:820px){.nzg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -999,39 +1003,52 @@ function gsBind(inp) {
 }
 // 2026-12-16 Kimi：晨報重做。上面「今天一眼看完」直接讀後台的數字，不靠排程；下面是當天的新聞卡（briefs 表，一天一份）
 function newsView() {
-  var t = today(), yd = addDays(t, -1), d0 = new Date();
+  var t = today(), yd = addDays(t, -1);
   var days = (A.br || []).map(function (z) { return z.day; });
-  var day = A.nzDay && days.indexOf(A.nzDay) >= 0 ? A.nzDay : days[0];
-  var cur = (A.br || []).filter(function (z) { return z.day === day; })[0];
-  var x = '<div class="nzh"><b>' + (d0.getMonth() + 1) + '/' + d0.getDate() + '（' + WEEK[d0.getDay()] + '）</b><span>' + (cur && day === t ? '今天的晨報整理好了' : '今天的新聞還沒進來') + '</span></div>';
-  // 一眼看完：浪人前一天、本月營業額、今天的課、客服、今天到期
-  var rOn = !A.rdOff && (A.rd || []).length, last = rOn ? A.rd[A.rd.length - 1] : null;
-  var mOrd = rvOrders(A.orders || [], 'm'), mand = mOrd.reduce(function (a, o) { return a + o.total; }, 0);
-  var m0 = t.slice(0, 8) + '01', ron = rOn ? A.rd.filter(function (z) { return z.date >= m0; }).reduce(function (a, z) { return a + (+z.total || 0); }, 0) : 0;
-  var tot = mand + ron, pct = Math.round(tot / GOAL * 100);
-  var cls = (A.sess || []).filter(function (s) { return s.date === t && s.status === '開放'; });
-  var stu = cls.reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0);
-  var wait = A.lm && !A.lm.off ? lmWait('mandala') : 0, due = todosNow().length;
-  var ldd = last ? last.date.slice(5).replace('-', '/') : '';
-  x += '<p class="sec">今天一眼看完</p><div class="nzg">' +
-    '<button data-tab="rshop"><small>浪人' + (last ? (last.date === yd ? '昨天' : ' ' + ldd) : '') + '</small><b>' + (last ? money(+last.total) : '—') + '</b><em>' + (last ? '來店 ' + (+last.count || 0) + ' 人' : '還沒有資料') + '</em></button>' +
-    '<button data-tab="home"><small>本月營業額</small><b>' + money(tot) + '</b><em>目標 25 萬的 ' + pct + '%</em></button>' +
-    '<button data-tab="sched"><small>今天的課</small><b>' + (cls.length ? cls.length + ' 堂' : '沒有課') + '</b><em>' + (cls.length ? stu + ' 位學生' : '可以專心做別的') + '</em></button>' +
-    '<button data-tab="' + (wait ? 'soon:msg' : 'todo') + '"' + (wait || due ? ' class="hot"' : '') + '><small>' + (wait ? '客服等妳回' : '今天到期的代辦') + '</small><b>' + (wait ? wait + ' 位' : due + ' 件') + '</b><em>' + (wait ? '今天到期代辦 ' + due + ' 件' : due ? '點進去看' : '沒有到期的 👍') + '</em></button></div>';
-  if (days.length > 1) x += '<p class="sec">哪一天</p><div class="nzp">' + days.slice(0, 14).map(function (z) { var p = z.split('-'), w = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); return '<button data-nzd="' + z + '" class="' + (z === day ? 'on' : '') + '">' + (z === t ? '今天' : z === yd ? '昨天' : (+p[1]) + '/' + (+p[2]) + '（' + WEEK[w] + '）') + '</button>'; }).join('') + '</div>';
-  if (!cur) return x + '<div class="card soon"><span class="si">' + IC3.news + '</span><b>還沒有新聞</b><p class="muted">每天早上整理好的新聞會放在這裡。</p></div>';
-  var its = cur.items || [];
-  x += '<p class="sec">' + (day === t ? '今天的新聞' : '這天的新聞') + '（' + its.length + ' 則）</p>';
-  if (cur.note) x += '<p class="muted" style="margin:-2px 2px 10px">' + esc(cur.note) + '</p>';
-  x += '<div class="nzl">' + its.map(function (n) {
-    var u = /^https:\/\//.test(n.url || '') ? n.url : '';
-    return '<div class="nzc">' + (n.tag ? '<span class="tg">' + esc(n.tag) + '</span>' : '') + '<h3>' + esc(n.title) + '</h3><p>' + esc(n.sum) + '</p>' +
-      (n.why ? '<p class="why"><b>跟妳有關：</b>' + esc(n.why) + '</p>' : '') +
-      (n.src ? '<span class="src">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n.src) + ' ›</a>' : esc(n.src)) + '</span>' : '') + '</div>';
-  }).join('') + '</div>';
-  return x;
+  var day = A.nzDay && days.indexOf(A.nzDay) >= 0 ? A.nzDay : days[0] || t;
+  var i = days.indexOf(day), cur = (A.br || [])[i] || null, D = (cur && cur.data) || {};
+  var p = day.split('-'), w = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
+  var x = '<div class="nzw"><div class="nzd"><button data-nzd="' + (days[i + 1] || '') + '"' + (days[i + 1] ? '' : ' disabled') + ' aria-label="前一天">‹</button><div><b>' + (+p[1]) + ' 月 ' + (+p[2]) + ' 日</b><small>' + (day === t ? '今天・' : day === yd ? '昨天・' : '') + '星期' + WEEK[w] + '</small></div><button data-nzd="' + (i > 0 ? days[i - 1] : '') + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="後一天">›</button></div>';
+  if (D.quote || (D.top3 || []).length) x += '<div class="nzq">' + (D.quote ? '<span class="lb">今日一句</span><i>' + esc(D.quote) + '</i>' : '') + ((D.top3 || []).length ? '<span class="lb"' + (D.quote ? ' style="margin-top:10px"' : '') + '>今日重點三件事</span><ol>' + D.top3.map(function (z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ol>' : '') + '</div>';
+  if (day === t) {
+    var rOn = !A.rdOff && (A.rd || []).length, last = rOn ? A.rd[A.rd.length - 1] : null;
+    var mOrd = rvOrders(A.orders || [], 'm'), mand = mOrd.reduce(function (a, o) { return a + o.total; }, 0);
+    var m0 = t.slice(0, 8) + '01', ron = rOn ? A.rd.filter(function (z) { return z.date >= m0; }).reduce(function (a, z) { return a + (+z.total || 0); }, 0) : 0;
+    var tot = mand + ron, pct = Math.round(tot / GOAL * 100);
+    var cls = (A.sess || []).filter(function (s) { return s.date === t && s.status === '開放'; });
+    var stu = cls.reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0);
+    var wait = A.lm && !A.lm.off ? lmWait('mandala') : 0, due = todosNow().length;
+    var ldd = last ? last.date.slice(5).replace('-', '/') : '';
+    x += '<div class="nzg">' +
+      '<button data-tab="rshop"><small>浪人' + (last ? (last.date === yd ? '昨天' : ' ' + ldd) : '') + '</small><b>' + (last ? money(+last.total) : '—') + '</b><em>' + (last ? '來店 ' + (+last.count || 0) + ' 人' : '還沒有資料') + '</em></button>' +
+      '<button data-tab="home"><small>本月營業額</small><b>' + money(tot) + '</b><em>目標 25 萬的 ' + pct + '%</em></button>' +
+      '<button data-tab="sched"><small>今天的課</small><b>' + (cls.length ? cls.length + ' 堂' : '沒有課') + '</b><em>' + (cls.length ? stu + ' 位學生' : '可以專心做別的') + '</em></button>' +
+      '<button data-tab="' + (wait ? 'soon:msg' : 'todo') + '"' + (wait || due ? ' class="hot"' : '') + '><small>' + (wait ? '客服等妳回' : '今天到期的代辦') + '</small><b>' + (wait ? wait + ' 位' : due + ' 件') + '</b><em>' + (wait ? '今天到期代辦 ' + due + ' 件' : due ? '點進去看' : '沒有到期的 👍') + '</em></button></div>';
+  }
+  if (!cur) return x + '<div class="card soon" style="margin-top:12px"><span class="si">' + IC3.news + '</span><b>今天的晨報還沒進來</b><p class="muted">每天早上整理好會放在這裡。</p></div></div>';
+  function lk(u, w) { return /^https:\/\//.test(u || '') ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener">' + (w || '看原文') + ' ›</a>' : ''; }
+  // Kimi 自己的事：信件、卡費
+  var mail = D.mail || [], cards = D.cards || [];
+  if (mail.length || cards.length) {
+    x += '<div class="nzs"><h2><b>Kimi 自己的事</b></h2>';
+    if (mail.length) x += '<h4>信件</h4>' + mail.map(function (m) { var no = /不用回|不用管/.test(m.act || ''); return '<div class="nzi"><b>' + esc(m.t) + (m.act ? '<span class="ac' + (no ? ' no' : '') + '">' + esc(m.act) + '</span>' : '') + '</b><p>' + esc(m.s) + '</p></div>'; }).join('');
+    if (cards.length) x += '<h4>信用卡截止</h4>' + cards.map(function (c) { return '<div class="nzi"><b>' + esc(c.n) + ' 截止 ' + esc(c.due) + '</b><p>最低 ' + (+c.min || 0).toLocaleString('en-US') + '、全額 ' + (+c.full || 0).toLocaleString('en-US') + (c.paid ? '（這期已繳 ' + (+c.paid).toLocaleString('en-US') + '）' : '') + '</p></div>'; }).join('');
+    x += '</div>';
+  }
+  if ((D.weather || []).length) x += '<div class="nzs"><h2><b>天氣</b>Weather</h2>' + D.weather.map(function (z) { return '<div class="nzi"><b>' + esc(z.city) + '</b><p>' + esc(z.s) + '</p></div>'; }).join('') + '</div>';
+  if (D.courses) x += '<div class="nzs"><h2><b>台中新開的課</b>' + (D.courses.length ? D.courses.length + ' 門' : '') + '</h2>' + (D.courses.length ? D.courses.map(function (c) { var q = c.d ? c.d.split('-') : null; return '<div class="nzi"><b>' + esc(c.name) + '</b><p>' + esc([c.school, q ? (+q[1]) + '/' + (+q[2]) + ' 開課' : '', c.fee ? c.fee + ' 元' : '', c.time].filter(Boolean).join('・')) + '</p>' + (c.note || c.url ? '<p>' + esc(c.note || '') + lk(c.url, '課程頁') + '</p>' : '') + '</div>'; }).join('') : '<div class="nzi"><p>這次沒有新開的課。</p></div>') + '</div>';
+  (D.sections || []).forEach(function (sc) {
+    if (!(sc.items || []).length) return;
+    x += '<div class="nzs"><h2><b>' + esc(sc.zh) + '</b>' + esc(sc.en || '') + '</h2>' + sc.items.map(function (n) {
+      var bd = n.body || [];
+      return '<div class="nzn">' + (n.kk ? '<span class="kk">' + esc(n.kk) + '</span>' : '') + '<h3>' + esc(n.title) + '</h3>' + (n.sub ? '<p class="sb">' + esc(n.sub) + '</p>' : '') +
+        (bd.length ? '<details><summary>展開看完整 ›</summary><div class="bd">' + bd.map(function (z, k) { return '<p>' + esc(z) + (k === bd.length - 1 ? lk(n.url) : '') + '</p>'; }).join('') + '</div></details>' : n.url ? '<p class="sb">' + lk(n.url) + '</p>' : '') +
+        (n.howto ? '<div class="hu"><b>可以怎麼用</b>' + esc(n.howto) + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  });
+  return x + '</div>';
 }
-document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nzd]'); if (!b) return; A.nzDay = b.getAttribute('data-nzd'); render(); });
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nzd]'); if (!b || !b.getAttribute('data-nzd')) return; A.nzDay = b.getAttribute('data-nzd'); render(); });
 function soonView(k) {
   var fl = (A.feeds[k] || []).slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   if (fl.length) return '<div class="todo">' + fl.map(function (f) {

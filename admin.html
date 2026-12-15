@@ -177,7 +177,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .tdr span{flex:1;min-width:0}.tdr b{font-weight:500;color:var(--ink)}.tdr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.tdr em{font-style:normal}.tdr em.late{color:var(--warn)}.tdr em.pd{color:var(--olive)}.tdr.pend{background:var(--sage)}
 @keyframes slL{from{opacity:.3;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes slR{from{opacity:.3;transform:translateX(-28px)}to{opacity:1;transform:none}}#app.slL{animation:slL .22s ease-out}#app.slR{animation:slR .22s ease-out}
 body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
-.rvp{margin:-2px 0 8px}.rvp button{padding:4px 12px;font-size:12.5px}.rvd{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;color:var(--muted)}.rvd b{color:var(--ink);font-size:14px;margin-left:2px}.rvd span{display:block;font-size:11px}.up .wk .r{color:var(--warn);font-weight:600}.up .ow{color:var(--warn)}.hn{font-size:13px;margin:0 2px 12px}.stl .na b{color:var(--muted)}
+.rvp{margin:-2px 0 8px}.rvp button{padding:4px 12px;font-size:12.5px}.rvd{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;color:var(--muted)}.rvd b{color:var(--ink);font-size:14px;margin-left:2px}.rvd span{display:block;font-size:11px}.up .wk .r{color:var(--warn);font-weight:600}.up .ow{color:var(--warn)}.hn{font-size:13px;margin:0 2px 12px}.stl .na b{color:var(--muted)}.kd{font-style:normal;font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:5px}
 .stl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stl button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px}.stl b{font-size:20px;line-height:1.1;color:var(--warn);font-weight:700}.stl span{font-size:12px;line-height:1.35;color:var(--ink)}.wrap.in .stl button{background:#fff;border-radius:16px}.stok{font-size:12px;color:var(--muted);margin:6px 2px 0}
 @media(min-width:1024px){.stl{grid-template-columns:repeat(3,1fr)}}
 .bmr{color:inherit;text-decoration:none;align-items:center}.bmr .chev{flex:none;margin-left:auto}.bmr small.bmm{color:var(--muted)}
@@ -1067,7 +1067,7 @@ document.addEventListener('input', function (e) { if (e.target.id === 'tdT') A.t
 document.addEventListener('change', function (e) { if (e.target.id === 'tdA') A.tdArea = e.target.value; else if (e.target.id === 'tdD') A.tdDue = e.target.value; });
 document.addEventListener('keydown', function (e) { if (e.target.id === 'tdT' && e.key === 'Enter') todoAdd(); });
 function mealsToday() { var t = today(); return (A.meals || []).filter(function (m) { return ymd(new Date(m.at)) === t; }); }
-// 2026-12-15 Kimi「全部都放」：參考騏藝後台首頁，加月份切換、接下來兩週的課、最新報名、今天賣了多少、客人在等回覆
+// 2026-12-15 Kimi「全部都放」：參考騏藝後台首頁，加月份切換、接下來兩週的課、最新訂單（課程＋商品合併）、今天賣了多少、客人在等回覆
 function rvRange(p) {
   var n = new Date(), y = n.getFullYear(), m = n.getMonth();
   if (p === 'pm') return [new Date(y, m - 1, 1), new Date(y, m, 1)];
@@ -1101,9 +1101,9 @@ function homeMe(os, monthOrders) {
     return '<button data-home="' + s.date + '"' + (w ? ' class="wk"' : '') + '><span><b>' + sDate(s) + '</b>　' + sTime(s) + '<br><span class="muted">' + esc(s.location) + '・' + CNAME[s.course] + '</span></span><span class="r">' + (n ? n + ' 人' : '還沒有人') + (w ? '・人數不足' : '') + ' ›</span></button>';
   }).join('') + '</div>' + (up.length > 6 ? '<button class="lk" data-tab="sched">還有 ' + (up.length - 6) + ' 堂，看全部排課 ›</button>' : '') : '<p class="muted hn">接下來兩週還沒有排課</p>');
   var ro = os.filter(function (o) { return !o.backfill; }).slice().sort(function (a, b) { return (a.created_at || '') < (b.created_at || '') ? 1 : -1; }).slice(0, 3);
-  x += '<p class="sec">最新報名</p>' + (ro.length ? '<div class="up">' + ro.map(function (o) {
+  x += '<p class="sec">最新訂單</p>' + (ro.length ? '<div class="up">' + ro.map(function (o) {
     var it = (o.items || []).map(function (z) { return esc(z.name); }).join('、');
-    return '<button data-home="o:' + esc(o.order_no) + '"><span><b>' + esc(o.name) + '</b>' + (isNew('orders', o.created_at) ? ' <i class="nw">新</i>' : '') + '<br><span class="muted">' + it + '</span></span><span class="r">' + money(o.total) + '<br><span class="' + (o.status === '待對帳' ? 'ow' : '') + '">' + esc(o.status) + '</span></span></button>';
+    return '<button data-home="o:' + esc(o.order_no) + '"><span><b>' + esc(o.name) + '</b>' + (isNew('orders', o.created_at) ? ' <i class="nw">新</i>' : '') + '<br><span class="muted"><i class="kd">' + (o.kind === 'course' ? '課程' : '商品') + '</i>' + it + '</span></span><span class="r">' + money(o.total) + '<br><span class="' + (o.status === '待對帳' ? 'ow' : '') + '">' + esc(o.status) + '</span></span></button>';
   }).join('') + '</div><button class="lk" data-tab="orders">查看全部訂單 ›</button>' : '<p class="muted hn">還沒有訂單</p>');
   x += '</div></div>';
   return x;

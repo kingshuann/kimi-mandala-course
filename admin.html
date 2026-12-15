@@ -1009,7 +1009,7 @@ function newsView() {
   var i = days.indexOf(day), cur = (A.br || [])[i] || null, D = (cur && cur.data) || {};
   var p = day.split('-'), w = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
   var x = '<div class="nzw"><div class="nzd"><button data-nzd="' + (days[i + 1] || '') + '"' + (days[i + 1] ? '' : ' disabled') + ' aria-label="前一天">‹</button><div><b>' + (+p[1]) + ' 月 ' + (+p[2]) + ' 日</b><small>' + (day === t ? '今天・' : day === yd ? '昨天・' : '') + '星期' + WEEK[w] + '</small></div><button data-nzd="' + (i > 0 ? days[i - 1] : '') + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="後一天">›</button></div>';
-  if (D.quote || (D.top3 || []).length) x += '<div class="nzq">' + (D.quote ? '<span class="lb">今日一句</span><i>' + esc(D.quote) + '</i>' : '') + ((D.top3 || []).length ? '<span class="lb"' + (D.quote ? ' style="margin-top:10px"' : '') + '>今日重點三件事</span><ol>' + D.top3.map(function (z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ol>' : '') + '</div>';
+  if ((D.top3 || []).length) x += '<div class="nzq"><span class="lb">今天外面三件大事</span><ol>' + D.top3.map(function (z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ol></div>';
   if (day === t) {
     var rOn = !A.rdOff && (A.rd || []).length, last = rOn ? A.rd[A.rd.length - 1] : null;
     var mOrd = rvOrders(A.orders || [], 'm'), mand = mOrd.reduce(function (a, o) { return a + o.total; }, 0);

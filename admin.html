@@ -178,6 +178,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 @keyframes slL{from{opacity:.3;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes slR{from{opacity:.3;transform:translateX(-28px)}to{opacity:1;transform:none}}#app.slL{animation:slL .22s ease-out}#app.slR{animation:slR .22s ease-out}
 body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
 .co{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.coh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;background:none;border:0;padding:0;text-align:left}.coh b{font-size:15px;display:block}.coh small{font-size:12px;color:var(--muted)}.cos{font-size:12px;color:var(--warn);white-space:nowrap}.cos.ok{color:var(--olive)}.con{font-size:13px;margin:8px 0 0;display:flex;justify-content:space-between;gap:10px}.con span{color:var(--muted);white-space:nowrap}.cot{font-size:12px;color:var(--muted);letter-spacing:.08em;margin:14px 0 4px;border-top:1px solid var(--line);padding-top:10px}.cop{font-size:13px;line-height:1.6}.cor{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}.cor span:last-child{text-align:right}.okt{color:var(--olive)}.com{font-size:13px;padding:4px 0;line-height:1.5}.com b{margin-right:8px;color:var(--olive)}.com small{display:block;font-size:11.5px;color:var(--muted)}
+.bmc{font-size:12.5px;color:var(--muted);margin:4px 2px 8px}
 .rvp{margin:-2px 0 8px}.rvp button{padding:4px 12px;font-size:12.5px}.rvd{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;color:var(--muted)}.rvd b{color:var(--ink);font-size:14px;margin-left:2px}.rvd span{display:block;font-size:11px}.up .wk .r{color:var(--warn);font-weight:600}.up .ow{color:var(--warn)}.hn{font-size:13px;margin:0 2px 12px}.stl .na b{color:var(--muted)}.kd{font-style:normal;font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:5px}
 .stl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stl button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px}.stl b{font-size:20px;line-height:1.1;color:var(--warn);font-weight:700}.stl span{font-size:12px;line-height:1.35;color:var(--ink)}.wrap.in .stl button{background:#fff;border-radius:16px}.stok{font-size:12px;color:var(--muted);margin:6px 2px 0}
 @media(min-width:1024px){.stl{grid-template-columns:repeat(3,1fr)}}
@@ -952,7 +953,7 @@ document.addEventListener('click', function (e) {
   else if ('tadd' in d) todoAdd();
   else if ('tshow' in d) { A.tshow = !A.tshow; render(); }
   else if (d.tarea != null) { A.tarea = d.tarea; render(); }
-  else if (d.bcat != null) { A.bcat = d.bcat; render(); }
+  else if (d.bcat != null) { A.bcat = d.bcat; render(); window.scrollTo(0, 0); }
   else if (d.rvp) { A.rvp = d.rvp; render(); }
   else if (d.co) { A.coOpen = A.coOpen === d.co ? '' : d.co; render(); }
   else if ('meal' in d) saveMeal();
@@ -1035,22 +1036,39 @@ function collabView() {
   }).join('') + '<p class="muted" style="font-size:12px;margin:8px 2px">點專案名稱可以展開看細節。</p>';
 }
 // ── 收藏夾（2026-12-15）：妳私訊光之村小精靈的網址，小精靈存進試算表「收藏夾（小精靈自動存）」並自動分類，這裡跟著顯示 ──
+function bmRow(b) {
+  var d = new Date(b.saved_at), when = (d.getMonth() + 1) + '/' + d.getDate();
+  var meta = [b.source ? esc(b.source) : '', when].filter(Boolean).join('・');
+  var safe = /^https?:\/\//i.test(b.url || '') ? b.url : '#';
+  return '<a class="tdr bmr" href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer"><span><b>' + esc(b.title || b.url) + (isNew('bm', b.saved_at) ? ' <i class="nw">新</i>' : '') + '</b>' +
+    (b.summary ? '<small>' + esc(b.summary) + '</small>' : '') + '<small class="bmm">' + meta + '</small>' + (b.note ? '<small>妳的備註：' + esc(b.note) + '</small>' : '') + '</span>' + IC3.down.replace('<svg', '<svg class="chev"') + '</a>';
+}
+function bmAll() { return (A.bm || []).slice().sort(function (a, b) { return (a.saved_at || '') < (b.saved_at || '') ? 1 : -1; }); }
+// 2026-12-15 Kimi：每個分類一區，只放最新 5 則，看更多才全部；上面可以搜關鍵字、選分類
+var BM_N = 5;
+function bmList() {
+  var all = bmAll(), q = (A.bmq || '').trim().toLowerCase(), cats = [];
+  all.forEach(function (b) { var c = b.category || '未分類'; if (cats.indexOf(c) < 0) cats.push(c); });
+  var l = all.filter(function (b) { return (!A.bcat || (b.category || '未分類') === A.bcat) && (!q || [b.title, b.summary, b.source, b.note, b.category, b.url].join(' ').toLowerCase().indexOf(q) >= 0); });
+  if (!all.length) return '<p class="muted" style="padding:14px 2px">還沒有收藏。在 LINE 私訊光之村小精靈一個網址就會存進來。</p>';
+  if (!l.length) return '<p class="muted" style="padding:14px 2px">找不到「' + esc(A.bmq || '') + '」</p>';
+  if (q || A.bcat) return (q ? '<p class="bmc">找到 ' + l.length + ' 則</p>' : '') + '<div class="todo">' + l.map(bmRow).join('') + '</div>';
+  return cats.map(function (c) {
+    var cl = l.filter(function (b) { return (b.category || '未分類') === c; });
+    return '<p class="sec">' + esc(c) + '</p><div class="todo">' + cl.slice(0, BM_N).map(bmRow).join('') + '</div>' +
+      (cl.length > BM_N ? '<button class="lk" data-bcat="' + esc(c) + '">看更多（共 ' + cl.length + ' 則）›</button>' : '');
+  }).join('');
+}
 function bmView() {
   if (A.bmOff) return '<div class="card soon"><span class="si">' + IC3.bm + '</span><b>收藏夾</b><p class="muted">妳私訊光之村小精靈的網址會自動分類，存在 Google 試算表「收藏夾（小精靈自動存）」。接上之後這裡會跟著更新。</p><p class="stg">還沒接上</p></div>';
-  var all = (A.bm || []).slice().sort(function (a, b) { return (a.saved_at || '') < (b.saved_at || '') ? 1 : -1; }), cats = [];
+  var all = bmAll(), cats = [];
   all.forEach(function (b) { var c = b.category || '未分類'; if (cats.indexOf(c) < 0) cats.push(c); });
-  var l = A.bcat ? all.filter(function (b) { return (b.category || '未分類') === A.bcat; }) : all;
-  var x = '<div class="seg tseg"><button data-bcat="" class="' + (A.bcat ? '' : 'on') + '">全部 ' + all.length + '</button>' + cats.map(function (c) { var n = all.filter(function (b) { return (b.category || '未分類') === c; }).length; return '<button data-bcat="' + esc(c) + '" class="' + (A.bcat === c ? 'on' : '') + '">' + esc(c) + ' ' + n + '</button>'; }).join('') + '</div>';
-  if (!l.length) return x + '<p class="muted" style="padding:14px 2px">還沒有收藏。在 LINE 私訊光之村小精靈一個網址就會存進來。</p>';
-  x += '<div class="todo">' + l.map(function (b) {
-    var d = new Date(b.saved_at), when = (d.getMonth() + 1) + '/' + d.getDate();
-    var meta = [A.bcat ? '' : esc(b.category || '未分類'), b.source ? esc(b.source) : '', when].filter(Boolean).join('・');
-    var safe = /^https?:\/\//i.test(b.url || '') ? b.url : '#';
-    return '<a class="tdr bmr" href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer"><span><b>' + esc(b.title || b.url) + (isNew('bm', b.saved_at) ? ' <i class="nw">新</i>' : '') + '</b>' +
-      (b.summary ? '<small>' + esc(b.summary) + '</small>' : '') + '<small class="bmm">' + meta + '</small>' + (b.note ? '<small>妳的備註：' + esc(b.note) + '</small>' : '') + '</span>' + IC3.down.replace('<svg', '<svg class="chev"') + '</a>';
-  }).join('') + '</div>';
-  return x + '<p class="muted" style="font-size:12px;margin:8px 2px">分類放錯：在 LINE 跟小精靈說「改成○○」，或直接改試算表的分類欄。</p>';
+  var x = '<div class="bar"><input id="bmq" type="search" autocomplete="off" placeholder="搜尋收藏的關鍵字" value="' + esc(A.bmq || '') + '"></div>';
+  x += '<div class="seg tseg"><button data-bcat="" class="' + (A.bcat ? '' : 'on') + '">全部 ' + all.length + '</button>' + cats.map(function (c) { var n = all.filter(function (b) { return (b.category || '未分類') === c; }).length; return '<button data-bcat="' + esc(c) + '" class="' + (A.bcat === c ? 'on' : '') + '">' + esc(c) + ' ' + n + '</button>'; }).join('') + '</div>';
+  x += '<div id="bmL">' + bmList() + '</div>';
+  return x + '<p class="muted" style="font-size:12px;margin:8px 2px">看到想留的網頁，在 LINE 私訊光之村小精靈就會存進來。分類放錯：跟小精靈說「改成○○」，或直接改試算表的分類欄。</p>';
 }
+document.addEventListener('input', function (e) { if (e.target.id === 'bmq') { A.bmq = e.target.value; var el = document.getElementById('bmL'); if (el) el.innerHTML = bmList(); } });
 // ── 代辦：妳自己的代辦都在這（todos 表），打勾就結案 ──
 var AREAS = ['曼陀羅', '浪人', '紋繡', '錢', '生活'];
 function todoOpen() { return (A.todos || []).filter(function (x) { return !x.done; }); }

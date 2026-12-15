@@ -557,7 +557,7 @@ html,body{overflow-x:hidden;max-width:100%}
 /* 2026-12-16 晨報：上面一眼看完（直接讀後台），下面新聞卡（每天早上雲端寫進 briefs 表） */
 .nzw{max-width:760px;margin:0 auto}
 .nzd{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}.nzd button{border:0;background:none;font-size:22px;color:var(--muted);padding:4px 12px;line-height:1}.nzd button:disabled{opacity:.25}.nzd div{text-align:center}.nzd b{display:block;font-size:22px;color:var(--ink);letter-spacing:.06em}.nzd small{font-size:12.5px;color:var(--muted);letter-spacing:.1em}
-.nzq{display:grid;grid-template-columns:52px 1fr;gap:0 12px;padding:4px 2px 14px;margin-bottom:4px;border-bottom:1px solid var(--line)}.nzq .lb{font-size:12px;line-height:1.6;color:var(--olive2);letter-spacing:.1em;padding-top:3px}.nzq .tx{margin:0;font-size:14px;line-height:1.95;color:#4a463f}.nzq .tx+.tx{margin-top:8px}
+.nzq{padding:6px 4px 18px;margin-bottom:6px}.nzq .lb{display:block;font-size:11.5px;letter-spacing:.18em;color:var(--olive2);margin-bottom:8px}.nzq .tx{margin:0;font-size:15px;line-height:1.85;color:var(--ink)}.nzq .tx+.tx{margin-top:10px;font-size:14px;color:#6b665c}
 .nzg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nzg button{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;min-width:0}
 .nzg small{display:block;font-size:12px;color:var(--muted)}.nzg b{display:block;font-size:16px;color:var(--ink);margin-top:1px}.nzg em{display:block;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nzg .hot b{color:var(--warn)}
 .nzs{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 6px;margin-top:12px}.nzs>h2{font-size:12.5px;font-weight:400;color:var(--muted);letter-spacing:.1em;margin:0 0 4px}.nzs>h2 b{font-size:16px;font-weight:500;color:var(--ink);letter-spacing:.04em;margin-right:6px}
@@ -1041,7 +1041,7 @@ function newsView() {
   var i = days.indexOf(day), cur = (A.br || [])[i] || null, D = (cur && cur.data) || {};
   var p = day.split('-'), w = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
   var x = '<div class="nzw"><div class="nzd"><button data-nzd="' + (days[i + 1] || '') + '"' + (days[i + 1] ? '' : ' disabled') + ' aria-label="前一天">‹</button><div><b>' + (+p[1]) + ' 月 ' + (+p[2]) + ' 日</b><small>' + (day === t ? '今天・' : day === yd ? '昨天・' : '') + '星期' + WEEK[w] + '</small></div><button data-nzd="' + (i > 0 ? days[i - 1] : '') + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="後一天">›</button></div>';
-  if (D.today) x += '<div class="nzq"><span class="lb">今日<br>一句</span><div>' + String(D.today).split(/\n+/).filter(Boolean).map(function (z) { return '<p class="tx">' + esc(z) + '</p>'; }).join('') + '</div></div>';
+  if (D.today) x += '<div class="nzq"><span class="lb">早安・今日一句</span><div>' + String(D.today).split(/\n+/).filter(Boolean).map(function (z) { return '<p class="tx">' + esc(z) + '</p>'; }).join('') + '</div></div>';
   if (!cur) return x + '<div class="card soon" style="margin-top:12px"><span class="si">' + IC3.news + '</span><b>今天的晨報還沒進來</b><p class="muted">每天早上整理好會放在這裡。</p></div></div>';
   function lk(u, w) { return /^https:\/\//.test(u || '') ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener">' + (w || '看原文') + ' ›</a>' : ''; }
   // Kimi 自己的事：信件、卡費

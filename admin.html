@@ -567,7 +567,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .nzn details{margin-top:6px}.nzn summary{font-size:12.5px;color:var(--olive2);cursor:pointer;list-style:none}.nzn summary::-webkit-details-marker{display:none}.nzn details[open] summary{display:none}.nzn .bd p{margin:8px 0 0;font-size:14px;line-height:1.8}.nzn .bd a{font-size:12.5px;color:var(--olive2)}
 .nzn .hu{margin-top:9px;background:var(--sage);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.6;color:var(--olive)}.nzn .hu b{display:block;font-size:11.5px;font-weight:500;letter-spacing:.08em}
 .ngh{margin:4px 12px 4px;font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
-.prs{font-size:13px;color:var(--muted);margin:2px 2px 12px}.prs b{color:var(--ink);font-size:15px}.cos.ok{color:var(--olive)}.cos.mu{color:var(--muted)}.ow{color:var(--warn)}.prb{display:block;width:100%;margin-top:10px;padding:9px 12px;border-radius:10px;border:0;background:var(--olive);color:#fff;font-size:13.5px;font-weight:600;text-align:center}.prp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 0}.prp i{height:4px;border-radius:2px;background:var(--line)}.prp i.on{background:var(--olive2)}
+.prs{font-size:13px;color:var(--muted);margin:2px 2px 12px}.prs b{color:var(--ink);font-size:15px}.cos.ok{color:var(--olive)}.cos.mu{color:var(--muted)}.ow{color:var(--warn)}.prb{display:block;width:100%;margin-top:10px;padding:9px 12px;border-radius:10px;border:0;background:var(--olive);color:#fff;font-size:13.5px;font-weight:600;text-align:center}.pri{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}.pri .con{margin-top:6px}.prp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 0}.prp i{height:4px;border-radius:2px;background:var(--line)}.prp i.on{background:var(--olive2)}
 </style>
 </head>
 <body>
@@ -924,7 +924,7 @@ var SOON = {
   supply: [0, '曼陀羅的畫布、畫筆、顏料、包裝盒記剩多少，快用完會提醒；要補貨就開進貨單，月底可以盤點。'],
   rsupply: [0, '浪人的耳針、消毒用品、包裝盒記剩多少，快用完會提醒；要補貨就開進貨單，月底可以盤點。'],
   pre: [0, '曼陀羅的客製畫收在這裡：誰訂了什麼畫、訂金收了沒、畫到哪、完成後尾款收了沒。'],
-  rpre: [0, '浪人的耳環預購收在這裡：預購打 9 折、下單一次付清。看得到誰訂了哪一款、哪天到貨，到貨時一次通知所有訂的人。'],
+  rpre: [0, '浪人的耳環預購單收在這裡，一位客人一張單：預購打 9 折、下單一次付清。看得到每樣東西到了沒，全部到齊就通知客人來拿。'],
   ticket: [0, '會員折價券和優惠碼集中在這裡管。'],
   site: [0, '改官網上的文字和照片。'],
   rsales: [3, 'EasyStore 的每天營業額接進來，看浪人這個月賣了多少。'],
@@ -1082,32 +1082,40 @@ function newsView() {
   return x + '</div>';
 }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nzd]'); if (!b || !b.getAttribute('data-nzd')) return; A.nzDay = b.getAttribute('data-nzd'); render(); });
-// 2026-12-16 Kimi：預購追蹤。浪人＝耳環預購，9 折、下單一次付清，同一款一起到貨、一起通知；曼陀羅＝客製畫，先收訂金、畫完收尾款
+// 2026-12-16 Kimi：預購追蹤，以客人為單位（一個客人常常一次訂好幾樣）。浪人＝耳環預購，9 折、下單一次付清，東西全到齊就通知客人；曼陀羅＝客製畫，先收訂金、畫完收尾款
+// 之後要接 EasyStore：進貨一匯入，自動把到貨的品項標成「到了」
 function preView(r) {
   function nt(n) { return 'NT$' + Number(n || 0).toLocaleString(); }
   function md(d) { if (!d) return ''; var p = d.split('-'); return (+p[1]) + '/' + (+p[2]); }
   if (r) {
-    var l = (A.pre.r || []), wait = l.filter(function (b) { return !b.arrived; }), tell = l.filter(function (b) { return b.arrived && !b.notified; });
-    var x = '<p class="prs">等到貨 <b>' + wait.length + '</b> 款・到貨還沒通知 <b>' + tell.length + '</b> 款</p>';
-    return x + l.map(function (b) {
-      var op = A.preOpen === b.id, sum = b.who.reduce(function (a, w) { return a + w.qty * b.price; }, 0), n = b.who.reduce(function (a, w) { return a + w.qty; }, 0);
-      var st = b.notified ? ['已通知', 'ok'] : b.arrived ? ['到貨了，還沒通知', ''] : ['等到貨・預計 ' + md(b.eta), 'mu'];
-      var y = '<div class="co"><button class="coh" data-pro="' + b.id + '"><span><b>' + esc(b.name) + '</b><small>預購價 ' + nt(b.price) + '（原價 ' + nt(b.orig) + '）</small></span><span class="cos ' + st[1] + '">' + st[0] + '</span></button>';
-      y += '<p class="con"><span>' + b.who.length + ' 位客人・共 ' + n + ' 件</span><span>已收 ' + nt(sum) + '</span></p>';
-      if (b.arrived && !b.notified) y += '<button class="prb" data-prn="' + b.id + '">到貨了，通知這 ' + b.who.length + ' 位客人 ›</button>';
-      if (op) y += '<p class="cot">訂的人</p>' + b.who.map(function (w) { return '<p class="cor"><span>' + esc(w.n) + (w.qty > 1 ? ' × ' + w.qty : '') + '<small class="muted">　' + md(w.d) + ' 下單</small></span><span class="okt">付清 ' + nt(w.qty * b.price) + '</span></p>'; }).join('');
+    var l = (A.pre.r || []);
+    var ready = l.filter(function (o) { return !o.notified && o.items.every(function (i) { return i.arrived; }); }).length;
+    var x = '<p class="prs">預購單 <b>' + l.filter(function (o) { return !o.notified; }).length + '</b> 張・到齊可以通知 <b>' + ready + '</b> 張</p>';
+    return x + l.map(function (o) {
+      var op = A.preOpen === o.id, got = o.items.filter(function (i) { return i.arrived; }).length, all = got === o.items.length;
+      var sum = o.items.reduce(function (a, i) { return a + i.qty * i.price; }, 0);
+      var st = o.notified ? ['已通知取貨', 'ok'] : all ? ['到齊了', ''] : got ? ['到了 ' + got + '／' + o.items.length + ' 樣', 'mu'] : ['都還沒到', 'mu'];
+      var y = '<div class="co"><button class="coh" data-pro="' + o.id + '"><span><b>' + esc(o.n) + '</b><small>' + md(o.d) + ' 下單・' + o.items.length + ' 樣・已付清 ' + nt(sum) + '</small></span><span class="cos ' + st[1] + '">' + st[0] + '</span></button>';
+      y += o.items.map(function (i) { return '<p class="cor"><span>' + esc(i.name) + (i.qty > 1 ? ' × ' + i.qty : '') + '</span><span class="' + (i.arrived ? 'okt' : 'muted') + '">' + (i.arrived ? '到了' : '等到貨' + (i.eta ? '・預計 ' + md(i.eta) : '')) + '</span></p>'; }).join('');
+      if (all && !o.notified) y += '<button class="prb" data-prn="' + o.id + '">東西到齊了，通知' + esc(o.n) + '來拿 ›</button>';
+      if (op) y += '<p class="cot">付款明細</p>' + o.items.map(function (i) { return '<p class="cor"><span>' + esc(i.name) + (i.qty > 1 ? ' × ' + i.qty : '') + '</span><span>' + nt(i.qty * i.price) + '<small class="muted">（原價 ' + nt(i.qty * i.orig) + '）</small></span></p>'; }).join('') + (o.contact ? '<p class="cot">聯絡</p><p class="cop">' + esc(o.contact) + '</p>' : '');
       return y + '</div>';
-    }).join('') + '<p class="muted" style="font-size:12px;margin:8px 2px">測試版：內容是假的。按「通知」現在不會真的傳訊息。</p>';
+    }).join('') + '<p class="muted" style="font-size:12px;margin:8px 2px">測試版：內容是假的。按「通知」現在不會真的傳訊息；之後接 EasyStore，進貨匯入就自動標「到了」。</p>';
   }
-  var m = (A.pre.m || []), STEP = ['排隊中', '畫畫中', '畫好了', '已交件'];
-  var drawing = m.filter(function (o) { return o.step < 2; }).length, owe = m.filter(function (o) { return o.step >= 2 && !o.balPaid; }).length;
-  var x2 = '<p class="prs">還在畫 <b>' + drawing + '</b> 幅・畫好等尾款 <b>' + owe + '</b> 幅</p>';
-  return x2 + m.map(function (o) {
-    var op = A.preOpen === o.id, bal = o.total - o.dep;
-    var y = '<div class="co"><button class="coh" data-pro="' + o.id + '"><span><b>' + esc(o.who) + '｜' + esc(o.what) + '</b><small>' + esc(o.size) + '・總價 ' + nt(o.total) + (o.due ? '・希望 ' + md(o.due) + ' 前' : '') + '</small></span><span class="cos ' + (o.step === 3 ? 'ok' : o.step === 0 ? 'mu' : '') + '">' + STEP[o.step] + '</span></button>';
-    y += '<div class="prp">' + STEP.map(function (t, i) { return '<i class="' + (i <= o.step ? 'on' : '') + '"></i>'; }).join('') + '</div>';
-    y += '<p class="con"><span class="' + (o.depPaid ? 'okt' : 'ow') + '">訂金 ' + nt(o.dep) + (o.depPaid ? ' 已收' : ' 還沒收') + '</span><span class="' + (o.balPaid ? 'okt' : o.step >= 2 ? 'ow' : 'muted') + '">尾款 ' + nt(bal) + (o.balPaid ? ' 已收' : o.step >= 2 ? ' 該收了' : ' 畫好再收') + '</span></p>';
-    if (op && o.note) y += '<p class="cot">備註</p><p class="cop">' + esc(o.note) + '</p>';
+  var m = (A.pre.m || []), STEP = ['排隊中', '畫畫中', '畫好了', '已交件'], ps = [];
+  m.forEach(function (c) { ps = ps.concat(c.items); });
+  var x2 = '<p class="prs">還在畫 <b>' + ps.filter(function (o) { return o.step < 2; }).length + '</b> 幅・畫好等尾款 <b>' + ps.filter(function (o) { return o.step >= 2 && !o.balPaid; }).length + '</b> 幅</p>';
+  return x2 + m.map(function (c) {
+    var op = A.preOpen === c.id, tot = c.items.reduce(function (a, o) { return a + o.total; }, 0);
+    var done = c.items.every(function (o) { return o.step === 3 && o.balPaid; }), owe = c.items.some(function (o) { return (!o.depPaid) || (o.step >= 2 && !o.balPaid); });
+    var y = '<div class="co"><button class="coh" data-pro="' + c.id + '"><span><b>' + esc(c.who) + '</b><small>' + c.items.length + ' 幅・總價 ' + nt(tot) + '</small></span><span class="cos ' + (done ? 'ok' : owe ? '' : 'mu') + '">' + (done ? '都交件了' : owe ? '有錢還沒收' : '進行中') + '</span></button>';
+    y += c.items.map(function (o) {
+      var bal = o.total - o.dep;
+      return '<div class="pri"><p class="cor"><span><b>' + esc(o.what) + '</b><small class="muted">　' + esc(o.size) + (o.due ? '・希望 ' + md(o.due) + ' 前' : '') + '</small></span><span class="' + (o.step === 3 ? 'okt' : 'muted') + '">' + STEP[o.step] + '</span></p>' +
+        '<div class="prp">' + STEP.map(function (t, i) { return '<i class="' + (i <= o.step ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+        '<p class="con"><span class="' + (o.depPaid ? 'okt' : 'ow') + '">訂金 ' + nt(o.dep) + (o.depPaid ? ' 已收' : ' 還沒收') + '</span><span class="' + (o.balPaid ? 'okt' : o.step >= 2 ? 'ow' : 'muted') + '">尾款 ' + nt(bal) + (o.balPaid ? ' 已收' : o.step >= 2 ? ' 該收了' : ' 畫好再收') + '</span></p></div>';
+    }).join('');
+    if (op) c.items.forEach(function (o) { if (o.note) y += '<p class="cot">' + esc(o.what) + '</p><p class="cop">' + esc(o.note) + '</p>'; });
     return y + '</div>';
   }).join('') + '<p class="muted" style="font-size:12px;margin:8px 2px">測試版：內容是假的。</p>';
 }

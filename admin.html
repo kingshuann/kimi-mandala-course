@@ -551,6 +551,15 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmv{min-height:0;display:flex;flex-direction:column}.lmc{position:static;inset:auto;flex:1;min-height:0;z-index:auto}.lmh{padding:12px 16px}.lmns{padding:6px 18px}.lmm{padding:14px 18px}.lmcp{padding:10px 16px 12px}.lmb{max-width:68%}
 .lmpc{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#F5F3EE;color:var(--muted);font-size:14px;padding:0}.lmpc svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.4;opacity:.5}}
 
+/* 2026-12-16 晨報：上面一眼看完（直接讀後台），下面新聞卡（每天早上雲端寫進 briefs 表） */
+.nzh{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 10px}.nzh b{font-size:18px;color:var(--olive);letter-spacing:.06em}.nzh span{font-size:12.5px;color:var(--muted)}
+.nzg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nzg button,.nzg div{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;min-width:0}
+.nzg small{display:block;font-size:12px;color:var(--muted)}.nzg b{display:block;font-size:16px;color:var(--ink);margin-top:1px}.nzg em{display:block;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nzg .hot b{color:var(--warn)}
+.nzl{display:flex;flex-direction:column;gap:10px}.nzc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.nzc .tg{display:inline-block;font-size:11.5px;color:var(--olive);background:var(--sage);border-radius:999px;padding:1px 9px;margin-bottom:5px}.nzc h3{font-size:15.5px;line-height:1.45;margin:0 0 4px;color:var(--ink)}
+.nzc p{margin:0;font-size:13.5px;line-height:1.65}.nzc .why{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);color:var(--olive)}.nzc .why b{font-weight:700}.nzc .src{display:block;margin-top:6px;font-size:12px;color:var(--muted)}.nzc .src a{color:var(--muted)}
+.nzp{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.nzp::-webkit-scrollbar{display:none}.nzp button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;color:var(--ink)}.nzp button.on{background:var(--olive);border-color:var(--olive);color:var(--cream)}
+@media(min-width:820px){.nzg{grid-template-columns:repeat(4,minmax(0,1fr))}.nzl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 </style>
 </head>
 <body>
@@ -702,6 +711,7 @@ function load(keep) {
     A.schedOff = !!r[2].error; A.sess = r[2].data || []; A.enr = r[3].data || [];
     render();
     lmLoad().then(function () { if (A.tab === 'soon:msg' || A.tab === 'home') render(); else chrome(); });
+    sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
   });
 }
@@ -809,6 +819,8 @@ function render() {
       }).join('') : '<tr><td colspan="8" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>' + stuList(q);
   } else if (A.tab === 'soon:collab' && !A.coOff) {
     body = collabView();
+  } else if (A.tab === 'soon:news' && !A.brOff && A.br) {
+    body = newsView();
   } else if (A.tab === 'soon:msg' && !A.lm.off) {
     body = msgView();
   } else if (isSoon(A.tab)) {
@@ -862,7 +874,7 @@ var NAV_GROUPS = [
 var BNAV = [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客服'], ['soon:body', '身心健康'], ['more', '更多']];
 function unreadAll() { return ['members', 'orders', 'bm', 'news', 'weekly', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0); }
 var SOON = {
-  news: [2, '每天早上的晨報：昨天和這個月的營業額、今天要做的事、新聞。'],
+  news: [2, '每天早上的晨報：今天一眼看完的數字，加上整理好的幾則新聞。'],
   body: [2, '飲食紀錄、體重體脂都在這裡看，舊監控台的紀錄會一起搬過來。'],
   msg: [4, '曼陀羅 LINE 官方帳號的訊息收在這裡：客服 AI 回了什麼、妳也可以直接接手回。'],
   att: [0, '每堂課誰到了、誰沒到，點一下就記好。'],
@@ -985,6 +997,41 @@ function gsBind(inp) {
   inp.onblur = function () { setTimeout(function () { var b = inp.parentNode && inp.parentNode.querySelector('.sr'); if (b) b.hidden = true; }, 200); };
   inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var f = inp.parentNode.querySelector('[data-gtab]'); if (f) f.click(); } else if (e.key === 'Escape') { inp.value = ''; gsShow(inp); inp.blur(); } };
 }
+// 2026-12-16 Kimi：晨報重做。上面「今天一眼看完」直接讀後台的數字，不靠排程；下面是當天的新聞卡（briefs 表，一天一份）
+function newsView() {
+  var t = today(), yd = addDays(t, -1), d0 = new Date();
+  var days = (A.br || []).map(function (z) { return z.day; });
+  var day = A.nzDay && days.indexOf(A.nzDay) >= 0 ? A.nzDay : days[0];
+  var cur = (A.br || []).filter(function (z) { return z.day === day; })[0];
+  var x = '<div class="nzh"><b>' + (d0.getMonth() + 1) + '/' + d0.getDate() + '（' + WEEK[d0.getDay()] + '）</b><span>' + (cur && day === t ? '今天的晨報整理好了' : '今天的新聞還沒進來') + '</span></div>';
+  // 一眼看完：浪人前一天、本月營業額、今天的課、客服、今天到期
+  var rOn = !A.rdOff && (A.rd || []).length, last = rOn ? A.rd[A.rd.length - 1] : null;
+  var mOrd = rvOrders(A.orders || [], 'm'), mand = mOrd.reduce(function (a, o) { return a + o.total; }, 0);
+  var m0 = t.slice(0, 8) + '01', ron = rOn ? A.rd.filter(function (z) { return z.date >= m0; }).reduce(function (a, z) { return a + (+z.total || 0); }, 0) : 0;
+  var tot = mand + ron, pct = Math.round(tot / GOAL * 100);
+  var cls = (A.sess || []).filter(function (s) { return s.date === t && s.status === '開放'; });
+  var stu = cls.reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0);
+  var wait = A.lm && !A.lm.off ? lmWait('mandala') : 0, due = todosNow().length;
+  var ldd = last ? last.date.slice(5).replace('-', '/') : '';
+  x += '<p class="sec">今天一眼看完</p><div class="nzg">' +
+    '<button data-tab="rshop"><small>浪人' + (last ? (last.date === yd ? '昨天' : ' ' + ldd) : '') + '</small><b>' + (last ? money(+last.total) : '—') + '</b><em>' + (last ? '來店 ' + (+last.count || 0) + ' 人' : '還沒有資料') + '</em></button>' +
+    '<button data-tab="home"><small>本月營業額</small><b>' + money(tot) + '</b><em>目標 25 萬的 ' + pct + '%</em></button>' +
+    '<button data-tab="sched"><small>今天的課</small><b>' + (cls.length ? cls.length + ' 堂' : '沒有課') + '</b><em>' + (cls.length ? stu + ' 位學生' : '可以專心做別的') + '</em></button>' +
+    '<button data-tab="' + (wait ? 'soon:msg' : 'todo') + '"' + (wait || due ? ' class="hot"' : '') + '><small>' + (wait ? '客服等妳回' : '今天到期的代辦') + '</small><b>' + (wait ? wait + ' 位' : due + ' 件') + '</b><em>' + (wait ? '今天到期代辦 ' + due + ' 件' : due ? '點進去看' : '沒有到期的 👍') + '</em></button></div>';
+  if (days.length > 1) x += '<p class="sec">哪一天</p><div class="nzp">' + days.slice(0, 14).map(function (z) { var p = z.split('-'), w = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); return '<button data-nzd="' + z + '" class="' + (z === day ? 'on' : '') + '">' + (z === t ? '今天' : z === yd ? '昨天' : (+p[1]) + '/' + (+p[2]) + '（' + WEEK[w] + '）') + '</button>'; }).join('') + '</div>';
+  if (!cur) return x + '<div class="card soon"><span class="si">' + IC3.news + '</span><b>還沒有新聞</b><p class="muted">每天早上整理好的新聞會放在這裡。</p></div>';
+  var its = cur.items || [];
+  x += '<p class="sec">' + (day === t ? '今天的新聞' : '這天的新聞') + '（' + its.length + ' 則）</p>';
+  if (cur.note) x += '<p class="muted" style="margin:-2px 2px 10px">' + esc(cur.note) + '</p>';
+  x += '<div class="nzl">' + its.map(function (n) {
+    var u = /^https:\/\//.test(n.url || '') ? n.url : '';
+    return '<div class="nzc">' + (n.tag ? '<span class="tg">' + esc(n.tag) + '</span>' : '') + '<h3>' + esc(n.title) + '</h3><p>' + esc(n.sum) + '</p>' +
+      (n.why ? '<p class="why"><b>跟妳有關：</b>' + esc(n.why) + '</p>' : '') +
+      (n.src ? '<span class="src">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n.src) + ' ›</a>' : esc(n.src)) + '</span>' : '') + '</div>';
+  }).join('') + '</div>';
+  return x;
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nzd]'); if (!b) return; A.nzDay = b.getAttribute('data-nzd'); render(); });
 function soonView(k) {
   var fl = (A.feeds[k] || []).slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   if (fl.length) return '<div class="todo">' + fl.map(function (f) {
@@ -1674,7 +1721,7 @@ function deskHead(cur) {
     title = '記一餐'; sub = '吃完一餐就記一下';
   } else {
     var nv = NAVS.filter(function (n) { return n[0] === cur; })[0] || NAVS[0];
-    title = A.tab === cur ? (pageLabel(cur) || nv[1]) : '會員資料'; sub = isSoon(cur) ? ((A.feeds[cur.slice(5)] || []).length ? '有新的會標紅色「新」' : '這頁還在做') : A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';
+    title = A.tab === cur ? (pageLabel(cur) || nv[1]) : '會員資料'; sub = cur === 'soon:news' && A.br && !A.brOff ? '每天早上整理好，一頁看完' : isSoon(cur) ? ((A.feeds[cur.slice(5)] || []).length ? '有新的會標紅色「新」' : '這頁還在做') : A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';
     if (A.tab === 'sched') acts = '<button class="btn" data-home="today">＋ 開課</button>';
   }
   var em = (A.who && A.who.email) || '';

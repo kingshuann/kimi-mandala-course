@@ -1012,14 +1012,6 @@ function newsView() {
   var p = day.split('-'), w = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
   var x = '<div class="nzw"><div class="nzd"><button data-nzd="' + (days[i + 1] || '') + '"' + (days[i + 1] ? '' : ' disabled') + ' aria-label="前一天">‹</button><div><b>' + (+p[1]) + ' 月 ' + (+p[2]) + ' 日</b><small>' + (day === t ? '今天・' : day === yd ? '昨天・' : '') + '星期' + WEEK[w] + '</small></div><button data-nzd="' + (i > 0 ? days[i - 1] : '') + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="後一天">›</button></div>';
   if (D.today) x += '<div class="nzq"><span class="lb">今日<br>一句</span><div>' + String(D.today).split(/\n+/).filter(Boolean).map(function (z) { return '<p class="tx">' + esc(z) + '</p>'; }).join('') + '</div></div>';
-  if (day === t) {
-    var cls = (A.sess || []).filter(function (s) { return s.date === t && s.status === '開放'; });
-    var stu = cls.reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0);
-    var wait = A.lm && !A.lm.off ? lmWait('mandala') : 0, due = todosNow().length;
-    x += '<div class="nzg">' +
-      '<button data-tab="sched"><small>今天的課</small><b>' + (cls.length ? cls.length + ' 堂' : '沒有課') + '</b><em>' + (cls.length ? stu + ' 位學生' : '可以專心做別的') + '</em></button>' +
-      '<button data-tab="' + (wait ? 'soon:msg' : 'todo') + '"' + (wait || due ? ' class="hot"' : '') + '><small>' + (wait ? '客服等妳回' : '今天到期的代辦') + '</small><b>' + (wait ? wait + ' 位' : due + ' 件') + '</b><em>' + (wait ? '今天到期代辦 ' + due + ' 件' : due ? '點進去看' : '沒有到期的 👍') + '</em></button></div>';
-  }
   if (!cur) return x + '<div class="card soon" style="margin-top:12px"><span class="si">' + IC3.news + '</span><b>今天的晨報還沒進來</b><p class="muted">每天早上整理好會放在這裡。</p></div></div>';
   function lk(u, w) { return /^https:\/\//.test(u || '') ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener">' + (w || '看原文') + ' ›</a>' : ''; }
   // Kimi 自己的事：信件、卡費

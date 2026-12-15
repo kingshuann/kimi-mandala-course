@@ -178,6 +178,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 @keyframes slL{from{opacity:.3;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes slR{from{opacity:.3;transform:translateX(-28px)}to{opacity:1;transform:none}}#app.slL{animation:slL .22s ease-out}#app.slR{animation:slR .22s ease-out}
 body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
 .co{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.coh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;background:none;border:0;padding:0;text-align:left}.coh b{font-size:15px;display:block}.coh small{font-size:12px;color:var(--muted)}.cos{font-size:12px;color:var(--warn);white-space:nowrap}.cos.ok{color:var(--olive)}.con{font-size:13px;margin:8px 0 0;display:flex;justify-content:space-between;gap:10px}.con span{color:var(--muted);white-space:nowrap}.cot{font-size:12px;color:var(--muted);letter-spacing:.08em;margin:14px 0 4px;border-top:1px solid var(--line);padding-top:10px}.cop{font-size:13px;line-height:1.6}.cor{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}.cor span:last-child{text-align:right}.okt{color:var(--olive)}.com{font-size:13px;padding:4px 0;line-height:1.5}.com b{margin-right:8px;color:var(--olive)}.com small{display:block;font-size:11.5px;color:var(--muted)}
+.stl.s2,.wrap .stl.s2{grid-template-columns:1fr 1fr}.todo>button.tdr{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}.todo>button.tdr small{display:block;color:var(--muted);font-size:12px}
 .bmc{font-size:12.5px;color:var(--muted);margin:4px 2px 8px}
 .rvp{margin:-2px 0 8px}.rvp button{padding:4px 12px;font-size:12.5px}.rvd{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;color:var(--muted)}.rvd b{color:var(--ink);font-size:14px;margin-left:2px}.rvd span{display:block;font-size:11px}.up .wk .r{color:var(--warn);font-weight:600}.up .ow{color:var(--warn)}.hn{font-size:13px;margin:0 2px 12px}.stl .na b{color:var(--muted)}.stl em{font-style:normal;font-size:10.5px;color:var(--muted);letter-spacing:.04em}.kd{font-style:normal;font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:5px}
 .stl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stl button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px}.stl b{font-size:20px;line-height:1.1;color:var(--warn);font-weight:700}.stl span{font-size:12px;line-height:1.35;color:var(--ink)}.wrap.in .stl button{background:#fff;border-radius:16px}.stok{font-size:12px;color:var(--muted);margin:6px 2px 0}
@@ -702,6 +703,8 @@ function render() {
     body = mealView();
   } else if (A.tab === 'bm') {
     body = bmView();
+  } else if (A.tab === 'rshop') {
+    body = rshopView();
   } else if (A.tab === 'shop') {
     body = isDesk() ? homeDesk(ms, os, monthOrders) : homeView(ms, os, monthOrders);
   } else if (A.tab === 'sched') {
@@ -771,7 +774,7 @@ var NAV_GROUPS = [
   ['', [['home', '首頁'], ['todo', '代辦'], ['soon:news', '晨報'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['bm', '收藏夾'], ['soon:body', '身心健康']]],
   ['曼陀羅店務', [['shop', '店舖'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:msg', '客人訊息'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
   // 2026-12-15 Kimi：浪人要跟曼陀羅一樣完整（新網站前台她在設計，後台 POS 綁 EasyStore）；個人 IP 和自媒體分開（自媒體＝社群媒體）
-  ['浪人', [['soon:rsales', '浪人營業額'], ['soon:rorders', '浪人訂單'], ['soon:rmembers', '浪人會員'], ['soon:rsvc', '現場服務'], ['soon:rstock', '浪人庫存']]],
+  ['浪人', [['rshop', '浪人店舖'], ['soon:rsales', '浪人營業額'], ['soon:rorders', '浪人訂單'], ['soon:rmembers', '浪人會員'], ['soon:rsvc', '現場服務'], ['soon:rstock', '浪人庫存']]],
   ['個人 IP', [['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
   ['自媒體', [['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]]];
@@ -832,7 +835,7 @@ var IC3 = {
   down: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>'
 };
 function isSoon(k) { return String(k).indexOf('soon:') === 0; }
-IC3.rorders = IC.orders; IC3.rmembers = IC.members;
+IC3.rshop = IC3.shop; IC3.rorders = IC.orders; IC3.rmembers = IC.members;
 IC3.rsvc = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14.5l2 2 4-4"/></svg>';
 IC3.collab = '<svg viewBox="0 0 24 24"><circle cx="8.5" cy="9" r="3"/><circle cx="15.5" cy="9" r="3"/><path d="M3.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M10.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg>';
 IC3.ipplan = '<svg viewBox="0 0 24 24"><path d="m12 3.5 2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.4l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>';
@@ -907,7 +910,7 @@ function soonView(k) {
   return '<div class="card soon"><span class="si">' + IC3[k] + '</span><b>' + navLabel('soon:' + k) + '</b><p class="muted">' + s[1] + '</p>' +
     '<p class="stg">' + (typeof s[0] === 'string' ? s[0] + '，現在還沒有資料' : s[0] ? '第 ' + s[0] + ' 段會接上，現在還沒有資料' : '還在排要什麼時候做') + '</p></div>';
 }
-function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'todo', 'meal', 'bm', 'shop', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
+function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'todo', 'meal', 'bm', 'shop', 'rshop', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
 function chrome() {
   var cur = navKey(), bn = document.getElementById('bnav');
   if (!bn) {
@@ -1018,6 +1021,29 @@ function shopBox(os) {
   return '<div class="stl">' + on.map(function (z) { return '<button ' + z[2] + '><b>' + z[1] + '</b><span>' + z[0] + '</span><em>' + (z[3] || '曼陀羅') + '</em></button>'; }).join('') +
     '<button data-tab="soon:msg" class="na"><b>—</b><span>等回覆</span><em>曼陀羅</em></button></div>' +
     (on.length < tds.length ? '<p class="stok">' + (on.length ? '其他 ' + (tds.length - on.length) + ' 項都處理好了' : '店舖都處理好了 👍') + '</p>' : '');
+}
+// ── 浪人店舖（2026-12-15 Kimi：比照曼陀羅，重要的店舖資訊放一頁，其他頁分開放）──
+function rshopView() {
+  var x = '';
+  if (A.rdOff || !(A.rd || []).length) x += '<div class="card soon"><span class="si">' + IC3.rsales + '</span><b>浪人營業額</b><p class="muted">EasyStore 每天早上 6 點把前一天的營業額寫進「浪人每日營業額」，接上後這裡會有本月、本週、來店人次。</p><p class="stg">第 3 段會接上，現在還沒有資料</p></div>';
+  else {
+    var t = today(), wd = (new Date().getDay() + 6) % 7, w0 = addDays(t, -wd), m0 = t.slice(0, 8) + '01', y1 = addDays(t, -1);
+    var inR = function (a, b) { return A.rd.filter(function (z) { return z.date >= a && z.date < b; }); };
+    var sm = function (l, k) { return l.reduce(function (a, z) { return a + (+z[k] || 0); }, 0); };
+    var mo = inR(m0, t), wk = inR(w0, t), lw = inR(addDays(w0, -7), addDays(t, -7)), yd = inR(y1, t);
+    var diff = sm(wk, 'total') - sm(lw, 'total');
+    x += '<p class="sec">數字</p><div class="stl s2">' +
+      '<button data-tab="soon:rsales"><b>' + money(sm(mo, 'total')) + '</b><span>本月營業額</span></button>' +
+      '<button data-tab="soon:rsales"><b>' + money(sm(wk, 'total')) + '</b><span>本週營業額</span><em>' + (lw.length ? (diff >= 0 ? '比上週同期多 ' : '比上週同期少 ') + money(Math.abs(diff)) : '') + '</em></button>' +
+      '<button data-tab="soon:rsvc"><b>' + sm(wk, 'count') + ' 人</b><span>本週來店</span></button>' +
+      '<button data-tab="soon:rsales"><b>' + money(sm(yd, 'total')) + '</b><span>昨天</span><em>' + sm(yd, 'count') + ' 人</em></button></div>';
+    var l7 = A.rd.filter(function (z) { return z.date < t; }).slice(-7).reverse();
+    x += '<p class="sec">最近 7 天</p><div class="up">' + l7.map(function (z) { return '<button data-tab="soon:rsales"><span><b>' + md(z.date) + '</b></span><span class="r">' + z.count + ' 人・' + money(+z.total) + '</span></button>'; }).join('') + '</div>';
+  }
+  x += '<p class="sec">要注意的事</p><div class="todo">' +
+    '<button class="tdr" data-tab="soon:rstock"><span><b>快沒貨</b><small>接上 EasyStore 庫存後，快沒貨的商品會列在這裡（第 3 段）</small></span></button>' +
+    '<button class="tdr" data-tab="soon:rorders"><span><b>網路訂單</b><small>浪人新網站上線後，網路下單的會列在這裡；現場的到 EasyStore 看</small></span></button></div>';
+  return x;
 }
 // ── 合作專案（2026-12-15）：從光之村 App 搬過來的品牌合作，一個專案一張卡，點開看條件、會議紀錄、交付進度 ──
 function collabView() {
@@ -1221,6 +1247,8 @@ function deskHead(cur) {
   if (A.tab === 'home') {
     title = hi + '，Kimi 老大 ✨'; sub = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日（' + WEEK[now.getDay()] + '）';
     acts = '<button class="btn" data-tab="meal">＋ 記一餐</button>';
+  } else if (A.tab === 'rshop') {
+    title = '浪人店舖'; sub = '營業額、來店人次和要注意的事';
   } else if (A.tab === 'shop') {
     title = '曼陀羅店舖'; sub = '排課、訂單、商品、會員的重點';
     acts = '<button class="btn gh" data-home="unpaid">去對帳</button><button class="btn" data-home="today">＋ 開課</button>';

@@ -177,6 +177,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .tdr span{flex:1;min-width:0}.tdr b{font-weight:500;color:var(--ink)}.tdr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.tdr em{font-style:normal}.tdr em.late{color:var(--warn)}.tdr em.pd{color:var(--olive)}.tdr.pend{background:var(--sage)}
 @keyframes slL{from{opacity:.3;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes slR{from{opacity:.3;transform:translateX(-28px)}to{opacity:1;transform:none}}#app.slL{animation:slL .22s ease-out}#app.slR{animation:slR .22s ease-out}
 body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
+.bmr{color:inherit;text-decoration:none;align-items:center}.bmr .chev{flex:none;margin-left:auto}.bmr small.bmm{color:var(--muted)}
 .tadd{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.tadd input,.tadd select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-size:14px}.tadd #tdT{flex:1 1 100%}.tadd #tdD{flex:1}.tadd select{flex:1}
 .tseg{margin-bottom:4px;flex-wrap:wrap}.lk{display:block;margin:-4px 2px 12px auto;font-size:12.5px;color:var(--olive);background:none;border:0}.tshow{display:flex;align-items:center;gap:6px;width:100%;margin-top:16px;padding:4px 2px;background:none;border:0;font-size:13px;color:var(--muted);letter-spacing:.08em}.tshow svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.8;margin-left:auto;transition:transform .2s}.tshow.op svg{transform:rotate(180deg)}
 @media(min-width:1024px){.tadd #tdT{flex:3 1 0}}
@@ -613,10 +614,11 @@ function load(keep) {
     sb.rpc('admin_sessions'),
     sb.from('enrollments').select('*').order('id').limit(10000),
     sb.from('products').select('*').order('sort').order('created_at').limit(2000)
-  ].concat(stuQ()).concat([sb.from('todos').select('*').order('created_at').limit(5000), sb.from('admin_seen').select('seen').maybeSingle()])).then(function (r) {
+  ].concat(stuQ()).concat([sb.from('todos').select('*').order('created_at').limit(5000), sb.from('admin_seen').select('seen').maybeSingle(), sb.from('bookmarks').select('*').order('saved_at', { ascending: false }).limit(5000)])).then(function (r) {
     stuSet(r[5], r[6]);
-    var tr = r[r.length - 2]; A.todoOff = !!tr.error; A.todos = tr.data || [];
-    var sr = r[r.length - 1]; if (!sr.error) { A.seenDb = true; var ds = (sr.data && sr.data.seen) || {}; Object.keys(ds).forEach(function (k) { if (!A.seen[k] || ds[k] > A.seen[k]) A.seen[k] = ds[k]; }); }
+    var tr = r[r.length - 3]; A.todoOff = !!tr.error; A.todos = tr.data || [];
+    var br = r[r.length - 1]; A.bmOff = !!br.error; A.bm = br.data || [];
+    var sr = r[r.length - 2]; if (!sr.error) { A.seenDb = true; var ds = (sr.data && sr.data.seen) || {}; Object.keys(ds).forEach(function (k) { if (!A.seen[k] || ds[k] > A.seen[k]) A.seen[k] = ds[k]; }); }
     A.prodOff = !!r[4].error; A.prods = r[4].data || [];
     A.members = r[0].data || []; A.orders = r[1].data || [];
     A.schedOff = !!r[2].error; A.sess = r[2].data || []; A.enr = r[3].data || [];
@@ -688,6 +690,8 @@ function render() {
     body = todoView();
   } else if (A.tab === 'meal') {
     body = mealView();
+  } else if (A.tab === 'bm') {
+    body = bmView();
   } else if (A.tab === 'shop') {
     body = isDesk() ? homeDesk(ms, os, monthOrders) : homeView(ms, os, monthOrders);
   } else if (A.tab === 'sched') {
@@ -756,10 +760,10 @@ var NAV_GROUPS = [
   ['浪人', [['soon:rsales', '浪人營業額'], ['soon:rstock', '浪人庫存']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
   ['自媒體', [['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]],
-  ['知識和生活', [['soon:weekly', '週報'], ['soon:evening', '晚報'], ['soon:digest', '本週快報']]]];
+  ['知識和生活', [['bm', '收藏夾'], ['soon:weekly', '週報'], ['soon:evening', '晚報'], ['soon:digest', '本週快報']]]];
 // 2026-12-15 Kimi：底欄改成 首頁、代辦、客人訊息、身心健康、更多（打開側邊選單）；晨報、店舖、記一餐都在選單裡
 var BNAV = [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客人訊息'], ['soon:body', '身心健康'], ['more', '更多']];
-function unreadAll() { return ['members', 'orders', 'news', 'weekly', 'evening', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0); }
+function unreadAll() { return ['members', 'orders', 'bm', 'news', 'weekly', 'evening', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0); }
 var SOON = {
   news: [2, '每天早上的晨報：昨天和這個月的營業額、今天要做的事、新聞。'],
   body: [2, '飲食紀錄、體重體脂都在這裡看，舊監控台的紀錄會一起搬過來。'],
@@ -805,6 +809,7 @@ var IC3 = {
   meal: '<svg viewBox="0 0 24 24"><path d="M7 3.5v7a2 2 0 0 0 2 2v8M11 3.5v7a2 2 0 0 1-2 2M9 3.5v6M16.5 20.5v-17c-2 1.5-3 4-3 7h3"/></svg>',
   shop: '<svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 5h13L20 9.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="M5.5 12v7.5h13V12M10 19.5V15h4v4.5"/></svg>',
   ok: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  bm: '<svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   grid: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg>',
   down: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>'
@@ -821,11 +826,12 @@ A.seen0 = window.ADMIN_SEEN_DEFAULT || new Date().toISOString(); // 第一次打
 A.feeds = window.ADMIN_FEEDS || {}; // 晨報、週報、晚報、本週快報：第 2 段接上舊監控台後才有真的
 A.prevSeen = {};
 function seenOf(k) { return A.seen[k] || A.seen0; }
-function rdKey(tab) { if (tab === 'members' || tab === 'orders') return tab; if (isSoon(tab) && ['news', 'weekly', 'evening', 'digest'].indexOf(tab.slice(5)) >= 0) return tab.slice(5); return ''; }
+function rdKey(tab) { if (tab === 'members' || tab === 'orders' || tab === 'bm') return tab; if (isSoon(tab) && ['news', 'weekly', 'evening', 'digest'].indexOf(tab.slice(5)) >= 0) return tab.slice(5); return ''; }
 function unread(k) {
   var s = seenOf(k), aft = function (t) { return t && t > s; };
   if (k === 'members') return A.members.filter(function (m) { return aft(m.created_at); }).length;
   if (k === 'orders') return A.orders.filter(function (o) { return aft(o.created_at) && !o.backfill; }).length;
+  if (k === 'bm') return (A.bm || []).filter(function (b) { return aft(b.saved_at); }).length;
   return (A.feeds[k] || []).filter(function (f) { return aft(f.at); }).length;
 }
 function navUnread(tab) { var k = rdKey(tab); return k ? unread(k) : 0; }
@@ -852,6 +858,7 @@ function gsFind(q) {
     .map(function (o) { return ['訂單', (o.order_no || '') + '　' + (o.name || ''), o.status + '・' + money(o.total), 'orders', o.order_no || o.name]; }));
   out = out.concat(A.members.filter(function (m) { return has([m.name, m.phone, m.email]); }).slice(0, 5).map(function (m) { return ['會員', m.name, m.phone || m.email || '', m.id, '']; }));
   out = out.concat((A.stu || []).filter(function (x) { return has([x.name, x.phone, x.line_name, x.note]); }).slice(0, 5).map(function (x) { return ['學生', x.name, x.line_name || x.note || '', 'stu:' + x.id, '']; }));
+  out = out.concat((A.bm || []).filter(function (x) { return has([x.title, x.summary, x.source, x.category, x.note, x.url]); }).slice(0, 5).map(function (x) { return ['收藏', x.title, (x.category || '未分類') + (x.source ? '・' + x.source : ''), 'bm', '']; }));
   out = out.concat((A.todos || []).filter(function (x) { return has([x.title, x.note, x.area]); }).slice(0, 5).map(function (x) { return ['代辦', x.title, x.done ? '已完成' : (x.due ? x.due.slice(5).replace('-', '/') + ' 到期' : '沒有日期'), 'todo', '']; }));
   return out;
 }
@@ -879,7 +886,7 @@ function soonView(k) {
   return '<div class="card soon"><span class="si">' + IC3[k] + '</span><b>' + navLabel('soon:' + k) + '</b><p class="muted">' + s[1] + '</p>' +
     '<p class="stg">' + (s[0] ? '第 ' + s[0] + ' 段會接上，現在還沒有資料' : '還在排要什麼時候做') + '</p></div>';
 }
-function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'todo', 'meal', 'shop', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
+function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'todo', 'meal', 'bm', 'shop', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
 function chrome() {
   var cur = navKey(), bn = document.getElementById('bnav');
   if (!bn) {
@@ -910,7 +917,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-gtab]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-bcat],[data-gtab]');
   if (!t) return;
   var d = t.dataset;
   if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; render(); window.scrollTo(0, 0); return; }
@@ -923,6 +930,7 @@ document.addEventListener('click', function (e) {
   else if ('tadd' in d) todoAdd();
   else if ('tshow' in d) { A.tshow = !A.tshow; render(); }
   else if (d.tarea != null) { A.tarea = d.tarea; render(); }
+  else if (d.bcat != null) { A.bcat = d.bcat; render(); }
   else if ('meal' in d) saveMeal();
   else if (d.act === 'reload') { document.body.classList.remove('dopen'); load(); }
   else if (d.act === 'out') { document.body.classList.remove('dopen'); sb.auth.signOut().then(function () { location.reload(); }); }
@@ -980,6 +988,23 @@ function shopBox(os) {
   if (!on.length) return '<div class="todo"><p class="tdone">店舖都處理好了 👍</p></div>';
   return '<div class="todo">' + on.map(function (z) { return '<button ' + z[2] + '><span>' + z[0] + '</span><b>' + z[1] + '</b>' + IC3.down.replace('<svg', '<svg class="chev"') + '</button>'; }).join('') +
     (on.length < tds.length ? '<p class="tok">其他 ' + (tds.length - on.length) + ' 項都處理好了</p>' : '') + '</div>';
+}
+// ── 收藏夾（2026-12-15）：妳私訊光之村小精靈的網址，小精靈存進試算表「收藏夾（小精靈自動存）」並自動分類，這裡跟著顯示 ──
+function bmView() {
+  if (A.bmOff) return '<div class="card soon"><span class="si">' + IC3.bm + '</span><b>收藏夾</b><p class="muted">妳私訊光之村小精靈的網址會自動分類，存在 Google 試算表「收藏夾（小精靈自動存）」。接上之後這裡會跟著更新。</p><p class="stg">還沒接上</p></div>';
+  var all = (A.bm || []).slice().sort(function (a, b) { return (a.saved_at || '') < (b.saved_at || '') ? 1 : -1; }), cats = [];
+  all.forEach(function (b) { var c = b.category || '未分類'; if (cats.indexOf(c) < 0) cats.push(c); });
+  var l = A.bcat ? all.filter(function (b) { return (b.category || '未分類') === A.bcat; }) : all;
+  var x = '<div class="seg tseg"><button data-bcat="" class="' + (A.bcat ? '' : 'on') + '">全部 ' + all.length + '</button>' + cats.map(function (c) { var n = all.filter(function (b) { return (b.category || '未分類') === c; }).length; return '<button data-bcat="' + esc(c) + '" class="' + (A.bcat === c ? 'on' : '') + '">' + esc(c) + ' ' + n + '</button>'; }).join('') + '</div>';
+  if (!l.length) return x + '<p class="muted" style="padding:14px 2px">還沒有收藏。在 LINE 私訊光之村小精靈一個網址就會存進來。</p>';
+  x += '<div class="todo">' + l.map(function (b) {
+    var d = new Date(b.saved_at), when = (d.getMonth() + 1) + '/' + d.getDate();
+    var meta = [A.bcat ? '' : esc(b.category || '未分類'), b.source ? esc(b.source) : '', when].filter(Boolean).join('・');
+    var safe = /^https?:\/\//i.test(b.url || '') ? b.url : '#';
+    return '<a class="tdr bmr" href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer"><span><b>' + esc(b.title || b.url) + (isNew('bm', b.saved_at) ? ' <i class="nw">新</i>' : '') + '</b>' +
+      (b.summary ? '<small>' + esc(b.summary) + '</small>' : '') + '<small class="bmm">' + meta + '</small>' + (b.note ? '<small>妳的備註：' + esc(b.note) + '</small>' : '') + '</span>' + IC3.down.replace('<svg', '<svg class="chev"') + '</a>';
+  }).join('') + '</div>';
+  return x + '<p class="muted" style="font-size:12px;margin:8px 2px">分類放錯：在 LINE 跟小精靈說「改成○○」，或直接改試算表的分類欄。</p>';
 }
 // ── 代辦：妳自己的代辦都在這（todos 表），打勾就結案 ──
 var AREAS = ['曼陀羅', '浪人', '紋繡', '錢', '生活'];
@@ -1105,6 +1130,8 @@ function deskHead(cur) {
     acts = '<button class="btn gh" data-home="unpaid">去對帳</button><button class="btn" data-home="today">＋ 開課</button>';
   } else if (A.tab === 'todo') {
     title = '代辦'; sub = '打勾就結案，不會再被提醒';
+  } else if (A.tab === 'bm') {
+    title = '收藏夾'; sub = '私訊小精靈的網址，自動分好類';
   } else if (A.tab === 'meal') {
     title = '記一餐'; sub = '吃完一餐就記一下';
   } else {

@@ -184,7 +184,7 @@ body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
 .hsg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.hsg button,.hsg>div{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;min-width:0}.hsg small{display:block;font-size:12px;color:var(--muted)}.hsg b{display:block;font-size:17px;color:var(--ink);margin-top:2px}.hbr{margin-top:8px}.hbr b{font-size:19px}.hsg i{font-style:normal;color:var(--muted);margin:0 3px;font-weight:400}.rvp{margin:-2px 0 8px}.rvp button{padding:4px 12px;font-size:12.5px}.rvd{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;color:var(--muted)}.rvd b{color:var(--ink);font-size:14px;margin-left:2px}.rvd span{display:block;font-size:11px}.up .wk .r{color:var(--warn);font-weight:600}.up .ow{color:var(--warn)}.hn{font-size:13px;margin:0 2px 12px}.stl .na b{color:var(--muted)}.stl em{font-style:normal;font-size:10.5px;color:var(--muted);letter-spacing:.04em}.kd{font-style:normal;font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:5px}
 .stl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stl>button,.stl>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px}.stl b{font-size:20px;line-height:1.1;color:var(--warn);font-weight:700}.stl span{font-size:12px;line-height:1.35;color:var(--ink)}.wrap.in .stl>button,.wrap.in .stl>div{background:#fff;border-radius:16px}.stok{font-size:12px;color:var(--muted);margin:6px 2px 0}
 @media(min-width:820px){.stl{grid-template-columns:repeat(3,1fr)}}
-.stg span{font-size:12px;white-space:nowrap}.mdl.mc{align-items:center;padding:20px}.mdl.mc .mdl-b{border-radius:18px;max-width:420px;padding:18px 16px 16px}.stp button{display:flex;align-items:center;gap:10px;padding:12px 14px}.stp button span{flex:1}.stp button b{color:var(--warn);font-weight:600;white-space:nowrap}.stp .stb{font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
+.stg span{font-size:12px;white-space:nowrap}.mdl.mc{align-items:center;padding:20px}.stk{display:flex;flex-wrap:wrap;gap:8px}.stk button{display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font:inherit;color:inherit;text-align:left}.stk b{font-size:14px;font-weight:500}.stk small{font-size:11.5px;color:var(--warn)}.mdl.mc .mdl-b{border-radius:18px;max-width:420px;padding:18px 16px 16px}.stp button{display:flex;align-items:center;gap:10px;padding:12px 14px}.stp button span{flex:1}.stp button b{color:var(--warn);font-weight:600;white-space:nowrap}.stp .stb{font-size:11px;color:var(--olive);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
 .bmr{color:inherit;text-decoration:none;align-items:center}.bmr .chev{flex:none;margin-left:auto}.bmr small.bmm{color:var(--muted)}
 .tadd{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.tadd input,.tadd select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-size:14px}.tadd #tdT{flex:1 1 100%}.tadd #tdD{flex:1}.tadd select{flex:1}
 .tseg{margin-bottom:4px;flex-wrap:wrap}.lk{display:block;margin:-4px 2px 12px auto;font-size:12.5px;color:var(--olive);background:none;border:0}.tshow{display:flex;align-items:center;gap:6px;width:100%;margin-top:16px;padding:4px 2px;background:none;border:0;font-size:13px;color:var(--muted);letter-spacing:.08em}.tshow svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.8;margin-left:auto;transition:transform .2s}.tshow.op svg{transform:rotate(180deg)}
@@ -1217,20 +1217,23 @@ function shopBox(os, home) {
     ['客人等回覆', [['LINE 等妳回', ra.wait || 0, '則', 'data-tab="soon:msg"', '浪人'], ['LINE 等妳回', mw, '則', 'data-tab="soon:msg"', '曼陀羅']]],
     ['課程待處理', [['學生的課要處理（取消／延期）', todo, '件', 'data-tab="sched"', '曼陀羅'], ['人數不足的課', weak.length, '堂', weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"', '曼陀羅']]]
   ].map(function (g) { var l = g[1].filter(function (z) { return z[1]; }); return { t: g[0], l: l, n: l.reduce(function (a, z) { return a + z[1]; }, 0), br: !!home }; });
+  // 2026-12-16 Kimi：庫存不足直接列出缺哪些東西，一樣一個框框，點了自動到那個東西的事業（針→浪人、畫板畫布→曼陀羅）
+  G[1].it = ((home && A.rAlert && A.rAlert.lowItems) || []).map(function (z) { return [z.name, z.stock, 'data-tab="rshop"']; })
+    .concat(low.map(function (z) { return [z.name, z.stock, 'data-home="stock"']; }));
   var on = G.filter(function (g) { return g.n; });
   A.stg = on;
   if (!on.length) return '<p class="stok">店舖都處理好了 👍</p>';
   return '<div class="stl stg" style="grid-template-columns:repeat(' + Math.max(on.length, 2) + ',1fr)">' + on.map(function (g, i) {
-    return '<button ' + (g.l.length === 1 || g.t === '客人等回覆' ? g.l[0][3] : 'data-stg="' + i + '"')  /* 2026-12-16 Kimi：等回覆直接進客服，不分事業 */ + '><b>' + g.n + '</b><span>' + g.t + '</span></button>';
+    return '<button ' + ((g.l.length === 1 && !g.it) || g.t === '客人等回覆' ? g.l[0][3] : 'data-stg="' + i + '"')  /* 2026-12-16 Kimi：等回覆直接進客服，不分事業 */ + '><b>' + g.n + '</b><span>' + g.t + '</span></button>';
   }).join('') + '</div>' + (on.length < G.length ? '<p class="stok">其他 ' + (G.length - on.length) + ' 類都處理好了</p>' : '');
 }
 // 店舖提醒的小視窗：列出這一類裡浪人、曼陀羅各有什麼，點一行就到原本處理的地方
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-stg]'); if (!b) return;
   var g = (A.stg || [])[+b.getAttribute('data-stg')]; if (!g) return;
-  mdl.innerHTML = '<div class="mdl mc" id="mBg"><div class="mdl-b"><h3>' + g.t + '</h3><div class="pick stp">' + g.l.map(function (z) {
+  mdl.innerHTML = '<div class="mdl mc" id="mBg"><div class="mdl-b"><h3>' + g.t + '</h3>' + (g.it ? '<div class="stk">' + g.it.map(function (z) { return '<button ' + z[2] + '><b>' + esc(z[0]) + '</b><small>剩 ' + (+z[1] || 0) + '</small></button>'; }).join('') + '</div></div></div>' : '<div class="pick stp">' + g.l.map(function (z) {
     return '<button ' + z[3] + '>' + (g.br ? '<small class="stb">' + z[4] + '</small>' : '') + '<span>' + z[0] + '</span><b>' + z[1] + ' ' + z[2] + ' ›</b></button>';
-  }).join('') + '</div></div></div>';
+  }).join('') + '</div></div></div>');
   mdl.onclick = function (ev) { if (ev.target.closest('[data-tab],[data-home]')) setTimeout(closeM, 0); };
 });
 // ── 浪人店舖（2026-12-15 Kimi：比照曼陀羅，重要的店舖資訊放一頁，其他頁分開放）──

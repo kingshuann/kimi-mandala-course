@@ -894,14 +894,14 @@ var NAVS = [['home', '主畫面'], ['sched', '排課'], ['orders', '訂單'], ['
 // 2026-12-16 Kimi：選單不再照事業分（參考騏藝後台）。同一種東西放一起（店舖總覽、訂單、會員、商品庫存），進去之後上面再切浪人／曼陀羅
 var NAV_GROUPS = [
   ['', [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客服'], ['shop', '店舖總覽'], ['soon:news', '晨報'], ['bm', '收藏夾'], ['soon:body', '身心健康']]],
-  ['電商管理', [['orders', '訂單'], ['soon:pre', '預購追蹤'], ['products', '商品庫存'], ['soon:ticket', '優惠券']]],
+  ['電商管理', [['orders', '訂單'], ['soon:pre', '預購追蹤'], ['products', '商品庫存'], ['soon:supply', '耗材與進貨'], ['soon:ticket', '優惠券']]],
   ['會員系統', [['members', '會員']]],
-  ['課程與服務', [['sched', '排課'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:rsvc', '現場服務']]],
+  ['課程與服務', [['sched', '排課'], ['soon:att', '上課點名'], ['soon:photo', '作品照'], ['soon:rsvc', '現場服務']]],
   ['內容與行銷', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費'], ['soon:site', '網站內容'], ['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
 ['閱讀', [['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨']]]];
 // 兩個事業都有的頁：選單放曼陀羅那頁，頁面上面切到浪人那頁
-var BIZ = { shop: 'rshop', orders: 'soon:rorders', 'soon:pre': 'soon:rpre', members: 'soon:rmembers', products: 'soon:rstock' }, RBIZ = {};
+var BIZ = { shop: 'rshop', orders: 'soon:rorders', 'soon:pre': 'soon:rpre', 'soon:supply': 'soon:rsupply', 'soon:photo': 'soon:rphoto', members: 'soon:rmembers', products: 'soon:rstock' }, RBIZ = {};
 Object.keys(BIZ).forEach(function (k) { RBIZ[BIZ[k]] = k; });
 function bizSeg() {
   var m = BIZ[A.tab] ? A.tab : RBIZ[A.tab]; if (!m) return '';
@@ -916,7 +916,10 @@ var SOON = {
   body: [2, '飲食紀錄、體重體脂都在這裡看，舊監控台的紀錄會一起搬過來。'],
   msg: [4, '曼陀羅 LINE 官方帳號的訊息收在這裡：客服 AI 回了什麼、妳也可以直接接手回。'],
   att: [0, '每堂課誰到了、誰沒到，點一下就記好。'],
-  photo: [0, '學生交的作品照放這裡，可以放上作品牆，也會出現在學生自己的頁面。'],
+  photo: [0, '曼陀羅學生交的作品照放這裡，可以放上作品牆，也會出現在學生自己的頁面。'],
+  rphoto: [0, '浪人客人穿好、戴上飾品的照片收在這裡，之後發文、做作品集可以直接挑。'],
+  supply: [0, '曼陀羅的畫布、畫筆、顏料、包裝盒記剩多少，快用完會提醒；要補貨就開進貨單，月底可以盤點。'],
+  rsupply: [0, '浪人的耳針、消毒用品、包裝盒記剩多少，快用完會提醒；要補貨就開進貨單，月底可以盤點。'],
   pre: [0, '預購和客製單收在這裡：誰訂了什麼、付了多少訂金、預計哪天到貨；到貨時可以一次通知所有訂的人。曼陀羅的客製畫也算在這裡。'],
   rpre: [0, '浪人的耳環預購收在這裡：誰訂了哪一款、付了多少、哪天到貨；到貨時一次通知所有訂的人。'],
   ticket: [0, '會員折價券和優惠碼集中在這裡管。'],
@@ -967,7 +970,7 @@ var IC3 = {
   down: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>'
 };
 function isSoon(k) { return String(k).indexOf('soon:') === 0; }
-IC3.pre = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4"/><path d="m9.5 14.5 1.8 1.8 3.4-3.4"/></svg>'; IC3.rpre = IC3.pre; IC3.rshop = IC3.shop; IC3.rorders = IC.orders; IC3.rmembers = IC.members;
+IC3.pre = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4"/><path d="m9.5 14.5 1.8 1.8 3.4-3.4"/></svg>'; IC3.rpre = IC3.pre; IC3.rphoto = IC3.photo; IC3.supply = '<svg viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/><path d="M16 6v4"/></svg>'; IC3.rsupply = IC3.supply; IC3.rshop = IC3.shop; IC3.rorders = IC.orders; IC3.rmembers = IC.members;
 IC3.rsvc = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14.5l2 2 4-4"/></svg>';
 IC3.collab = '<svg viewBox="0 0 24 24"><circle cx="8.5" cy="9" r="3"/><circle cx="15.5" cy="9" r="3"/><path d="M3.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M10.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg>';
 IC3.ct = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';

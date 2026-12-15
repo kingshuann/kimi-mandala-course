@@ -144,6 +144,11 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .drw h2{font-size:17px;color:var(--olive);letter-spacing:.12em;margin:0 8px 14px}
 .drw button,.drw a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;font-size:14.5px;text-decoration:none;color:var(--ink);text-align:left;flex:0 0 auto}
 .drw .dg,.side .dg{font-size:11.5px;color:var(--muted);letter-spacing:.12em;margin:10px 10px 3px}
+.bd{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;background:#E0483E;color:#fff;font-style:normal;font-size:11px;font-weight:700;text-align:center}
+.drw .bd,.side .bd{margin-left:auto}.drw button.all .bd,.side button.all .bd{margin-left:8px}
+.bnav .bi{position:relative;display:block;line-height:0}.bnav .bi .bd{position:absolute;top:-5px;left:14px;line-height:18px}
+.top .ham{position:relative}.top .ham .bd{position:absolute;top:2px;right:0;line-height:18px}
+.nw{display:inline-block;font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:#E0483E;border-radius:4px;padding:0 4px;line-height:16px;vertical-align:1px}
 .drw .tg,.side .tg{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:17px}
 .drw button.all,.side button.all{color:var(--muted);font-weight:700;font-size:12.5px;letter-spacing:.08em;margin-top:4px}.drw button.all svg:last-child,.side button.all svg:last-child{margin-left:auto;width:16px;height:16px;transition:transform .2s}.drw button.all.op svg:last-child,.side button.all.op svg:last-child{transform:rotate(180deg)}
 .bnav button.mealb{color:var(--olive);font-weight:700}.bnav button.mealb span{width:44px;height:44px;margin-top:-20px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(63,90,71,.35)}.bnav button.mealb span svg{stroke:var(--cream);stroke-width:2.2}.bnav button.mealb.on{background:none}
@@ -646,7 +651,7 @@ function navGo(dir) {
 })();
 
 function render() {
-  navTrack();
+  navTrack(); markSeen();
   var ms = A.members.filter(byBrand), os = A.orders.filter(byBrand);
   var now = new Date(), ym = now.getFullYear() + '-' + now.getMonth();
   var monthOrders = os.filter(function (o) { var d = new Date(o.created_at); return d.getFullYear() + '-' + d.getMonth() === ym && o.status !== '已取消' && !o.backfill; });
@@ -685,7 +690,7 @@ function render() {
       (ml.length ? ml.map(function (m) {
         var c = cnt[m.id] || [0, 0];
         // 2026-12-08 折價券不在後台會員列表顯示（學生會員專區看得到，訂單上也有記折多少）
-        return '<tr class="click" data-mid="' + m.id + '"><td class="c-join" data-l="加入">' + dt(m.created_at) + '</td><td class="c-who">' + esc(m.name) + '<small class="mob">' + esc(m.phone) + '</small></td><td class="c-ph">' + esc(m.phone) + '</td><td class="c-bd" data-l="生日">' + esc(m.birthday || '—') + '</td><td class="c-em">' + esc(m.email) + '</td><td class="c-nl" data-l="電子報">' + (m.newsletter ? '✓' : '—') + '</td><td class="c-oc" data-l="訂單">' + c[0] + ' 筆</td><td class="c-amt">' + money(c[1]) + '</td></tr>';
+        return '<tr class="click" data-mid="' + m.id + '"><td class="c-join" data-l="加入">' + dt(m.created_at) + '</td><td class="c-who">' + esc(m.name) + (isNew('members', m.created_at) ? ' <i class="nw">新</i>' : '') + '<small class="mob">' + esc(m.phone) + '</small></td><td class="c-ph">' + esc(m.phone) + '</td><td class="c-bd" data-l="生日">' + esc(m.birthday || '—') + '</td><td class="c-em">' + esc(m.email) + '</td><td class="c-nl" data-l="電子報">' + (m.newsletter ? '✓' : '—') + '</td><td class="c-oc" data-l="訂單">' + c[0] + ' 筆</td><td class="c-amt">' + money(c[1]) + '</td></tr>';
       }).join('') : '<tr><td colspan="8" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>' + stuList(q);
   } else if (isSoon(A.tab)) {
     body = soonView(A.tab.slice(5));
@@ -700,6 +705,8 @@ function render() {
       '<div class="bar" style="justify-content:space-between;align-items:center"><p class="muted">這位會員的所有訂單（含同一支手機沒登入時下的單）</p>' +
       '<button class="btn gh" data-bf="' + esc(m.id) + '" style="flex:none">＋ 補登過去紀錄</button></div>' + orderTable(mo);
   }
+  var tot = ['members', 'orders', 'news', 'weekly', 'evening', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0);
+  if (tot) head = head.replace('aria-label="選單">' + IC.menu, 'aria-label="選單">' + IC.menu + '<i class="bd">' + (tot > 99 ? '99+' : tot) + '</i>');
   app.innerHTML = head + deskHead(cur) + body;
   app.classList.add('in');
   chrome();
@@ -781,7 +788,34 @@ function isSoon(k) { return String(k).indexOf('soon:') === 0; }
 function navIc(k) { return isSoon(k) ? IC3[k.slice(5)] : (IC[k] || IC3[k]); }
 function navLabel(k) { var all = []; NAV_GROUPS.forEach(function (g) { all = all.concat(g[1]); }); var n = all.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : ''; }
 function groupOf(k) { for (var i = 0; i < NAV_GROUPS.length; i++) if (NAV_GROUPS[i][1].some(function (x) { return x[0] === k; })) return i; return 1; }
+// ── 未讀紅點（像 LINE）：有新的會員、訂單、晨報、週報…進來，選單和底欄會出現紅色數字，點進去看過就消失 ──
+// 「看過到哪」先記在這支手機／電腦上；正式版改記在資料庫，手機和電腦就會同步
+var SEEN_KEY = 'imk_seen';
+A.seen = (function () { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch (e) { return {}; } })();
+A.seen0 = window.ADMIN_SEEN_DEFAULT || new Date().toISOString(); // 第一次打開：之前的都當看過，不會一次跳一堆
+A.feeds = window.ADMIN_FEEDS || {}; // 晨報、週報、晚報、本週快報：第 2 段接上舊監控台後才有真的
+A.prevSeen = {};
+function seenOf(k) { return A.seen[k] || A.seen0; }
+function rdKey(tab) { if (tab === 'members' || tab === 'orders') return tab; if (isSoon(tab) && ['news', 'weekly', 'evening', 'digest'].indexOf(tab.slice(5)) >= 0) return tab.slice(5); return ''; }
+function unread(k) {
+  var s = seenOf(k), aft = function (t) { return t && t > s; };
+  if (k === 'members') return A.members.filter(function (m) { return aft(m.created_at); }).length;
+  if (k === 'orders') return A.orders.filter(function (o) { return aft(o.created_at) && !o.backfill; }).length;
+  return (A.feeds[k] || []).filter(function (f) { return aft(f.at); }).length;
+}
+function navUnread(tab) { var k = rdKey(tab); return k ? unread(k) : 0; }
+function bdg(n) { return n ? '<i class="bd">' + (n > 99 ? '99+' : n) + '</i>' : ''; }
+function markSeen() {
+  var k = rdKey(A.tab);
+  if (k && A.lastSeenTab !== A.tab) { A.prevSeen[k] = seenOf(k); A.seen[k] = new Date().toISOString(); try { localStorage.setItem(SEEN_KEY, JSON.stringify(A.seen)); } catch (e) {} }
+  A.lastSeenTab = A.tab;
+}
+function isNew(k, t) { return t && A.prevSeen[k] && t > A.prevSeen[k]; }
 function soonView(k) {
+  var fl = (A.feeds[k] || []).slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  if (fl.length) return '<div class="todo">' + fl.map(function (f) {
+    var d = new Date(f.at); return '<div class="tdr"><span><b>' + esc(f.title) + (isNew(k, f.at) ? ' <i class="nw">新</i>' : '') + '</b><small>' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + WEEK[d.getDay()] + '）' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' 進來</small></span></div>';
+  }).join('') + '</div><p class="muted" style="font-size:12px;margin:8px 2px">測試版：內容是假的，第 2 段接上舊監控台後才會有真的。</p>';
   var s = SOON[k] || [0, ''];
   return '<div class="card soon"><span class="si">' + IC3[k] + '</span><b>' + navLabel('soon:' + k) + '</b><p class="muted">' + s[1] + '</p>' +
     '<p class="stg">' + (s[0] ? '第 ' + s[0] + ' 段會接上，現在還沒有資料' : '還在排要什麼時候做') + '</p></div>';
@@ -796,14 +830,15 @@ function chrome() {
   // 底欄只放每天會按的：首頁、代辦、正中間記一餐、晨報、身心
   bn.innerHTML = BNAV.map(function (n) {
     if (n[0] === 'meal') return '<button data-tab="meal" class="mealb' + (cur === 'meal' ? ' on' : '') + '"><span>' + IC3.plus + '</span>記一餐</button>';
-    return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + n[1] + '</button>';
+    return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '"><span class="bi">' + navIc(n[0]) + bdg(navUnread(n[0])) + '</span>' + n[1] + '</button>';
   }).join('');
   if (!A.gopen) A.gopen = { 0: 1, 1: 1 };
   var cg = groupOf(cur); if (A.lastCur !== cur) { A.gopen[cg] = 1; A.lastCur = cur; }
-  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (isSoon(n[0]) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
+  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length ? '<i class="tg">還在做</i>' : '') + '</button>'; }
   var menu = NAV_GROUPS.map(function (g, i) {
     var open = A.gopen[i];
-    return '<button class="all' + (open ? ' op' : '') + '" data-grp="' + i + '"><span>' + g[0] + '</span>' + IC3.down + '</button>' + (open ? g[1].map(it).join('') : '');
+    var gu = open ? 0 : g[1].reduce(function (a, n) { return a + navUnread(n[0]); }, 0);
+    return '<button class="all' + (open ? ' op' : '') + '" data-grp="' + i + '"><span>' + g[0] + '</span>' + bdg(gu) + IC3.down + '</button>' + (open ? g[1].map(it).join('') : '');
   }).join('');
   document.getElementById('drw').innerHTML = '<h2>imikdots 後台</h2>' + menu +
     '<hr><button data-act="reload">' + IC.reload + '重新整理資料</button><a href="./" target="_blank">' + IC.web + '打開官網看看</a><button data-act="out">' + IC.out + '登出</button>' +
@@ -1006,7 +1041,7 @@ function deskHead(cur) {
     title = '記一餐'; sub = '吃完一餐就記一下';
   } else {
     var nv = NAVS.filter(function (n) { return n[0] === cur; })[0] || NAVS[0];
-    title = A.tab === cur ? (navLabel(cur) || nv[1]) : '會員資料'; sub = isSoon(cur) ? '這頁還在做' : A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';
+    title = A.tab === cur ? (navLabel(cur) || nv[1]) : '會員資料'; sub = isSoon(cur) ? ((A.feeds[cur.slice(5)] || []).length ? '有新的會標紅色「新」' : '這頁還在做') : A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';
     if (A.tab === 'sched') acts = '<button class="btn" data-home="today">＋ 開課</button>';
   }
   var em = (A.who && A.who.email) || '';

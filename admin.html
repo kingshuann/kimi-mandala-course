@@ -177,8 +177,9 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .tdr span{flex:1;min-width:0}.tdr b{font-weight:500;color:var(--ink)}.tdr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.tdr em{font-style:normal}.tdr em.late{color:var(--warn)}.tdr em.pd{color:var(--olive)}.tdr.pend{background:var(--sage)}
 @keyframes slL{from{opacity:.3;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes slR{from{opacity:.3;transform:translateX(-28px)}to{opacity:1;transform:none}}#app.slL{animation:slL .22s ease-out}#app.slR{animation:slR .22s ease-out}
 body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
+.rvp{margin:-2px 0 8px}.rvp button{padding:4px 12px;font-size:12.5px}.rvd{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;color:var(--muted)}.rvd b{color:var(--ink);font-size:14px;margin-left:2px}.rvd span{display:block;font-size:11px}.up .wk .r{color:var(--warn);font-weight:600}.up .ow{color:var(--warn)}.hn{font-size:13px;margin:0 2px 12px}.stl .na b{color:var(--muted)}
 .stl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stl button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px}.stl b{font-size:20px;line-height:1.1;color:var(--warn);font-weight:700}.stl span{font-size:12px;line-height:1.35;color:var(--ink)}.wrap.in .stl button{background:#fff;border-radius:16px}.stok{font-size:12px;color:var(--muted);margin:6px 2px 0}
-@media(min-width:1024px){.stl{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:1024px){.stl{grid-template-columns:repeat(3,1fr)}}
 .bmr{color:inherit;text-decoration:none;align-items:center}.bmr .chev{flex:none;margin-left:auto}.bmr small.bmm{color:var(--muted)}
 .tadd{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.tadd input,.tadd select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-size:14px}.tadd #tdT{flex:1 1 100%}.tadd #tdD{flex:1}.tadd select{flex:1}
 .tseg{margin-bottom:4px;flex-wrap:wrap}.lk{display:block;margin:-4px 2px 12px auto;font-size:12.5px;color:var(--olive);background:none;border:0}.tshow{display:flex;align-items:center;gap:6px;width:100%;margin-top:16px;padding:4px 2px;background:none;border:0;font-size:13px;color:var(--muted);letter-spacing:.08em}.tshow svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.8;margin-left:auto;transition:transform .2s}.tshow.op svg{transform:rotate(180deg)}
@@ -919,7 +920,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-bcat],[data-gtab]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-bcat],[data-gtab],[data-rvp]');
   if (!t) return;
   var d = t.dataset;
   if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; render(); window.scrollTo(0, 0); return; }
@@ -933,6 +934,7 @@ document.addEventListener('click', function (e) {
   else if ('tshow' in d) { A.tshow = !A.tshow; render(); }
   else if (d.tarea != null) { A.tarea = d.tarea; render(); }
   else if (d.bcat != null) { A.bcat = d.bcat; render(); }
+  else if (d.rvp) { A.rvp = d.rvp; render(); }
   else if ('meal' in d) saveMeal();
   else if (d.act === 'reload') { document.body.classList.remove('dopen'); load(); }
   else if (d.act === 'out') { document.body.classList.remove('dopen'); sb.auth.signOut().then(function () { location.reload(); }); }
@@ -987,10 +989,11 @@ function shopBox(os) {
   var tds = [['待對帳', unpaid, 'data-home="unpaid"'], ['學生課程', todo, 'data-tab="sched"'], ['人數不足', weak.length, weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'],
     ['待出貨', toShip, 'data-home="ship"'], ['快沒貨', low.length, 'data-home="stock"']];
   var on = tds.filter(function (z) { return z[1]; });
-  if (!on.length) return '<div class="todo"><p class="tdone">店舖都處理好了 👍</p></div>';
   // 2026-12-15 Kimi：店舖提醒做成小卡片，一張一件事，數字大、字小，點一下進去處理
-  return '<div class="stl">' + on.map(function (z) { return '<button ' + z[2] + '><b>' + z[1] + '</b><span>' + z[0] + '</span></button>'; }).join('') + '</div>' +
-    (on.length < tds.length ? '<p class="stok">其他 ' + (tds.length - on.length) + ' 項都處理好了</p>' : '');
+  // 「等回覆」＝曼陀羅 LINE 官方帳號裡客人在等妳回的訊息，第 4 段接上前先顯示 —
+  return '<div class="stl">' + on.map(function (z) { return '<button ' + z[2] + '><b>' + z[1] + '</b><span>' + z[0] + '</span></button>'; }).join('') +
+    '<button data-tab="soon:msg" class="na"><b>—</b><span>等回覆</span></button></div>' +
+    (on.length < tds.length ? '<p class="stok">' + (on.length ? '其他 ' + (tds.length - on.length) + ' 項都處理好了' : '店舖都處理好了 👍') + '</p>' : '');
 }
 // ── 收藏夾（2026-12-15）：妳私訊光之村小精靈的網址，小精靈存進試算表「收藏夾（小精靈自動存）」並自動分類，這裡跟著顯示 ──
 function bmView() {
@@ -1064,18 +1067,44 @@ document.addEventListener('input', function (e) { if (e.target.id === 'tdT') A.t
 document.addEventListener('change', function (e) { if (e.target.id === 'tdA') A.tdArea = e.target.value; else if (e.target.id === 'tdD') A.tdDue = e.target.value; });
 document.addEventListener('keydown', function (e) { if (e.target.id === 'tdT' && e.key === 'Enter') todoAdd(); });
 function mealsToday() { var t = today(); return (A.meals || []).filter(function (m) { return ymd(new Date(m.at)) === t; }); }
+// 2026-12-15 Kimi「全部都放」：參考騏藝後台首頁，加月份切換、接下來兩週的課、最新報名、今天賣了多少、客人在等回覆
+function rvRange(p) {
+  var n = new Date(), y = n.getFullYear(), m = n.getMonth();
+  if (p === 'pm') return [new Date(y, m - 1, 1), new Date(y, m, 1)];
+  if (p === 'y') return [new Date(y, 0, 1), new Date(y + 1, 0, 1)];
+  return [new Date(y, m, 1), new Date(y, m + 1, 1)];
+}
+function rvOrders(os, p) {
+  var r = rvRange(p);
+  return os.filter(function (o) { var d = new Date(o.created_at); return d >= r[0] && d < r[1] && o.status !== '已取消' && !o.backfill; });
+}
 function homeMe(os, monthOrders) {
   var h = new Date().getHours(), hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
-  var mand = monthOrders.reduce(function (a, o) { return a + o.total; }, 0), pct = Math.round(mand / GOAL * 100);
+  var p = A.rvp || 'm', po = p === 'm' ? monthOrders : rvOrders(os, p);
+  var mand = po.reduce(function (a, o) { return a + o.total; }, 0), pct = Math.round(mand / GOAL * 100);
+  var t = today(), tdo = os.filter(function (o) { return ymd(new Date(o.created_at)) === t && o.status !== '已取消' && !o.backfill; });
   var x = isDesk() ? '' : '<p class="hi">' + hi + '，Kimi 老大 ✨</p>';
   x += '<div class="me2"><div>';
-  x += '<p class="sec">這個月營業額</p><div class="rv"><div class="rvt"><b>' + money(mand) + '</b><span>／' + money(GOAL) + '・' + pct + '%</span></div>' +
-    '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>' +
-    '<div class="rvs"><button data-tab="orders"><small>曼陀羅</small><b>' + money(mand) + '</b></button><button data-tab="soon:rsales"><small>浪人</small><b>—</b><em>第 3 段接上</em></button></div></div>';
+  x += '<p class="sec">營業額</p><div class="seg rvp">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '" class="' + (p === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="rv"><div class="rvt"><b>' + money(mand) + '</b><span>' + (p === 'y' ? po.length + ' 筆訂單' : '／' + money(GOAL) + '・' + pct + '%') + '</span></div>' +
+    (p === 'y' ? '' : '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
+    '<div class="rvs"><button data-tab="orders"><small>曼陀羅</small><b>' + money(mand) + '</b></button><button data-tab="soon:rsales"><small>浪人</small><b>—</b><em>第 3 段接上</em></button></div>' +
+    '<p class="rvd">今天賣了 <b>' + tdo.length + ' 筆・' + money(tdo.reduce(function (a, o) { return a + o.total; }, 0)) + '</b><span>浪人接上後一起算</span></p></div>';
   x += '<p class="sec">今天要處理</p>' + myTodoBox() + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
-  // 2026-12-15 Kimi：首頁不放「今天吃了什麼」，她會到身心健康裡記；電腦版右欄放店舖提醒
+  // 首頁不放「今天吃了什麼」，她會到身心健康裡記；電腦版右欄放店舖
   x += '</div><div>';
   x += '<p class="sec">店舖提醒</p>' + shopBox(os);
+  var wk = weakSess().map(function (s) { return s.id; });
+  var up = A.sess.filter(function (s) { return s.status === '開放' && s.date >= t && s.date <= addDays(t, 13); }).sort(function (a, b) { return (a.date + a.time_start).localeCompare(b.date + b.time_start); });
+  x += '<p class="sec">接下來兩週的課</p>' + (up.length ? '<div class="up">' + up.slice(0, 6).map(function (s) {
+    var n = heads(enrOf(s.id)), w = wk.indexOf(s.id) >= 0;
+    return '<button data-home="' + s.date + '"' + (w ? ' class="wk"' : '') + '><span><b>' + sDate(s) + '</b>　' + sTime(s) + '<br><span class="muted">' + esc(s.location) + '・' + CNAME[s.course] + '</span></span><span class="r">' + (n ? n + ' 人' : '還沒有人') + (w ? '・人數不足' : '') + ' ›</span></button>';
+  }).join('') + '</div>' + (up.length > 6 ? '<button class="lk" data-tab="sched">還有 ' + (up.length - 6) + ' 堂，看全部排課 ›</button>' : '') : '<p class="muted hn">接下來兩週還沒有排課</p>');
+  var ro = os.filter(function (o) { return !o.backfill; }).slice().sort(function (a, b) { return (a.created_at || '') < (b.created_at || '') ? 1 : -1; }).slice(0, 3);
+  x += '<p class="sec">最新報名</p>' + (ro.length ? '<div class="up">' + ro.map(function (o) {
+    var it = (o.items || []).map(function (z) { return esc(z.name); }).join('、');
+    return '<button data-home="o:' + esc(o.order_no) + '"><span><b>' + esc(o.name) + '</b>' + (isNew('orders', o.created_at) ? ' <i class="nw">新</i>' : '') + '<br><span class="muted">' + it + '</span></span><span class="r">' + money(o.total) + '<br><span class="' + (o.status === '待對帳' ? 'ow' : '') + '">' + esc(o.status) + '</span></span></button>';
+  }).join('') + '</div><button class="lk" data-tab="orders">查看全部訂單 ›</button>' : '<p class="muted hn">還沒有訂單</p>');
   x += '</div></div>';
   return x;
 }

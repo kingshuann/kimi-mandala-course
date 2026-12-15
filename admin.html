@@ -947,7 +947,7 @@ function homeView(ms, os, monthOrders) {
     '<button class="gh" data-home="unpaid">待對帳 ' + unpaid + ' 筆<small>點進去對帳</small></button></div>';
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
   var low = (A.prods || []).filter(lowStock);
-  x += '<p class="sec">今天要處理</p>' + todoGrid(os);
+  x += '<p class="sec">店舖提醒</p>' + shopBox(os);
   x += '<p class="sec">這個月</p>';
   x += '<div class="stats"><div><small>本月上課人數</small><b>' + monthPeople + ' 人</b></div>' +
     '<div><small>本月訂單</small><b>' + monthOrders.length + ' 筆</b></div>' +
@@ -963,16 +963,22 @@ function homeView(ms, os, monthOrders) {
 
 // ================= 首頁（2026-12-15 合併後台）：營業額、今天要處理、今天吃了什麼 =================
 var GOAL = 250000;
-function todoGrid(os) {
+// 2026-12-15 Kimi：妳的代辦（有圓圈、可打勾）和網站自己算的店舖提醒（沒圓圈、點進去處理）分開放
+function myTodoBox() {
+  var mine = todosNow();
+  if (!mine.length) return '<div class="todo"><p class="tdone">今天沒有到期的代辦 👍</p></div>';
+  return '<div class="todo">' + mine.map(tdRow).join('') + '</div>';
+}
+function shopBox(os) {
   var unpaid = os.filter(function (o) { return o.status === '待對帳'; }).length;
   var todo = A.enr.filter(function (e) { return e.status === '待處理' || e.status === '延期中'; }).length;
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
   var low = (A.prods || []).filter(lowStock), weak = weakSess();
   var tds = [['待對帳的訂單', unpaid, 'data-home="unpaid"'], ['學生的課要處理', todo, 'data-tab="sched"'], ['課快開了人數不足', weak.length, weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'],
     ['對完帳還沒出貨', toShip, 'data-home="ship"'], ['商品快沒貨', low.length, 'data-home="stock"']];
-  var on = tds.filter(function (z) { return z[1]; }), mine = todosNow();
-  if (!on.length && !mine.length) return '<div class="todo"><p class="tdone">今天沒有要處理的事 👍</p></div>';
-  return '<div class="todo">' + mine.map(tdRow).join('') + on.map(function (z) { return '<button ' + z[2] + '><i></i><span>' + z[0] + '</span><b>' + z[1] + '</b>' + IC3.down.replace('<svg', '<svg class="chev"') + '</button>'; }).join('') +
+  var on = tds.filter(function (z) { return z[1]; });
+  if (!on.length) return '<div class="todo"><p class="tdone">店舖都處理好了 👍</p></div>';
+  return '<div class="todo">' + on.map(function (z) { return '<button ' + z[2] + '><span>' + z[0] + '</span><b>' + z[1] + '</b>' + IC3.down.replace('<svg', '<svg class="chev"') + '</button>'; }).join('') +
     (on.length < tds.length ? '<p class="tok">其他 ' + (tds.length - on.length) + ' 項都處理好了</p>' : '') + '</div>';
 }
 // ── 代辦：妳自己的代辦都在這（todos 表），打勾就結案 ──
@@ -1038,7 +1044,8 @@ function homeMe(os, monthOrders) {
   x += '<p class="sec">這個月營業額</p><div class="rv"><div class="rvt"><b>' + money(mand) + '</b><span>／' + money(GOAL) + '・' + pct + '%</span></div>' +
     '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>' +
     '<div class="rvs"><button data-tab="orders"><small>曼陀羅</small><b>' + money(mand) + '</b></button><button data-tab="soon:rsales"><small>浪人</small><b>—</b><em>第 3 段接上</em></button></div></div>';
-  x += '<p class="sec">今天要處理</p>' + todoGrid(os) + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
+  x += '<p class="sec">今天要處理</p>' + myTodoBox() + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
+  x += '<p class="sec">店舖提醒</p>' + shopBox(os);
   x += '</div><div>';
   var ml = mealsToday();
   x += '<p class="sec">今天吃了什麼</p><div class="ml">' + (ml.length ? ml.map(function (m) {

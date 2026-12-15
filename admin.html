@@ -630,7 +630,7 @@ function itemsText(o) { return (o.items || []).map(function (x) { return esc(x.n
 function welcomeEnd(m) { var a = new Date(m.created_at) < new Date('2027-01-01T00:00:00+08:00') ? new Date('2027-06-30T23:59:59+08:00').getTime() : new Date(m.created_at).getTime() + (m.welcome_left == null ? 30 * 864e5 : 0), b = m.welcome_until ? new Date(m.welcome_until).getTime() : 0; return new Date(Math.max(a, b)); }
 function welcomeLeft(m) { return m.welcome_left == null ? (m.welcome_used_at ? 0 : 1) : m.welcome_left; }
 
-// ── 左右滑換頁（2026-12-15 改）：底欄的 5 頁照順序滑，往左滑到右邊那一頁、往右滑回左邊那一頁；
+// ── 左右滑換頁（2026-12-15 改）：底欄的 4 頁（首頁、代辦、客人訊息、身心健康）照順序滑，往左滑到右邊那一頁、往右滑回左邊那一頁；
 //    從店舖點進去的訂單、會員這種內頁，往右滑回剛剛那一頁 ──
 var HST = { back: [], fwd: [], last: null, nav: 0 };
 function navSnap() { return { tab: A.tab, st: A.st, kind: A.kind, q: A.q, day: A.day, ym: A.ym, pcat: A.pcat, tarea: A.tarea }; }
@@ -642,12 +642,12 @@ function navTrack() {
 function navSlide(dir) { var el = document.getElementById('app'); if (!el) return; el.classList.remove('slL', 'slR'); void el.offsetWidth; el.classList.add(dir > 0 ? 'slL' : 'slR'); }
 function navGo(dir) {
   document.body.classList.remove('dopen');
-  var i = -1; BNAV.forEach(function (n, k) { if (n[0] === A.tab) i = k; });
+  var pg = BNAV.filter(function (n) { return n[0] !== 'more'; }), i = -1; pg.forEach(function (n, k) { if (n[0] === A.tab) i = k; });
   if (i >= 0) {
     var j = i + dir;
     if (j < 0) { toast('已經是第一頁'); return; }
-    if (j >= BNAV.length) { toast('已經是最後一頁'); return; }
-    A.tab = BNAV[j][0]; A.q = ''; A.st = 'all'; A.kind = '';
+    if (j >= pg.length) { toast('已經是最後一頁'); return; }
+    A.tab = pg[j][0]; A.q = ''; A.st = 'all'; A.kind = '';
     render(); window.scrollTo(0, 0); navSlide(dir); return;
   }
   var from = dir < 0 ? HST.back : HST.fwd, to = dir < 0 ? HST.fwd : HST.back;
@@ -728,7 +728,7 @@ function render() {
       '<div class="bar" style="justify-content:space-between;align-items:center"><p class="muted">這位會員的所有訂單（含同一支手機沒登入時下的單）</p>' +
       '<button class="btn gh" data-bf="' + esc(m.id) + '" style="flex:none">＋ 補登過去紀錄</button></div>' + orderTable(mo);
   }
-  var tot = ['members', 'orders', 'news', 'weekly', 'evening', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0);
+  var tot = unreadAll();
   if (tot) head = head.replace('aria-label="選單">' + IC.menu, 'aria-label="選單">' + IC.menu + '<i class="bd">' + (tot > 99 ? '99+' : tot) + '</i>');
   app.innerHTML = head + deskHead(cur) + body;
   app.classList.add('in');
@@ -751,14 +751,15 @@ var IC = {
 var NAVS = [['home', '主畫面'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員']];
 // 2026-12-15 合併後台：選單分 6 類（每天、曼陀羅店務、浪人、錢、自媒體、知識和生活），還沒接好的頁先放說明（soon:）
 var NAV_GROUPS = [
-  ['每天', [['home', '首頁'], ['soon:news', '晨報'], ['todo', '代辦'], ['soon:body', '身心'], ['meal', '記一餐']]],
+  ['每天', [['home', '首頁'], ['todo', '代辦'], ['soon:news', '晨報'], ['soon:body', '身心健康'], ['meal', '記一餐']]],
   ['曼陀羅店務', [['shop', '店舖'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:msg', '客人訊息'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
   ['浪人', [['soon:rsales', '浪人營業額'], ['soon:rstock', '浪人庫存']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
   ['自媒體', [['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]],
   ['知識和生活', [['soon:weekly', '週報'], ['soon:evening', '晚報'], ['soon:digest', '本週快報']]]];
-// 2026-12-15 Kimi：底欄改成 首頁、晨報、代辦、店舖、身心；記一餐從右上角 ＋ 或選單進去
-var BNAV = [['home', '首頁'], ['soon:news', '晨報'], ['todo', '代辦'], ['shop', '店舖'], ['soon:body', '身心']];
+// 2026-12-15 Kimi：底欄改成 首頁、代辦、客人訊息、身心健康、更多（打開側邊選單）；晨報、店舖、記一餐都在選單裡
+var BNAV = [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客人訊息'], ['soon:body', '身心健康'], ['more', '更多']];
+function unreadAll() { return ['members', 'orders', 'news', 'weekly', 'evening', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0); }
 var SOON = {
   news: [2, '每天早上的晨報：昨天和這個月的營業額、今天要做的事、新聞。'],
   body: [2, '飲食紀錄、體重體脂都在這裡看，舊監控台的紀錄會一起搬過來。'],
@@ -885,8 +886,9 @@ function chrome() {
     document.body.insertAdjacentHTML('beforeend', '<nav class="bnav" id="bnav"></nav><div class="dbg" data-dclose></div><aside class="drw" id="drw"></aside>');
     bn = document.getElementById('bnav');
   }
-  // 底欄：首頁、晨報、代辦、店舖、身心
+  // 底欄：首頁、代辦、客人訊息、身心健康、更多（更多＝打開側邊選單，紅點是選單裡全部沒看的）
   bn.innerHTML = BNAV.map(function (n) {
+    if (n[0] === 'more') return '<button data-menu class="' + (BNAV.some(function (b) { return b[0] === cur; }) ? '' : 'on') + '"><span class="bi">' + IC3.grid + bdg(unreadAll()) + '</span>更多</button>';
     if (n[0] === 'meal') return '<button data-tab="meal" class="mealb' + (cur === 'meal' ? ' on' : '') + '"><span>' + IC3.plus + '</span>記一餐</button>';
     return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '"><span class="bi">' + navIc(n[0]) + bdg(navUnread(n[0])) + '</span>' + n[1] + '</button>';
   }).join('');

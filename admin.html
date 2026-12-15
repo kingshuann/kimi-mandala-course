@@ -139,10 +139,18 @@ td input.note{height:32px;min-width:120px}
 .bnav button.on{color:var(--olive);font-weight:700;background:#3e47331a}
 .bnav button.on svg{stroke-width:2}
 .dbg{position:fixed;inset:0;background:rgba(30,32,26,.4);z-index:55;opacity:0;pointer-events:none;transition:.2s}
-.drw{position:fixed;top:0;left:0;bottom:0;width:260px;max-width:80vw;background:var(--cream);z-index:56;transform:translateX(-102%);transition:transform .22s;padding:22px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:4px 0 24px #0002}
+.drw{position:fixed;top:0;left:0;bottom:0;width:260px;max-width:80vw;background:var(--cream);z-index:56;transform:translateX(-102%);transition:transform .22s;padding:22px 14px;display:flex;flex-direction:column;gap:1px;box-shadow:4px 0 24px #0002;overflow-y:auto;overscroll-behavior:contain}
 body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .drw h2{font-size:17px;color:var(--olive);letter-spacing:.12em;margin:0 8px 14px}
-.drw button,.drw a{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;font-size:15px;text-decoration:none;color:var(--ink);text-align:left}
+.drw button,.drw a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;font-size:14.5px;text-decoration:none;color:var(--ink);text-align:left;flex:0 0 auto}
+.drw .dg,.side .dg{font-size:11.5px;color:var(--muted);letter-spacing:.12em;margin:10px 10px 3px}
+.drw .tg,.side .tg{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:17px}
+.drw button.all,.side button.all{color:var(--olive);font-weight:700}.drw button.all svg:last-child,.side button.all svg:last-child{margin-left:auto;width:16px;height:16px;transition:transform .2s}.drw button.all.op svg:last-child,.side button.all.op svg:last-child{transform:rotate(180deg)}
+.todo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.todo button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font-size:12.5px;color:var(--ink)}
+.todo button b{font-size:19px;color:var(--warn);line-height:1.2}.todo button.z{opacity:.55}.todo button.z b{color:var(--muted)}
+.todo p{grid-column:1/-1;background:var(--sage);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--olive)}
+.soon{text-align:center;padding:26px 18px!important}.soon .si{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--sage);align-items:center;justify-content:center;margin-bottom:8px}.soon .si svg{width:22px;height:22px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.soon b{display:block;font-size:16px;color:var(--olive);margin-bottom:4px}.soon .stg{margin-top:12px;display:inline-block;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:3px 12px}
 .drw button.on{background:#3e47331a;font-weight:700;color:var(--olive)}
 .drw hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
 .drw .sub{margin-top:auto;font-size:11.5px;color:var(--muted);padding:0 10px}
@@ -182,19 +190,21 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .side,.dtop,.dhd{display:none}
 @media (min-width:1024px){
 body{background:#E6DECF}
-.wrap.in{max-width:none;margin:18px 18px 18px 112px;padding:22px 30px 40px;background:#F3EEE5;border-radius:28px;min-height:calc(100vh - 36px);box-shadow:0 10px 40px rgba(62,71,51,.06)}
+/* 2026-12-15 側欄加寬、有字 */
+.wrap.in{max-width:none;margin:18px 18px 18px 240px;padding:22px 30px 40px;background:#F3EEE5;border-radius:28px;min-height:calc(100vh - 36px);box-shadow:0 10px 40px rgba(62,71,51,.06)}
 .wrap.in .top,.bnav,.drw,.dbg{display:none!important}
-.side{display:flex;flex-direction:column;align-items:center;gap:10px;position:fixed;left:18px;top:18px;bottom:18px;width:76px;padding:16px 0;background:var(--olive);border-radius:26px;z-index:30}
-.side .logo{width:52px;height:52px;border-radius:50%;background:var(--cream);padding:2px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.side{display:flex;flex-direction:column;align-items:stretch;gap:1px;position:fixed;left:18px;top:18px;bottom:18px;width:204px;padding:16px 12px;background:var(--olive);border-radius:26px;z-index:30;overflow-y:auto;scrollbar-width:thin}
+.side .lg{display:flex;align-items:center;gap:10px;padding:0 6px 10px;margin-bottom:4px;font-size:14px;font-weight:700;color:var(--olive);letter-spacing:.06em;text-align:left}
+.side .logo{width:40px;height:40px;flex:0 0 auto;border-radius:50%;background:var(--cream);padding:2px;display:flex;align-items:center;justify-content:center}
 .side .logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.side .sn{display:flex;flex-direction:column;gap:8px}
-.side .sb{margin-top:auto}
-.side .sn button,.side .sn a{position:relative;width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:var(--cream);transition:background .15s}
-.side svg{width:23px;height:23px;fill:none;stroke:#E8E2D3;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.side .sn{display:flex;flex-direction:column;gap:1px}
+.side .sb{margin-top:auto;padding-top:10px}
+.side .sn button,.side .sn a{position:relative;width:100%;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:0 10px;font-size:13.5px;color:var(--ink);text-decoration:none;text-align:left;transition:background .15s;flex:0 0 auto}
+.side svg{width:19px;height:19px;flex:0 0 auto;fill:none;stroke:#E8E2D3;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .side .sn button:hover,.side .sn a:hover{background:rgba(243,237,226,.12)}
-.side .sn button.on{background:var(--cream)}
+.side .sn button.on{background:var(--cream);font-weight:700;color:var(--olive)}
 .side .sn button.on svg{stroke:var(--olive);stroke-width:1.9}
-.side [data-tip]:hover::after{content:attr(data-tip);position:absolute;left:60px;top:50%;transform:translateY(-50%);background:var(--ink);color:var(--cream);font-size:12.5px;padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.side [data-tip]:hover::after{display:none;content:attr(data-tip);position:absolute;left:60px;top:50%;transform:translateY(-50%);background:var(--ink);color:var(--cream);font-size:12.5px;padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
 .dtop{display:flex;align-items:center;gap:16px;margin-bottom:22px}
 .gs{flex:1;max-width:560px;display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;background:#fff;border:1px solid var(--line);border-radius:14px}
 .gs svg,.ib svg,.si svg,.tdr>svg,.nm>svg,.cv svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
@@ -317,12 +327,12 @@ table.dt{min-width:0}
 @media (min-width:1024px){
 :root{--olive:#3F5A47;--olive2:#6F8A72;--sage:#E4E9E0;--card:#FBF8F3;--cream:#FBF8F3;--ink:#2B2B26;--muted:#8E877B;--line:#E6DDCF;--warn:#B5683F}
 body{background:#EDE6DA}
-.wrap.in{margin-left:94px;background:#F6F2EA;border:1px solid #E6DDCF;border-left:0;border-radius:0 28px 28px 0;box-shadow:0 24px 60px rgba(90,70,40,.08)}
+.wrap.in{margin-left:222px;background:#F6F2EA;border:1px solid #E6DDCF;border-left:0;border-radius:0 28px 28px 0;box-shadow:0 24px 60px rgba(90,70,40,.08)}
 /* 主畫面固定跟左邊選單一樣高，只在面板裡面捲動，上下不會有斷層 */
 html:has(.wrap.in),html:has(.wrap.in) body{height:100%;overflow:hidden}
-.wrap.in{position:fixed;top:18px;bottom:18px;left:94px;right:18px;margin:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#D9CFBF transparent}
+.wrap.in{position:fixed;top:18px;bottom:18px;left:222px;right:18px;margin:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#D9CFBF transparent}
 .sg-day{max-height:calc(100vh - 80px)}
-.side{width:76px;background:#F6F2EA;border:1px solid #E6DDCF;border-radius:28px 0 0 28px;box-shadow:none}
+.side{width:204px;background:#F6F2EA;border:1px solid #E6DDCF;border-radius:28px 0 0 28px;box-shadow:none}
 .side .logo{background:#fff;border:1px solid #E6DDCF}
 .side svg{stroke:#7C7568}
 .side .sn button:hover,.side .sn a:hover{background:#EFE8DC}
@@ -592,7 +602,7 @@ function render() {
   var now = new Date(), ym = now.getFullYear() + '-' + now.getMonth();
   var monthOrders = os.filter(function (o) { var d = new Date(o.created_at); return d.getFullYear() + '-' + d.getMonth() === ym && o.status !== '已取消' && !o.backfill; });
   var cur = navKey();
-  var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><div class="tt"><h1>imikdots 後台</h1><small>' + (NAVS.filter(function (n) { return n[0] === cur; })[0] || NAVS[0])[1] + '</small></div></div>';
+  var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><div class="tt"><h1>imikdots 後台</h1><small>' + (navLabel(cur) || '會員') + '</small></div></div>';
   var body = '';
   var q = A.q.toLowerCase();
   if (A.tab === 'home') {
@@ -622,6 +632,8 @@ function render() {
         // 2026-12-08 折價券不在後台會員列表顯示（學生會員專區看得到，訂單上也有記折多少）
         return '<tr class="click" data-mid="' + m.id + '"><td class="c-join" data-l="加入">' + dt(m.created_at) + '</td><td class="c-who">' + esc(m.name) + '<small class="mob">' + esc(m.phone) + '</small></td><td class="c-ph">' + esc(m.phone) + '</td><td class="c-bd" data-l="生日">' + esc(m.birthday || '—') + '</td><td class="c-em">' + esc(m.email) + '</td><td class="c-nl" data-l="電子報">' + (m.newsletter ? '✓' : '—') + '</td><td class="c-oc" data-l="訂單">' + c[0] + ' 筆</td><td class="c-amt">' + money(c[1]) + '</td></tr>';
       }).join('') : '<tr><td colspan="8" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>' + stuList(q);
+  } else if (isSoon(A.tab)) {
+    body = soonView(A.tab.slice(5));
   } else if (String(A.tab).indexOf('stu:') === 0) {
     body = stuPage(A.tab.slice(4));
   } else {
@@ -652,7 +664,52 @@ var IC = {
   out: '<svg viewBox="0 0 24 24"><path d="M14 5H6.5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1H14M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>'
 };
 var NAVS = [['home', '主畫面'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員']];
-function navKey() { return ['home', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
+// 2026-12-15 合併後台：選單分「常用」和「全部功能」，還沒接好的頁先放說明（soon:）
+var NAV_MAIN = [['home', '主畫面'], ['soon:msg', '客人訊息'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:books', '記帳']];
+var NAV_MORE = [['曼陀羅', [['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
+  ['浪人', [['soon:rsales', '浪人營業額'], ['soon:rstock', '浪人庫存']]],
+  ['錢', [['soon:report', '報表']]],
+  ['我自己', [['soon:news', '晨報和新聞'], ['soon:body', '身心'], ['soon:post', '發文']]]];
+var SOON = {
+  msg: [4, '曼陀羅 LINE 官方帳號的訊息收在這裡：客服 AI 回了什麼、妳也可以直接接手回。'],
+  books: [3, '記帳試算表接進來，每筆收支和這個月的結餘都在這裡看。'],
+  att: [0, '每堂課誰到了、誰沒到，點一下就記好。'],
+  photo: [0, '學生交的作品照放這裡，可以放上作品牆，也會出現在學生自己的頁面。'],
+  ticket: [0, '會員折價券和優惠碼集中在這裡管。'],
+  site: [0, '改官網上的文字和照片。'],
+  rsales: [3, 'EasyStore 的每天營業額接進來，看浪人這個月賣了多少。'],
+  rstock: [3, '浪人的庫存表接進來，快沒貨的會出現在主畫面。'],
+  report: [2, '舊監控台的報表搬到這裡。'],
+  news: [2, '每天早上的晨報和新聞摘要。'],
+  body: [2, '舊監控台的身心紀錄搬到這裡。'],
+  post: [2, '舊監控台的發文排程搬到這裡。']
+};
+var IC3 = {
+  msg: '<svg viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></svg>',
+  books: '<svg viewBox="0 0 24 24"><path d="M6 18V6a2 2 0 0 1 2-2h10v12H8a2 2 0 0 0-2 2 2 2 0 0 0 2 2h10"/><path d="M10 8h5M10 11h4"/></svg>',
+  att: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8.5 10 1.6 1.6 3.2-3.2M8.5 15.5h7"/></svg>',
+  photo: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/></svg>',
+  ticket: '<svg viewBox="0 0 24 24"><path d="M4 8a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4z"/><path d="M14 8v2M14 12v.5M14 14.5v2"/></svg>',
+  site: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9h17M7 13h6M7 15.5h4"/></svg>',
+  rsales: '<svg viewBox="0 0 24 24"><path d="M4.5 19.5h15M7 16v-3M11 16V9M15 16v-5M19 16V6"/></svg>',
+  rstock: '<svg viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/></svg>',
+  report: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l5.6 5.6"/></svg>',
+  news: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/></svg>',
+  body: '<svg viewBox="0 0 24 24"><path d="M12 19s-7-4.3-7-9.2a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2C19 14.7 12 19 12 19z"/></svg>',
+  post: '<svg viewBox="0 0 24 24"><path d="M20 4 3.5 11l6.5 2.5L12.5 20z"/><path d="M20 4 10 13.5"/></svg>',
+  grid: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>'
+};
+function isSoon(k) { return String(k).indexOf('soon:') === 0; }
+function navIc(k) { return isSoon(k) ? IC3[k.slice(5)] : IC[k]; }
+function navLabel(k) { var all = NAV_MAIN.slice(); NAV_MORE.forEach(function (g) { all = all.concat(g[1]); }); var n = all.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : ''; }
+function inMore(k) { return NAV_MORE.some(function (g) { return g[1].some(function (x) { return x[0] === k; }); }); }
+function soonView(k) {
+  var s = SOON[k] || [0, ''];
+  return '<div class="card soon"><span class="si">' + IC3[k] + '</span><b>' + navLabel('soon:' + k) + '</b><p class="muted">' + s[1] + '</p>' +
+    '<p class="stg">' + (s[0] ? '第 ' + s[0] + ' 段會接上，現在還沒有資料' : '還在排要什麼時候做') + '</p></div>';
+}
+function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
 function chrome() {
   var cur = navKey(), bn = document.getElementById('bnav');
   if (!bn) {
@@ -660,24 +717,28 @@ function chrome() {
     bn = document.getElementById('bnav');
   }
   bn.innerHTML = NAVS.map(function (n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + IC[n[0]] + n[1] + '</button>'; }).join('');
-  document.getElementById('drw').innerHTML = '<h2>imikdots 後台</h2>' +
-    NAVS.map(function (n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + IC[n[0]] + n[1] + '</button>'; }).join('') +
+  var open = A.allOpen || inMore(cur);
+  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (isSoon(n[0]) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
+  var menu = '<p class="dg">常用</p>' + NAV_MAIN.map(it).join('') +
+    '<button class="all' + (open ? ' op' : '') + '" data-all>' + IC3.grid + '<span>全部功能</span>' + IC3.down + '</button>' +
+    (open ? NAV_MORE.map(function (g) { return '<p class="dg">' + g[0] + '</p>' + g[1].map(it).join(''); }).join('') : '');
+  document.getElementById('drw').innerHTML = '<h2>imikdots 後台</h2>' + menu +
     '<hr><button data-act="reload">' + IC.reload + '重新整理資料</button><a href="./" target="_blank">' + IC.web + '打開官網看看</a><button data-act="out">' + IC.out + '登出</button>' +
     '<p class="sub">' + esc(A.who && A.who.email || '') + '</p>';
   var sd = document.getElementById('side');
   if (!sd) { document.body.insertAdjacentHTML('beforeend', '<aside class="side" id="side"></aside>'); sd = document.getElementById('side'); }
-  sd.innerHTML = '<button class="logo" data-tab="home" aria-label="主畫面"><img src="img/admin-avatar.jpg?v=1208b" alt="Kimi 老師"></button><div class="sn">' +
-    NAVS.map(function (n) { return '<button data-tab="' + n[0] + '" data-tip="' + n[1] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + IC[n[0]] + '</button>'; }).join('') +
-    '</div><div class="sn sb"><a href="./" target="_blank" data-tip="打開官網">' + IC.web + '</a><button data-act="out" data-tip="登出">' + IC.out + '</button></div>';
+  sd.innerHTML = '<button class="lg" data-tab="home" aria-label="主畫面"><span class="logo"><img src="img/admin-avatar.jpg?v=1208b" alt="Kimi 老師"></span>imikdots 後台</button><div class="sn">' + menu +
+    '</div><div class="sn sb"><a href="./" target="_blank">' + IC.web + '<span>打開官網</span></a><button data-act="out">' + IC.out + '<span>登出</span></button></div>';
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-all]');
   if (!t) return;
   var d = t.dataset;
   if (d.tab) { document.body.classList.remove('dopen'); A.tab = d.tab; A.q = ''; if (d.tab !== 'orders') { A.st = 'all'; A.kind = ''; } render(); window.scrollTo(0, 0); }
   else if ('menu' in d) document.body.classList.add('dopen');
   else if ('dclose' in d) document.body.classList.remove('dopen');
+  else if ('all' in d) { A.allOpen = !(A.allOpen || inMore(navKey())); chrome(); }
   else if (d.act === 'reload') { document.body.classList.remove('dopen'); load(); }
   else if (d.act === 'out') { document.body.classList.remove('dopen'); sb.auth.signOut().then(function () { location.reload(); }); }
   else if (d.home === 'today') { A.tab = 'sched'; A.day = today(); A.ym = A.day.slice(0, 7); render(); var db = document.getElementById('dayBox'); if (db) db.scrollIntoView({ block: 'start' }); }
@@ -702,12 +763,14 @@ function homeView(ms, os, monthOrders) {
     '<button class="gh" data-home="unpaid">待對帳 ' + unpaid + ' 筆<small>點進去對帳</small></button></div>';
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
   var low = (A.prods || []).filter(lowStock);
-  // 2026-12-09 Kimi：要馬上處理的事，一行一件、小小的、緊緊的，放在一塊暖橘底上
-  var li = [];
-  if (todo) li.push('<li><b>待處理</b>　' + todo + ' 位學生的課已取消或延期，要退款、改別堂或延期　<button class="btn sm gh" data-tab="sched">去處理</button></li>');
-  if (toShip) li.push('<li><b>待出貨</b>　' + toShip + ' 筆商品對完帳還沒出貨　<button class="btn sm gh" data-home="ship">去出貨</button></li>');
-  low.forEach(function (p) { li.push('<li><b>庫存不足</b>　' + esc(p.name) + ' 只剩 ' + p.stock + ' 個　<button class="btn sm gh" data-home="stock">看商品</button></li>'); });
-  if (li.length) x += '<div class="alert">⚠️ 有 ' + li.length + ' 件事要處理<ul>' + li.join('') + '</ul></div>';
+  // 2026-12-15 合併後台：「今天要處理」改成一格一件、有數字，點了直接到那一頁
+  var weak = weakSess();
+  var tds = [['待對帳的訂單', unpaid, 'data-home="unpaid"'], ['學生的課要處理', todo, 'data-tab="sched"'], ['課快開了人數不足', weak.length, weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'],
+    ['對完帳還沒出貨', toShip, 'data-home="ship"'], ['商品快沒貨', low.length, 'data-home="stock"']];
+  var nTodo = tds.filter(function (z) { return z[1]; }).length;
+  x += '<p class="sec">今天要處理</p><div class="todo">' + (nTodo ? '' : '<p>今天沒有要處理的事 👍</p>') +
+    tds.map(function (z) { return '<button class="' + (z[1] ? '' : 'z') + '" ' + z[2] + '><b>' + (z[1] || '—') + '</b>' + z[0] + '</button>'; }).join('') + '</div>';
+  x += '<p class="sec">這個月</p>';
   x += '<div class="stats"><div><small>本月上課人數</small><b>' + monthPeople + ' 人</b></div>' +
     '<div><small>本月訂單</small><b>' + monthOrders.length + ' 筆</b></div>' +
     '<div><small>本月金額（不含取消）</small><b>' + money(monthOrders.reduce(function (a, o) { return a + o.total; }, 0)) + '</b></div>' +
@@ -744,7 +807,7 @@ function deskHead(cur) {
     acts = '<button class="btn gh" data-home="unpaid">去對帳</button><button class="btn" data-home="today">＋ 開課</button>';
   } else {
     var nv = NAVS.filter(function (n) { return n[0] === cur; })[0] || NAVS[0];
-    title = A.tab === cur ? nv[1] : '會員資料'; sub = A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';
+    title = A.tab === cur ? (navLabel(cur) || nv[1]) : '會員資料'; sub = isSoon(cur) ? '這頁還在做' : A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';
     if (A.tab === 'sched') acts = '<button class="btn" data-home="today">＋ 開課</button>';
   }
   var em = (A.who && A.who.email) || '';
@@ -812,7 +875,8 @@ function homeDesk(ms, os, monthOrders) {
   function td(ic, lab, n, attr) { return '<button class="tdr' + (n ? '' : ' z') + '" ' + attr + '><span class="si sm">' + ic + '</span><span>' + lab + '</span><b>' + (n || '—') + '</b>' + IC2.chev + '</button>'; }
   x += '<section class="pn"><div class="ph2"><div><h3>待辦事項</h3><p>有數字的就是要處理的</p></div></div>' +
     td(IC2.bell, '待對帳的訂單', unpaid, 'data-home="unpaid"') + td(IC.sched, '學生的課要處理（取消／延期）', todo, 'data-tab="sched"') +
-    td(IC2.box, '對完帳還沒出貨', toShip, 'data-home="ship"') + td(IC2.candle, '庫存快沒了', low.length, 'data-home="stock"') + '</section>';
+    td(IC2.box, '對完帳還沒出貨', toShip, 'data-home="ship"') + td(IC2.candle, '庫存快沒了', low.length, 'data-home="stock"') +
+    (function () { var w = weakSess(); return td(IC.sched, '7 天內的課人數不足', w.length, w.length ? 'data-home="' + w[0].date + '"' : 'data-tab="sched"'); })() + '</section>';
   // 新會員
   var nm = ms.slice(0, 5);
   x += '<section class="pn"><div class="ph2"><div><h3>最新加入的會員</h3></div><button class="btn gh sm" data-tab="members">全部 ›</button></div>' +
@@ -1167,6 +1231,8 @@ function openKey(s) { var o = openState(s); return o.st === '確定開班' ? 'ok
 function openDot(s) { var k = openKey(s); var t = { ok: '確定開班', wt: '招生中', no: '未開班（三人開班，還沒有人報名）' }[k];
   return '<i class="odt ' + k + '" title="' + t + '">' + (k === 'no' ? '' : '<svg viewBox="0 0 16 16"><path d="M4.2 8.3l2.5 2.4 5-5.2"/></svg>') + '</i>'; }
 function openPill(s) { var o = openState(s); return '<span class="op ' + (o.st === '確定開班' ? 'ok' : 'wt') + '">' + o.st + '</span>'; }
+// 7 天內人數不足的課，跟排課頁「人數不足」同一個算法（2026-12-15）
+function weakSess() { var t = today(); return A.sess.filter(function (s) { return s.status === '開放' && !OPEN_TAG.test(s.note || '') && s.mode === '實體' && s.location !== '台中' && s.course === 'beginner' && s.date >= t && s.date <= addDays(t, 7) && heads(enrOf(s.id)) < 3; }).sort(function (a, b) { return (a.date + a.time_start).localeCompare(b.date + b.time_start); }); }
 function heads(list) { return list.filter(function (e) { return e.status === '正常'; }).reduce(function (a, e) { return a + (e.qty || 1); }, 0); }
 
 function schedView() {

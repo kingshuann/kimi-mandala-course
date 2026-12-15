@@ -158,9 +158,16 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .mealf{max-width:560px}
 @media(min-width:1024px){.me2{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;max-width:1100px}}
 .todo{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
-.todo button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:11px 12px;text-align:left;font-size:13.5px;color:var(--ink)}
-.todo button:first-child{border-top:0}.todo button i{flex:none;width:16px;height:16px;border:1.5px solid var(--warn);border-radius:50%}
-.todo button span{flex:1}.todo button b{color:var(--warn);font-size:14px}.todo .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transform:rotate(-90deg);opacity:.45}
+.todo>button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:11px 12px;text-align:left;font-size:13.5px;color:var(--ink)}
+.todo>button:first-child{border-top:0}.todo>button i{flex:none;width:16px;height:16px;border:1.5px solid var(--warn);border-radius:50%}
+.todo>button span{flex:1}.todo>button b{color:var(--warn);font-size:14px}.todo .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transform:rotate(-90deg);opacity:.45}
+.tdr{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-top:1px solid var(--line);font-size:13.5px}.todo>.tdr:first-child{border-top:0}
+.tdr .ck{flex:none;width:20px;height:20px;border:1.5px solid var(--olive);border-radius:50%;margin-top:1px;display:flex;align-items:center;justify-content:center;background:none;padding:0}
+.tdr .ck svg{width:13px;height:13px;fill:none;stroke:var(--cream);stroke-width:3}.tdr.dn .ck{background:var(--olive)}.tdr.dn b{text-decoration:line-through;color:var(--muted);font-weight:400}
+.tdr span{flex:1;min-width:0}.tdr b{font-weight:500;color:var(--ink)}.tdr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.tdr em{font-style:normal}.tdr em.late{color:var(--warn)}
+.tadd{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.tadd input,.tadd select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-size:14px}.tadd #tdT{flex:1 1 100%}.tadd #tdD{flex:1}.tadd select{flex:1}
+.tseg{margin-bottom:4px;flex-wrap:wrap}.lk{display:block;margin:-4px 2px 12px auto;font-size:12.5px;color:var(--olive);background:none;border:0}.tshow{display:flex;align-items:center;gap:6px;width:100%;margin-top:16px;padding:4px 2px;background:none;border:0;font-size:13px;color:var(--muted);letter-spacing:.08em}.tshow svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.8;margin-left:auto;transition:transform .2s}.tshow.op svg{transform:rotate(180deg)}
+@media(min-width:1024px){.tadd #tdT{flex:3 1 0}}
 .todo p{padding:10px 12px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}.todo p.tdone{border:0;color:var(--olive);font-size:13px}
 .soon{text-align:center;padding:26px 18px!important}.soon .si{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--sage);align-items:center;justify-content:center;margin-bottom:8px}.soon .si svg{width:22px;height:22px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.soon b{display:block;font-size:16px;color:var(--olive);margin-bottom:4px}.soon .stg{margin-top:10px;font-size:12px;color:var(--muted)}
 .drw button.on{background:#3e47331a;font-weight:700;color:var(--olive)}
@@ -594,8 +601,9 @@ function load(keep) {
     sb.rpc('admin_sessions'),
     sb.from('enrollments').select('*').order('id').limit(10000),
     sb.from('products').select('*').order('sort').order('created_at').limit(2000)
-  ].concat(stuQ())).then(function (r) {
+  ].concat(stuQ()).concat([sb.from('todos').select('*').order('created_at').limit(5000)])).then(function (r) {
     stuSet(r[5], r[6]);
+    var tr = r[r.length - 1]; A.todoOff = !!tr.error; A.todos = tr.data || [];
     A.prodOff = !!r[4].error; A.prods = r[4].data || [];
     A.members = r[0].data || []; A.orders = r[1].data || [];
     A.schedOff = !!r[2].error; A.sess = r[2].data || []; A.enr = r[3].data || [];
@@ -619,6 +627,8 @@ function render() {
   var q = A.q.toLowerCase();
   if (A.tab === 'home') {
     body = homeMe(os, monthOrders);
+  } else if (A.tab === 'todo') {
+    body = todoView();
   } else if (A.tab === 'meal') {
     body = mealView();
   } else if (A.tab === 'shop') {
@@ -682,13 +692,13 @@ var IC = {
 var NAVS = [['home', '主畫面'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員']];
 // 2026-12-15 合併後台：選單分 6 類（每天、曼陀羅店務、浪人、錢、自媒體、知識和生活），還沒接好的頁先放說明（soon:）
 var NAV_GROUPS = [
-  ['每天', [['home', '首頁'], ['soon:news', '晨報'], ['meal', '記一餐'], ['soon:body', '身心']]],
+  ['每天', [['home', '首頁'], ['todo', '代辦'], ['soon:news', '晨報'], ['meal', '記一餐'], ['soon:body', '身心']]],
   ['曼陀羅店務', [['shop', '店務總覽'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:msg', '客人訊息'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
   ['浪人', [['soon:rsales', '浪人營業額'], ['soon:rstock', '浪人庫存']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
   ['自媒體', [['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]],
   ['知識和生活', [['soon:weekly', '週報'], ['soon:evening', '晚報'], ['soon:digest', '本週快報']]]];
-var BNAV = [['home', '首頁'], ['soon:news', '晨報'], ['meal', '記一餐'], ['soon:body', '身心']];
+var BNAV = [['home', '首頁'], ['todo', '代辦'], ['meal', '記一餐'], ['soon:news', '晨報'], ['soon:body', '身心']];
 var SOON = {
   news: [2, '每天早上的晨報：昨天和這個月的營業額、今天要做的事、新聞。'],
   body: [2, '飲食紀錄、體重體脂都在這裡看，舊監控台的紀錄會一起搬過來。'],
@@ -730,8 +740,10 @@ var IC3 = {
   weekly: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h8"/></svg>',
   evening: '<svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>',
   digest: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>',
+  todo: '<svg viewBox="0 0 24 24"><path d="m4 6.5 1.5 1.5L8.5 5M4 12.5 5.5 14l3-3M4 18.5 5.5 20l3-3M11.5 6.5h8.5M11.5 12.5h8.5M11.5 18.5h8.5"/></svg>',
   meal: '<svg viewBox="0 0 24 24"><path d="M7 3.5v7a2 2 0 0 0 2 2v8M11 3.5v7a2 2 0 0 1-2 2M9 3.5v6M16.5 20.5v-17c-2 1.5-3 4-3 7h3"/></svg>',
   shop: '<svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 5h13L20 9.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="M5.5 12v7.5h13V12M10 19.5V15h4v4.5"/></svg>',
+  ok: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   grid: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg>',
   down: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>'
@@ -745,14 +757,14 @@ function soonView(k) {
   return '<div class="card soon"><span class="si">' + IC3[k] + '</span><b>' + navLabel('soon:' + k) + '</b><p class="muted">' + s[1] + '</p>' +
     '<p class="stg">' + (s[0] ? '第 ' + s[0] + ' 段會接上，現在還沒有資料' : '還在排要什麼時候做') + '</p></div>';
 }
-function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'meal', 'shop', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
+function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'todo', 'meal', 'shop', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
 function chrome() {
   var cur = navKey(), bn = document.getElementById('bnav');
   if (!bn) {
     document.body.insertAdjacentHTML('beforeend', '<nav class="bnav" id="bnav"></nav><div class="dbg" data-dclose></div><aside class="drw" id="drw"></aside>');
     bn = document.getElementById('bnav');
   }
-  // 底欄只放每天會按的：首頁、晨報、正中間記一餐、身心
+  // 底欄只放每天會按的：首頁、代辦、正中間記一餐、晨報、身心
   bn.innerHTML = BNAV.map(function (n) {
     if (n[0] === 'meal') return '<button data-tab="meal" class="mealb' + (cur === 'meal' ? ' on' : '') + '"><span>' + IC3.plus + '</span>記一餐</button>';
     return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + n[1] + '</button>';
@@ -774,7 +786,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea]');
   if (!t) return;
   var d = t.dataset;
   if (d.tab) { document.body.classList.remove('dopen'); A.tab = d.tab; A.q = ''; if (d.tab !== 'orders') { A.st = 'all'; A.kind = ''; } render(); window.scrollTo(0, 0); }
@@ -782,6 +794,10 @@ document.addEventListener('click', function (e) {
   else if ('dclose' in d) document.body.classList.remove('dopen');
   else if (d.grp != null) { A.gopen[+d.grp] = A.gopen[+d.grp] ? 0 : 1; chrome(); }
   else if (d.mk) { A.mealKind = d.mk; render(); }
+  else if (d.td) todoToggle(d.td);
+  else if ('tadd' in d) todoAdd();
+  else if ('tshow' in d) { A.tshow = !A.tshow; render(); }
+  else if (d.tarea != null) { A.tarea = d.tarea; render(); }
   else if ('meal' in d) saveMeal();
   else if (d.act === 'reload') { document.body.classList.remove('dopen'); load(); }
   else if (d.act === 'out') { document.body.classList.remove('dopen'); sb.auth.signOut().then(function () { location.reload(); }); }
@@ -829,11 +845,57 @@ function todoGrid(os) {
   var low = (A.prods || []).filter(lowStock), weak = weakSess();
   var tds = [['待對帳的訂單', unpaid, 'data-home="unpaid"'], ['學生的課要處理', todo, 'data-tab="sched"'], ['課快開了人數不足', weak.length, weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'],
     ['對完帳還沒出貨', toShip, 'data-home="ship"'], ['商品快沒貨', low.length, 'data-home="stock"']];
-  var on = tds.filter(function (z) { return z[1]; });
-  if (!on.length) return '<div class="todo"><p class="tdone">今天沒有要處理的事 👍</p></div>';
-  return '<div class="todo">' + on.map(function (z) { return '<button ' + z[2] + '><i></i><span>' + z[0] + '</span><b>' + z[1] + '</b>' + IC3.down.replace('<svg', '<svg class="chev"') + '</button>'; }).join('') +
+  var on = tds.filter(function (z) { return z[1]; }), mine = todosNow();
+  if (!on.length && !mine.length) return '<div class="todo"><p class="tdone">今天沒有要處理的事 👍</p></div>';
+  return '<div class="todo">' + mine.map(tdRow).join('') + on.map(function (z) { return '<button ' + z[2] + '><i></i><span>' + z[0] + '</span><b>' + z[1] + '</b>' + IC3.down.replace('<svg', '<svg class="chev"') + '</button>'; }).join('') +
     (on.length < tds.length ? '<p class="tok">其他 ' + (tds.length - on.length) + ' 項都處理好了</p>' : '') + '</div>';
 }
+// ── 代辦：妳自己的代辦都在這（todos 表），打勾就結案 ──
+var AREAS = ['曼陀羅', '浪人', '紋繡', '錢', '生活'];
+function todoOpen() { return (A.todos || []).filter(function (x) { return !x.done; }); }
+function todosNow() { var t = today(); return todoOpen().filter(function (x) { return x.due && x.due <= t; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); }
+function dueTxt(x) {
+  if (!x.due) return '';
+  var t = today(), d = new Date(x.due + 'T00:00:00'), n = Math.round((d - new Date(t + 'T00:00:00')) / 864e5);
+  var md = (d.getMonth() + 1) + '/' + d.getDate() + '（' + WEEK[d.getDay()] + '）';
+  return n < 0 ? '<em class="late">' + md + ' 到期・過了 ' + (-n) + ' 天</em>' : n === 0 ? '<em class="late">今天到期</em>' : md + ' 到期';
+}
+function tdRow(x) {
+  var meta = [x.done ? '' : dueTxt(x), x.area ? esc(x.area) : ''].filter(Boolean).join('・');
+  return '<div class="tdr' + (x.done ? ' dn' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done ? IC3.ok : '') + '</button><span><b>' + esc(x.title) + '</b>' + (meta ? '<small>' + meta + '</small>' : '') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</span></div>';
+}
+function todoView() {
+  if (A.todoOff) return '<p class="muted" style="padding:20px 2px">代辦表還沒建好，建好就能用。</p>';
+  var t = today(), wk = addDays(t, 7), op = todoOpen();
+  if (A.tarea) op = op.filter(function (x) { return x.area === A.tarea; });
+  op.sort(function (a, b) { return (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : 0; });
+  var grp = [['過期', function (x) { return x.due && x.due < t; }], ['今天', function (x) { return x.due === t; }], ['7 天內', function (x) { return x.due && x.due > t && x.due <= wk; }], ['之後', function (x) { return x.due && x.due > wk; }], ['沒有日期', function (x) { return !x.due; }]];
+  var x = '<div class="tadd"><input id="tdT" placeholder="新增一件代辦…" value="' + esc(A.tdDraft || '') + '"><input id="tdD" type="date" value="' + esc(A.tdDue || '') + '"><select id="tdA"><option value="">分類</option>' + AREAS.map(function (a) { return '<option' + (A.tdArea === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select><button class="btn" data-tadd>加入</button></div>';
+  x += '<div class="seg tseg"><button data-tarea="" class="' + (A.tarea ? '' : 'on') + '">全部 ' + todoOpen().length + '</button>' + AREAS.map(function (a) { var c = todoOpen().filter(function (y) { return y.area === a; }).length; return c ? '<button data-tarea="' + a + '" class="' + (A.tarea === a ? 'on' : '') + '">' + a + ' ' + c + '</button>' : ''; }).join('') + '</div>';
+  var any = 0;
+  grp.forEach(function (g) { var l = op.filter(g[1]); if (!l.length) return; any = 1; x += '<p class="sec">' + g[0] + '・' + l.length + '</p><div class="todo tdl">' + l.map(tdRow).join('') + '</div>'; });
+  if (!any) x += '<p class="muted" style="padding:14px 2px">沒有要做的事 👍</p>';
+  var dn = (A.todos || []).filter(function (y) { return y.done; }).sort(function (a, b) { return (b.done_at || '') < (a.done_at || '') ? -1 : 1; });
+  if (dn.length) x += '<button class="tshow' + (A.tshow ? ' op' : '') + '" data-tshow><span>已完成・' + dn.length + '</span>' + IC3.down + '</button>' + (A.tshow ? '<div class="todo tdl">' + dn.slice(0, 50).map(tdRow).join('') + '</div>' : '');
+  return x;
+}
+function todoToggle(id) {
+  var x = (A.todos || []).filter(function (y) { return String(y.id) === String(id); })[0]; if (!x) return;
+  var v = !x.done, at = v ? new Date().toISOString() : null;
+  x.done = v; x.done_at = at; render(); toast(v ? '完成了，結案 ✓' : '改回沒做完');
+  sb.from('todos').update({ done: v, done_at: at }).eq('id', x.id).then(function (r) { if (r.error) { x.done = !v; render(); alert('存檔失敗，再按一次試試'); } });
+}
+function todoAdd() {
+  var tt = (A.tdDraft || '').trim(); if (!tt) { toast('先寫要做什麼'); return; }
+  var row = { title: tt, due: A.tdDue || null, area: A.tdArea || null };
+  sb.from('todos').insert(row).select().then(function (r) {
+    if (r.error) { alert('加入失敗'); return; }
+    A.todos = (A.todos || []).concat(r.data || []); A.tdDraft = ''; A.tdDue = ''; render(); toast('加好了');
+  });
+}
+document.addEventListener('input', function (e) { if (e.target.id === 'tdT') A.tdDraft = e.target.value; else if (e.target.id === 'tdD') A.tdDue = e.target.value; });
+document.addEventListener('change', function (e) { if (e.target.id === 'tdA') A.tdArea = e.target.value; else if (e.target.id === 'tdD') A.tdDue = e.target.value; });
+document.addEventListener('keydown', function (e) { if (e.target.id === 'tdT' && e.key === 'Enter') todoAdd(); });
 function mealsToday() { var t = today(); return (A.meals || []).filter(function (m) { return ymd(new Date(m.at)) === t; }); }
 function homeMe(os, monthOrders) {
   var h = new Date().getHours(), hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
@@ -843,7 +905,7 @@ function homeMe(os, monthOrders) {
   x += '<p class="sec">這個月營業額</p><div class="rv"><div class="rvt"><b>' + money(mand) + '</b><span>／' + money(GOAL) + '・' + pct + '%</span></div>' +
     '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>' +
     '<div class="rvs"><button data-tab="orders"><small>曼陀羅</small><b>' + money(mand) + '</b></button><button data-tab="soon:rsales"><small>浪人</small><b>—</b><em>第 3 段接上</em></button></div></div>';
-  x += '<p class="sec">今天要處理</p>' + todoGrid(os);
+  x += '<p class="sec">今天要處理</p>' + todoGrid(os) + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
   x += '</div><div>';
   var ml = mealsToday();
   x += '<p class="sec">今天吃了什麼</p><div class="ml">' + (ml.length ? ml.map(function (m) {
@@ -901,6 +963,8 @@ function deskHead(cur) {
   } else if (A.tab === 'shop') {
     title = '曼陀羅店務總覽'; sub = '排課、訂單、商品、會員的重點';
     acts = '<button class="btn gh" data-home="unpaid">去對帳</button><button class="btn" data-home="today">＋ 開課</button>';
+  } else if (A.tab === 'todo') {
+    title = '代辦'; sub = '打勾就結案，不會再被提醒';
   } else if (A.tab === 'meal') {
     title = '記一餐'; sub = '吃完一餐就記一下';
   } else {

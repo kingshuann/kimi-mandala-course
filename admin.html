@@ -489,7 +489,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .top{min-width:0;max-width:100%}.top .gs{min-width:0;flex:1 1 0}.top .gs input{flex:1;width:100%;min-width:0}
 .tdr span,.card,.up span,.co,.acm p{min-width:0;overflow-wrap:anywhere}
 .top .acc{width:38px;height:38px;justify-content:center;border:1px solid var(--line);border-radius:50%;background:var(--card)}.top .acc svg{width:21px;height:21px;fill:none;stroke:var(--olive);stroke-width:1.7}
-@media(max-width:600px){.top .gs input{font-size:16px}.top .gs input::placeholder{color:transparent}}
+@media(max-width:600px){.top .gs input{font-size:16px}.top .gs input{text-overflow:ellipsis}.top .gs input::placeholder{font-size:13px;color:var(--muted)}}
 @media(max-width:420px){.top{gap:7px}.top .apt{font-size:14px;letter-spacing:.02em}.top .acn{max-width:40px}.top .gs{padding:0 9px;gap:6px}}
 /* iPhone 點輸入框時字小於 16px 會自動放大，放大後整頁就能左右滑 */
 @media(max-width:819px){input,select,textarea{font-size:16px!important}}
@@ -556,11 +556,11 @@ html,body{overflow-x:hidden;max-width:100%}
 /* 2026-12-16 晨報：上面一眼看完（直接讀後台），下面新聞卡（每天早上雲端寫進 briefs 表） */
 .nzw{max-width:760px;margin:0 auto}
 .nzd{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}.nzd button{border:0;background:none;font-size:22px;color:var(--muted);padding:4px 12px;line-height:1}.nzd button:disabled{opacity:.25}.nzd div{text-align:center}.nzd b{display:block;font-size:22px;color:var(--ink);letter-spacing:.06em}.nzd small{font-size:12.5px;color:var(--muted);letter-spacing:.1em}
-.nzq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}.nzq i{display:block;font-style:normal;font-size:15px;line-height:1.6;color:var(--olive)}.nzq ol{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.7}.nzq .tx{margin:0;font-size:15px;line-height:1.85;color:var(--ink)}.nzq .lb{display:block;font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:3px}
+.nzq{display:grid;grid-template-columns:52px 1fr;gap:0 12px;padding:4px 2px 14px;margin-bottom:4px;border-bottom:1px solid var(--line)}.nzq .lb{font-size:12px;line-height:1.6;color:var(--olive2);letter-spacing:.1em;padding-top:3px}.nzq .tx{margin:0;font-size:14px;line-height:1.95;color:#4a463f}.nzq .tx+.tx{margin-top:8px}
 .nzg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nzg button{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;min-width:0}
 .nzg small{display:block;font-size:12px;color:var(--muted)}.nzg b{display:block;font-size:16px;color:var(--ink);margin-top:1px}.nzg em{display:block;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nzg .hot b{color:var(--warn)}
 .nzs{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 6px;margin-top:12px}.nzs>h2{font-size:12.5px;font-weight:400;color:var(--muted);letter-spacing:.1em;margin:0 0 4px}.nzs>h2 b{font-size:16px;font-weight:500;color:var(--ink);letter-spacing:.04em;margin-right:6px}
-.nzs h4{font-size:12.5px;font-weight:400;color:var(--muted);letter-spacing:.1em;margin:12px 0 2px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.nzs h4{font-size:12.5px;font-weight:400;color:var(--muted);letter-spacing:.1em;margin:12px 0 2px;padding-bottom:5px;border-bottom:1px solid var(--line)}.nzs h4.u{font-size:14px;font-weight:500;color:var(--olive);letter-spacing:.04em;margin-top:16px}.nzs h2+h4.u{margin-top:8px}
 .nzi{padding:9px 0;border-bottom:1px dashed var(--line)}.nzi:last-child{border-bottom:0}.nzi b{display:block;font-size:14.5px;color:var(--ink);line-height:1.5}.nzi p{margin:2px 0 0;font-size:13.5px;line-height:1.65;color:#4a463f}.nzi .ac{display:inline-block;font-size:11.5px;border-radius:999px;padding:0 8px;margin-left:4px;background:var(--sage);color:var(--olive);vertical-align:1px}.nzi .ac.no{background:#EEE9E0;color:var(--muted)}.nzi a{font-size:12.5px;color:var(--olive2)}
 .nzn{padding:12px 0 14px;border-top:1px solid var(--line)}.nzs>h2+.nzn{border-top:0}.nzn .kk{display:block;font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:2px}.nzn h3{font-size:18px;line-height:1.4;margin:0;color:var(--ink)}.nzn .sb{margin:5px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
 .nzn details{margin-top:6px}.nzn summary{font-size:12.5px;color:var(--olive2);cursor:pointer;list-style:none}.nzn summary::-webkit-details-marker{display:none}.nzn details[open] summary{display:none}.nzn .bd p{margin:8px 0 0;font-size:14px;line-height:1.8}.nzn .bd a{font-size:12.5px;color:var(--olive2)}
@@ -779,7 +779,7 @@ function render() {
   var monthOrders = os.filter(function (o) { var d = new Date(o.created_at); return d.getFullYear() + '-' + d.getMonth() === ym && o.status !== '已取消' && !o.backfill; });
   var cur = navKey();
   // 2026-12-15 Kimi：頂欄 三條線｜光之村後台｜搜尋框｜右上角登入頭像（左邊寫現在是誰在用，之後 Lucas 也會有自己的帳號）
-  var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><b class="apt">光之村後台</b>' + gsBox('gsm', '搜尋訂單、會員、代辦') + '<button class="acc" data-act="acct" aria-label="帳號、切換使用者">' + IC.user + '</button></div>' +
+  var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><b class="apt">光之村後台</b>' + gsBox('gsm', '搜尋訂單、客人、代辦') + '<button class="acc" data-act="acct" aria-label="帳號、切換使用者">' + IC.user + '</button></div>' +
     (A.acct ? '<div class="acm"><p><b>' + esc(whoName()) + '</b><small>' + esc(A.who && A.who.email || '') + '</small></p><button data-act="out">' + IC.out + '登出／換人</button></div>' : '') +
     (A.tab === 'home' ? '' : '<h2 class="ptl">' + esc(A.tab === cur ? (pageLabel(cur) || '會員') : stuOrMemberName()) + '</h2>');
   var body = '';
@@ -1012,7 +1012,7 @@ function newsView() {
   var i = days.indexOf(day), cur = (A.br || [])[i] || null, D = (cur && cur.data) || {};
   var p = day.split('-'), w = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
   var x = '<div class="nzw"><div class="nzd"><button data-nzd="' + (days[i + 1] || '') + '"' + (days[i + 1] ? '' : ' disabled') + ' aria-label="前一天">‹</button><div><b>' + (+p[1]) + ' 月 ' + (+p[2]) + ' 日</b><small>' + (day === t ? '今天・' : day === yd ? '昨天・' : '') + '星期' + WEEK[w] + '</small></div><button data-nzd="' + (i > 0 ? days[i - 1] : '') + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="後一天">›</button></div>';
-  if (D.today) x += '<div class="nzq"><span class="lb">今日一句</span><p class="tx">' + esc(D.today) + '</p></div>';
+  if (D.today) x += '<div class="nzq"><span class="lb">今日<br>一句</span><div>' + String(D.today).split(/\n+/).filter(Boolean).map(function (z) { return '<p class="tx">' + esc(z) + '</p>'; }).join('') + '</div></div>';
   if (day === t) {
     var rOn = !A.rdOff && (A.rd || []).length, last = rOn ? A.rd[A.rd.length - 1] : null;
     var mOrd = rvOrders(A.orders || [], 'm'), mand = mOrd.reduce(function (a, o) { return a + o.total; }, 0);
@@ -1039,7 +1039,13 @@ function newsView() {
     x += '</div>';
   }
   if ((D.weather || []).length) x += '<div class="nzs"><h2><b>天氣</b>Weather</h2>' + D.weather.map(function (z) { return '<div class="nzi"><b>' + esc(z.city) + '</b><p>' + esc(z.s) + '</p></div>'; }).join('') + '</div>';
-  if (D.courses) x += '<div class="nzs"><h2><b>台中新開的課</b>' + (D.courses.length ? D.courses.length + ' 門' : '') + '</h2>' + (D.courses.length ? D.courses.map(function (c) { var q = c.d ? c.d.split('-') : null; return '<div class="nzi"><b>' + esc(c.name) + '</b><p>' + esc([c.school, q ? (+q[1]) + '/' + (+q[2]) + ' 開課' : '', c.fee ? c.fee + ' 元' : '', c.time].filter(Boolean).join('・')) + '</p>' + (c.note || c.url ? '<p>' + esc(c.note || '') + lk(c.url, '課程頁') + '</p>' : '') + '</div>'; }).join('') : '<div class="nzi"><p>這次沒有新開的課。</p></div>') + '</div>';
+  if (D.courses) {
+    var SCH = { '中興': '中興大學', '文大': '文化大學推廣部', '中國醫': '中國醫藥大學', '工會': '台中市美容業工會', '中教大': '臺中教育大學', '台中科大': '臺中科大推廣部' }, grp = {}, ord = [];
+    D.courses.forEach(function (c) { var k = c.school || '其他'; if (!grp[k]) { grp[k] = []; ord.push(k); } grp[k].push(c); });
+    x += '<div class="nzs"><h2><b>台中新開的課</b>' + (D.courses.length ? D.courses.length + ' 門・' + ord.length + ' 個單位' : '') + '</h2>' + (D.courses.length ? ord.map(function (k) {
+      return '<h4 class="u">' + esc(SCH[k] || k) + '（' + grp[k].length + ' 門）</h4>' + grp[k].map(function (c) { var q = c.d ? c.d.split('-') : null; return '<div class="nzi"><b>' + esc(c.name) + '</b><p>' + esc([q ? (+q[1]) + '/' + (+q[2]) + ' 開課' : '', c.fee ? String(c.fee).replace(/^([\d,]+)/, '$1 元') : '', c.time].filter(Boolean).join('・')) + '</p>' + (c.note || c.url ? '<p>' + esc(c.note || '') + lk(c.url, '課程頁') + '</p>' : '') + '</div>'; }).join('');
+    }).join('') : '<div class="nzi"><p>這次沒有新開的課。</p></div>') + '</div>';
+  }
   (D.sections || []).forEach(function (sc) {
     if (!(sc.items || []).length) return;
     x += '<div class="nzs"><h2><b>' + esc(sc.zh) + '</b>' + esc(sc.en || '') + '</h2>' + sc.items.map(function (n) {

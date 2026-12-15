@@ -145,7 +145,18 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .drw button,.drw a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;font-size:14.5px;text-decoration:none;color:var(--ink);text-align:left;flex:0 0 auto}
 .drw .dg,.side .dg{font-size:11.5px;color:var(--muted);letter-spacing:.12em;margin:10px 10px 3px}
 .drw .tg,.side .tg{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:17px}
-.drw button.all,.side button.all{color:var(--olive);font-weight:700}.drw button.all svg:last-child,.side button.all svg:last-child{margin-left:auto;width:16px;height:16px;transition:transform .2s}.drw button.all.op svg:last-child,.side button.all.op svg:last-child{transform:rotate(180deg)}
+.drw button.all,.side button.all{color:var(--muted);font-weight:700;font-size:12.5px;letter-spacing:.08em;margin-top:4px}.drw button.all svg:last-child,.side button.all svg:last-child{margin-left:auto;width:16px;height:16px;transition:transform .2s}.drw button.all.op svg:last-child,.side button.all.op svg:last-child{transform:rotate(180deg)}
+.bnav button.mealb{color:var(--olive);font-weight:700}.bnav button.mealb span{width:44px;height:44px;margin-top:-20px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(63,90,71,.35)}.bnav button.mealb span svg{stroke:var(--cream);stroke-width:2.2}.bnav button.mealb.on{background:none}
+.top .ham+.tt+.ham,.top .tt+.ham{margin-left:auto}
+.rv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:4px}
+.rvt b{font-size:22px;color:var(--olive)}.rvt span{font-size:12.5px;color:var(--muted);margin-left:6px}
+.rvb{height:7px;border-radius:9px;background:var(--line);margin:8px 0 10px;overflow:hidden}.rvb i{display:block;height:100%;background:var(--olive2);border-radius:9px}
+.rvs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rvs button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px}.rvs small{display:block;font-size:11.5px;color:var(--muted)}.rvs b{font-size:15px;color:var(--ink)}.rvs em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.ml{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.ml>.btn{align-self:flex-start}
+.mr{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--line)}.mr:last-of-type{border-bottom:0}.mr b{color:var(--olive)}.mr small{color:var(--muted)}
+.mr img,.mr .mi{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:0 0 auto;background:var(--sage);display:flex;align-items:center;justify-content:center}.mr .mi svg{width:20px;height:20px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mealf{max-width:560px}
+@media(min-width:1024px){.me2{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;max-width:1100px}.todo{grid-template-columns:repeat(3,1fr)}}
 .todo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .todo button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font-size:12.5px;color:var(--ink)}
 .todo button b{font-size:19px;color:var(--warn);line-height:1.2}.todo button.z{opacity:.55}.todo button.z b{color:var(--muted)}
@@ -602,10 +613,14 @@ function render() {
   var now = new Date(), ym = now.getFullYear() + '-' + now.getMonth();
   var monthOrders = os.filter(function (o) { var d = new Date(o.created_at); return d.getFullYear() + '-' + d.getMonth() === ym && o.status !== '已取消' && !o.backfill; });
   var cur = navKey();
-  var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><div class="tt"><h1>imikdots 後台</h1><small>' + (navLabel(cur) || '會員') + '</small></div></div>';
+  var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><div class="tt"><h1>imikdots 後台</h1><small>' + (navLabel(cur) || '會員') + '</small></div>' + (cur === 'meal' ? '' : '<button class="ham" data-tab="meal" aria-label="記一餐">' + IC3.plus + '</button>') + '</div>';
   var body = '';
   var q = A.q.toLowerCase();
   if (A.tab === 'home') {
+    body = homeMe(os, monthOrders);
+  } else if (A.tab === 'meal') {
+    body = mealView();
+  } else if (A.tab === 'shop') {
     body = isDesk() ? homeDesk(ms, os, monthOrders) : homeView(ms, os, monthOrders);
   } else if (A.tab === 'sched') {
     body = schedView();
@@ -664,25 +679,35 @@ var IC = {
   out: '<svg viewBox="0 0 24 24"><path d="M14 5H6.5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1H14M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>'
 };
 var NAVS = [['home', '主畫面'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員']];
-// 2026-12-15 合併後台：選單分「常用」和「全部功能」，還沒接好的頁先放說明（soon:）
-var NAV_MAIN = [['home', '主畫面'], ['soon:msg', '客人訊息'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:books', '記帳']];
-var NAV_MORE = [['曼陀羅', [['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
+// 2026-12-15 合併後台：選單分 6 類（每天、曼陀羅店務、浪人、錢、自媒體、知識和生活），還沒接好的頁先放說明（soon:）
+var NAV_GROUPS = [
+  ['每天', [['home', '首頁'], ['soon:news', '晨報'], ['meal', '記一餐'], ['soon:body', '身心']]],
+  ['曼陀羅店務', [['shop', '店務總覽'], ['sched', '排課'], ['orders', '訂單'], ['products', '商品'], ['members', '會員'], ['soon:msg', '客人訊息'], ['soon:att', '上課點名'], ['soon:photo', '學生作品照'], ['soon:ticket', '優惠券'], ['soon:site', '網站內容']]],
   ['浪人', [['soon:rsales', '浪人營業額'], ['soon:rstock', '浪人庫存']]],
-  ['錢', [['soon:report', '報表']]],
-  ['我自己', [['soon:news', '晨報和新聞'], ['soon:body', '身心'], ['soon:post', '發文']]]];
+  ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
+  ['自媒體', [['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]],
+  ['知識和生活', [['soon:weekly', '週報'], ['soon:evening', '晚報'], ['soon:digest', '本週快報']]]];
+var BNAV = [['home', '首頁'], ['soon:news', '晨報'], ['meal', '記一餐'], ['soon:body', '身心']];
 var SOON = {
+  news: [2, '每天早上的晨報：昨天和這個月的營業額、今天要做的事、新聞。'],
+  body: [2, '飲食紀錄、體重體脂都在這裡看，舊監控台的紀錄會一起搬過來。'],
   msg: [4, '曼陀羅 LINE 官方帳號的訊息收在這裡：客服 AI 回了什麼、妳也可以直接接手回。'],
-  books: [3, '記帳試算表接進來，每筆收支和這個月的結餘都在這裡看。'],
   att: [0, '每堂課誰到了、誰沒到，點一下就記好。'],
   photo: [0, '學生交的作品照放這裡，可以放上作品牆，也會出現在學生自己的頁面。'],
   ticket: [0, '會員折價券和優惠碼集中在這裡管。'],
   site: [0, '改官網上的文字和照片。'],
   rsales: [3, 'EasyStore 的每天營業額接進來，看浪人這個月賣了多少。'],
-  rstock: [3, '浪人的庫存表接進來，快沒貨的會出現在主畫面。'],
-  report: [2, '舊監控台的報表搬到這裡。'],
-  news: [2, '每天早上的晨報和新聞摘要。'],
-  body: [2, '舊監控台的身心紀錄搬到這裡。'],
-  post: [2, '舊監控台的發文排程搬到這裡。']
+  rstock: [3, '浪人的庫存表接進來，快沒貨的會出現在首頁。'],
+  books: [3, '記帳試算表接進來，每筆收支和這個月的結餘都在這裡看。'],
+  report: [2, '舊監控台的各式報表搬到這裡。'],
+  fin: [2, '舊監控台的財報搬到這裡。'],
+  vault: [2, '舊監控台的金庫搬到這裡。'],
+  post: [2, '舊監控台的發文排程搬到這裡。'],
+  fans: [2, '浪人和 Kimi 的粉絲數變化，想看再點進來。'],
+  ads: [2, '這個月廣告花了多少。'],
+  weekly: [2, '每週的週報。'],
+  evening: [2, '每天晚上的晚報。'],
+  digest: [2, '點進來再選要看：展演空間、旅遊美食、電影戲劇、健康新知、情報。']
 };
 var IC3 = {
   msg: '<svg viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></svg>',
@@ -697,48 +722,66 @@ var IC3 = {
   news: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/></svg>',
   body: '<svg viewBox="0 0 24 24"><path d="M12 19s-7-4.3-7-9.2a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2C19 14.7 12 19 12 19z"/></svg>',
   post: '<svg viewBox="0 0 24 24"><path d="M20 4 3.5 11l6.5 2.5L12.5 20z"/><path d="M20 4 10 13.5"/></svg>',
+  fin: '<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z"/><path d="M9 8h6M9 11.5h6M9 15h3"/></svg>',
+  vault: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="13" rx="2"/><circle cx="12" cy="11.5" r="3"/><path d="M12 8.5v1M7 18v2M17 18v2"/></svg>',
+  fans: '<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.9-3.2 3-4.8 5.5-4.8s4.6 1.6 5.5 4.8"/><path d="M17 8v6M14 11h6"/></svg>',
+  ads: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>',
+  weekly: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h8"/></svg>',
+  evening: '<svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>',
+  digest: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>',
+  meal: '<svg viewBox="0 0 24 24"><path d="M7 3.5v7a2 2 0 0 0 2 2v8M11 3.5v7a2 2 0 0 1-2 2M9 3.5v6M16.5 20.5v-17c-2 1.5-3 4-3 7h3"/></svg>',
+  shop: '<svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 5h13L20 9.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="M5.5 12v7.5h13V12M10 19.5V15h4v4.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   grid: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg>',
   down: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>'
 };
 function isSoon(k) { return String(k).indexOf('soon:') === 0; }
-function navIc(k) { return isSoon(k) ? IC3[k.slice(5)] : IC[k]; }
-function navLabel(k) { var all = NAV_MAIN.slice(); NAV_MORE.forEach(function (g) { all = all.concat(g[1]); }); var n = all.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : ''; }
-function inMore(k) { return NAV_MORE.some(function (g) { return g[1].some(function (x) { return x[0] === k; }); }); }
+function navIc(k) { return isSoon(k) ? IC3[k.slice(5)] : (IC[k] || IC3[k]); }
+function navLabel(k) { var all = []; NAV_GROUPS.forEach(function (g) { all = all.concat(g[1]); }); var n = all.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : ''; }
+function groupOf(k) { for (var i = 0; i < NAV_GROUPS.length; i++) if (NAV_GROUPS[i][1].some(function (x) { return x[0] === k; })) return i; return 1; }
 function soonView(k) {
   var s = SOON[k] || [0, ''];
   return '<div class="card soon"><span class="si">' + IC3[k] + '</span><b>' + navLabel('soon:' + k) + '</b><p class="muted">' + s[1] + '</p>' +
     '<p class="stg">' + (s[0] ? '第 ' + s[0] + ' 段會接上，現在還沒有資料' : '還在排要什麼時候做') + '</p></div>';
 }
-function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
+function navKey() { if (isSoon(A.tab)) return A.tab; return ['home', 'meal', 'shop', 'sched', 'orders', 'products'].indexOf(A.tab) >= 0 ? A.tab : 'members'; }
 function chrome() {
   var cur = navKey(), bn = document.getElementById('bnav');
   if (!bn) {
     document.body.insertAdjacentHTML('beforeend', '<nav class="bnav" id="bnav"></nav><div class="dbg" data-dclose></div><aside class="drw" id="drw"></aside>');
     bn = document.getElementById('bnav');
   }
-  bn.innerHTML = NAVS.map(function (n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + IC[n[0]] + n[1] + '</button>'; }).join('');
-  var open = A.allOpen || inMore(cur);
+  // 底欄只放每天會按的：首頁、晨報、正中間記一餐、身心
+  bn.innerHTML = BNAV.map(function (n) {
+    if (n[0] === 'meal') return '<button data-tab="meal" class="mealb' + (cur === 'meal' ? ' on' : '') + '"><span>' + IC3.plus + '</span>記一餐</button>';
+    return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + n[1] + '</button>';
+  }).join('');
+  if (!A.gopen) A.gopen = { 0: 1, 1: 1 };
+  var cg = groupOf(cur); if (A.lastCur !== cur) { A.gopen[cg] = 1; A.lastCur = cur; }
   function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (isSoon(n[0]) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
-  var menu = '<p class="dg">常用</p>' + NAV_MAIN.map(it).join('') +
-    '<button class="all' + (open ? ' op' : '') + '" data-all>' + IC3.grid + '<span>全部功能</span>' + IC3.down + '</button>' +
-    (open ? NAV_MORE.map(function (g) { return '<p class="dg">' + g[0] + '</p>' + g[1].map(it).join(''); }).join('') : '');
+  var menu = NAV_GROUPS.map(function (g, i) {
+    var open = A.gopen[i];
+    return '<button class="all' + (open ? ' op' : '') + '" data-grp="' + i + '"><span>' + g[0] + '</span>' + IC3.down + '</button>' + (open ? g[1].map(it).join('') : '');
+  }).join('');
   document.getElementById('drw').innerHTML = '<h2>imikdots 後台</h2>' + menu +
     '<hr><button data-act="reload">' + IC.reload + '重新整理資料</button><a href="./" target="_blank">' + IC.web + '打開官網看看</a><button data-act="out">' + IC.out + '登出</button>' +
     '<p class="sub">' + esc(A.who && A.who.email || '') + '</p>';
   var sd = document.getElementById('side');
   if (!sd) { document.body.insertAdjacentHTML('beforeend', '<aside class="side" id="side"></aside>'); sd = document.getElementById('side'); }
-  sd.innerHTML = '<button class="lg" data-tab="home" aria-label="主畫面"><span class="logo"><img src="img/admin-avatar.jpg?v=1208b" alt="Kimi 老師"></span>imikdots 後台</button><div class="sn">' + menu +
+  sd.innerHTML = '<button class="lg" data-tab="home" aria-label="首頁"><span class="logo"><img src="img/admin-avatar.jpg?v=1208b" alt="Kimi"></span>imikdots 後台</button><div class="sn">' + menu +
     '</div><div class="sn sb"><a href="./" target="_blank">' + IC.web + '<span>打開官網</span></a><button data-act="out">' + IC.out + '<span>登出</span></button></div>';
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-all]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk]');
   if (!t) return;
   var d = t.dataset;
   if (d.tab) { document.body.classList.remove('dopen'); A.tab = d.tab; A.q = ''; if (d.tab !== 'orders') { A.st = 'all'; A.kind = ''; } render(); window.scrollTo(0, 0); }
   else if ('menu' in d) document.body.classList.add('dopen');
   else if ('dclose' in d) document.body.classList.remove('dopen');
-  else if ('all' in d) { A.allOpen = !(A.allOpen || inMore(navKey())); chrome(); }
+  else if (d.grp != null) { A.gopen[+d.grp] = A.gopen[+d.grp] ? 0 : 1; chrome(); }
+  else if (d.mk) { A.mealKind = d.mk; render(); }
+  else if ('meal' in d) saveMeal();
   else if (d.act === 'reload') { document.body.classList.remove('dopen'); load(); }
   else if (d.act === 'out') { document.body.classList.remove('dopen'); sb.auth.signOut().then(function () { location.reload(); }); }
   else if (d.home === 'today') { A.tab = 'sched'; A.day = today(); A.ym = A.day.slice(0, 7); render(); var db = document.getElementById('dayBox'); if (db) db.scrollIntoView({ block: 'start' }); }
@@ -758,18 +801,11 @@ function homeView(ms, os, monthOrders) {
   var todo = A.enr.filter(function (e) { return e.status === '待處理' || e.status === '延期中'; }).length;
   var up = A.sess.filter(function (s) { return s.status === '開放' && s.date >= t && s.date <= end; }).sort(function (a, b) { return (a.date + a.time_start).localeCompare(b.date + b.time_start); });
   var monthPeople = A.sess.filter(function (s) { return s.date.slice(0, 7) === t.slice(0, 7) && s.status === '開放'; }).reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0);
-  var x = '<p class="hi">' + hi + '，Kimi 老師 ✨</p>' +
-    '<div class="qa"><button data-home="today">＋ 開課<small>從今天開始排</small></button>' +
+  var x = '<div class="qa"><button data-home="today">＋ 開課<small>從今天開始排</small></button>' +
     '<button class="gh" data-home="unpaid">待對帳 ' + unpaid + ' 筆<small>點進去對帳</small></button></div>';
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
   var low = (A.prods || []).filter(lowStock);
-  // 2026-12-15 合併後台：「今天要處理」改成一格一件、有數字，點了直接到那一頁
-  var weak = weakSess();
-  var tds = [['待對帳的訂單', unpaid, 'data-home="unpaid"'], ['學生的課要處理', todo, 'data-tab="sched"'], ['課快開了人數不足', weak.length, weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'],
-    ['對完帳還沒出貨', toShip, 'data-home="ship"'], ['商品快沒貨', low.length, 'data-home="stock"']];
-  var nTodo = tds.filter(function (z) { return z[1]; }).length;
-  x += '<p class="sec">今天要處理</p><div class="todo">' + (nTodo ? '' : '<p>今天沒有要處理的事 👍</p>') +
-    tds.map(function (z) { return '<button class="' + (z[1] ? '' : 'z') + '" ' + z[2] + '><b>' + (z[1] || '—') + '</b>' + z[0] + '</button>'; }).join('') + '</div>';
+  x += '<p class="sec">今天要處理</p>' + todoGrid(os);
   x += '<p class="sec">這個月</p>';
   x += '<div class="stats"><div><small>本月上課人數</small><b>' + monthPeople + ' 人</b></div>' +
     '<div><small>本月訂單</small><b>' + monthOrders.length + ' 筆</b></div>' +
@@ -782,6 +818,61 @@ function homeView(ms, os, monthOrders) {
   }).join('') + '</div>' : '<p class="muted">接下來兩週還沒有排課。<button class="btn sm" data-home="today">去開課</button></p>';
   return x;
 }
+
+// ================= 首頁（2026-12-15 合併後台）：營業額、今天要處理、今天吃了什麼 =================
+var GOAL = 250000;
+function todoGrid(os) {
+  var unpaid = os.filter(function (o) { return o.status === '待對帳'; }).length;
+  var todo = A.enr.filter(function (e) { return e.status === '待處理' || e.status === '延期中'; }).length;
+  var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
+  var low = (A.prods || []).filter(lowStock), weak = weakSess();
+  var tds = [['待對帳的訂單', unpaid, 'data-home="unpaid"'], ['學生的課要處理', todo, 'data-tab="sched"'], ['課快開了人數不足', weak.length, weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'],
+    ['對完帳還沒出貨', toShip, 'data-home="ship"'], ['商品快沒貨', low.length, 'data-home="stock"']];
+  var n = tds.filter(function (z) { return z[1]; }).length;
+  return '<div class="todo">' + (n ? '' : '<p>今天沒有要處理的事 👍</p>') +
+    tds.map(function (z) { return '<button class="' + (z[1] ? '' : 'z') + '" ' + z[2] + '><b>' + (z[1] || '—') + '</b>' + z[0] + '</button>'; }).join('') + '</div>';
+}
+function mealsToday() { var t = today(); return (A.meals || []).filter(function (m) { return ymd(new Date(m.at)) === t; }); }
+function homeMe(os, monthOrders) {
+  var h = new Date().getHours(), hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
+  var mand = monthOrders.reduce(function (a, o) { return a + o.total; }, 0), pct = Math.round(mand / GOAL * 100);
+  var x = isDesk() ? '' : '<p class="hi">' + hi + '，Kimi 老大 ✨</p>';
+  x += '<div class="me2"><div>';
+  x += '<p class="sec">這個月營業額</p><div class="rv"><div class="rvt"><b>' + money(mand) + '</b><span>／' + money(GOAL) + '・' + pct + '%</span></div>' +
+    '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>' +
+    '<div class="rvs"><button data-tab="orders"><small>曼陀羅</small><b>' + money(mand) + '</b></button><button data-tab="soon:rsales"><small>浪人</small><b>—</b><em>第 3 段接上</em></button></div></div>';
+  x += '<p class="sec">今天要處理</p>' + todoGrid(os);
+  x += '</div><div>';
+  var ml = mealsToday();
+  x += '<p class="sec">今天吃了什麼</p><div class="ml">' + (ml.length ? ml.map(function (m) {
+    return '<div class="mr">' + (m.img ? '<img src="' + m.img + '" alt="">' : '<span class="mi">' + IC3.meal + '</span>') + '<span><b>' + esc(m.kind) + '</b>　<small>' + ('0' + new Date(m.at).getHours()).slice(-2) + ':' + ('0' + new Date(m.at).getMinutes()).slice(-2) + '</small><br>' + esc(m.text) + '</span></div>';
+  }).join('') : '<p class="muted">今天還沒記。</p>') + '<button class="btn" data-tab="meal">＋ 記一餐</button></div>';
+  x += '</div></div>';
+  return x;
+}
+function mealView() {
+  var h = new Date().getHours();
+  if (!A.mealKind) A.mealKind = h < 10 ? '早餐' : h < 15 ? '午餐' : h < 21 ? '晚餐' : '點心';
+  var x = '<div class="card mealf"><div class="fld"><label>哪一餐</label><div class="seg">' + ['早餐', '午餐', '晚餐', '點心'].map(function (k) { return '<button data-mk="' + k + '" class="' + (A.mealKind === k ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div></div>' +
+    '<div class="fld"><label>吃了什麼</label><textarea id="mealT" placeholder="例如：雞腿便當、半碗飯、燙青菜">' + esc(A.mealDraft || '') + '</textarea></div>' +
+    '<div class="fld"><label>照片（可以不放）</label><input type="file" id="mealP" accept="image/*"><div id="mealPv"></div></div>' +
+    '<button class="btn" data-meal style="width:100%;padding:11px">記下來</button>' +
+    '<p class="muted" style="margin-top:10px;font-size:12px">現在還是試用：重新整理就不見。第 2 段接上舊監控台的飲食紀錄後，才會真的存起來。</p></div>';
+  var ml = mealsToday();
+  if (ml.length) x += '<p class="sec">今天記過的</p><div class="ml">' + ml.map(function (m) { return '<div class="mr"><span><b>' + esc(m.kind) + '</b>　' + esc(m.text) + '</span></div>'; }).join('') + '</div>';
+  return x;
+}
+function saveMeal() {
+  var t = document.getElementById('mealT'), v = t ? t.value.trim() : '';
+  if (!v && !A.mealImg) { toast('寫一下吃了什麼，或放一張照片'); return; }
+  A.meals = A.meals || []; A.meals.push({ at: new Date().toISOString(), kind: A.mealKind, text: v, img: A.mealImg || '' });
+  A.mealKind = ''; A.mealImg = ''; A.mealDraft = ''; A.tab = 'home'; render(); window.scrollTo(0, 0); toast('記好了');
+}
+document.addEventListener('input', function (e) { if (e.target.id === 'mealT') A.mealDraft = e.target.value; });
+document.addEventListener('change', function (e) {
+  if (e.target.id !== 'mealP' || !e.target.files[0]) return;
+  var r = new FileReader(); r.onload = function () { A.mealImg = r.result; var pv = document.getElementById('mealPv'); if (pv) pv.innerHTML = '<img src="' + r.result + '" alt="" style="margin-top:8px;max-width:160px;border-radius:10px">'; }; r.readAsDataURL(e.target.files[0]);
+});
 
 // ================= 電腦版（2026-12-08）：左側圖示側欄、頂部搜尋、統計卡、月曆 =================
 var DESK_MQ = window.matchMedia('(min-width:1024px)');
@@ -803,8 +894,13 @@ function deskHead(cur) {
   var hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
   var title, sub, acts = '';
   if (A.tab === 'home') {
-    title = hi + '，Kimi 老師 ✨'; sub = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日（' + WEEK[now.getDay()] + '）・這是妳今天的工作總覽';
+    title = hi + '，Kimi 老大 ✨'; sub = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日（' + WEEK[now.getDay()] + '）';
+    acts = '<button class="btn" data-tab="meal">＋ 記一餐</button>';
+  } else if (A.tab === 'shop') {
+    title = '曼陀羅店務總覽'; sub = '排課、訂單、商品、會員的重點';
     acts = '<button class="btn gh" data-home="unpaid">去對帳</button><button class="btn" data-home="today">＋ 開課</button>';
+  } else if (A.tab === 'meal') {
+    title = '記一餐'; sub = '吃完一餐就記一下';
   } else {
     var nv = NAVS.filter(function (n) { return n[0] === cur; })[0] || NAVS[0];
     title = A.tab === cur ? (navLabel(cur) || nv[1]) : '會員資料'; sub = isSoon(cur) ? '這頁還在做' : A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';

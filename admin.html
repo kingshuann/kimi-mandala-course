@@ -763,10 +763,10 @@ var NAV_GROUPS = [
   ['浪人', [['soon:rsales', '浪人營業額'], ['soon:rstock', '浪人庫存']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
   ['自媒體', [['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費']]],
-  ['知識和生活', [['bm', '收藏夾'], ['soon:weekly', '週報'], ['soon:evening', '晚報'], ['soon:digest', '本週快報']]]];
+  ['知識和生活', [['bm', '收藏夾'], ['soon:weekly', '週報'], ['soon:digest', '本週快報']]]];
 // 2026-12-15 Kimi：底欄改成 首頁、代辦、客人訊息、身心健康、更多（打開側邊選單）；晨報、店舖、記一餐都在選單裡
 var BNAV = [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客人訊息'], ['soon:body', '身心健康'], ['more', '更多']];
-function unreadAll() { return ['members', 'orders', 'bm', 'news', 'weekly', 'evening', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0); }
+function unreadAll() { return ['members', 'orders', 'bm', 'news', 'weekly', 'digest'].reduce(function (a, k) { return a + unread(k); }, 0); }
 var SOON = {
   news: [2, '每天早上的晨報：昨天和這個月的營業額、今天要做的事、新聞。'],
   body: [2, '飲食紀錄、體重體脂都在這裡看，舊監控台的紀錄會一起搬過來。'],
@@ -785,7 +785,6 @@ var SOON = {
   fans: [2, '浪人和 Kimi 的粉絲數變化，想看再點進來。'],
   ads: [2, '這個月廣告花了多少。'],
   weekly: [2, '每週的週報。'],
-  evening: [2, '每天晚上的晚報。'],
   digest: [2, '點進來再選要看：展演空間、旅遊美食、電影戲劇、健康新知、情報。']
 };
 var IC3 = {
@@ -806,7 +805,6 @@ var IC3 = {
   fans: '<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.9-3.2 3-4.8 5.5-4.8s4.6 1.6 5.5 4.8"/><path d="M17 8v6M14 11h6"/></svg>',
   ads: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>',
   weekly: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h8"/></svg>',
-  evening: '<svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>',
   digest: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>',
   todo: '<svg viewBox="0 0 24 24"><path d="m4 6.5 1.5 1.5L8.5 5M4 12.5 5.5 14l3-3M4 18.5 5.5 20l3-3M11.5 6.5h8.5M11.5 12.5h8.5M11.5 18.5h8.5"/></svg>',
   meal: '<svg viewBox="0 0 24 24"><path d="M7 3.5v7a2 2 0 0 0 2 2v8M11 3.5v7a2 2 0 0 1-2 2M9 3.5v6M16.5 20.5v-17c-2 1.5-3 4-3 7h3"/></svg>',
@@ -826,10 +824,10 @@ function groupOf(k) { for (var i = 0; i < NAV_GROUPS.length; i++) if (NAV_GROUPS
 var SEEN_KEY = 'imk_seen';
 A.seen = (function () { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch (e) { return {}; } })();
 A.seen0 = window.ADMIN_SEEN_DEFAULT || new Date().toISOString(); // 第一次打開：之前的都當看過，不會一次跳一堆
-A.feeds = window.ADMIN_FEEDS || {}; // 晨報、週報、晚報、本週快報：第 2 段接上舊監控台後才有真的
+A.feeds = window.ADMIN_FEEDS || {}; // 晨報、週報、本週快報（2026-12-15 Kimi：不要晚報了）：第 2 段接上舊監控台後才有真的
 A.prevSeen = {};
 function seenOf(k) { return A.seen[k] || A.seen0; }
-function rdKey(tab) { if (tab === 'members' || tab === 'orders' || tab === 'bm') return tab; if (isSoon(tab) && ['news', 'weekly', 'evening', 'digest'].indexOf(tab.slice(5)) >= 0) return tab.slice(5); return ''; }
+function rdKey(tab) { if (tab === 'members' || tab === 'orders' || tab === 'bm') return tab; if (isSoon(tab) && ['news', 'weekly', 'digest'].indexOf(tab.slice(5)) >= 0) return tab.slice(5); return ''; }
 function unread(k) {
   var s = seenOf(k), aft = function (t) { return t && t > s; };
   if (k === 'members') return A.members.filter(function (m) { return aft(m.created_at); }).length;

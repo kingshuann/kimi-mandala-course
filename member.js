@@ -70,8 +70,34 @@ function memLoad(user) {
   ]); }).then(function (r) {
     MEM.line = r[5].error ? undefined : (r[5].data || null);
     MEM.profile = r[0].data; MEM.welcome = r[1].data; MEM.orders = r[2].data || []; MEM.admin = !!r[3].data; MEM.stu = r[4].error ? null : r[4].data;
-  }).catch(function () {}).then(function () { MEM.ready = true; memAfter(); memLineToast(); });
+  }).catch(function () {}).then(function () { MEM.ready = true; memAfter(); memLineToast(); memLineAsk(); });
 }
+// 2026-12-16 新會員第一次進來（加入 7 天內、還沒綁 LINE）：跳一次「綁定 LINE」，可以先跳過；每個帳號只跳一次。外觀跟加入會員的彈窗同一套
+function memLineAsk() {
+  var u = MEM.user;
+  if (!u || MEM.line !== null || MEM.lineBack || document.getElementById('mbLineAsk')) return;
+  var k = 'imk_line_ask_' + u.id;
+  try { if (localStorage.getItem(k)) return; } catch (e) { return; }
+  if (!u.created_at || Date.now() - new Date(u.created_at).getTime() > 7 * 864e5) return;
+  try { localStorage.setItem(k, '1'); } catch (e) {}
+  setTimeout(function () {
+    if (document.getElementById('mbLineAsk')) return;
+    var el = document.createElement('div'); el.id = 'mbLineAsk'; el.className = 'mb-pop';
+    el.innerHTML = '<div class="mb-pop-bx" role="dialog" aria-modal="true" aria-label="綁定 LINE">' +
+      '<button class="mb-pop-x" data-lask="x" aria-label="關閉">×</button>' +
+      '<div class="mb-pop-k">LAST STEP</div><div class="mb-pop-h">綁定妳的 LINE</div>' +
+      '<p class="mb-p" style="margin:12px 0 18px">綁好之後，老師在官方 LINE 上就知道妳是哪一位，上課通知和作品的事都能直接在 LINE 找到妳。</p>' +
+      '<button class="btn full mb-line-btn" data-mact="lineOn">綁定 LINE</button>' +
+      '<button class="mb-link" data-lask="x">先跳過，之後在會員專區也能綁</button></div>';
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('on'); });
+  }, 700);
+}
+function memLineAskClose() { var el = document.getElementById('mbLineAsk'); if (!el) return; el.classList.remove('on'); setTimeout(function () { el.remove(); }, 250); }
+document.addEventListener('click', function (e) {
+  if (!document.getElementById('mbLineAsk')) return;
+  if (e.target.id === 'mbLineAsk' || e.target.closest('[data-lask]')) memLineAskClose();
+});
 function memLineToast() {
   var r = MEM.lineBack; if (!r || !MEM.user) return; MEM.lineBack = '';
   setTimeout(function () { toast({ ok: 'LINE 綁定好了 🌿', cancel: '已取消綁定 LINE', expired: '等太久了，請再按一次「綁定 LINE」', fail: 'LINE 綁定沒有成功，請再試一次，或私訊官方 LINE' }[r]); }, 500);

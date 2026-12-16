@@ -172,10 +172,24 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .tdks .tdr .tdm>b{font-size:13px;font-weight:400}.tdks .tdd b{font-size:12px}
 /* 分類全部列出來（取代下拉選單） */
 .seg.sgall{display:grid!important;gap:6px;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}.seg.sgall button{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px;margin:0}
+/* 2026-12-16 Kimi：會員一人一行、點進去的資料排版 */
+.mlist{border-top:1px solid #DCD5CA;margin-top:4px}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #DCD5CA;padding:12px 2px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.mrow .ml{flex:1;min-width:0}.mrow b{display:block;font-size:14.5px;font-weight:500;color:var(--ink)}
+.mrow small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mln{font-style:normal;margin-left:8px;color:#7C9A6E}
+.mrow .mr{flex:none;text-align:right}.mrow .mr b{font-size:14px}
+.mif{margin:4px 0 16px;padding-bottom:14px;border-bottom:1px solid #DCD5CA}.mif h2{font-size:19px;font-weight:600;margin:0 0 12px;color:var(--ink)}
+.mifg{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.mifg small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.mifg b{display:block;font-size:14px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.mife{grid-column:1/-1}
+@media(min-width:820px){.mifg{grid-template-columns:repeat(3,1fr)}.mife{grid-column:auto}}
 /* 2026-12-16 Kimi：代辦類別頁籤（直的，貼右邊） */
 .todo{overflow:hidden}
-div.tdr{position:relative;padding-right:6px}
-.tdtab{flex:none;align-self:stretch;width:22px;margin:-5px 0 -5px 2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:10.5px;letter-spacing:2px;line-height:1;color:#fff;border-radius:6px;white-space:nowrap;overflow:hidden;padding:8px 0}
+div.tdr{position:relative;padding-right:12px}
+/* 有頁籤的區塊右邊兩個角改直角，頁籤滿版貼齊 */
+.todo:has(.tdtab){border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+.tdtab{flex:none;align-self:stretch;width:22px;margin:-11px -12px -11px 2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:10.5px;letter-spacing:2px;line-height:1;color:#fff;border-radius:7px 0 0 7px;white-space:nowrap;overflow:hidden;padding:8px 0}
 .tdtab.t-none{background:none}
 .tdtab.t-ip{background:#8C9AA6}.tdtab.t-md{background:#A6B29D}.tdtab.t-rn{background:#C6A699}.tdtab.t-bt{background:#B7A3B0}.tdtab.t-lf{background:#C9B79C}.tdtab.t-mo{background:#B8A27A}.tdtab.t-z{background:#AAA39A}
 /* 2026-12-16 Kimi：首頁營業額四塊 */
@@ -981,12 +995,11 @@ function render() {
     var mS = mStats(os); // 2026-12-16 Kimi：會員頁兩邊最上面都放 會員／本月新的／本月舊的回來
     body = pgStats([['會員', ms.length + ' 位'], ['本月新生', mS.n + ' 位'], ['本月舊生回來', mS.o + ' 位']]) +
       '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
-      '<div class="tw"><table class="cards mcard"><thead><tr><th>加入日期</th><th>姓名</th><th>手機</th><th>生日</th><th>Email</th><th>電子報</th><th>訂單</th><th>消費金額</th></tr></thead><tbody>' +
-      (ml.length ? ml.map(function (m) {
-        var c = cnt[m.id] || [0, 0];
-        // 2026-12-08 折價券不在後台會員列表顯示（學生會員專區看得到，訂單上也有記折多少）
-        return '<tr class="click" data-mid="' + m.id + '"><td class="c-join" data-l="加入">' + dt(m.created_at) + '</td><td class="c-who">' + esc(m.name) + (isNew('members', m.created_at) ? ' <i class="nw">新</i>' : '') + '<small class="mob">' + esc(m.phone) + '</small></td><td class="c-ph">' + esc(m.phone) + '</td><td class="c-bd" data-l="生日">' + esc(m.birthday || '—') + '</td><td class="c-em">' + esc(m.email) + '</td><td class="c-nl" data-l="電子報">' + (m.newsletter ? '✓' : '—') + '</td><td class="c-oc" data-l="訂單">' + c[0] + ' 筆</td><td class="c-amt">' + money(c[1]) + '</td></tr>';
-      }).join('') : '<tr><td colspan="8" class="muted">還沒有會員</td></tr>') + '</tbody></table></div>' + stuList(q);
+      // 2026-12-16 Kimi：會員一人一行（姓名、手機、訂單幾筆、消費多少），細線分開，點進去才看生日、Email 那些
+      '<div class="mlist">' + (ml.length ? ml.map(function (m) {
+        var c = cnt[m.id] || [0, 0], ln = memLine(m);
+        return '<button class="mrow" data-mid="' + m.id + '"><span class="ml"><b>' + esc(m.name) + (isNew('members', m.created_at) ? ' <i class="nw">新</i>' : '') + '</b><small>' + esc(m.phone || '沒有手機') + (ln ? '<i class="mln">LINE ' + esc(ln) + '</i>' : '') + '</small></span><span class="mr"><b>' + c[1].toLocaleString('en-US') + '</b><small>' + c[0] + ' 筆訂單</small></span></button>';
+      }).join('') : '<p class="muted" style="padding:14px 2px">還沒有會員</p>') + '</div>' + stuList(q);
   } else if (A.tab === 'soon:collab' && !A.coOff) {
     body = collabView();
   } else if (A.tab === 'soon:news' && !A.brOff && A.br) {
@@ -1007,7 +1020,7 @@ function render() {
     var m = A.members.filter(function (x) { return x.id === A.tab; })[0] || {};
     var mo = A.orders.filter(function (o) { return o.member_id === m.id || (m.phone && o.phone === m.phone); });
     body = '<button class="btn gh back" data-tab="members">← 回會員列表</button>' +
-      '<div class="card" style="margin-bottom:12px"><b style="font-size:15px">' + esc(m.name) + '</b><p class="muted">' + esc(m.phone) + '・' + esc(m.email) + '・生日 ' + esc(m.birthday || '未填') + '・' + dt(m.created_at) + ' 加入</p></div>' +
+      memInfo(m) +
       stuSection(stuOfMember(m), m) +
       '<div class="bar" style="justify-content:space-between;align-items:center"><p class="muted">這位會員的所有訂單（含同一支手機沒登入時下的單）</p>' +
       '<button class="btn gh" data-bf="' + esc(m.id) + '" style="flex:none">＋ 補登過去紀錄</button></div>' + orderTable(mo);
@@ -1164,6 +1177,22 @@ A.seen0 = window.ADMIN_SEEN_DEFAULT || new Date().toISOString(); // 第一次打
 A.feeds = window.ADMIN_FEEDS || {}; // 晨報、一週回顧、新鮮貨（2026-12-15 Kimi：不要晚報了；週報改名一週回顧、本週快報改名新鮮貨）：第 2 段接上舊監控台後才有真的
 A.prevSeen = {};
 function seenOf(k) { return A.seen[k] || A.seen0; }
+// 2026-12-16 Kimi：會員的 LINE 名稱（會員自己的、學生檔的、或訂單上留的）
+function memLine(m) {
+  if (!m) return '';
+  if (m.line_name) return m.line_name;
+  var st = typeof stuOfMember === 'function' ? stuOfMember(m) : null; if (st && st.line_name) return st.line_name;
+  var dgp = String(m.phone || '').replace(/\D/g, '');
+  var o = (A.orders || []).filter(function (o) { return o.line_name && (o.member_id === m.id || (dgp && String(o.phone || '').replace(/\D/g, '') === dgp)); }).sort(function (a, b) { return (b.created_at || '') < (a.created_at || '') ? -1 : 1; })[0];
+  return o ? o.line_name : '';
+}
+function memInfo(m) {
+  var ln = memLine(m), f = function (l, v) { return '<div><small>' + l + '</small><b>' + v + '</b></div>'; };
+  return '<div class="mif"><h2>' + esc(m.name || '') + '</h2><div class="mifg">' +
+    f('手機', esc(m.phone || '—')) + f('LINE', ln ? esc(ln) : '<span class="muted">還沒綁</span>') +
+    f('生日', esc(m.birthday || '未填')) + f('加入日期', dt(m.created_at) || '—') +
+    '<div class="mife"><small>Email</small><b>' + esc(m.email || '—') + '</b></div>' + f('電子報', m.newsletter ? '有訂' : '沒訂') + '</div></div>';
+}
 function rdKey(tab) { if (tab === 'members' || tab === 'orders' || tab === 'bm') return tab; if (isSoon(tab) && ['news', 'weekly', 'digest'].indexOf(tab.slice(5)) >= 0) return tab.slice(5); return ''; }
 function unread(k) {
   var s = seenOf(k), aft = function (t) { return t && t > s; };

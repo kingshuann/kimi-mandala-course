@@ -166,6 +166,10 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .mr{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--line)}.mr:last-of-type{border-bottom:0}.mr b{color:var(--olive)}.mr small{color:var(--muted)}
 .mr img,.mr .mi{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:0 0 auto;background:var(--sage);display:flex;align-items:center;justify-content:center}.mr .mi svg{width:20px;height:20px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mealf{max-width:560px}
+.tdks{margin:10px 0 2px;border-left:2px solid var(--line);padding-left:12px}
+.tdks .tdr,.tdks .tdr.tdk{border:0!important;padding:5px 0!important;background:none;gap:9px}
+.tdks .tdr .ck{width:16px;height:16px;border-width:1.3px}.tdks .tdr .ck svg{width:10px;height:10px}
+.tdks .tdr .tdm>b{font-size:13px;font-weight:400}.tdks .tdd b{font-size:12px}
 /* 2026-12-16 Kimi：代辦統一樣式 */
 .tdr .tdm{flex:1;min-width:0}.tdr .tdm>b{display:block;line-height:1.4}
 .tdc{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
@@ -177,7 +181,6 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .tdn{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px!important;margin-top:4px!important}
 .tdd{flex:none;min-width:40px;text-align:right;line-height:1.25;padding-top:1px}.tdd b{display:block;font-size:13px;font-weight:500;color:var(--ink)}.tdd small{display:block;font-size:10.5px;color:var(--muted);margin:0}
 .tdd.late b,.tdd.late small{color:#B5683F}
-.tdr.tdk{padding-left:38px}
 .tdr .tdm>b{font-size:14px;color:var(--ink);font-weight:500;min-width:0;text-align:left}.tdr.dn .tdm>b{color:var(--muted);font-weight:400}
 div.tdr{align-items:flex-start}
 /* 2026-12-16 Kimi：點上面的「光之村後台」回首頁 */
@@ -833,7 +836,7 @@ function load(keep) {
     sb.from('products').select('*').order('sort').order('created_at').limit(2000)
   ].concat(stuQ()).concat([sb.from('todos').select('*').order('created_at').limit(5000), sb.from('admin_seen').select('seen').maybeSingle(), sb.from('bookmarks').select('*').order('saved_at', { ascending: false }).limit(5000), sb.from('collabs').select('*').order('sort').limit(500), sb.from('ronin_daily').select('*').order('date').limit(1000)])).then(function (r) {
     stuSet(r[5], r[6]);
-    var tr = r[r.length - 5]; A.todoOff = !!tr.error; A.todos = tr.data || [];
+    var tr = r[r.length - 5]; A.todoOff = !!tr.error; A.todos = tr.data || []; setTimeout(tdParentFix, 0);
     var br = r[r.length - 3]; A.bmOff = !!br.error; A.bm = br.data || [];
     var cr = r[r.length - 2]; A.coOff = !!cr.error; A.co = cr.data || [];
     var rd = r[r.length - 1]; A.rdOff = !!rd.error; A.rd = rd.data || []; // 浪人每日營業額（EasyStore，每天早上 6 點更新到前一天）
@@ -1891,8 +1894,7 @@ function tdRow(x, noProj, kid) {
   var qa = x.answer ? '<small class="qa">' + (kindOf(x) === 'lucas' || (kid && kindOf(x) === 'answer' && tdLucasParent(x)) ? '回答' : '妳的回答') + '：' + esc(x.answer) + '</small>' : '';
   var h = '<div class="tdr' + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span class="tdm"><b>' + esc(x.title) + '</b>' +
     (ch.length ? '<span class="tdc">' + ch.join('') + '</span>' : '') + (x.note ? '<small class="tdn">' + esc(x.note) + '</small>' : '') + qa +
-    (ks.length || x.done || pd ? '' : tdAsk(x)) + '</span>' + tdDate(x) + '</div>';
-  if (ks.length && op) h += ks.map(function (y) { return tdRow(y, 1, 1); }).join('');
+    (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + tdDate(x) + '</div>';
   return h;
 }
 function tdLucasParent(x) { var p = (A.todos || []).filter(function (y) { return String(y.id) === String(x.parent_id); })[0]; return p && kindOf(p) === 'lucas'; }
@@ -1922,8 +1924,18 @@ function todoView() {
 var TPEND = {};
 function todoSave(x, v) {
   var at = v ? new Date().toISOString() : null; x.done = v; x.done_at = at; render();
+  tdParentSync(x, v);
   sb.from('todos').update({ done: v, done_at: at }).eq('id', x.id).then(function (r) { if (r.error) { x.done = !v; render(); alert('存檔失敗，再按一次試試'); } });
 }
+// 2026-12-16 Kimi：細項全部做完，大項自動打勾；細項改回沒做完，大項也改回
+function tdParentSync(x, v) {
+  if (!x.parent_id) return;
+  var p = (A.todos || []).filter(function (y) { return String(y.id) === String(x.parent_id); })[0]; if (!p) return;
+  var ks = tdKids(p), all = ks.length && ks.every(function (y) { return y.done; });
+  if (v && all && !p.done) { todoSave(p, true); toast('細項都做完了，大項也幫妳打勾'); }
+  else if (!v && p.done) todoSave(p, false);
+}
+function tdParentFix() { todoOpen().forEach(function (p) { var ks = tdKids(p); if (ks.length && ks.every(function (y) { return y.done; })) todoSave(p, true); }); }
 function todoToggle(id) {
   var x = (A.todos || []).filter(function (y) { return String(y.id) === String(id); })[0]; if (!x) return;
   if (TPEND[x.id]) { clearTimeout(TPEND[x.id]); delete TPEND[x.id]; render(); return; }

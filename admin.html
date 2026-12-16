@@ -588,6 +588,18 @@ html,body{overflow-x:hidden;max-width:100%}
 .seg button:not(.on),.wrap.in .seg button:not(.on){border-color:transparent!important;background:#fff!important}
 .seg,.seg.tseg{padding-top:2px;padding-bottom:3px}
 .pgk2{cursor:pointer}.pgk2.on{outline:2px solid var(--olive);outline-offset:-2px}
+
+/* 2026-12-16 Kimi：分類收成一顆按鈕＋下面跳出的選單 */
+.sgdd{display:inline-flex;align-items:center;gap:8px;border:0;background:#fff;border-radius:99px;padding:9px 16px;font:inherit;font-size:14px;color:var(--ink);margin:0 0 10px;cursor:pointer}
+.sgdd small{color:var(--muted);font-size:12px}.sgdd i{font-style:normal;color:var(--muted);font-size:11px}
+#sgsh{display:none}#sgsh.op{display:block}
+.sgbg{position:fixed;inset:0;background:rgba(40,35,30,.35);z-index:300}
+.sgp{position:fixed;left:0;right:0;bottom:0;z-index:301;background:#F6F2EA;border-radius:22px 22px 0 0;padding:18px 20px calc(26px + env(safe-area-inset-bottom));max-height:70vh;overflow-y:auto}
+.sgt{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;margin:0 0 14px}
+.sgx{border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer;padding:0 4px}
+.sgg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sgg button{border:0;background:#fff;border-radius:14px;padding:12px 6px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
+.sgg button.on{background:var(--olive);color:#fff}
 </style>
 </head>
 <body>
@@ -894,14 +906,33 @@ function render() {
   bind();
   segFit();
 }
-// 2026-12-16 Kimi：分類列一排左右滑。選到的那顆捲進畫面；右邊還有按鈕時淡出提示
+// 2026-12-16 Kimi：手機上分類多（5 個以上，或一排放不下）就收成一顆「分類：全部 ▾」，點了從下面跳出全部分類，三個一排
 function segFit() {
+  if (isDesk()) return;
   app.querySelectorAll('.seg').forEach(function (g) {
-    var on = g.querySelector('button.on');
-    if (on && on.offsetLeft + on.offsetWidth > g.clientWidth) g.scrollLeft = on.offsetLeft - 16;
-    var mk = function () { var more = g.scrollWidth > g.clientWidth + 2; g.classList.toggle("sgm", more); g.classList.toggle("end", more && g.scrollLeft + g.clientWidth >= g.scrollWidth - 4); };
-    mk(); if (!g._sf) { g._sf = 1; g.addEventListener('scroll', mk, { passive: true }); }
+    if (g.classList.contains('bizs')) return;
+    var bs = [].slice.call(g.children).filter(function (c) { return c.tagName === 'BUTTON'; });
+    if (bs.length < 5 && !(g.scrollWidth > g.clientWidth + 2)) return;
+    var on = bs.filter(function (c) { return c.classList.contains('on'); })[0] || bs[0];
+    var lab = g.querySelector('[data-tkind]') ? '種類' : '分類';
+    var dd = document.createElement('button');
+    dd.className = 'sgdd'; dd.type = 'button';
+    dd.innerHTML = '<small>' + lab + '</small>' + esc(on.textContent) + '<i>▾</i>';
+    dd.onclick = function () { segSheet(bs, '選' + lab); };
+    g.style.display = 'none'; g.parentNode.insertBefore(dd, g);
   });
+}
+function segSheet(bs, title) {
+  var w = document.getElementById('sgsh');
+  if (!w) { document.body.insertAdjacentHTML('beforeend', '<div id="sgsh" class="noswipe"></div>'); w = document.getElementById('sgsh'); }
+  w.innerHTML = '<div class="sgbg"></div><div class="sgp"><p class="sgt">' + esc(title) + '<button class="sgx" type="button" aria-label="關掉">✕</button></p><div class="sgg">' +
+    bs.map(function (c, i) { return '<button type="button" data-sgi="' + i + '" class="' + (c.classList.contains('on') ? 'on' : '') + '"' + (c.disabled ? ' disabled' : '') + '>' + esc(c.textContent) + '</button>'; }).join('') + '</div></div>';
+  w.className = 'noswipe op';
+  w.onclick = function (e) {
+    var t = e.target.closest('[data-sgi]');
+    if (t) { w.className = 'noswipe'; bs[+t.dataset.sgi].click(); return; }
+    if (e.target.closest('.sgbg,.sgx')) w.className = 'noswipe';
+  };
 }
 
 // ---- 選單、底部導覽列、主畫面 ----

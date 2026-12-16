@@ -170,6 +170,15 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .tdks .tdr,.tdks .tdr.tdk{border:0!important;padding:5px 0!important;background:none;gap:9px}
 .tdks .tdr .ck{width:16px;height:16px;border-width:1.3px}.tdks .tdr .ck svg{width:10px;height:10px}
 .tdks .tdr .tdm>b{font-size:13px;font-weight:400}.tdks .tdd b{font-size:12px}
+/* 2026-12-16 Kimi：首頁營業額四塊 */
+.hsg.h4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hsg.h4>button,.hsg.h4>div{padding:9px 9px;border-radius:14px}
+.hsg.h4 small{font-size:10.5px;white-space:nowrap}
+.hsg.h4 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hsg.h4 b.na{font-size:11px;font-weight:400;color:var(--muted)}
+@media(min-width:820px){.hsg.h4 b{font-size:15px}.hsg.h4 small{font-size:11.5px}}
+.seg.lma{grid-template-columns:repeat(3,1fr)!important;overflow:visible!important}.seg.lma button{text-align:center}
+/* 2026-12-16 Kimi：曼陀羅／浪人切換跟身心的「每日總覽／一週總覽」一樣，兩顆平分整排 */
+.seg.bizs{overflow:visible!important}.seg.bizs button{text-align:center}
 /* 2026-12-16 Kimi：代辦統一樣式 */
 .tdr .tdm{flex:1;min-width:0}.tdr .tdm>b{display:block;line-height:1.4}
 .tdc{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
@@ -1062,7 +1071,7 @@ Object.keys(BIZ).forEach(function (k) { RBIZ[BIZ[k]] = k; });
 function bizSeg() {
   var m = BIZ[A.tab] ? A.tab : RBIZ[A.tab]; if (!m) return '';
   A.biz = BIZ[A.tab] ? 'm' : 'r';
-  return '<div class="seg bizs"><button data-tab="' + m + '" class="' + (A.biz === 'm' ? 'on' : '') + '">曼陀羅</button><button data-tab="' + BIZ[m] + '" class="' + (A.biz === 'r' ? 'on' : '') + '">浪人</button></div>';
+  return '<div class="seg bizs hbtabs"><button data-tab="' + m + '" class="' + (A.biz === 'm' ? 'on' : '') + '">曼陀羅</button><button data-tab="' + BIZ[m] + '" class="' + (A.biz === 'r' ? 'on' : '') + '">浪人</button></div>';
 }
 // 2026-12-15 Kimi：底欄改成 首頁、代辦、客人訊息、身心健康、更多（打開側邊選單）；晨報、店舖、記一餐都在選單裡
 var BNAV = [['home', '首頁'], ['todo', '代辦'], ['soon:msg', '客服'], ['soon:body', '身心健康'], ['more', '更多']];
@@ -1731,7 +1740,7 @@ function lmSetup() {
 }
 function msgView() {
   var a = A.lm.acct, all = A.lm.cts.filter(function (c) { return c.acct === a; }), w = lmWait(a);
-  var x = '<div class="lmo"><div class="seg tseg lma">' + LM_ACCTS.map(function (z) { return z[0] === a ? '<button class="on">' + z[1] + '</button>' : '<button disabled>' + z[1] + '・還沒接</button>'; }).join('') + '</div>' + lmSetup() + '</div>';
+  var x = '<div class="lmo"><div class="seg tseg lma hbtabs">' + LM_ACCTS.map(function (z) { return z[0] === a ? '<button class="on">' + z[1] + '</button>' : '<button disabled>' + z[1] + '・還沒接</button>'; }).join('') + '</div>' + lmSetup() + '</div>';
   x += '<div class="lmw' + (A.lm.cur ? ' has' : '') + '"><div class="lml"><div class="seg tseg lmf"><button data-lmf="wait" class="' + (A.lm.f === 'wait' ? 'on' : '') + '">要回的 ' + w + '</button><button data-lmf="all" class="' + (A.lm.f === 'all' ? 'on' : '') + '">全部</button><button data-lmf="check" class="' + (A.lm.f === 'check' ? 'on' : '') + '">要檢查 ' + lmCount('check') + '</button>' +
     '<button data-lmmine class="lmic' + (A.lm.mine ? ' on' : '') + '" title="只看交給我的" aria-label="只看交給我的">' + LM_IC.me + '</button><button data-lmsrch class="lmic' + (A.lm.sOpen ? ' on' : '') + '" title="搜尋" aria-label="搜尋">' + LM_IC.q + '</button></div>' +
     (A.lm.sOpen ? '<input id="lmSq" class="lmsq" type="search" autocomplete="off" placeholder="搜尋客人名字、備註、訊息" value="' + esc(A.lm.sq || '') + '">' : '') +
@@ -1984,8 +1993,11 @@ function homeMe(os, monthOrders) {
     (p === 'y' ? '' : '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
     '</div>';
   // 2026-12-16 Kimi：總營業額一張卡，浪人、曼陀羅各一張卡分開放，點了進各自的店舖總覽；來客、客單價那些放店舖總覽
-  x += '<div class="hsg hbr"><button data-tab="rshop"><small>浪人</small><b>' + (rOn ? money(ron) : '—') + '</b></button>' +
-    '<button data-tab="shop"><small>曼陀羅</small><b>' + money(mand) + '</b></button></div>';
+  // 2026-12-16 Kimi：改成四塊（浪人、曼陀羅、美業、個人 IP），字小一點、不寫 NT$；美業和個人 IP 還沒接資料
+  var n0 = function (v) { return (v || 0).toLocaleString('en-US'); };
+  x += '<div class="hsg hbr h4"><button data-tab="rshop"><small>浪人</small><b>' + (rOn ? n0(ron) : '—') + '</b></button>' +
+    '<button data-tab="shop"><small>曼陀羅</small><b>' + n0(mand) + '</b></button>' +
+    '<div><small>美業</small><b class="na">還沒接</b></div><div><small>個人 IP</small><b class="na">還沒接</b></div></div>';
   x += '<p class="sec">今天要處理</p>' + myTodoBox() + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
   // 首頁不放「今天吃了什麼」，她會到身心健康裡記；2026-12-16 Kimi：電腦版也不分兩欄，店舖接在今天要處理下面
   x += '</div><div>';

@@ -622,6 +622,11 @@ html,body{overflow-x:hidden;max-width:100%}
 .hbdays{padding:4px 14px}.hbdr{padding:9px 0;border-bottom:1px dashed var(--line)}.hbdr:last-child{border-bottom:0}.hbdr p{display:flex;align-items:center;gap:8px;margin:0;font-size:13.5px}.hbdr .hbdf{margin-left:auto;font-size:12.5px}.hbdr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.hbdr.fu{opacity:.45}
 .hbkt{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--sage);color:var(--olive)}.hbkt.workout{background:var(--olive);color:#fff}.hbkt:empty{display:none}
 .hbsec{display:flex;justify-content:space-between;align-items:flex-end;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:16px 2px 10px;margin-top:10px;text-align:left}.hbsec small{display:block;font-size:11px;letter-spacing:.14em;color:var(--muted)}.hbsec span{font-size:17px;font-weight:700;color:var(--ink)}.hbsec i{font-style:normal;color:var(--muted)}
+.hbsec0{cursor:default}.hbrw{padding:6px 14px 8px}.hbnav2{margin:6px 0 4px}.hbnav2 b{font-size:16px}
+.hbday{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:8px;align-items:center;padding:5px 0;border-top:1px dashed var(--line)}.hbnav2+.hbday{border-top:0}
+.hbdl1{display:flex;flex-direction:column;align-items:center;line-height:1.2}.hbdl1 small{font-size:10.5px;color:var(--muted);letter-spacing:.06em}.hbdl1 b{font-size:16px;font-weight:700}.hbday.td .hbdl1 b,.hbday.td .hbdl1 small{color:var(--warn)}
+.hbdsum{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:4px 0;margin:0}.hbdsum i{flex:none;width:3px;height:32px;border-radius:2px;background:var(--line)}.hbday.td .hbdsum i{background:var(--warn);opacity:.5}.hbdsum span{flex:1;min-width:0}.hbdsum span b{display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbdsum span small{display:block;font-size:12px;color:var(--muted);margin-top:1px}.hbdsum em{font-style:normal;color:var(--muted);transition:transform .2s}.hbdsum em.dn{transform:rotate(90deg)}.hbdsum.fu{color:var(--muted);opacity:.5;padding-left:13px}
+.hbdet{grid-column:2;padding:0 0 6px 13px}.hbml2{margin-top:2px}.hbnone{font-size:13px;color:var(--muted);margin:4px 0}.hbbu{display:inline-block;margin-top:2px;font-size:13px}
 .hbcol{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:8px}.hbcol span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.hbcol i{width:100%;max-width:18px;background:var(--olive2);border-radius:6px;opacity:.8}.hbcol b{font-size:11px;margin-top:4px}.hbcol small{font-size:10.5px;color:var(--muted)}
 </style>
 </head>
@@ -1949,7 +1954,8 @@ function hbParseMeal(text) {
   if (line) { var nm = (line.split(/[｜|]/)[1] || '').trim(); if (nm && !/蛋白質|碳水|脂肪|熱量/.test(nm)) o.name = nm; }
   return o;
 }
-function hbParseWorkout(text) {
+function hbParseWorkout(text) { var o = hbParseWorkout0(text), ex = hbParseEx(text); if (!o && ex.length) o = { name: '重訓', min: 0, kcal: 0 }; if (o && ex.length) o.ex = ex; return o; }
+function hbParseWorkout0(text) {
   var t = String(text || '').trim(), lu = t.match(/運動紀錄\s*[｜|]\s*([^｜|\n]+?)\s*[｜|]\s*分鐘\s*([\d.]+)\s*[｜|]\s*熱量\s*([\d.]+)/);
   if (lu) return { name: lu[1].trim(), min: Math.round(+lu[2]), kcal: Math.round(+lu[3]) };
   var hit = HB_MET.filter(function (x) { return t.indexOf(x[0]) >= 0; })[0], h = t.match(/([\d.]+)\s*(小時|hr|h)/i), m = t.match(/([\d.]+)\s*(分|min)/i);
@@ -1995,7 +2001,7 @@ function hbToday() {
   // 步數、運動
   h += '<div class="hb2"><div class="co"><p class="hbcap">今日步數</p><p class="hbbig"><b>' + (x.info.steps != null ? hbK(x.info.steps) : '—') + '</b><span>步</span></p></div>' +
     '<button class="co" data-hb="wo"><p class="hbcap">今日運動</p><p class="hbbig"><b class="hbsm">' + (x.wo.length ? esc(x.wo.map(function (w) { return w.name; }).join('、')) : HB_KIND[x.kind]) + '</b></p>' + (x.wo.length ? '<p class="hbsub">' + hbSum(x.wo, 'min') + ' 分鐘・' + hbK(x.wk) + ' kcal</p>' : '<p class="hbsub">點一下記運動 ›</p>') + '</button></div>';
-  if (A.hbWo) h += '<div class="co"><p class="hbcap">記運動</p><textarea id="hbWo" class="hbta" rows="2" placeholder="例如：重訓 50 分、散步 30 分，或貼 Lulu 的運動紀錄"></textarea><button class="prb" data-hb="wosave">記下來</button>' +
+  if (A.hbWo) h += '<div class="co"><p class="hbcap">記運動</p><textarea id="hbWo" class="hbta" rows="2" placeholder="例如：重訓 50 分 深蹲 4 組、臀推 3 組，或貼 Lulu 的運動紀錄"></textarea><button class="prb" data-hb="wosave">記下來</button>' +
     (x.wo.length ? '<div class="hbml">' + x.wo.map(function (w) { return '<p class="hbmr"><span>' + esc(w.name) + '<small>' + w.min + ' 分鐘</small></span><span>' + hbK(w.kcal) + ' kcal<button class="hbx" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></span></p>'; }).join('') + '</div>' : '') + '</div>';
   // 今日身心狀態
   var sl = x.info.sleep, st = sl == null ? ['mu', '等待數據', '數據還不夠，先照身體感覺來', '戴著手錶睡覺，明天就有恢復數據可以參考'] : sl >= 7 ? ['ok', '恢復得不錯', '昨晚睡了 ' + sl + ' 小時，可以照計畫動', '想運動的話，今天很適合'] : sl >= 6 ? ['', '普通', '昨晚睡了 ' + sl + ' 小時，身體還可以', '運動可以，強度輕一點'] : ['w', '睡不太夠', '昨晚只睡 ' + sl + ' 小時', '今天以休息為主，早點睡'];
@@ -2043,31 +2049,50 @@ function hbWeek() {
   if (past.length) sm.push('運動 ' + wd + ' 天、休息 ' + (past.length - wd) + ' 天' + (rec.length ? '；' + (defSum >= 0 ? '累計赤字 ' : '累計盈餘 ') + hbK(Math.abs(defSum)) + ' kcal' : ''));
   if (rec.length) sm.push('蛋白質達標（≥ ' + Math.round(G.p * 0.9) + 'g）' + pOk + ' 天／記錄 ' + rec.length + ' 天');
   if (md.length || en.length) sm.push('心情平均 ' + avg(md, function (x) { return x.mood.mood; }).toFixed(1) + '、體力平均 ' + avg(en, function (x) { return x.mood.energy; }).toFixed(1) + '（滿分 3）');
+  var lowE = past.filter(function (x) { return x.mood.energy === 1; });
+  if (lowE.length) { var lowS = lowE.filter(function (x) { return x.info.sleep != null && x.info.sleep < 6; }).length, lowK = lowE.filter(function (x) { return x.info.sleep != null; }).length; sm.push('體力「低」' + lowE.length + ' 天：' + (!lowK ? '那幾天沒有睡眠數據' : lowS ? '其中 ' + lowS + ' 天前一晚睡不到 6 小時' : '前一晚睡眠都有 6 小時以上')); }
   if (sls.length) { var sa = avg(sls, function (x) { return x.info.sleep; }), sh = sls.filter(function (x) { return x.info.sleep < 6; }).length; sm.push('睡眠平均 ' + sa.toFixed(1) + ' 小時' + (sh ? '，有 ' + sh + ' 天睡不到 6 小時' : '')); }
   h += '<p class="pgh">本週總結</p><div class="co">' + (sm.length ? sm.map(function (s) { return '<p class="cop">・' + esc(s) + '</p>'; }).join('') : '<p class="muted">這週還沒有紀錄</p>') + '</div>';
-  // 飲食
-  var fo = A.hbFood !== false;
-  h += '<button class="hbsec" data-hb="sec:food"><span><small>Food</small>飲食</span><i>' + (fo ? '▾' : '›') + '</i></button>';
-  if (fo) h += days.filter(function (x) { return x.d <= t; }).reverse().map(function (x) {
-    var dd = hbDate(x.d);
-    return '<div class="co"><div class="coh"><span><b>' + dd.s + ' ' + HB_KIND[x.kind] + '</b>' + (x.ml.length ? '<small>P ' + hbG(x.p) + '　C ' + hbG(x.c) + '　F ' + hbG(x.f) + '</small>' : '') + '</span><span class="cos ' + (x.def == null ? 'mu' : x.def >= 0 ? 'ok' : '') + '">' + (x.def == null ? '—' : x.def >= 0 ? '赤字 ' + hbK(x.def) : '盈餘 ' + hbK(-x.def)) + '</span></div>' +
-      (x.ml.length ? '<div class="hbml">' + x.ml.map(hbMealRow).join('') + '</div>' : '<p class="muted" style="margin-top:6px">這天還沒記錄</p>') + '</div>';
-  }).join('');
-  // 運動
-  var mo = A.hbMove !== false, avgSt = avg(past.filter(function (x) { return x.info.steps != null; }), function (x) { return x.info.steps; });
-  h += '<button class="hbsec" data-hb="sec:move"><span><small>Move</small>運動</span><i>' + (mo ? '▾' : '›') + '</i></button>';
-  if (mo) {
-    var mx = Math.max.apply(null, days.map(function (x) { return x.info.steps || 0; }).concat([1]));
-    h += '<div class="co"><p class="hbrow"><span class="hbcap" style="margin:0">步數</span><span class="muted">平均 ' + hbK(avgSt) + ' 步</span></p><div class="hbcol">' + days.map(function (x) {
-      var s = x.info.steps; return '<span><i style="height:' + (s ? Math.max(4, Math.round(s / mx * 100)) : 0) + '%"></i><b>' + (s == null ? '—' : s >= 1000 ? (s / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : s) + '</b><small>' + WEEK[(new Date(x.d.replace(/-/g, '/')).getDay())] + '</small></span>';
-    }).join('') + '</div></div>';
-    h += days.filter(function (x) { return x.d <= t; }).reverse().map(function (x) {
-      return '<div class="co"><div class="coh"><span><b>' + hbDate(x.d).s + '</b>' + (x.wo.length ? '' : '<small>沒有運動</small>') + '</span><span class="cos mu">' + (x.wo.length ? hbK(x.wk) : '—') + ' kcal</span></div>' +
-        (x.wo.length ? '<div class="hbml">' + x.wo.map(function (w) { return '<p class="hbmr"><span>' + esc(w.name) + '</span><span>' + w.min + ' 分鐘</span></p>'; }).join('') + '</div>' : '') + '</div>';
-    }).join('');
-  }
+  // 飲食、運動：照舊監控台，一～日一天一列，點開看那天的內容
+  h += hbSecRows('food', w0) + hbSecRows('move', w0);
+  // 本週肌群訓練量
+  var mus = {}, setsAll = 0;
+  days.forEach(function (x) { x.wo.forEach(function (w) { hbExList(w).forEach(function (e) { var g = hbMuscle(e.name); mus[g] = (mus[g] || 0) + e.sets; setsAll += e.sets; }); }); });
+  var mk = Object.keys(mus).sort(function (a, c) { return mus[c] - mus[a]; }), mmax = mk.length ? mus[mk[0]] : 1;
+  h += '<p class="hbsec hbsec0"><span><small>Muscles</small>本週肌群訓練量</span></p><div class="co">' + (mk.length ? mk.map(function (g) { return '<p class="hbrow"><span>' + g + '</span><span><b>' + mus[g] + '</b> 組</span></p>' + hbBar(mus[g], mmax); }).join('') + '<p class="muted" style="font-size:12px;margin-top:10px">這週一共 ' + setsAll + ' 組' + (mk.length > 1 ? '，' + mk[0] + '練最多' : '') + '</p>' : '<p class="muted">這週還沒有記下動作和組數。記重訓時寫上動作，這裡就會統計。</p>') + '</div>';
   return h;
 }
+var HB_MUS = [['胸', ['臥推', '胸推', '伏地挺身', '夾胸', '飛鳥', '上斜']], ['背', ['划船', '引體', '下拉', '硬舉', '背']], ['臀', ['臀推', '橋式', '臀', '蚌殼', '後踢']], ['腿', ['深蹲', '腿推', '弓箭步', '腿彎', '腿伸', '蹲', '腿']], ['肩', ['肩推', '平舉', '面拉', '肩']], ['手臂', ['彎舉', '二頭', '三頭', '撐體', '手臂']], ['核心', ['棒式', '捲腹', '死蟲', '核心', '腹']]];
+function hbMuscle(n) { n = String(n || ''); for (var i = 0; i < HB_MUS.length; i++) if (HB_MUS[i][1].some(function (k) { return n.indexOf(k) >= 0; })) return HB_MUS[i][0]; return '其他'; }
+function hbExList(w) { var ex = w.ex; if (!ex) return []; if (typeof ex === 'string') return hbParseEx(ex); return ex.map(function (e) { return typeof e === 'string' ? (hbParseEx(e)[0] || { name: e, sets: 1 }) : { name: e.name || e.n || '', sets: +(e.sets || e.s || 1) || 1 }; }); }
+function hbParseEx(t) { var r = /([^\s、，,；;：:\d]{1,12}?)\s*(\d+)\s*組/g, m, a = []; t = String(t || ''); while ((m = r.exec(t))) a.push({ name: m[1], sets: +m[2] }); return a; }
+function hbSecRows(k, wMain) {
+  var t = today(), food = k === 'food', key = food ? 'hbwf' : 'hbwm', w0 = A[key] || wMain, open = food ? A.hbFood !== false : A.hbMove !== false, h = '', i, days = [];
+  for (i = 0; i < 7; i++) days.push(hbDay(addDays(w0, i)));
+  h += '<button class="hbsec" data-hb="sec:' + k + '"><span><small>' + (food ? 'Food' : 'Move') + '</small>' + (food ? '飲食' : '運動') + '</span><i>' + (open ? '▾' : '›') + '</i></button>';
+  if (!open) return h;
+  var cur = w0 === hbWeekStart(t);
+  h += '<div class="co hbrw"><div class="hbnav hbnav2"><button class="mbtn" data-hb="' + (food ? 'wf' : 'wm') + ':-7" aria-label="上一週">‹</button><div><b>' + hbDate(w0).s + ' – ' + hbDate(addDays(w0, 6)).s + '</b><small>' + (cur ? '本週' : w0 === addDays(hbWeekStart(t), -7) ? '上週' : '&nbsp;') + '</small></div><button class="mbtn" data-hb="' + (food ? 'wf' : 'wm') + ':7" aria-label="下一週"' + (cur ? ' disabled' : '') + '>›</button></div>';
+  h += days.map(function (x) {
+    var p = x.d.split('-'), wd = new Date(+p[0], +p[1] - 1, +p[2]).getDay(), fu = x.d > t, oid = k + x.d, isOpen = (A.hbOpen || {})[oid], l1, l2 = '', det;
+    if (food) {
+      if (x.ml.length) { l1 = x.def >= 0 ? '赤字 ' + hbK(x.def) + ' kcal' : '盈餘 ' + hbK(-x.def) + ' kcal'; l2 = hbK(x.eat) + ' kcal・P ' + hbG(x.p) + '　C ' + hbG(x.c) + '　F ' + hbG(x.f); }
+      else l1 = '還沒記錄';
+      det = x.ml.length ? '<div class="hbml hbml2">' + x.ml.map(hbMealRow).join('') + '</div>' : '<p class="hbnone">這天還沒記錄</p>';
+    } else {
+      var st = x.info.steps;
+      if (x.wo.length) { l1 = x.wo.map(function (w) { return w.name; }).join('、'); l2 = hbSum(x.wo, 'min') + ' 分鐘・' + hbK(x.wk) + ' kcal' + (st != null ? '・' + hbK(st) + ' 步' : ''); }
+      else { l1 = HB_KIND[x.kind]; if (st != null) l2 = hbK(st) + ' 步'; }
+      det = (x.wo.length ? '<div class="hbml hbml2">' + x.wo.map(function (w) { var ex = hbExList(w); return '<p class="hbmr"><span>' + esc(w.name) + '<small>' + w.min + ' 分鐘' + (ex.length ? '・' + esc(ex.map(function (e) { return e.name + ' ' + e.sets + ' 組'; }).join('、')) : '') + '</small></span><span>' + hbK(w.kcal) + ' kcal<button class="hbx" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></span></p>'; }).join('') + '</div>' : '<p class="hbnone">這天沒有運動紀錄</p>') +
+        (A.hbBu === x.d ? '<textarea id="hbWo2" class="hbta" rows="2" placeholder="例如：重訓 50 分 深蹲 4 組、臀推 3 組"></textarea><button class="prb" data-hb="wosave2:' + x.d + '">記下來</button>' : '<button class="lk hbbu" data-hb="bu:' + x.d + '">＋ 補登</button>');
+    }
+    return '<div class="hbday' + (x.d === t ? ' td' : '') + (fu ? ' fu' : '') + '"><div class="hbdl1"><small>' + HB_EN[wd] + '</small><b>' + WEEK[wd] + '</b><small>' + hbDate(x.d).s + '</small></div>' +
+      (fu ? '<p class="hbdsum fu">—</p>' : '<button class="hbdsum" data-hb="op:' + oid + '"><i></i><span><b>' + esc(l1) + '</b>' + (l2 ? '<small>' + esc(l2) + '</small>' : '') + '</span><em class="' + (isOpen ? 'dn' : '') + '">›</em></button>') +
+      (isOpen && !fu ? '<div class="hbdet">' + det + '</div>' : '') + '</div>';
+  }).join('') + '</div>';
+  return h;
+}
+var HB_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 function hbId(p) { return p + Date.now() + Math.floor(Math.random() * 1000); }
 function hbReparse() { var t = document.getElementById('hbMeal'), v = t ? t.value : ''; A.hbDraft = v; var o = v.trim() ? hbParseMeal(v) : null; if (o && !o.name && !/[｜|]/.test(v) && v.trim().length <= 40) o.name = v.trim(); A.hbParsed = o; }
 document.addEventListener('input', function (e) {
@@ -2083,7 +2108,11 @@ document.addEventListener('click', function (e) {
   var a = b.getAttribute('data-hb'), i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), d = A.hbd || today(), H = A.hb;
   if (k === 'v') { A.hbv = v; }
   else if (k === 'd') { var nd = addDays(d, +v); if (nd > today()) return; A.hbd = nd; A.hbWo = false; A.hbNote = false; }
-  else if (k === 'w') { var w = addDays(A.hbw || hbWeekStart(today()), +v); if (w > today()) return; A.hbw = w; }
+  else if (k === 'w') { var w = addDays(A.hbw || hbWeekStart(today()), +v); if (w > today()) return; A.hbw = w; A.hbwf = null; A.hbwm = null; }
+  else if (k === 'wf' || k === 'wm') { var kk = k === 'wf' ? 'hbwf' : 'hbwm', w2 = addDays(A[kk] || A.hbw || hbWeekStart(today()), +v); if (w2 > today()) return; A[kk] = w2; }
+  else if (k === 'op') { A.hbOpen = A.hbOpen || {}; A.hbOpen[v] = !A.hbOpen[v]; }
+  else if (k === 'bu') { A.hbBu = v; }
+  else if (k === 'wosave2') { var t2 = document.getElementById('hbWo2'), wo2 = hbParseWorkout(t2 && t2.value); if (!wo2) { toast('寫運動名稱和時間，例如：重訓 50 分'); return; } wo2.id = hbId('hw'); wo2.date = v; (H.workouts = H.workouts || []).push(wo2); H.dayType = H.dayType || {}; H.dayType[v] = 'workout'; A.hbBu = null; hbSave('workout', wo2); toast('補登好了'); }
   else if (k === 'sec') { if (v === 'food') A.hbFood = A.hbFood === false; else A.hbMove = A.hbMove === false; }
   else if (k === 'meal') {
     var keep = {}; [].forEach.call(document.querySelectorAll('[data-hbf]'), function (n) { keep[n.getAttribute('data-hbf')] = n.value; }); hbReparse(); var o = A.hbParsed; if (o) Object.keys(keep).forEach(function (f) { if (keep[f] !== '') o[f] = keep[f]; });

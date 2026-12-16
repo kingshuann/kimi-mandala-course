@@ -1859,12 +1859,14 @@ function lmSign() {
 }
 function lmBrand(a) { a = a || A.lm.acct; return (LM_ACCTS.filter(function (z) { return z[0] === a; })[0] || [a, a])[1]; }
 function lmReady(a) { var c = A.lm.ch[a || A.lm.acct]; return !!(c && c.has_secret && c.has_token); }
-function lmWait(a) { return (A.lm.cts || []).filter(function (c) { return c.acct === (a || A.lm.acct) && c.status === 'wait'; }).length; }
+// 2026-12-17 Kimi：只有「封鎖或刪除好友」、從來沒傳過訊息的人不要顯示（資料留著，只是不列出來）
+function lmHid(c) { return !c.last_in_at && /封鎖|刪除好友/.test(c.last_text || ''); }
+function lmWait(a) { return (A.lm.cts || []).filter(function (c) { return c.acct === (a || A.lm.acct) && c.status === 'wait' && !lmHid(c); }).length; }
 function lmCur() { return A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && c.user_id === A.lm.cur; })[0]; }
 // 2026-12-16 Kimi：對話有指定給誰回；浪人預設給 Lucas，其他都是 Kimi
 function lmMe() { return /lucas/i.test(whoName()) ? 'Lucas' : 'Kimi'; }
 function lmOwner(c) { return c.owner || (c.acct === 'ronin' ? 'Lucas' : 'Kimi'); }
-function lmCount(st) { return A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && c.status === st; }).length; }
+function lmCount(st) { return A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && c.status === st && !lmHid(c); }).length; }
 function lmName(c) { return c.nick || c.name || 'LINE 客人（' + String(c.user_id).slice(-4) + '）'; }
 function lmHm(at) { var d = new Date(at); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 function lmDay(at) { var d = ymd(new Date(at)), t = today(); return d === t ? '今天' : d === addDays(t, -1) ? '昨天' : md(d); }
@@ -1872,7 +1874,7 @@ function lmT(at) { if (!at) return ''; var d = ymd(new Date(at)), t = today(); r
 function lmAv(c) { return c.pic ? '<img class="lav" src="' + esc(c.pic) + '" alt="">' : '<span class="lav">' + esc(lmName(c).slice(0, 1)) + '</span>'; }
 function lmList() {
   var q = (A.lm.sq || '').trim().toLowerCase();
-  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, c.note, c.last_text].join(' ').toLowerCase().indexOf(q) >= 0); });
+  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && !lmHid(c) && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, c.note, c.last_text].join(' ').toLowerCase().indexOf(q) >= 0); });
   if (!l.length) return '<p class="muted lme">' + (q ? '找不到「' + esc(A.lm.sq) + '」' : A.lm.mine && A.lm.f === 'all' ? '沒有交給妳的對話' : A.lm.f === 'wait' ? '沒有在等妳回的客人 👍' : A.lm.f === 'check' ? '沒有要檢查的 👍' : '還沒有客人訊息') + '</p>';
   return l.map(function (c) {
     return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';

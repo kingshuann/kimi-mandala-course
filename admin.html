@@ -170,6 +170,8 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .tdks .tdr,.tdks .tdr.tdk{border:0!important;padding:5px 0!important;background:none;gap:9px}
 .tdks .tdr .ck{width:16px;height:16px;border-width:1.3px}.tdks .tdr .ck svg{width:10px;height:10px}
 .tdks .tdr .tdm>b{font-size:13px;font-weight:400}.tdks .tdd b{font-size:12px}
+/* 分類全部列出來（取代下拉選單） */
+.seg.sgall{display:grid!important;gap:6px;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}.seg.sgall button{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px;margin:0}
 /* 2026-12-16 Kimi：首頁營業額四塊 */
 .hsg.h4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .hsg.h4>button,.hsg.h4>div{padding:9px 9px;border-radius:14px}
@@ -1019,6 +1021,8 @@ function segFit() {
     if (g.classList.contains('bizs')) return;
     var bs = [].slice.call(g.children).filter(function (c) { return c.tagName === 'BUTTON'; });
     if (bs.length < 5 && !(g.scrollWidth > g.clientWidth + 2)) return;
+    // 2026-12-16 Kimi：不要從下面跳出來的選單，直接全部列出來，三個一排，一樣用點的
+    g.classList.add('sgall'); g.style.gridTemplateColumns = 'repeat(' + (bs.length >= 3 ? 3 : bs.length) + ',minmax(0,1fr))'; return;
     var on = bs.filter(function (c) { return c.classList.contains('on'); })[0] || bs[0];
     var lab = g.querySelector('[data-tkind]') ? '種類' : '分類';
     var dd = document.createElement('button');

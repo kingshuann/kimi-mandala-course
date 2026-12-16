@@ -992,13 +992,17 @@ function render() {
   } else if (A.tab === 'members') {
     var cnt = {}; A.orders.forEach(function (o) { if (o.member_id && o.status !== '已取消') { cnt[o.member_id] = cnt[o.member_id] || [0, 0]; cnt[o.member_id][0]++; cnt[o.member_id][1] += o.total; } });
     var ml = ms.filter(function (m) { return !q || [m.name, m.phone, m.email].join(' ').toLowerCase().indexOf(q) >= 0; });
+    // 2026-12-16 Kimi：可以照 最近加入／消費金額高到低／消費次數高到低 排
+    var msrt = A.msort || 'new', cv = function (m, i) { return (cnt[m.id] || [0, 0])[i]; };
+    ml = ml.slice().sort(function (a, b) { return msrt === 'amt' ? cv(b, 1) - cv(a, 1) : msrt === 'cnt' ? cv(b, 0) - cv(a, 0) || cv(b, 1) - cv(a, 1) : (b.created_at || '') < (a.created_at || '') ? -1 : 1; });
     var mS = mStats(os); // 2026-12-16 Kimi：會員頁兩邊最上面都放 會員／本月新的／本月舊的回來
     body = pgStats([['會員', ms.length + ' 位'], ['本月新生', mS.n + ' 位'], ['本月舊生回來', mS.o + ' 位']]) +
       '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
       // 2026-12-16 Kimi：會員一人一行（姓名、手機、訂單幾筆、消費多少），細線分開，點進去才看生日、Email 那些
+      '<div class="seg sm msrt">' + [['new', '最近加入'], ['amt', '消費金額高到低'], ['cnt', '消費次數高到低']].map(function (z) { return '<button data-msort="' + z[0] + '" class="' + (msrt === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
       '<div class="mlist">' + (ml.length ? ml.map(function (m) {
-        var c = cnt[m.id] || [0, 0], ln = memLine(m);
-        return '<button class="mrow" data-mid="' + m.id + '"><span class="ml"><b>' + esc(m.name) + (isNew('members', m.created_at) ? ' <i class="nw">新</i>' : '') + '</b><small>' + esc(m.phone || '沒有手機') + (ln ? '<i class="mln">LINE ' + esc(ln) + '</i>' : '') + '</small></span><span class="mr"><b>' + c[1].toLocaleString('en-US') + '</b><small>' + c[0] + ' 筆訂單</small></span></button>';
+        var c = cnt[m.id] || [0, 0];
+        return '<button class="mrow" data-mid="' + m.id + '"><span class="ml"><b>' + esc(m.name) + (isNew('members', m.created_at) ? ' <i class="nw">新</i>' : '') + '</b><small>' + esc(m.phone || '沒有手機') + '</small></span><span class="mr"><b>' + c[1].toLocaleString('en-US') + '</b><small>消費 ' + c[0] + ' 次</small></span></button>';
       }).join('') : '<p class="muted" style="padding:14px 2px">還沒有會員</p>') + '</div>' + stuList(q);
   } else if (A.tab === 'soon:collab' && !A.coOff) {
     body = collabView();
@@ -1119,7 +1123,7 @@ var SOON = {
   rmembers: ['浪人新網站上線後接上', '浪人官網的新會員註冊會出現在這裡，有新的會跳紅點。'],
   rsvc: ['浪人新網站上線後接上', '穿孔預約和現場服務的紀錄：哪天、誰、做了什麼。'],
   collab: [0, '品牌合作專案：跟誰、做到哪、下一步是什麼。原本記在光之村 App，要搬進網站資料庫才會顯示在這裡。'],
-  ipplan: [0, 'Kimi 個人 IP 的方向、課程和產品計畫，還有接下來要推的事。'],
+  ipplan: [0, 'Kimi 個人IP 的方向、課程和產品計畫，還有接下來要推的事。'],
   books: [3, '記帳試算表接進來，每筆收支和這個月的結餘都在這裡看。'],
   report: [2, '舊監控台的各式報表搬到這裡。'],
   fin: [2, '舊監控台的財報搬到這裡。'],
@@ -1187,9 +1191,9 @@ function memLine(m) {
   return o ? o.line_name : '';
 }
 function memInfo(m) {
-  var ln = memLine(m), f = function (l, v) { return '<div><small>' + l + '</small><b>' + v + '</b></div>'; };
+  var f = function (l, v) { return '<div><small>' + l + '</small><b>' + v + '</b></div>'; };
   return '<div class="mif"><h2>' + esc(m.name || '') + '</h2><div class="mifg">' +
-    f('手機', esc(m.phone || '—')) + f('LINE', ln ? esc(ln) : '<span class="muted">還沒綁</span>') +
+    f('手機', esc(m.phone || '—')) +
     f('生日', esc(m.birthday || '未填')) + f('加入日期', dt(m.created_at) || '—') +
     '<div class="mife"><small>Email</small><b>' + esc(m.email || '—') + '</b></div>' + f('電子報', m.newsletter ? '有訂' : '沒訂') + '</div></div>';
 }
@@ -1399,7 +1403,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-pgs],[data-pgo],[data-pgk],[data-pgb],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-msort],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-pgs],[data-pgo],[data-pgk],[data-pgb],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
   if (!t) return;
   var d = t.dataset;
   if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; render(); window.scrollTo(0, 0); return; }
@@ -1414,6 +1418,7 @@ document.addEventListener('click', function (e) {
   else if (d.tarea != null) { A.tarea = d.tarea; render(); }
   else if (d.tby != null) { A.tby = d.tby; render(); }
   else if (d.tkind != null) { A.tkind = d.tkind; render(); }
+  else if (d.msort) { A.msort = d.msort; render(); }
   else if (d.tdx) { A.tdx = A.tdx || {}; A.tdx[d.tdx] = !A.tdx[d.tdx]; render(); }
   else if (d.tdpk) tdPick(d.tdpk);
   else if (d.bcat != null) { A.bcat = d.bcat; render(); window.scrollTo(0, 0); }
@@ -1943,7 +1948,7 @@ function tdRow(x, noProj, kid) {
   var qa = x.answer ? '<small class="qa">' + (kindOf(x) === 'lucas' || (kid && kindOf(x) === 'answer' && tdLucasParent(x)) ? '回答' : '妳的回答') + '：' + esc(x.answer) + '</small>' : '';
   var h = '<div class="tdr' + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span class="tdm"><b>' + esc(x.title) + '</b>' +
     (ch.length ? '<span class="tdc">' + ch.join('') + '</span>' : '') + (x.note ? '<small class="tdn">' + esc(x.note) + '</small>' : '') + qa +
-    (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + tdDate(x) + (kid ? '' : '<i class="tdtab' + (x.area ? ' t-' + (AREA_T[x.area] || 'z') : ' t-none') + '">' + (x.area ? esc(x.area) : '') + '</i>') + '</div>';
+    (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + tdDate(x) + (kid ? '' : '<i class="tdtab' + (x.area ? ' t-' + (AREA_T[x.area] || 'z') : ' t-none') + '">' + (x.area ? esc(String(x.area).replace(/\s+/g, '')) : '') + '</i>') + '</div>';
   return h;
 }
 function tdLucasParent(x) { var p = (A.todos || []).filter(function (y) { return String(y.id) === String(x.parent_id); })[0]; return p && kindOf(p) === 'lucas'; }
@@ -2037,7 +2042,7 @@ function homeMe(os, monthOrders) {
   var n0 = function (v) { return (v || 0).toLocaleString('en-US'); };
   x += '<div class="hsg hbr h4"><button data-tab="rshop"><small>浪人</small><b>' + (rOn ? n0(ron) : '—') + '</b></button>' +
     '<button data-tab="shop"><small>曼陀羅</small><b>' + n0(mand) + '</b></button>' +
-    '<div><small>美業</small><b class="na">還沒接</b></div><div><small>個人 IP</small><b class="na">還沒接</b></div></div>';
+    '<div><small>美業</small><b class="na">還沒接</b></div><div><small>個人IP</small><b class="na">還沒接</b></div></div>';
   x += '<p class="sec">今天要處理</p>' + myTodoBox() + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
   // 首頁不放「今天吃了什麼」，她會到身心健康裡記；2026-12-16 Kimi：電腦版也不分兩欄，店舖接在今天要處理下面
   x += '</div><div>';

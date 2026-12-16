@@ -166,6 +166,8 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .mr{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--line)}.mr:last-of-type{border-bottom:0}.mr b{color:var(--olive)}.mr small{color:var(--muted)}
 .mr img,.mr .mi{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:0 0 auto;background:var(--sage);display:flex;align-items:center;justify-content:center}.mr .mi svg{width:20px;height:20px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mealf{max-width:560px}
+/* 2026-12-16 Kimi：補登改成休息日右邊的小膠囊 */
+.hbbu2{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:22px;padding:0 8px;margin-left:8px;border-radius:99px;background:#ECE6DB;color:var(--olive);font-size:11.5px;font-weight:500;vertical-align:2px;cursor:pointer;box-shadow:inset 0 1px 2px rgba(110,92,72,.14)}
 /* 2026-12-16 Kimi：三大營養素字大一些 */
 .hbm .hbrow{font-size:15px;margin:12px 0 6px}.hbm .hbrow>span:first-child{font-weight:500}.hbm .hbrow b{font-size:17px}.hbm .hbrow small{font-size:12px}.hbm .hbbar{height:8px}
 /* 2026-12-16 Kimi：運動和時間改下拉選單 */
@@ -2209,10 +2211,10 @@ function hbSecRows(k, wMain) {
       if (x.wo.length) { l1 = x.wo.map(function (w) { return w.name; }).join('、'); l2 = hbSum(x.wo, 'min') + ' 分鐘・' + hbK(x.wk) + ' kcal' + (st != null ? '・' + hbK(st) + ' 步' : ''); }
       else { l1 = HB_KIND[x.kind]; if (st != null) l2 = hbK(st) + ' 步'; }
       det = (x.wo.length ? '<div class="hbml hbml2">' + x.wo.map(function (w) { var ex = hbExList(w); return '<p class="hbmr"><span>' + esc(w.name) + '<small>' + w.min + ' 分鐘' + (ex.length && !hbWoDetail(w) ? '・' + esc(ex.map(function (e) { return e.name + ' ' + e.sets + ' 組'; }).join('、')) : '') + '</small></span><span>' + hbK(w.kcal) + ' kcal<button class="hbx" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></span></p>' + hbWoDetail(w); }).join('') + '</div>' : '<p class="hbnone">這天沒有運動紀錄</p>') +
-        (A.hbBu === x.d ? '<textarea id="hbWo2" class="hbta" rows="3" placeholder="貼上整份課表，或老師寫的內容，例如：&#10;深蹲 20kg 3×10&#10;臀推 40kg 4組12下&#10;也可以只寫：重訓 50 分"></textarea><div id="hbWo2Pv" class="hbpv"></div><button class="prb" data-hb="wosave2:' + x.d + '">記下來</button>' : '<button class="lk hbbu" data-hb="bu:' + x.d + '">＋ 補登</button>');
+        (A.hbBu === x.d ? '<textarea id="hbWo2" class="hbta" rows="3" placeholder="貼上整份課表，或老師寫的內容，例如：&#10;深蹲 20kg 3×10&#10;臀推 40kg 4組12下&#10;也可以只寫：重訓 50 分"></textarea><div id="hbWo2Pv" class="hbpv"></div><button class="prb" data-hb="wosave2:' + x.d + '">記下來</button>' : '');
     }
     return '<div class="hbday' + (x.d === t ? ' td' : '') + (fu ? ' fu' : '') + '"><div class="hbdl1"><small>' + HB_EN[wd] + '</small><b>' + WEEK[wd] + '</b><small>' + hbDate(x.d).s + '</small></div>' +
-      (fu ? '<p class="hbdsum fu">—</p>' : '<button class="hbdsum" data-hb="op:' + oid + '"><i></i><span><b>' + esc(l1) + '</b>' + (l2 ? '<small>' + esc(l2) + '</small>' : '') + '</span><em class="' + (isOpen ? 'dn' : '') + '">›</em></button>') +
+      (fu ? '<p class="hbdsum fu">—</p>' : '<button class="hbdsum" data-hb="op:' + oid + '"><i></i><span><b>' + esc(l1) + (food ? '' : '<span class="hbbu2" data-hbkp="' + x.d + '" aria-label="補登記">補</span>') + '</b>' + (l2 ? '<small>' + esc(l2) + '</small>' : '') + '</span><em class="' + (isOpen ? 'dn' : '') + '">›</em></button>') +
       (isOpen && !fu ? '<div class="hbdet">' + det + '</div>' : '') + '</div>';
   }).join('') + '</div>';
   return h;
@@ -2302,7 +2304,7 @@ function hbKindEditor(d) {
     }
   };
 }
-document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-hbkp]'); if (b && A.hb) hbKindEditor(b.getAttribute('data-hbkp')); });
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-hbkp]'); if (b && A.hb) { e.stopPropagation(); e.preventDefault(); hbKindEditor(b.getAttribute('data-hbkp')); } }, true);
 function hbSave(kind, x) { if (typeof window.hbPersist === 'function') window.hbPersist(kind, x); }
 
 // ================= 電腦版（2026-12-08）：左側圖示側欄、頂部搜尋、統計卡、月曆 =================

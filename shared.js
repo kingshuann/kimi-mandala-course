@@ -901,7 +901,7 @@ function renderCart() {
   document.querySelectorAll('[data-pay="installment"]').forEach(function (e) { e.style.display = hasT ? '' : 'none'; });
   renderComp(); renderCkPay(); ckSave();
 }
-// 兩人以上同行：每位同行者都要填姓名＋手機（2026-11-25 Kimi 定案，必填）
+// 兩人以上同行：每位同行者都要填姓名（2026-11-25 Kimi 定案）；手機 2026-12-16 起改選填
 function cEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function renderComp() {
   var box = document.querySelector('[data-compform]'); if (!box) return;
@@ -910,13 +910,14 @@ function renderComp() {
     if (x.prod || x.free || x.qty < 2) { if (x.comp) delete x.comp; return; }
     x.comp = (x.comp || []).slice(0, x.qty - 1); while (x.comp.length < x.qty - 1) x.comp.push({ n: '', p: '' });
     rows += '<p class="cpn-t">' + C(x.k).short + '・同行的同學（' + (x.qty - 1) + ' 位）</p>' + x.comp.map(function (c, j) {
-      return '<div class="fm cpn-r"><input data-cmp="' + i + '-' + j + '-n" placeholder="同行者' + (x.qty > 2 ? ' ' + (j + 1) : '') + ' 姓名" value="' + cEsc(c.n) + '"><input data-cmp="' + i + '-' + j + '-p" type="tel" placeholder="同行者' + (x.qty > 2 ? ' ' + (j + 1) : '') + ' 手機號碼" value="' + cEsc(c.p) + '"></div>'; }).join('');
+      return '<div class="fm cpn-r"><input data-cmp="' + i + '-' + j + '-n" placeholder="同行者' + (x.qty > 2 ? ' ' + (j + 1) : '') + ' 姓名" value="' + cEsc(c.n) + '"><input data-cmp="' + i + '-' + j + '-p" type="tel" placeholder="手機（選填）" value="' + cEsc(c.p) + '"></div>'; }).join('');
   });
+  // 2026-12-16 Kimi：同行者姓名必填、手機選填；留手機的話，對方之後用同一支手機註冊會員，課程和作品會自動算到對方名下
   box.innerHTML = rows ? '<p class="lbl" style="margin-top:6px">Companions　同行者資料</p>' + rows +
-    '<p class="cpn-n">🌿 每位同學的資料都要填，方便上課通知。</p>' : '';
+    '<p class="cpn-n">🌿 每位同行者的姓名都要填。<br>想讓老師之後也把作品照片傳給對方，請留對方的手機：對方用這支手機加入會員，課程和作品就會自動出現在會員專區。沒留也沒關係，照片會傳給報名的妳。</p>' : '';
 }
 function compList(x) { return (x.comp || []).map(function (c) { return { name: c.n.trim(), phone: c.p.replace(/\D/g, '') }; }); }
-function compTag(x) { var l = compList(x); return l.length ? '・同行：' + l.map(function (c) { return c.name + ' ' + c.phone; }).join('、') : ''; }
+function compTag(x) { var l = compList(x); return l.length ? '・同行：' + l.map(function (c) { return c.name + (c.phone ? ' ' + c.phone : ''); }).join('、') : ''; }
 
 
 // ---- 結帳頁：選了付款方式就先顯示轉帳資訊／LINE Pay 條碼，付完才能送出 ----
@@ -1069,8 +1070,8 @@ document.addEventListener('DOMContentLoaded', function () {
         ph = ph.replace(/\D/g, '');
         if (!/^09\d{8}$/.test(ph)) { toast('手機號碼格式是 09 開頭共 10 碼'); var pi = document.getElementById('suPhone'); pi.focus(); pi.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
         var badC = document.querySelector('[data-compform] input'), cOk = true;
-        S.cart.forEach(function (x, i) { (x.comp || []).forEach(function (c, j) { if (!cOk) return; if (!c.n.trim()) { cOk = false; badC = document.querySelector('[data-cmp="' + i + '-' + j + '-n"]'); } else if (!/^09\d{8}$/.test(c.p.replace(/\D/g, ''))) { cOk = false; badC = document.querySelector('[data-cmp="' + i + '-' + j + '-p"]'); } }); });
-        if (!cOk) { toast('請填好每位同行者的姓名和手機（09 開頭 10 碼）'); if (badC) { badC.focus(); badC.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
+        S.cart.forEach(function (x, i) { (x.comp || []).forEach(function (c, j) { if (!cOk) return; if (!c.n.trim()) { cOk = false; badC = document.querySelector('[data-cmp="' + i + '-' + j + '-n"]'); } else if (c.p.trim() && !/^09\d{8}$/.test(c.p.replace(/\D/g, ''))) { cOk = false; badC = document.querySelector('[data-cmp="' + i + '-' + j + '-p"]'); } }); });
+        if (!cOk) { toast('請填好每位同行者的姓名；有留手機的話，格式是 09 開頭 10 碼'); if (badC) { badC.focus(); badC.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
         if (!S.payPicked) { toast('請選擇付款方式'); return; }
         var PAYL = { transfer: '轉帳', linepay: 'LINE Pay 掃碼', installment: '中租分期', card: '信用卡' };
         var l5 = '';

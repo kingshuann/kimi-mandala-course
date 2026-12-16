@@ -600,29 +600,51 @@ html,body{overflow-x:hidden;max-width:100%}
 .sgg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sgg button{border:0;background:#fff;border-radius:14px;padding:12px 6px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
 .sgg button.on{background:var(--olive);color:#fff}
-.hbtabs{display:grid!important;grid-template-columns:1fr 1fr}.hbtabs button{justify-content:center}
-.hbnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}.hbnav>div{text-align:center}.hbnav b{display:block;font-size:19px;letter-spacing:.06em}.hbnav small{font-size:12px;color:var(--muted)}.hbnav .mbtn:disabled{opacity:.3}
-.hbkind{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--muted);margin:0 0 12px;flex-wrap:wrap}.hbkind select{font:inherit;font-size:12.5px;color:var(--olive);font-weight:700;border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:#fff}
-.hbcap{font-size:12px;letter-spacing:.1em;color:var(--muted);margin:0 0 4px}
-.hbbig{display:flex;align-items:baseline;gap:6px;margin:0}.hbbig b{font-size:30px;font-weight:700;line-height:1.2}.hbbig b.hbsm{font-size:19px}.hbbig span{color:var(--muted);font-size:14px}.hbc{justify-content:center;text-align:center}
-.hbsub{font-size:12.5px;color:var(--muted);margin:2px 0 0}.hbsub b{font-weight:700}
-.hbrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;margin:10px 0 5px}.hbrow small{display:block;text-align:right;font-size:11px;color:var(--muted)}
-.hbbar{display:block;height:7px;border-radius:99px;background:var(--line);overflow:hidden}.hbbar u{display:block;height:100%;border-radius:99px;background:var(--olive2)}.hbbar.ov u{background:var(--warn)}.hbbar.mp u{background:#8E9E86}.hbbar.mc u{background:#C9B48A}.hbbar.mf u{background:#C89A86}
-.hbta{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;resize:vertical}
+.hbwrap{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:start}
+.hbrail{position:sticky;top:76px;display:flex;flex-direction:column;gap:6px;padding:7px;border-radius:40px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.hbrail button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;padding:12px 0 10px;border-radius:30px}.hbrail button.on{background:var(--sage);color:var(--olive);font-weight:700}
+.hbmain{min-width:0}
+.hbh{font-size:24px;font-weight:700;letter-spacing:.08em;margin:2px 0 6px}
+.hbnav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}.hbnav>div{text-align:center}.hbnav b{display:block;font-size:24px;font-weight:700;letter-spacing:.04em}.hbnav small{font-size:13px;color:var(--muted);letter-spacing:.06em}.hbnav small em{font-style:normal;font-weight:700;margin-left:10px}
+.hbar{width:36px;height:36px;border:0;background:none;font-size:22px;color:var(--muted)}.hbar:disabled{opacity:.25}
+.hbkind{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--muted);margin:4px 0 14px;flex-wrap:wrap;text-align:center}.hbkind i{font-style:normal;opacity:.6}.hbkind select{font:inherit;font-size:14px;color:var(--ink);font-weight:600;letter-spacing:.06em;border:0;border-bottom:1px dashed var(--line);background:none;padding:0 2px;-webkit-appearance:none;appearance:none}
+.hbcard{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px 18px 20px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.hbcat{position:absolute;top:14px;right:14px;color:var(--ink);opacity:.8}
+.hbcap{font-size:13px;letter-spacing:.14em;color:var(--muted);margin:0 0 10px}.hbcap span{margin-left:14px;letter-spacing:.16em}.hbcap2{margin-top:22px;margin-bottom:14px}
+.hbbig{display:flex;align-items:baseline;gap:8px;margin:0}.hbbig b{font-size:34px;font-weight:600;line-height:1.2}.hbbig b.hbsm{font-size:26px}.hbbig span{color:var(--muted);font-size:17px}.hbc{justify-content:center;text-align:center}
+.hbsub{font-size:14px;color:var(--muted);margin:6px 0 0}.hbsub b{font-weight:700}
+.hbrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;margin:10px 0 7px}.hbkc{margin-top:26px}
+.hbbar{display:block;height:7px;border-radius:99px;background:var(--line);overflow:hidden}.hbbar u{display:block;height:100%;border-radius:99px;background:var(--olive2)}.hbbar.ov u{background:var(--warn)}.hbbar.mp u{background:#8E9E86}.hbbar.mc u{background:#A9B8C0}.hbbar.mf u{background:#C9B48A}
+.hbta{display:block;width:100%;margin-top:18px;border:1px solid var(--line);border-radius:28px;padding:14px 20px;font:inherit;font-size:16px;background:#fff;resize:none;min-height:52px}
+.hbgo{display:block;width:100%;margin-top:14px;border:0;border-radius:30px;padding:14px;font:inherit;font-size:17px;letter-spacing:.14em;background:var(--olive);color:#fff}.hbgo.off{background:#BFC6C9}
 .hbpf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.hbpf label.w{grid-column:1/-1}.hbpf small{display:block;font-size:11px;color:var(--muted)}.hbpf input{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px;background:#fff}
-.hbml{margin-top:10px;border-top:1px solid var(--line)}.hbmr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}.hbmr:last-child{border-bottom:0}.hbmr small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}.hbmr>span:last-child{white-space:nowrap;display:flex;align-items:center;gap:4px}
+.hbml{margin-top:14px;border-top:1px solid var(--line)}.hbmr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;padding:8px 0;border-bottom:1px dashed var(--line);margin:0}.hbmr:last-child{border-bottom:0}.hbmr small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}.hbmr>span:last-child{white-space:nowrap;display:flex;align-items:center;gap:4px}
 .hbx{width:26px;height:26px;border-radius:50%;border:0;background:none;color:var(--muted);font-size:16px;line-height:1}.hbx:hover{color:var(--warn)}
-.hbm{margin-bottom:2px}.hbleft{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}.hbleft b{color:var(--olive)}
-.hb2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hb2>.co{margin-bottom:10px;text-align:left;width:100%;font:inherit;color:inherit}
-.hbst{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin:0}.hbst i{width:8px;height:8px;border-radius:50%;background:var(--muted)}.hbst.ok i{background:var(--olive2)}.hbst.w i{background:var(--warn)}.hbstt{font-size:15px;font-weight:700;margin:4px 0 0}
-.hbq{font-size:13px;margin:4px 0 6px}.hbmood{display:grid!important;grid-template-columns:repeat(3,1fr);margin-bottom:10px}.hbmood button{justify-content:center}
-.hbfb{position:relative;height:8px;border-radius:99px;margin:26px 0 4px;background:linear-gradient(90deg,#A9B8C0,#C9D3C3 40%,#DCCDB0 70%,#D2A782)}.hbfb em{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink);transform:translateX(-1px)}.hbfb em.me{width:14px;height:14px;top:-3px;border-radius:50%;background:#fff;border:2px solid var(--olive);transform:translateX(-7px)}.hbfb em.me small{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:700;font-style:normal;white-space:nowrap}
-.hbfl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:0}
-.hbin2{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;text-align:center}.hbin2 b{display:block;font-size:18px}.hbin2 small{font-size:11.5px;color:var(--muted)}
-.hbdays{padding:4px 14px}.hbdr{padding:9px 0;border-bottom:1px dashed var(--line)}.hbdr:last-child{border-bottom:0}.hbdr p{display:flex;align-items:center;gap:8px;margin:0;font-size:13.5px}.hbdr .hbdf{margin-left:auto;font-size:12.5px}.hbdr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.hbdr.fu{opacity:.45}
-.hbkt{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--sage);color:var(--olive)}.hbkt.workout{background:var(--olive);color:#fff}.hbkt:empty{display:none}
-.hbsec{display:flex;justify-content:space-between;align-items:flex-end;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:16px 2px 10px;margin-top:10px;text-align:left}.hbsec small{display:block;font-size:11px;letter-spacing:.14em;color:var(--muted)}.hbsec span{font-size:17px;font-weight:700;color:var(--ink)}.hbsec i{font-style:normal;color:var(--muted)}
-.hbcol{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:8px}.hbcol span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.hbcol i{width:100%;max-width:18px;background:var(--olive2);border-radius:6px;opacity:.8}.hbcol b{font-size:11px;margin-top:4px}.hbcol small{font-size:10.5px;color:var(--muted)}
+.hbm{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.hbm>div{flex:1;min-width:0}.hbm .hbrow{margin:8px 0 8px}.hbmn{font-size:17px}.hbm .hbrow b{font-size:18px;font-weight:600}.hbm .hbrow small{font-size:12.5px;color:var(--muted);margin-left:8px}
+.hbic{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sage);color:var(--olive)}.hbic.mc{background:#E7ECEE;color:#6E828C}.hbic.mf{background:#F1EBDC;color:#9C8455}
+.hb2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hb2>.hbcard{margin-bottom:12px}
+.hbstw{padding:4px 0 0 4px}.hbst{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:0}.hbst i{width:10px;height:10px;border-radius:50%;background:var(--muted);opacity:.7}.hbst.ok i{background:var(--olive2);opacity:1}.hbst.w i{background:var(--warn);opacity:1}.hbstt{font-size:17px;font-weight:700;margin:10px 0 0}
+.hbadv{font-size:15px;font-weight:700;margin:18px 0 4px}.hbul{margin:0;padding-left:20px;font-size:14.5px;line-height:1.7}.hbdis{font-size:12.5px;color:var(--muted);margin:14px 0 0;line-height:1.6}
+.hbq{font-size:14px;color:var(--muted);margin:6px 0 10px;letter-spacing:.04em}
+.hbtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}.hbtiles button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 12px;border:1px solid transparent;border-radius:18px;background:rgba(0,0,0,.025);color:var(--muted);font:inherit;font-size:15px}.hbtiles button.on{background:var(--sage);border-color:var(--olive2);color:var(--olive);font-weight:700}
+.hbwt{display:flex;align-items:baseline;gap:12px;margin:0 0 8px}.hbwt b{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:34px;letter-spacing:-.01em}.hbwt span{font-size:14px;letter-spacing:.1em}
+.hbwn b{font-size:22px}
+.hbfb{position:relative;height:10px;border-radius:99px;margin:30px 6px 6px;background:linear-gradient(90deg,#A9B8C0,#C9D3C3 40%,#DCCDB0 70%,#D2A782)}.hbfb em{position:absolute;top:-5px;width:2px;height:20px;background:var(--ink);transform:translateX(-1px)}.hbfb em.me{width:20px;height:20px;top:-5px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.12);transform:translateX(-10px)}.hbfb em.me small{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;font-style:normal;white-space:nowrap}
+.hbfl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin:0 2px}
+.hbin2{margin:18px 0 6px;text-align:center}.hbin2>div+div{border-left:1px solid var(--line)}.hbin2 b{display:block;font-size:24px;font-weight:600}.hbin2 small{font-size:12.5px;color:var(--muted)}
+.hbtb{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:12px;font-size:13px;text-align:center}.hbtb th{font-weight:400;color:var(--muted);padding:8px 0;font-size:12.5px}.hbtb td{padding:8px 0;white-space:nowrap;overflow:hidden;text-overflow:clip}.hbtb td:first-child{font-weight:600}.hbtb tr.fu td{color:var(--muted);opacity:.5;font-weight:400}.hbtb th:first-child,.hbtb td:first-child{width:19%}.hbtb th:last-child,.hbtb td:last-child{width:21%}
+.hbsum{margin-top:14px}
+.hbsch{display:flex;justify-content:space-between;align-items:flex-start}.hbsct{flex:1;display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;font:inherit;color:inherit;padding:0;text-align:left;position:relative}.hbsct small{font-size:14px;letter-spacing:.12em;color:var(--muted)}.hbsct b{font-size:24px;font-weight:700;letter-spacing:.06em}.hbsct i{position:absolute;right:6px;top:12px;font-style:normal;color:var(--muted);font-size:18px;transition:transform .2s;transform:rotate(-90deg)}.hbsct i.up{transform:none}
+.hbdl{border:0;background:none;color:#7E93A0;padding:30px 4px 0}
+.hbsc .hbwn{margin-top:10px}
+.hbdays{margin-top:6px}.hbday{display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:10px;align-items:center;padding:8px 0}
+.hbdl1{display:flex;flex-direction:column;align-items:center;line-height:1.25}.hbdl1 small{font-size:11.5px;color:var(--muted);letter-spacing:.08em}.hbdl1 b{font-size:20px;font-weight:700}.hbday.td .hbdl1 b,.hbday.td .hbdl1 small{color:var(--warn)}.hbday.fu .hbdl1 b{font-weight:600}
+.hbdsum{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:6px 0;margin:0}.hbdsum i{flex:none;width:4px;height:40px;border-radius:2px;background:var(--line)}.hbdsum span{flex:1;font-size:16px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbdsum em{font-style:normal;color:var(--muted);transition:transform .2s}.hbdsum em.dn{transform:rotate(90deg)}.hbdsum.fu{color:var(--muted);opacity:.5;padding-left:16px}
+.hbday.td .hbdsum i{background:var(--warn);opacity:.55}
+.hbdet{grid-column:2;padding:0 0 4px 16px}.hbnone{font-size:14px;color:var(--muted);margin:4px 0}.hbtot{font-weight:600}
+.hb2 .hbbig b{font-size:28px}.hb2 .hbbig b.hbsm{font-size:22px}.hbm .hbrow>span:last-child{white-space:nowrap}.hbmn{min-width:0}
+@media(max-width:600px){.hbwrap{grid-template-columns:56px minmax(0,1fr);gap:10px}.hbcard{padding:16px 15px 18px}.hbmn{font-size:15.5px}.hbm .hbrow b{font-size:15.5px}.hbm .hbrow small{margin-left:5px;font-size:11.5px}.hbm{gap:9px}.hbic{width:32px;height:32px}.hbtb{font-size:12.5px}.hbtb th{font-size:11.5px}}
+@media(max-width:380px){.hbwrap{grid-template-columns:54px minmax(0,1fr);gap:8px}.hbcard{padding:16px 14px 18px}.hbbig b{font-size:30px}.hbh{font-size:21px}}
 </style>
 </head>
 <body>
@@ -1970,39 +1992,59 @@ function hbK(n) { return n == null ? '—' : Math.round(n).toLocaleString('en-US
 function hbG(n) { return n == null ? '—' : Math.round(n); }
 function hbBar(v, max, cls) { return '<i class="hbbar' + (cls ? ' ' + cls : '') + '"><u style="width:' + Math.min(100, max ? Math.round(v / max * 100) : 0) + '%"></u></i>'; }
 function hbDate(d) { var p = d.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); return { md: (+p[1]) + ' 月 ' + (+p[2]) + ' 日', s: (+p[1]) + '/' + (+p[2]), w: WEEK[dt.getDay()] }; }
+var HB_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], HB_EW = ['Sun.', 'Mon.', 'Tue.', 'Wed.', 'Thu.', 'Fri.', 'Sat.'], HB_ZH = ['日', '一', '二', '三', '四', '五', '六'];
+var HB_KEN = { rest: 'Rest', light: 'Light', workout: 'Workout' };
+function hbSvg(p, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 22) + '" height="' + (w || 22) + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+var HB_IC = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/>',
+  egg: '<path d="M12 4c3 0 5.5 5 5.5 8.5A5.5 5.5 0 0 1 6.5 12.5C6.5 9 9 4 12 4z"/>',
+  bowl: '<path d="M4 11h16a8 8 0 0 1-16 0zM9 7.5c0-1 1-1 1-2M13 7.5c0-1 1-1 1-2"/>',
+  drop: '<path d="M12 3.5s6 6.5 6 10.5a6 6 0 0 1-12 0c0-4 6-10.5 6-10.5z"/>',
+  f3: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/>',
+  f2: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5h7M9 9.5h.01M15 9.5h.01"/>',
+  f1: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 16c1-1.4 2.2-2 3.5-2s2.5.6 3.5 2M9 9.5h.01M15 9.5h.01"/>',
+  b3: '<rect x="2.5" y="7.5" width="17" height="9" rx="2.5"/><path d="M21.5 10.5v3M6 10.5v3M9.5 10.5v3M13 10.5v3M16.5 10.5v3"/>',
+  b2: '<rect x="2.5" y="7.5" width="17" height="9" rx="2.5"/><path d="M21.5 10.5v3M6 10.5v3M9.5 10.5v3"/>',
+  b1: '<rect x="2.5" y="7.5" width="17" height="9" rx="2.5"/><path d="M21.5 10.5v3M6 10.5v3"/>',
+  dl: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>'
+};
+var HB_CAT1 = '<svg class="hbcat" viewBox="0 0 80 80" width="74" height="74" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M58 6l3-6M64 10l5-3M52 4l0-5" /><path d="M26 74c-4-10-4-24 2-32l-2-16 9 9c3-1 7-1 10 0l9-9-2 16c6 8 6 22 2 32"/><path d="M33 42h.01M47 42h.01M37 47c2 2 4 2 6 0"/><path d="M20 44h8M20 48h8M52 44h8M52 48h8"/><path d="M48 52c6 2 8 10 6 20-4-2-8-8-6-20z" fill="currentColor" opacity=".7"/><path d="M54 72c6 0 10-4 9-10"/><path d="M14 75h56"/></svg>';
+var HB_CAT2 = '<svg class="hbcat" viewBox="0 0 90 50" width="84" height="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M78 6l4-4M82 12l5-2"/><path d="M8 40c0-12 12-20 30-20 10 0 18 2 24 6l4-8 5 9c6 2 9 7 9 13H8z"/><path d="M30 26c4-3 12-3 14 2-2 5-12 5-14-2z" fill="currentColor" opacity=".7"/><path d="M64 36c1 1 2 1 3 0M70 36c1 1 2 1 3 0"/><path d="M4 46h80"/></svg>';
 function hbView() {
   var v = A.hbv || 'day';
-  return '<div class="seg pgsg hbtabs">' + [['day', '每日總覽'], ['week', '一週總覽']].map(function (z) { return '<button data-hb="v:' + z[0] + '" class="' + (v === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
-    (v === 'week' ? hbWeek() : hbToday()) + (A.hb.demo ? '<p class="muted pgn">測試版：這些是假資料。正式上線時，舊監控台的飲食、運動、心情、體重紀錄會一起搬過來。</p>' : '');
+  return '<div class="hbwrap"><nav class="hbrail">' + [['day', '今日', 'sun'], ['week', '一週', 'cal']].map(function (z) { return '<button data-hb="v:' + z[0] + '" class="' + (v === z[0] ? 'on' : '') + '">' + hbSvg(HB_IC[z[2]]) + '<span>' + z[1] + '</span></button>'; }).join('') + '</nav><div class="hbmain">' +
+    (v === 'week' ? hbWeek() : hbToday()) + (A.hb.demo ? '<p class="muted pgn">測試版：這些是假資料。正式上線時，舊監控台的飲食、運動、心情、體重紀錄會一起搬過來。</p>' : '') + '</div></div>';
 }
 function hbToday() {
-  var d = A.hbd || today(), t = today(), x = hbDay(d), dd = hbDate(d), G = HB_GOAL;
-  var left = x.goal - x.eat, h = '';
-  h += '<div class="hbnav"><button class="mbtn" data-hb="d:-1" aria-label="前一天">‹</button><div><b>' + dd.md + '</b><small>週' + dd.w + (d === t ? '・今天' : '') + '</small></div><button class="mbtn" data-hb="d:1" aria-label="後一天"' + (d >= t ? ' disabled' : '') + '>›</button></div>';
-  h += '<div class="hbkind"><label><select data-hbk="' + d + '">' + ['rest', 'light', 'workout'].map(function (k) { return '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + HB_KIND[k] + '</option>'; }).join('') + '</select></label><span>' + HB_TIP[x.kind] + '</span></div>';
+  var d = A.hbd || today(), t = today(), x = hbDay(d), dd = hbDate(d), G = HB_GOAL, wd = new Date(d.replace(/-/g, '/')).getDay();
+  var left = x.goal - x.eat, h = '', has = x.ml.length;
+  h += '<h2 class="hbh">今日營養素攝取</h2>';
+  h += '<div class="hbnav"><button class="hbar" data-hb="d:-1" aria-label="前一天">‹</button><div><b>' + dd.md + '</b><small>' + HB_EW[wd] + (d === t ? '<em>今天</em>' : '') + '</small></div><button class="hbar" data-hb="d:1" aria-label="後一天"' + (d >= t ? ' disabled' : '') + '>›</button></div>';
+  h += '<p class="hbkind"><label><select data-hbk="' + d + '" aria-label="今天是哪種日子">' + ['rest', 'light', 'workout'].map(function (k) { return '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + HB_KEN[k] + '</option>'; }).join('') + '</select></label><i>·</i><span>' + HB_TIP[x.kind] + '</span></p>';
   // 今日攝取
-  h += '<div class="co hbin"><p class="hbcap">今日攝取 kcal</p><p class="hbbig"><b>' + (x.ml.length ? hbK(x.eat) : '—') + '</b><span>／' + hbK(x.tdee) + '</span></p>' +
+  h += '<div class="hbcard">' + HB_CAT1 + '<p class="hbcap">今日攝取<span>KCAL</span></p><p class="hbbig"><b>' + (has ? hbK(x.eat) : '—') + '</b><span>／ ' + hbK(x.tdee) + '</span></p>' +
     '<p class="hbsub">' + (x.def == null ? '赤字／盈餘 —' : x.def >= 0 ? '赤字 <b class="okt">' + hbK(x.def) + '</b>' : '盈餘 <b class="ow">' + hbK(-x.def) + '</b>') + '</p>' +
-    '<p class="hbrow"><span>熱量 ' + hbK(x.eat) + ' / ' + hbK(x.goal) + ' kcal</span><span>' + (left >= 0 ? '還剩 ' + hbK(left) : '超過 ' + hbK(-left)) + '</span></p>' + hbBar(x.eat, x.goal, left < 0 ? 'ov' : '') +
-    '<textarea id="hbMeal" class="hbta" placeholder="今天吃了什麼？貼上 Lulu 的回覆，或自己寫" rows="2">' + esc(A.hbDraft || '') + '</textarea>' + hbMealFields() +
-    '<button class="prb" data-hb="meal">記錄</button>';
-  if (x.ml.length) h += '<div class="hbml">' + x.ml.map(function (m) { return hbMealRow(m); }).join('') + '</div>';
+    '<p class="hbrow hbkc"><span>熱量　' + hbK(x.eat) + ' / ' + hbK(x.goal) + ' kcal</span><span>' + (left >= 0 ? '還剩 ' + hbK(left) : '超過 ' + hbK(-left)) + '</span></p>' + hbBar(x.eat, x.goal, left < 0 ? 'ov' : '') +
+    '<textarea id="hbMeal" class="hbta" placeholder="今天吃了什麼？" rows="1">' + esc(A.hbDraft || '') + '</textarea>' + hbMealFields() +
+    '<button class="hbgo' + ((A.hbDraft || '').trim() ? '' : ' off') + '" data-hb="meal">記錄</button>';
+  if (has) h += '<div class="hbml">' + x.ml.map(function (m) { return hbMealRow(m); }).join('') + '</div>';
   h += '</div>';
   // 三大營養素
-  h += '<div class="co"><p class="hbcap">三大營養素</p>' + [['蛋白質', x.p, G.p, 'p'], ['碳水', x.c, G.c, 'c'], ['脂肪', x.f, G.f, 'f']].map(function (z) {
-    return '<div class="hbm"><p class="hbrow"><span>' + z[0] + '</span><span><b>' + (x.ml.length ? hbG(z[1]) : '—') + '</b> / ' + z[2] + 'g<small>' + (z[2] - z[1] >= 0 ? '還剩 ' + hbG(z[2] - z[1]) + 'g' : '超過 ' + hbG(z[1] - z[2]) + 'g') + '</small></span></p>' + hbBar(z[1], z[2], 'm' + z[3]) + '</div>';
-  }).join('') + '<p class="hbrow hbleft"><span>還可以吃</span><b>' + hbK(Math.max(0, left)) + ' kcal</b></p></div>';
+  h += '<div class="hbcard">' + HB_CAT2 + '<p class="hbcap hbcap2">三大營養素</p>' + [['蛋白質', x.p, G.p, 'p', 'egg'], ['碳水', x.c, G.c, 'c', 'bowl'], ['脂肪', x.f, G.f, 'f', 'drop']].map(function (z) {
+    return '<div class="hbm"><i class="hbic m' + z[3] + '">' + hbSvg(HB_IC[z[4]], 18) + '</i><div><p class="hbrow"><span class="hbmn">' + z[0] + '</span><span><b>' + (has ? hbG(z[1]) : '—') + ' / ' + z[2] + 'g</b><small>' + (z[2] - z[1] >= 0 ? '還剩 ' + hbG(z[2] - z[1]) + 'g' : '超過 ' + hbG(z[1] - z[2]) + 'g') + '</small></span></p>' + hbBar(z[1], z[2], 'm' + z[3]) + '</div></div>';
+  }).join('') + '</div>';
   // 步數、運動
-  h += '<div class="hb2"><div class="co"><p class="hbcap">今日步數</p><p class="hbbig"><b>' + (x.info.steps != null ? hbK(x.info.steps) : '—') + '</b><span>步</span></p></div>' +
-    '<button class="co" data-hb="wo"><p class="hbcap">今日運動</p><p class="hbbig"><b class="hbsm">' + (x.wo.length ? esc(x.wo.map(function (w) { return w.name; }).join('、')) : HB_KIND[x.kind]) + '</b></p>' + (x.wo.length ? '<p class="hbsub">' + hbSum(x.wo, 'min') + ' 分鐘・' + hbK(x.wk) + ' kcal</p>' : '<p class="hbsub">點一下記運動 ›</p>') + '</button></div>';
-  if (A.hbWo) h += '<div class="co"><p class="hbcap">記運動</p><textarea id="hbWo" class="hbta" rows="2" placeholder="例如：重訓 50 分、散步 30 分，或貼 Lulu 的運動紀錄"></textarea><button class="prb" data-hb="wosave">記下來</button>' +
+  h += '<div class="hb2"><div class="hbcard"><p class="hbcap">今日步數</p><p class="hbbig"><b>' + (x.info.steps != null ? hbK(x.info.steps) : '—') + '</b><span>步</span></p></div>' +
+    '<button class="hbcard" data-hb="wo"><p class="hbcap">今日運動</p><p class="hbbig"><b class="hbsm">' + (x.wo.length ? esc(x.wo.map(function (w) { return w.name; }).join('、')) : HB_KIND[x.kind]) + '</b></p>' + (x.wo.length ? '<p class="hbsub">' + hbSum(x.wo, 'min') + ' 分鐘・' + hbK(x.wk) + ' kcal</p>' : '<p class="hbsub">點一下記運動 ›</p>') + '</button></div>';
+  if (A.hbWo) h += '<div class="hbcard"><p class="hbcap">記運動</p><textarea id="hbWo" class="hbta" rows="1" placeholder="例如：重訓 50 分、散步 30 分"></textarea><button class="hbgo" data-hb="wosave">記下來</button>' +
     (x.wo.length ? '<div class="hbml">' + x.wo.map(function (w) { return '<p class="hbmr"><span>' + esc(w.name) + '<small>' + w.min + ' 分鐘</small></span><span>' + hbK(w.kcal) + ' kcal<button class="hbx" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></span></p>'; }).join('') + '</div>' : '') + '</div>';
   // 今日身心狀態
   var sl = x.info.sleep, st = sl == null ? ['mu', '等待數據', '數據還不夠，先照身體感覺來', '戴著手錶睡覺，明天就有恢復數據可以參考'] : sl >= 7 ? ['ok', '恢復得不錯', '昨晚睡了 ' + sl + ' 小時，可以照計畫動', '想運動的話，今天很適合'] : sl >= 6 ? ['', '普通', '昨晚睡了 ' + sl + ' 小時，身體還可以', '運動可以，強度輕一點'] : ['w', '睡不太夠', '昨晚只睡 ' + sl + ' 小時', '今天以休息為主，早點睡'];
-  h += '<p class="pgh">今日身心狀態</p><div class="co"><p class="hbst ' + st[0] + '"><i></i>' + st[1] + '</p><p class="hbstt">' + st[2] + '</p><p class="hbcap" style="margin-top:10px">今日建議</p><p class="cop">・' + st[3] + '</p><p class="muted" style="font-size:11.5px;margin-top:8px">依睡眠和心率算的參考，不是醫療判斷；身體不舒服請以感覺為準。</p></div>';
+  h += '<div class="hbcard"><p class="hbcap">今日身心狀態<span>Today</span></p><div class="hbstw"><p class="hbst ' + st[0] + '"><i></i>' + st[1] + '</p><p class="hbstt">' + st[2] + '</p><p class="hbadv">今日建議</p><ul class="hbul"><li>' + st[3] + '</li></ul><p class="hbdis">依你的睡眠與心率數據算的參考，不是醫療判斷；身體不舒服請以感覺為準。</p></div></div>';
   // 心情、體力
-  h += '<p class="pgh">今日心情</p><div class="co">' + [['mood', '今天感覺怎麼樣？'], ['energy', '今天體力怎麼樣？']].map(function (z) {
-    return '<p class="hbq">' + z[1] + '</p><div class="seg hbmood">' + [3, 2, 1].map(function (n) { return '<button data-hb="' + z[0] + ':' + n + '" class="' + (x.mood[z[0]] === n ? 'on' : '') + '">' + HB_LV[n] + '</button>'; }).join('') + '</div>';
+  h += '<div class="hbcard"><p class="hbcap">今日心情</p>' + [['mood', '今天感覺怎麼樣？', 'f'], ['energy', '今天體力怎麼樣？', 'b']].map(function (z) {
+    return '<p class="hbq">' + z[1] + '</p><div class="hbtiles">' + [3, 2, 1].map(function (n) { return '<button data-hb="' + z[0] + ':' + n + '" class="' + (x.mood[z[0]] === n ? 'on' : '') + '">' + hbSvg(HB_IC[z[2] + n], 30) + '<span>' + HB_LV[n] + '</span></button>'; }).join('') + '</div>';
   }).join('') + (A.hbNote || x.mood.note ? '<textarea id="hbNote" class="hbta" rows="2" placeholder="今天想記下什麼？">' + esc(x.mood.note || '') + '</textarea><button class="btn gh" data-hb="note" style="margin-top:8px">存備註</button>' : '<button class="lk" data-hb="noteopen">寫備註 ›</button>') + '</div>';
   return h;
 }
@@ -2017,60 +2059,69 @@ function hbMealRow(m) {
   return '<p class="hbmr"><span>' + esc(m.name || '（沒寫品名）') + '<small>P ' + hbG(m.protein) + '　C ' + hbG(m.carbs) + '　F ' + hbG(m.fat) + '</small></span><span>' + hbK(m.kcal) + '<button class="hbx" data-hb="mdel:' + esc(m.id) + '" aria-label="刪掉">×</button></span></p>';
 }
 function hbWeekStart(d) { var p = d.split('-'), wd = (new Date(+p[0], +p[1] - 1, +p[2]).getDay() + 6) % 7; return addDays(d, -wd); }
+function hbWnav(w0, key) {
+  var t = today(), cur = w0 === hbWeekStart(t);
+  return '<div class="hbnav hbwn"><button class="hbar" data-hb="' + key + ':-7" aria-label="上一週">‹</button><div><b>' + hbDate(w0).s + ' – ' + hbDate(addDays(w0, 6)).s + '</b><small>' + (cur ? '本週' : w0 === addDays(hbWeekStart(t), -7) ? '上週' : '&nbsp;') + '</small></div><button class="hbar" data-hb="' + key + ':7" aria-label="下一週"' + (cur ? ' disabled' : '') + '>›</button></div>';
+}
+function hbWdays(w0) { var a = [], i; for (i = 0; i < 7; i++) a.push(hbDay(addDays(w0, i))); return a; }
+function hbDef(x) { return x.def == null ? '—' : x.def >= 0 ? '<span class="okt">赤' + hbK(x.def) + '</span>' : '<span class="ow">盈' + hbK(-x.def) + '</span>'; }
 function hbWeek() {
-  var t = today(), w0 = A.hbw || hbWeekStart(t), days = [], i, G = HB_GOAL, h = '';
-  for (i = 0; i < 7; i++) days.push(hbDay(addDays(w0, i)));
-  var cur = w0 === hbWeekStart(t), past = days.filter(function (x) { return x.d <= t; });
+  var t = today(), w0 = A.hbw || hbWeekStart(t), days = hbWdays(w0), G = HB_GOAL, h = '';
+  var past = days.filter(function (x) { return x.d <= t; });
   var b = (A.hb.body || []).slice().sort(function (a, c) { return a.date < c.date ? -1 : 1; }), inW = b.filter(function (z) { return z.date >= w0 && z.date <= addDays(w0, 6); }), prev = b.filter(function (z) { return z.date < w0; }).pop(), last = b.filter(function (z) { return z.date <= addDays(w0, 6); }).pop();
   var fatNow = inW.length ? inW[inW.length - 1].fat : null, fatRef = (prev || last || {}).fat, defSum = hbSum(past.filter(function (x) { return x.def != null; }), 'def');
-  h += '<div class="hbnav"><button class="mbtn" data-hb="w:-7" aria-label="上一週">‹</button><div><b>' + hbDate(w0).s + ' – ' + hbDate(addDays(w0, 6)).s + '</b><small>' + (cur ? '本週' : w0 === addDays(hbWeekStart(t), -7) ? '上週' : '') + '</small></div><button class="mbtn" data-hb="w:7" aria-label="下一週"' + (cur ? ' disabled' : '') + '>›</button></div>';
-  // 體脂、赤字、體重
+  // 一週總覽卡
+  h += '<div class="hbcard"><p class="hbwt"><b>Weekly</b><span>一週總覽</span></p>' + hbWnav(w0, 'w');
   var fv = fatNow != null ? fatNow : fatRef, lo = 18, hi = 31, pos = function (v) { return Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); };
-  h += '<div class="co hbfat"><p class="hbcap">本週體脂</p><p class="hbbig hbc"><b>' + (fatNow != null ? fatNow + '%' : '—') + '</b></p><p class="hbsub hbc">' + (fatRef != null ? fatRef + '% → ' + (fatNow != null ? fatNow + '%' : '—') : '還沒量') + '</p>' +
-    '<div class="hbfb"><i></i><em class="tg" style="left:' + pos(G.fat) + '%"></em>' + (fv != null ? '<em class="me" style="left:' + pos(fv) + '%"><small>' + fv + '%</small></em>' : '') + '</div><p class="hbfl"><span>' + lo + '%</span><span>目標 ' + G.fat + '%</span><span>' + hi + '%</span></p>' +
-    '<div class="hb2 hbin2"><div><b>' + (past.some(function (x) { return x.def != null; }) ? hbK(Math.abs(defSum)) : '—') + '</b><small>' + (defSum < 0 ? '累計盈餘' : '累計赤字') + '</small></div><div><b>' + (last && last.weight ? last.weight + ' kg' : '—') + '</b><small>最新體重</small></div></div></div>';
-  // 每天一行（不做寬表格，手機不用左右滑）
-  h += '<p class="pgh">這週每天</p><div class="co hbdays">' + days.map(function (x) {
-    var fu = x.d > t, dd = hbDate(x.d), sl = x.info.sleep;
-    return '<div class="hbdr' + (fu ? ' fu' : '') + '"><p><b>' + dd.s + '（' + dd.w + '）</b><span class="hbkt ' + x.kind + '">' + (fu ? '' : HB_KIND[x.kind].replace('日', '')) + '</span><span class="hbdf">' + (x.def == null ? '—' : x.def >= 0 ? '<span class="okt">赤字 ' + hbK(x.def) + '</span>' : '<span class="ow">盈餘 ' + hbK(-x.def) + '</span>') + '</span></p>' +
-      (fu ? '' : '<small>睡眠 ' + (sl != null ? sl + 'h' : '—') + '・心情 ' + (HB_LV[x.mood.mood] || '—') + '・體力 ' + (HB_LV[x.mood.energy] || '—') + (x.ml.length ? '・P' + hbG(x.p) + ' C' + hbG(x.c) + ' F' + hbG(x.f) : '') + '</small>') + '</div>';
-  }).join('') + '</div>';
+  h += '<p class="hbcap hbc">本週體脂</p><p class="hbbig hbc"><b>' + (fatNow != null ? fatNow + '%' : '—') + '</b></p><p class="hbsub hbc">' + (fatRef != null ? fatRef + '% → ' + (fatNow != null ? fatNow + '%' : '—') : '還沒量') + '</p>' +
+    '<div class="hbfb"><em class="tg" style="left:' + pos(G.fat) + '%"></em>' + (fv != null ? '<em class="me" style="left:' + pos(fv) + '%"><small>' + fv + '%</small></em>' : '') + '</div><p class="hbfl"><span>' + lo + '%</span><span>目標 ' + G.fat + '%</span><span>' + hi + '%</span></p>' +
+    '<div class="hb2 hbin2"><div><b>' + (past.some(function (x) { return x.def != null; }) ? hbK(Math.abs(defSum)) : '—') + '</b><small>' + (defSum < 0 ? '累計盈餘' : '累計') + '</small></div><div><b>' + (last && last.weight ? last.weight + ' kg' : '—') + '</b><small>最新體重</small></div></div>';
+  h += '<table class="hbtb"><thead><tr><th>日期</th><th>睡眠</th><th>心情</th><th>體力</th><th>類型</th><th>赤／盈</th></tr></thead><tbody>' + days.map(function (x) {
+    var fu = x.d > t, sl = x.info.sleep;
+    return '<tr' + (fu ? ' class="fu"' : '') + '><td>' + hbDate(x.d).s + '</td>' + (fu ? '<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>' :
+      '<td>' + (sl != null ? sl + 'h' : '—') + '</td><td>' + (HB_LV[x.mood.mood] || '—') + '</td><td>' + (HB_LV[x.mood.energy] || '—') + '</td><td>' + HB_KIND[x.kind].replace('日', '').replace('輕活動', '輕動') + '</td><td>' + hbDef(x) + '</td>') + '</tr>';
+  }).join('') + '</tbody></table>';
   // 本週總結
-  var rec = past.filter(function (x) { return x.ml.length; }), wd = past.filter(function (x) { return x.kind === 'workout'; }).length, pOk = rec.filter(function (x) { return x.p >= G.p * 0.9; }).length;
+  var rec = past.filter(function (x) { return x.ml.length; }), wdn = past.filter(function (x) { return x.kind === 'workout'; }).length, pOk = rec.filter(function (x) { return x.p >= G.p * 0.9; }).length;
   var md = past.filter(function (x) { return x.mood.mood; }), en = past.filter(function (x) { return x.mood.energy; }), sls = past.filter(function (x) { return x.info.sleep != null; });
   var avg = function (l, f) { return l.length ? (l.reduce(function (a, x) { return a + f(x); }, 0) / l.length) : 0; };
   var sm = [];
-  if (past.length) sm.push('運動 ' + wd + ' 天、休息 ' + (past.length - wd) + ' 天' + (rec.length ? '；' + (defSum >= 0 ? '累計赤字 ' : '累計盈餘 ') + hbK(Math.abs(defSum)) + ' kcal' : ''));
+  if (past.length) sm.push('運動 ' + wdn + ' 天、休息 ' + (past.length - wdn) + ' 天' + (rec.length ? '；' + (defSum >= 0 ? '累計赤字 ' : '累計盈餘 ') + hbK(Math.abs(defSum)) + ' kcal' : ''));
   if (rec.length) sm.push('蛋白質達標（≥ ' + Math.round(G.p * 0.9) + 'g）' + pOk + ' 天／記錄 ' + rec.length + ' 天');
   if (md.length || en.length) sm.push('心情平均 ' + avg(md, function (x) { return x.mood.mood; }).toFixed(1) + '、體力平均 ' + avg(en, function (x) { return x.mood.energy; }).toFixed(1) + '（滿分 3）');
   if (sls.length) { var sa = avg(sls, function (x) { return x.info.sleep; }), sh = sls.filter(function (x) { return x.info.sleep < 6; }).length; sm.push('睡眠平均 ' + sa.toFixed(1) + ' 小時' + (sh ? '，有 ' + sh + ' 天睡不到 6 小時' : '')); }
-  h += '<p class="pgh">本週總結</p><div class="co">' + (sm.length ? sm.map(function (s) { return '<p class="cop">・' + esc(s) + '</p>'; }).join('') : '<p class="muted">這週還沒有紀錄</p>') + '</div>';
-  // 飲食
-  var fo = A.hbFood !== false;
-  h += '<button class="hbsec" data-hb="sec:food"><span><small>Food</small>飲食</span><i>' + (fo ? '▾' : '›') + '</i></button>';
-  if (fo) h += days.filter(function (x) { return x.d <= t; }).reverse().map(function (x) {
-    var dd = hbDate(x.d);
-    return '<div class="co"><div class="coh"><span><b>' + dd.s + ' ' + HB_KIND[x.kind] + '</b>' + (x.ml.length ? '<small>P ' + hbG(x.p) + '　C ' + hbG(x.c) + '　F ' + hbG(x.f) + '</small>' : '') + '</span><span class="cos ' + (x.def == null ? 'mu' : x.def >= 0 ? 'ok' : '') + '">' + (x.def == null ? '—' : x.def >= 0 ? '赤字 ' + hbK(x.def) : '盈餘 ' + hbK(-x.def)) + '</span></div>' +
-      (x.ml.length ? '<div class="hbml">' + x.ml.map(hbMealRow).join('') + '</div>' : '<p class="muted" style="margin-top:6px">這天還沒記錄</p>') + '</div>';
-  }).join('');
-  // 運動
-  var mo = A.hbMove !== false, avgSt = avg(past.filter(function (x) { return x.info.steps != null; }), function (x) { return x.info.steps; });
-  h += '<button class="hbsec" data-hb="sec:move"><span><small>Move</small>運動</span><i>' + (mo ? '▾' : '›') + '</i></button>';
-  if (mo) {
-    var mx = Math.max.apply(null, days.map(function (x) { return x.info.steps || 0; }).concat([1]));
-    h += '<div class="co"><p class="hbrow"><span class="hbcap" style="margin:0">步數</span><span class="muted">平均 ' + hbK(avgSt) + ' 步</span></p><div class="hbcol">' + days.map(function (x) {
-      var s = x.info.steps; return '<span><i style="height:' + (s ? Math.max(4, Math.round(s / mx * 100)) : 0) + '%"></i><b>' + (s == null ? '—' : s >= 1000 ? (s / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : s) + '</b><small>' + WEEK[(new Date(x.d.replace(/-/g, '/')).getDay())] + '</small></span>';
-    }).join('') + '</div></div>';
-    h += days.filter(function (x) { return x.d <= t; }).reverse().map(function (x) {
-      return '<div class="co"><div class="coh"><span><b>' + hbDate(x.d).s + '</b>' + (x.wo.length ? '' : '<small>沒有運動</small>') + '</span><span class="cos mu">' + (x.wo.length ? hbK(x.wk) : '—') + ' kcal</span></div>' +
-        (x.wo.length ? '<div class="hbml">' + x.wo.map(function (w) { return '<p class="hbmr"><span>' + esc(w.name) + '</span><span>' + w.min + ' 分鐘</span></p>'; }).join('') + '</div>' : '') + '</div>';
-    }).join('');
-  }
+  h += '<p class="hbadv hbsum">本週總結</p>' + (sm.length ? '<ul class="hbul">' + sm.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '<p class="muted">這週還沒有紀錄</p>') + '</div>';
+  h += hbSecCard('food') + hbSecCard('move');
   return h;
+}
+// 飲食／運動卡：照舊監控台，一天一列，點開看明細
+function hbSecCard(k) {
+  var t = today(), food = k === 'food', w0 = (food ? A.hbwf : A.hbwm) || A.hbw || hbWeekStart(t), days = hbWdays(w0), open = food ? A.hbFood !== false : A.hbMove !== false, h = '';
+  h += '<div class="hbcard hbsc"><div class="hbsch"><button class="hbsct" data-hb="sec:' + k + '"><small>' + (food ? 'Food' : 'Move') + '</small><b>' + (food ? '飲食' : '運動') + '</b><i class="' + (open ? 'up' : '') + '">⌄</i></button><button class="hbdl" data-hb="dl:' + k + '" aria-label="下載這週' + (food ? '飲食' : '運動') + '">' + hbSvg(HB_IC.dl, 22) + '</button></div>';
+  if (open) {
+    h += hbWnav(w0, food ? 'wf' : 'wm') + '<div class="hbdays">' + days.map(function (x) {
+      var p = x.d.split('-'), wd = new Date(+p[0], +p[1] - 1, +p[2]).getDay(), fu = x.d > t, oid = k + x.d, isOpen = (A.hbOpen || {})[oid], sum, det;
+      if (food) { sum = x.ml.length ? x.ml.length + ' 餐・' + hbK(x.eat) + ' kcal' : '還沒記錄'; det = x.ml.length ? x.ml.map(hbMealRow).join('') + '<p class="hbmr hbtot"><span>P ' + hbG(x.p) + '　C ' + hbG(x.c) + '　F ' + hbG(x.f) + '</span><span>' + hbDef(x) + '</span></p>' : '<p class="hbnone">這天還沒記錄</p>'; }
+      else { sum = x.wo.length ? x.wo.map(function (w) { return w.name; }).join('、') + '・' + hbSum(x.wo, 'min') + ' 分' : HB_KIND[x.kind]; det = (x.wo.length ? x.wo.map(function (w) { return '<p class="hbmr"><span>' + esc(w.name) + '<small>' + w.min + ' 分鐘</small></span><span>' + hbK(w.kcal) + ' kcal</span></p>'; }).join('') : '<p class="hbnone">這天沒有運動</p>') + '<p class="hbmr hbtot"><span>步數</span><span>' + (x.info.steps != null ? hbK(x.info.steps) + ' 步' : '—') + '</span></p>'; }
+      return '<div class="hbday' + (x.d === t ? ' td' : '') + (fu ? ' fu' : '') + '"><div class="hbdl1"><small>' + HB_EN[wd] + '</small><b>' + HB_ZH[wd] + '</b><small>' + hbDate(x.d).s + '</small></div>' +
+        (fu ? '<p class="hbdsum fu">—</p>' : '<button class="hbdsum" data-hb="op:' + oid + '"><i></i><span>' + esc(sum) + '</span><em class="' + (isOpen ? 'dn' : '') + '">›</em></button>') +
+        (isOpen && !fu ? '<div class="hbdet">' + det + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  return h + '</div>';
+}
+function hbCsv(k) {
+  var t = today(), food = k === 'food', w0 = (food ? A.hbwf : A.hbwm) || A.hbw || hbWeekStart(t), days = hbWdays(w0), rows;
+  var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  if (food) { rows = [['日期', '品名', '蛋白質', '碳水', '脂肪', '熱量']]; days.forEach(function (x) { x.ml.forEach(function (m) { rows.push([x.d, m.name, m.protein, m.carbs, m.fat, m.kcal]); }); }); }
+  else { rows = [['日期', '類型', '運動', '分鐘', '熱量', '步數']]; days.forEach(function (x) { if (x.d > t) return; if (x.wo.length) x.wo.forEach(function (w) { rows.push([x.d, HB_KIND[x.kind], w.name, w.min, w.kcal, x.info.steps]); }); else rows.push([x.d, HB_KIND[x.kind], '', '', '', x.info.steps]); }); }
+  var blob = new Blob(['﻿' + rows.map(function (r) { return r.map(q).join(','); }).join('\n')], { type: 'text/csv' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (food ? '飲食_' : '運動_') + w0 + '.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
 function hbId(p) { return p + Date.now() + Math.floor(Math.random() * 1000); }
 function hbReparse() { var t = document.getElementById('hbMeal'), v = t ? t.value : ''; A.hbDraft = v; var o = v.trim() ? hbParseMeal(v) : null; if (o && !o.name && !/[｜|]/.test(v) && v.trim().length <= 40) o.name = v.trim(); A.hbParsed = o; }
 document.addEventListener('input', function (e) {
+  if ((e.target.id === 'hbMeal' || e.target.id === 'hbWo') && e.target.scrollHeight) { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }
   if (e.target.id === 'hbMeal') { var had = !!A.hbParsed; hbReparse(); if (!!A.hbParsed !== had || (A.hbParsed && /\n|[｜|]/.test(e.target.value))) { var pos = e.target.selectionStart; render(); var t = document.getElementById('hbMeal'); if (t) { t.focus(); try { t.setSelectionRange(pos, pos); } catch (er) {} } } }
   var f = e.target.getAttribute && e.target.getAttribute('data-hbf'); if (f && A.hbParsed) A.hbParsed[f] = e.target.value;
 });
@@ -2083,7 +2134,9 @@ document.addEventListener('click', function (e) {
   var a = b.getAttribute('data-hb'), i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), d = A.hbd || today(), H = A.hb;
   if (k === 'v') { A.hbv = v; }
   else if (k === 'd') { var nd = addDays(d, +v); if (nd > today()) return; A.hbd = nd; A.hbWo = false; A.hbNote = false; }
-  else if (k === 'w') { var w = addDays(A.hbw || hbWeekStart(today()), +v); if (w > today()) return; A.hbw = w; }
+  else if (k === 'w' || k === 'wf' || k === 'wm') { var kk = k === 'w' ? 'hbw' : k === 'wf' ? 'hbwf' : 'hbwm', w = addDays(A[kk] || A.hbw || hbWeekStart(today()), +v); if (w > today()) return; A[kk] = w; if (k === 'w') { A.hbwf = null; A.hbwm = null; } }
+  else if (k === 'op') { A.hbOpen = A.hbOpen || {}; A.hbOpen[v] = !A.hbOpen[v]; }
+  else if (k === 'dl') { hbCsv(v); return; }
   else if (k === 'sec') { if (v === 'food') A.hbFood = A.hbFood === false; else A.hbMove = A.hbMove === false; }
   else if (k === 'meal') {
     var keep = {}; [].forEach.call(document.querySelectorAll('[data-hbf]'), function (n) { keep[n.getAttribute('data-hbf')] = n.value; }); hbReparse(); var o = A.hbParsed; if (o) Object.keys(keep).forEach(function (f) { if (keep[f] !== '') o[f] = keep[f]; });

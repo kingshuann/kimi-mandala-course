@@ -2268,8 +2268,8 @@ function hbKindEditor(d) {
     mdl.innerHTML = '<div class="mdl mc" id="mBg"><div class="mdl-b hbkm"><h3>' + (+d.slice(5, 7)) + ' 月 ' + (+d.slice(8, 10)) + ' 日的運動</h3>' +
       '<div class="fld"><label>今天是</label><div class="seg">' + ['rest', 'light', 'workout'].map(function (k) { return '<button data-kk="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + HB_KIND[k] + '</button>'; }).join('') + '</div></div>' +
       (ex ? hbWoSel('hk', name, min) +
-        '<div class="fld"><label>做了哪些動作（可以不填）</label>' + (editing && editing.ex && editing.ex.length ? '<p class="muted hkdone">已經寫了 ' + editing.ex.length + ' 個動作，貼新的會換掉</p>' : '') +
-        '<textarea id="hkT" class="hbta" rows="3" placeholder="貼上動作或課表">' + esc(txt) + '</textarea><div id="hkTPv"></div></div>' +
+        '<div class="fld"><label>動作（可以不填）</label>' + (editing && editing.ex && editing.ex.length ? '<p class="muted hkdone">已經寫了 ' + editing.ex.length + ' 個動作，貼新的會換掉</p>' : '') +
+        '<textarea id="hkT" class="hbta" rows="2" placeholder="做了哪些動作">' + esc(txt) + '</textarea><div id="hkTPv"></div></div>' +
         (editing ? '<p class="muted hkdone">正在改今天的「' + esc(editing.name) + ' ' + editing.min + ' 分鐘」<button class="hkn" data-knew>另外再記一筆</button></p>' : '') : '') +
       '<div class="mdl-f"><button class="btn gh" data-kx>取消</button><button class="btn" data-kok>存起來</button></div></div></div>';
     hkPv();

@@ -1926,7 +1926,7 @@ function lmT(at) { if (!at) return ''; var d = ymd(new Date(at)), t = today(); r
 function lmAv(c) { return c.pic ? '<img class="lav" src="' + esc(c.pic) + '" alt="">' : '<span class="lav">' + esc(lmName(c).slice(0, 1)) + '</span>'; }
 function lmList() {
   var q = (A.lm.sq || '').trim().toLowerCase();
-  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && !lmHid(c) && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, c.note, c.last_text, c.acct === 'ronin' ? ((lmRc(c) || {}).bg_note || '') : ''].join(' ').toLowerCase().indexOf(q) >= 0); });
+  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && !lmHid(c) && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, c.note, c.last_text, c.acct === 'ronin' ? ((lmRc(c) || lmLc(c) || {}).bg_note || '') : ''].join(' ').toLowerCase().indexOf(q) >= 0); });
   if (!l.length) return '<p class="muted lme">' + (q ? '找不到「' + esc(A.lm.sq) + '」' : A.lm.mine && A.lm.f === 'all' ? '沒有交給妳的對話' : A.lm.f === 'wait' ? '沒有在等妳回的客人 👍' : A.lm.f === 'check' ? '沒有要檢查的 👍' : '還沒有客人訊息') + '</p>';
   return l.map(function (c) {
     return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
@@ -1972,19 +1972,24 @@ function lmLc(c) {
 }
 function lmRlc() {
   if (A.lm.rlcReq) return; A.lm.rlcReq = 1;
-  sb.from('ronin_line_chats').select('name,bg_note').not('bg_note', 'is', null).range(0, 4999).then(function (r) { A.lm.rlc = r.data || []; var b = document.getElementById('lmBg'); if (b && !A.lm.bgEd) { var c = lmCur(); if (c) b.outerHTML = lmBg(c); } });
+  sb.from('ronin_line_chats').select('chat_id,name,bg_note').range(0, 4999).then(function (r) { A.lm.rlc = r.data || []; var b = document.getElementById('lmBg'); if (b && !A.lm.bgEd) { var c = lmCur(); if (c) b.outerHTML = lmBg(c); } });
+}
+// 背景備註存在哪裡：有在浪人會員裡就存會員資料；不在的話存舊聊天紀錄；都對不上就存在這個聊天上。三種都可以改。
+function lmBgSrc(c) {
+  var r = lmRc(c); if (r) return { t: 'ronin_customers', k: 'id', v: r.id, o: r, f: 'bg_note' };
+  lmRlc(); var l = lmLc(c); if (l) return { t: 'ronin_line_chats', k: 'chat_id', v: l.chat_id, o: l, f: 'bg_note' };
+  return { t: 'line_contacts', k: 'user_id', v: c.user_id, o: c, f: 'note', acct: c.acct };
 }
 function lmBg(c) {
-  var r = lmRc(c);
-  if (r && A.lm.bgEd) return '<div class="lmbg ed" id="lmBg"><b>客人背景</b><textarea id="lmBgTx" rows="3" placeholder="例：只來拆過耳環、改約過 3 次、2025 年有增生">' + esc(r.bg_note || '') + '</textarea><div class="lmbga"><button class="btn gh" data-lmbgx>取消</button><button class="btn" data-lmbgs>存</button></div></div>';
-  if (r) return '<button class="lmbg" id="lmBg" data-lmbg><b>客人背景</b><span>' + (r.bg_note ? esc(r.bg_note) : '還沒有備註，點這裡寫') + '</span><i>改</i></button>';
-  lmRlc(); var l = lmLc(c);
-  return '<div class="lmbg ro" id="lmBg"><b>客人背景</b><span>' + (l && l.bg_note ? esc(l.bg_note) : '還沒有備註') + '<small>這位客人還沒在浪人會員裡，所以這裡先不能改</small></span></div>';
+  var s = lmBgSrc(c), v = s.o[s.f] || '';
+  if (A.lm.bgEd) return '<div class="lmbg ed" id="lmBg"><b>客人背景</b><textarea id="lmBgTx" rows="3" placeholder="例：只來拆過耳環、改約過 3 次、2025 年有增生">' + esc(v) + '</textarea><div class="lmbga"><button class="btn gh" data-lmbgx>取消</button><button class="btn" data-lmbgs>存</button></div></div>';
+  return '<button class="lmbg" id="lmBg" data-lmbg><b>客人背景</b><span>' + (v ? esc(v) : '還沒有備註，點這裡寫') + '</span><i>改</i></button>';
 }
 function lmBgSave() {
-  var c = lmCur(), r = c && lmRc(c), tx = document.getElementById('lmBgTx'); if (!r || !tx) return;
-  var v = tx.value.trim() || null; if (v === (r.bg_note || null)) { A.lm.bgEd = 0; render(); return; }
-  sb.from('ronin_customers').update({ bg_note: v }).eq('id', r.id).then(function (x) { if (x.error) return toast('沒存成功，再按一次'); r.bg_note = v; A.lm.bgEd = 0; toast('客人背景存好了'); render(); });
+  var c = lmCur(), s = c && lmBgSrc(c), tx = document.getElementById('lmBgTx'); if (!s || !tx) return;
+  var v = tx.value.trim() || null; if (v === (s.o[s.f] || null)) { A.lm.bgEd = 0; render(); return; }
+  var o = {}; o[s.f] = v; var q = sb.from(s.t).update(o).eq(s.k, s.v); if (s.acct) q = q.eq('acct', s.acct);
+  q.then(function (x) { if (x.error) return toast('沒存成功，再按一次'); s.o[s.f] = v; A.lm.bgEd = 0; toast('客人背景存好了'); render(); });
 }
 function lmSetup() {
   if (lmReady()) return '';

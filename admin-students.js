@@ -102,6 +102,7 @@ function stuPage(id) {
   return '<button class="btn gh back" data-tab="members">← 回會員列表</button>' +
     '<div class="card" style="margin-bottom:12px"><div class="sx-h"><b style="font-size:16px">' + esc(st.name) + '</b><button class="btn sm gh" data-sedit="' + st.id + '">改名字／手機</button></div><p class="muted">' +
     [st.phone ? esc(st.phone) : '沒有手機', st.line_name ? 'LINE ' + esc(st.line_name) : '', m ? '已是會員：' + esc(m.name) : '還不是會員', dt(st.created_at) + ' 建立'].filter(Boolean).join('・') + '</p></div>' +
+    (typeof ALINE !== 'undefined' ? ALINE.block({ student_id: st.id, member_id: st.member_id, name: st.name }) : '') +
     stuSection(st, m);
 }
 
@@ -110,10 +111,9 @@ function stuList(q) {
   if (A.stuOff) return '';
   var list = A.stu.filter(function (s) { return !s.member_id && (!q || [s.name, s.phone, s.line_name].join(' ').toLowerCase().indexOf(q) >= 0); });
   return '<div class="sx-h" style="margin:22px 0 8px"><h3 style="font-size:15px;color:var(--olive)">還不是會員的學生（' + list.length + ' 位）</h3><button class="btn sm" data-snew>＋ 新增學生</button></div>' +
-    '<div class="tw"><table class="cards mcard"><thead><tr><th>建立日期</th><th>姓名</th><th>手機</th><th>LINE</th><th>作品</th></tr></thead><tbody>' +
-    (list.length ? list.map(function (s) {
-      return '<tr class="click" data-sgo="' + s.id + '"><td data-l="建立">' + dt(s.created_at) + '</td><td class="c-who">' + esc(s.name) + '<small class="mob">' + esc(s.phone || '沒有手機') + '</small></td><td class="c-ph">' + esc(s.phone || '') + '</td><td data-l="LINE">' + esc(s.line_name || '') + '</td><td data-l="作品">' + mediaOf(s).length + '</td></tr>';
-    }).join('') : '<tr><td colspan="5" class="muted">還沒有。舊生沒有加入會員的話，按「新增學生」或在排課那堂課上傳照片時，會自動幫他建一份。</td></tr>') + '</tbody></table></div>';
+    '<div class="mlist">' + (list.length ? list.map(function (s) {
+      return '<button class="mrow" data-sgo="' + s.id + '"><span class="mnm"><b>' + esc(s.name) + '</b><small>' + esc(s.phone || '沒有手機') + '</small></span><span class="mpill">' + mediaOf(s).length + ' 張作品</span></button>';
+    }).join('') : '<p class="muted" style="padding:14px 2px">還沒有。舊生沒有加入會員的話，按「新增學生」或在排課那堂課上傳照片時，會自動幫他建一份。</p>') + '</div>';
 }
 
 // 找到或建立學生檔：info = { name, phone, line_name, member_id, with_id }

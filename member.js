@@ -52,7 +52,7 @@ function memInit() {
 }
 
 function memLoad(user) {
-  MEM.user = user; MEM.profile = null; MEM.welcome = null; MEM.orders = null; MEM.admin = false; MEM.stu = null; MEM.line = undefined;
+  MEM.user = user; MEM.profile = null; MEM.welcome = null; MEM.orders = null; MEM.admin = false; MEM.stu = null; MEM.line = undefined; MEM.withc = [];
   if (!user) { MEM.ready = true; memAfter(); return Promise.resolve(); }
   // 用個人加入連結來的：先把學生檔連到這個帳號，再讀作品
   var tok = memJoinTok();
@@ -66,8 +66,10 @@ function memLoad(user) {
     sb.from('orders').select('order_no,created_at,kind,items,amount,discount,total,status,pay_method').eq('member_id', user.id).order('created_at', { ascending: false }),
     sb.rpc('admin_account').then(function (r) { return r.error ? sb.rpc('is_admin') : r; }),
     sb.rpc('my_student'),
-    sb.rpc('my_line')
+    sb.rpc('my_line'),
+    sb.rpc('my_with_courses')
   ]); }).then(function (r) {
+    MEM.withc = r[6].error ? [] : (r[6].data || []);
     MEM.line = r[5].error ? undefined : (r[5].data || null);
     MEM.profile = r[0].data; MEM.welcome = r[1].data; MEM.orders = r[2].data || []; MEM.admin = !!r[3].data; MEM.stu = r[4].error ? null : r[4].data;
   }).catch(function () {}).then(function () { MEM.ready = true; memAfter(); memLineToast(); memLineAsk(); });
@@ -233,7 +235,12 @@ function memRender() {
     var names = (o.items || []).map(function (x) { return memEsc(x.name) + (x.detail ? '<small>' + memEsc(x.detail) + '</small>' : ''); }).join('');
     return '<div class="mb-od"><div class="mb-od-h"><span>' + memDate(o.created_at) + '・' + memEsc(o.order_no || '') + '</span><i class="st-' + memEsc(o.status) + '">' + memEsc(o.status) + '</i></div>' +
       '<div class="mb-od-n">' + names + '</div><div class="mb-od-t">' + (o.discount ? '<s>' + money(o.amount) + '</s> ' : '') + money(o.total) + '</div></div>';
-  }).join('') : '<p class="mb-p">還沒有紀錄，報名課程後會出現在這裡 🌿</p>';
+  }).join('') : (MEM.withc && MEM.withc.length ? '' : '<p class="mb-p">還沒有紀錄，報名課程後會出現在這裡 🌿</p>');
+  // 2026-12-16 朋友幫妳一起報名的課（同行者留了妳的手機，或後台幫妳掛上）
+  list += (MEM.withc || []).map(function (w) {
+    return '<div class="mb-od"><div class="mb-od-h"><span>' + memDate(w.at) + '・' + memEsc(w.by || '') + ' 幫妳一起報名</span><i class="st-' + memEsc(w.status) + '">' + memEsc(w.status) + '</i></div>' +
+      '<div class="mb-od-n">' + memEsc(w.label || '課程') + '</div></div>';
+  }).join('');
   box.innerHTML = msg + cp + '<p class="mb-hi">' + memEsc(p.name || '') + '，歡迎回來</p>' +
     '<p class="lbl">My Records　我的報名與訂單</p>' + list + memWorks() +
     '<p class="lbl">Profile　會員資料</p><div class="mb-card mb-pf">' +

@@ -630,7 +630,7 @@ html,body{overflow-x:hidden;max-width:100%}
 @media (min-width:820px){.lmpg.has .lmo{display:block}body.lmopen{overflow:auto}.lmbk{display:none}
 .lmw{grid-template-columns:minmax(260px,340px) minmax(0,1fr);align-items:stretch;gap:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;height:70vh;min-height:440px}
 .lmw.has .lml,.lmpc{display:flex}.lml{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:#FBFAF7}
-.lml .lmf{padding:12px 12px 8px;margin:0;border-bottom:1px solid var(--line)}.lml .lmsq{margin:8px 12px 0;width:auto}.lml .lmhint{margin:8px 14px 0}
+.lml .lmf{padding:12px 12px 8px;margin:0;border-bottom:1px solid var(--line)}.lml .lmsq{margin:8px 12px 0;width:auto}.lml .lmhint{margin:8px 14px 0}.ptlx{display:flex;align-items:center;justify-content:space-between;gap:10px}.lmst{height:34px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink)}.lmst.on{background:var(--olive);border-color:var(--olive);color:var(--cream)}
 #lmL{flex:1;min-height:0;overflow-y:auto}.lmr{padding:12px 14px}.lmr.on{background:#EEF0E6}
 .lmv{min-height:0;display:flex;flex-direction:column}.lmc{position:static;inset:auto;flex:1;min-height:0;z-index:auto}.lmh{padding:12px 16px}.lmns{padding:6px 18px}.lmm{padding:14px 18px}.lmcp{padding:10px 16px 12px}.lmb{max-width:68%}
 .lmpc{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#F5F3EE;color:var(--muted);font-size:14px;padding:0}.lmpc svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.4;opacity:.5}}
@@ -983,7 +983,7 @@ function render() {
   // 2026-12-15 Kimi：頂欄 三條線｜光之村後台｜搜尋框｜右上角登入頭像（左邊寫現在是誰在用，之後 Lucas 也會有自己的帳號）
   var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><button class="apt" data-tab="home" aria-label="回首頁">光之村後台</button>' + gsBox('gsm', '搜尋訂單、客人、代辦') + '<button class="acc" data-act="acct" aria-label="帳號、切換使用者">' + IC.user + '</button></div>' +
     (A.acct ? '<div class="acm"><p><b>' + esc(whoName()) + '</b><small>' + esc(A.who && A.who.email || '') + '</small></p><button data-act="out">' + IC.out + '登出／換人</button></div>' : '') +
-    (A.tab === 'home' ? '' : '<h2 class="ptl">' + esc(A.tab === cur ? (pageLabel(cur) || '會員') : stuOrMemberName()) + '</h2>');
+    (A.tab === 'home' ? '' : '<h2 class="ptl' + (A.tab === 'soon:msg' && !A.lm.off ? ' ptlx' : '') + '">' + esc(A.tab === cur ? (pageLabel(cur) || '會員') : stuOrMemberName()) + (A.tab === 'soon:msg' && !A.lm.off ? lmSrchBtn() : '') + '</h2>');
   var body = '';
   var q = A.q.toLowerCase();
   var bseg = bizSeg();
@@ -2098,13 +2098,15 @@ function lmSetup() {
     '<input id="lmTok" type="password" autocomplete="off" placeholder="Channel access token' + (st && st.has_token ? '（已存，要換再貼）' : '') + '">' +
     '<button class="btn" data-lmsave>儲存</button><code>' + esc(url) + '</code><button class="btn gh" data-lmcopy="' + esc(url) + '">複製網址</button></div>';
 }
+// 2026-12-17 Kimi：搜尋按鈕放到「客服」標題那一行的最右邊；「只看交給我的」人像按鈕拿掉
+function lmSrchBtn() { return '<button data-lmsrch class="lmic lmst' + (A.lm.sOpen ? ' on' : '') + '" title="搜尋" aria-label="搜尋客人">' + LM_IC.q + '</button>'; }
 function msgView() {
   var a = A.lm.acct, all = A.lm.cts.filter(function (c) { return c.acct === a; }), w = lmWait(a);
   var x = '<div class="lmo"><div class="seg tseg lma hbtabs">' + LM_ACCTS.map(function (z) { var lb = z[1] + (lmReady(z[0]) ? '' : '・還沒接'); return z[0] === a ? '<button class="on">' + lb + '</button>' : z[0] === 'beauty' ? '<button disabled>' + lb + '</button>' : '<button data-lmacct="' + z[0] + '">' + lb + '</button>'; }).join('') + '</div>' + lmSetup() + '</div>';
   x += '<div class="lmw' + (A.lm.cur ? ' has' : '') + '"><div class="lml"><div class="seg tseg lmf"><button data-lmf="wait" class="' + (A.lm.f === 'wait' ? 'on' : '') + '">要回的 ' + w + '</button><button data-lmf="all" class="' + (A.lm.f === 'all' ? 'on' : '') + '">全部</button><button data-lmf="check" class="' + (A.lm.f === 'check' ? 'on' : '') + '">要檢查 ' + lmCount('check') + '</button>' +
-    '<button data-lmmine class="lmic' + (A.lm.mine ? ' on' : '') + '" title="只看交給我的" aria-label="只看交給我的">' + LM_IC.me + '</button><button data-lmsrch class="lmic' + (A.lm.sOpen ? ' on' : '') + '" title="搜尋" aria-label="搜尋">' + LM_IC.q + '</button></div>' +
+    '</div>' +
     (A.lm.sOpen ? '<input id="lmSq" class="lmsq" type="search" autocomplete="off" placeholder="搜尋客人名字、備註、訊息" value="' + esc(A.lm.sq || '') + '">' : '') +
-    (A.lm.mine ? '<p class="muted lmhint">只看交給' + esc(lmMe()) + '的，再按一次人像看全部</p>' : '') + '<div id="lmL">' + lmList() + '</div></div>' +
+    '<div id="lmL">' + lmList() + '</div></div>' +
     '<div class="lmv">' + (A.lm.cur ? lmConv() : '<div class="lmpc"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>點左邊的客人看對話</div>') + '</div></div>';
   return '<div class="lmpg' + (A.lm.cur ? ' has' : '') + '">' + x + '</div>';
 }
@@ -2775,7 +2777,7 @@ function deskHead(cur) {
   } else if (A.tab === 'bm') {
     title = '收藏夾'; sub = '私訊小精靈的網址，自動分好類';
   } else if (A.tab === 'soon:msg' && !A.lm.off) {
-    title = '客服'; sub = '各品牌 LINE 的客人訊息，直接在這裡回';
+    title = '客服'; sub = '各品牌 LINE 的客人訊息，直接在這裡回'; acts = lmSrchBtn();
   } else if (A.tab === 'meal') {
     title = '記一餐'; sub = '吃完一餐就記一下';
   } else {

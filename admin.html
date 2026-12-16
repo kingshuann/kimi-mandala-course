@@ -583,6 +583,10 @@ html,body{overflow-x:hidden;max-width:100%}
 .seg.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
 .seg.more.end{-webkit-mask-image:none;mask-image:none}
 }
+/* 2026-12-16 Kimi：沒選到的分類按鈕下面不要有線：拿掉框線和任何陰影，只留白底 */
+.seg button{-webkit-appearance:none;appearance:none;box-shadow:none!important;text-decoration:none}
+.seg button:not(.on),.wrap.in .seg button:not(.on){border-color:transparent!important;background:#fff!important}
+.seg,.seg.tseg{padding-top:2px;padding-bottom:3px}
 .pgk2{cursor:pointer}.pgk2.on{outline:2px solid var(--olive);outline-offset:-2px}
 </style>
 </head>

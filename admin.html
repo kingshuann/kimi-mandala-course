@@ -208,7 +208,7 @@ div.tdr{position:relative;padding-right:12px}
 .tdc .tpj{background:none;border:1px solid var(--line);color:var(--muted)}
 .tda{gap:5px;background:#F1EDE6;color:#6E6A63}.tda:before{content:"";width:6px;height:6px;border-radius:50%;background:#C9B79C;flex:none}
 .tda.a-b:before{background:#8C9AA6}.tda.a-g:before{background:#A6B29D}.tda.a-r:before{background:#C6A699}
-.tdc .tdx{margin:0;padding:0 8px;line-height:18px;font-size:11px;border-radius:99px;gap:2px;background:none;color:var(--olive)}.tdc .tdx svg{width:12px;height:12px}
+.tdc .tdx{margin:0;padding:0 7px 0 4px;line-height:18px;font-size:11.5px;font-weight:500;border-radius:99px;gap:1px;background:none;color:var(--olive)}.tdc .tdx svg{width:13px;height:13px}
 .tdn{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px!important;margin-top:4px!important}
 .tdd{flex:none;min-width:40px;text-align:right;line-height:1.25;padding-top:1px}.tdd b{display:block;font-size:13px;font-weight:500;color:var(--ink)}.tdd small{display:block;font-size:10.5px;color:var(--muted);margin:0}
 .tdd.late b,.tdd.late small{color:#B5683F}
@@ -1941,10 +1941,11 @@ function tdRow(x, noProj, kid) {
   var pj = tdProj(x), ks = kid ? [] : tdKids(x), kd = ks.filter(function (y) { return y.done; }).length;
   var pd = !!TPEND[x.id], op = A.tdx && A.tdx[x.id];
   var ch = [];
+  // 2026-12-16 Kimi：展開鈕放在標籤最左邊，只要往下箭頭＋細項數字
+  if (ks.length) ch.push('<button class="tdx' + (op ? ' op' : '') + '" data-tdx="' + x.id + '" aria-label="' + (op ? '收起 ' : '展開 ') + ks.length + ' 個細項">' + IC3.down + ks.length + '</button>');
   if (!kid) { var kt = tdKindTag(x); if (kt) ch.push(kt); }
   if (pj && !noProj && !kid) ch.push(pj.tab ? '<a data-gtab="' + esc(pj.tab) + '" class="tpj">' + esc(pj.t) + ' ›</a>' : '<i class="tpj">' + esc(pj.t) + '</i>');
   if (x.who && x.who !== 'Kimi') ch.push('<i class="tpj">' + esc(x.who) + ' 負責</i>');
-  if (ks.length) ch.push('<button class="tdx' + (op ? ' op' : '') + '" data-tdx="' + x.id + '" aria-label="' + (op ? '收起細項' : '展開細項') + '">細項 ' + kd + '/' + ks.length + IC3.down + '</button>');
   var qa = x.answer ? '<small class="qa">' + (kindOf(x) === 'lucas' || (kid && kindOf(x) === 'answer' && tdLucasParent(x)) ? '回答' : '妳的回答') + '：' + esc(x.answer) + '</small>' : '';
   var h = '<div class="tdr' + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span class="tdm"><b>' + esc(x.title) + '</b>' +
     (ch.length ? '<span class="tdc">' + ch.join('') + '</span>' : '') + (x.note ? '<small class="tdn">' + esc(x.note) + '</small>' : '') + qa +

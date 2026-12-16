@@ -736,8 +736,7 @@ function itemsText(o) { return (o.items || []).map(function (x) { return esc(x.n
 function welcomeEnd(m) { var a = new Date(m.created_at) < new Date('2027-01-01T00:00:00+08:00') ? new Date('2027-06-30T23:59:59+08:00').getTime() : new Date(m.created_at).getTime() + (m.welcome_left == null ? 30 * 864e5 : 0), b = m.welcome_until ? new Date(m.welcome_until).getTime() : 0; return new Date(Math.max(a, b)); }
 function welcomeLeft(m) { return m.welcome_left == null ? (m.welcome_used_at ? 0 : 1) : m.welcome_left; }
 
-// ── 左右滑換頁（2026-12-15 改）：底欄的 4 頁（首頁、代辦、客人訊息、身心健康）照順序滑，往左滑到右邊那一頁、往右滑回左邊那一頁；
-//    從店舖點進去的訂單、會員這種內頁，往右滑回剛剛那一頁 ──
+// ── 左右滑＝上一頁／下一頁（2026-12-16 Kimi 定，像瀏覽器的返回、前進）──
 var HST = { back: [], fwd: [], last: null, nav: 0 };
 function navSnap() { return { tab: A.tab, st: A.st, kind: A.kind, q: A.q, day: A.day, ym: A.ym, pcat: A.pcat, tarea: A.tarea }; }
 function navTrack() {
@@ -746,27 +745,16 @@ function navTrack() {
   HST.nav = 0; HST.last = cur;
 }
 function navSlide(dir) { var el = document.getElementById('app'); if (!el) return; el.classList.remove('slL', 'slR'); void el.offsetWidth; el.classList.add(dir > 0 ? 'slL' : 'slR'); }
+// 2026-12-16 Kimi：左右滑＝網頁的上一頁、下一頁（不是照底欄順序換頁）。從左往右滑回到剛剛看的那頁；回去之後，從右往左滑再回到剛剛那頁
 function navGo(dir) {
   document.body.classList.remove('dopen');
-  var pg = BNAV.filter(function (n) { return n[0] !== 'more'; }), i = -1; pg.forEach(function (n, k) { if (n[0] === A.tab) i = k; });
-  if (i >= 0) {
-    var j = i + dir;
-    if (j < 0) { toast('已經是第一頁'); return; }
-    if (j >= pg.length) { toast('已經是最後一頁'); return; }
-    A.tab = pg[j][0]; A.q = ''; A.st = 'all'; A.kind = '';
-    render(); window.scrollTo(0, 0); navSlide(dir); return;
-  }
   var from = dir < 0 ? HST.back : HST.fwd, to = dir < 0 ? HST.fwd : HST.back;
-  if (!from.length) { toast(dir < 0 ? '已經是第一頁' : '沒有下一頁'); return; }
+  if (!from.length) { toast(dir < 0 ? '沒有上一頁' : '沒有下一頁'); return; }
   to.push(navSnap()); var s = from.pop(); Object.keys(s).forEach(function (k) { A[k] = s[k]; });
   HST.nav = 1; render(); window.scrollTo(0, 0); navSlide(dir);
 }
-// 2026-12-16 Kimi：左右滑要看得到頁面真的跟著手指移動，放開後整頁滑出去、下一頁從另一邊滑進來
-function navCan(dir) {
-  var pg = BNAV.filter(function (n) { return n[0] !== 'more'; }), i = -1; pg.forEach(function (n, k) { if (n[0] === A.tab) i = k; });
-  if (i >= 0) { var j = i + dir; return j >= 0 && j < pg.length; }
-  return !!(dir < 0 ? HST.back : HST.fwd).length;
-}
+// 左右滑時頁面跟著手指移動，放開後整頁滑出去、上一頁從另一邊滑進來
+function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
 (function () {
   var sx = 0, sy = 0, lx = 0, st = 0, ok = false, lock = 0, el = null, busy = false;
   function set(x, tr) { if (!el) return; el.style.transition = tr || 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; }
@@ -777,7 +765,7 @@ function navCan(dir) {
     var dx = lx - sx, dir = dx < 0 ? 1 : -1, fast = Date.now() - st < 300 && Math.abs(dx) > 30;
     if ((Math.abs(dx) < 70 && !fast) || !navCan(dir)) {
       set(0, 'transform .22s ease-out'); setTimeout(clear, 240);
-      if (Math.abs(dx) >= 70 && !navCan(dir)) toast(dir < 0 ? '已經是第一頁' : '已經是最後一頁');
+      if (Math.abs(dx) >= 70 && !navCan(dir)) toast(dir < 0 ? '沒有上一頁' : '沒有下一頁');
       return;
     }
     busy = true; var w = window.innerWidth;

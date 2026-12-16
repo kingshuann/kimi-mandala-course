@@ -184,7 +184,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .mrow.m1{display:grid;grid-template-columns:64px 76px minmax(0,1fr) auto;column-gap:8px;padding:13px 2px}.mrow.m1>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mph,.mrow.m1 .mbd{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mpill{padding:3px 9px}
-a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(0,1.2fr) 80px 62px 50px minmax(0,1fr);column-gap:6px;padding:12px 2px}.mrow.rmr>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rmr>span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.mrow.rmr .rn{text-align:right}.mrow.rmt{cursor:default;padding:4px 2px 8px}.mrow.rmt>*{font-size:11px;font-weight:500;color:var(--muted)}.rmg{font-size:12px;color:var(--muted);margin:14px 2px 2px}.rmh{font-size:12px;margin:2px 2px 6px;line-height:1.6}
+a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(0,1fr) 78px 52px 44px 54px minmax(44px,.8fr);column-gap:5px;padding:12px 2px}.mrow.rmr>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rmr>span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.mrow.rmr .rn{text-align:right}.mrow.rmt{cursor:default;padding:4px 2px 8px}.mrow.rmt>*{font-size:11px;font-weight:500;color:var(--muted)}.rmg{font-size:12px;color:var(--muted);margin:14px 2px 2px}.rmh{font-size:12px;margin:2px 2px 6px;line-height:1.6}
 /* 2026-12-16 Kimi：庫存一行一個，商品照放最前面 */
 .mrow.rsr{padding:10px 2px;cursor:default}.mrow .rsi{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#EEE9E0;display:block}
 .mrow .rsi.e{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
@@ -1428,11 +1428,12 @@ function rmState(c) { // 綁好了／對上 LINE 聊天室／LINE 名字跟別�
   return 'ok';
 }
 function rmMiss(c) { var s = rmState(c); return s === 'none' || s === 'dup'; }
-function rmRow(c) { // 2026-12-17 Kimi：一行寫 姓名、電話、生日（之後請客人綁定才有）、消費次數、總金額
+function rmD(t) { if (!t) return '—'; var d = ymd(new Date(t)); return d.slice(2, 4) + '/' + (+d.slice(5, 7)) + '/' + (+d.slice(8)); }
+function rmRow(c) { // 2026-12-17 Kimi：一行寫 姓名、電話、生日（沒有就 -）、消費次數、最近消費（最後一次消費的日期）、總金額
   var d = String(c.phone || '').replace(/\D/g, ''), n = +c.orders_count || 0, open = c.oa_chat_id ? 'a href="' + esc(RM_OA + c.oa_chat_id) + '" target="_blank" rel="noopener" title="打開官方 LINE 的聊天室"' : 'div';
-  return '<' + open + ' class="mrow rmr"><b>' + esc(c.name || c.oa_name || '沒有名字') + '</b><span>' + esc(d || '—') + '</span><span>' + (c.birthday ? esc(c.birthday) : '未綁定') + '</span><span class="rn">' + (n ? n + ' 次' : '—') + '</span><span class="rn">' + (n ? (+c.total_spent || 0).toLocaleString('en-US') : '—') + '</span></' + (c.oa_chat_id ? 'a' : 'div') + '>';
+  return '<' + open + ' class="mrow rmr"><b>' + esc(c.name || c.oa_name || '沒有名字') + '</b><span>' + esc(d || '-') + '</span><span>' + (c.birthday ? esc(c.birthday) : '-') + '</span><span class="rn">' + (n || '-') + '</span><span>' + (n ? rmD(c.last_order_at) : '-') + '</span><span class="rn">' + (n ? (+c.total_spent || 0).toLocaleString('en-US') : '-') + '</span></' + (c.oa_chat_id ? 'a' : 'div') + '>';
 }
-function rmHeadRow() { return '<div class="mrow rmr rmt"><b>姓名</b><span>電話</span><span>生日</span><span class="rn">消費次數</span><span class="rn">總金額</span></div>'; }
+function rmHeadRow() { return '<div class="mrow rmr rmt"><b>姓名</b><span>電話</span><span>生日</span><span class="rn">消費次數</span><span>最近消費</span><span class="rn">總金額</span></div>'; }
 function rmView() {
   var L = A.rm || [], q = (A.q || '').trim().toLowerCase(), f = A.rmf || 'new', m0 = today().slice(0, 7);
   var miss = L.filter(rmMiss), nw = L.filter(function (c) { return c.first_order_at && ymd(new Date(c.first_order_at)).slice(0, 7) === m0; });

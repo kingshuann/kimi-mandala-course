@@ -620,6 +620,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmh{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 10px 8px 4px}.lmh .lav{width:34px;height:34px;min-width:34px;max-width:34px;font-size:14px}.lmhn{flex:1;min-width:0}.lmhn b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmhn small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lmbk{border:0;background:none;font-size:32px;line-height:1;color:var(--olive);padding:0 8px 4px;flex:none}
 .lmok{flex:none;border:0;border-radius:99px;background:var(--olive);color:#fff;font-size:13px;padding:7px 13px}.lmok.gh{background:#EFEDE6;color:var(--olive)}
+.lmyui{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:8px 2px 2px;font-size:12.5px;color:var(--muted)}.lmyui b{color:var(--ink);font-size:14px}.lmyui small{font-size:11px;margin-left:auto}
 .lmns{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:5px 16px;font-size:12px;color:var(--muted)}.lmns #lmQt{flex:none;margin-left:auto}.lmns:has(.lmne) #lmQt{display:none}
 .lmold{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#EEF1F6;border-bottom:1px solid var(--line);padding:7px 16px;font-size:13px;color:var(--ink)}.lmold>b{font-size:12px;font-weight:600;color:#4A5A7A}.lmold>span{flex:1;min-width:0}.lmold>button{border:1px solid #C9D1DF;background:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;color:#4A5A7A}.lmoldc{width:100%;display:flex;flex-wrap:wrap;gap:6px}.lmoldc button{text-align:left;border:1px solid #C9D1DF;background:#fff;border-radius:99px;padding:4px 12px;font-size:13px;color:var(--ink)}.lmoldc button small{display:block;white-space:pre-line;font-size:12px;color:var(--muted);margin-top:2px}.lmb.old .lbx{opacity:.72}.lwold{background:#E9E4F2;color:#5B4A7A}
 .lmmd{flex:none;background:#FFF8F0;border-bottom:1px solid var(--line);padding:7px 16px}.lmsw{flex:none;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap;cursor:pointer}.lmsw .tg{position:relative;width:42px;height:25px;border:0;padding:0;border-radius:99px;background:#D3D3D6;transition:background .2s}.lmsw .tg i{position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}.lmsw .tg.on{background:#34C759}.lmsw .tg.on i{transform:translateX(17px)}.lmwhy{margin:0 2px;font-size:13px;line-height:1.5;color:var(--ink)}.lmwhy b{font-weight:600;color:#8A5A2B}.lwme{background:#FBEBD9;color:#8A5A2B}.lmn.ai span{background:#FBEBD9;color:#6B4A25}.lmn.ai b{font-weight:600}.lmb.out.ai small{color:#8A5A2B}
@@ -915,6 +916,7 @@ function load(keep) {
     // 2026-12-16 浪人訂單：EasyStore 那支 Google 程式每小時送最近 60 天的訂單進 ronin_orders
     // 2026-12-16 浪人庫存：同一支程式每小時送 EasyStore 全部商品款式進 ronin_stock（一次最多讀 1000 筆，分段讀）
     rsLoad(0, []);
+    hbLoad(); // 2026-12-17 身心紀錄
     rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
     sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop') render(); else chrome(); });
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
@@ -2115,10 +2117,22 @@ function msgView() {
   var x = '<div class="lmo"><div class="seg tseg lma hbtabs">' + LM_ACCTS.map(function (z) { var lb = z[1] + (lmReady(z[0]) ? '' : '・還沒接'); return z[0] === a ? '<button class="on">' + lb + '</button>' : z[0] === 'beauty' ? '<button disabled>' + lb + '</button>' : '<button data-lmacct="' + z[0] + '">' + lb + '</button>'; }).join('') + '</div>' + lmSetup() + '</div>';
   x += '<div class="lmw' + (A.lm.cur ? ' has' : '') + '"><div class="lml"><div class="seg tseg lmf"><button data-lmf="wait" class="' + (A.lm.f === 'wait' ? 'on' : '') + '">要回的 ' + w + '</button><button data-lmf="all" class="' + (A.lm.f === 'all' ? 'on' : '') + '">全部</button><button data-lmf="check" class="' + (A.lm.f === 'check' ? 'on' : '') + '">要檢查 ' + lmCount('check') + '</button>' +
     '</div>' +
+    (a === 'mandala' ? lmYui() : '') +
     (A.lm.sOpen ? '<input id="lmSq" class="lmsq" type="search" autocomplete="off" placeholder="搜尋客人名字、備註、訊息" value="' + esc(A.lm.sq || '') + '">' : '') +
     '<div id="lmL">' + lmList() + '</div></div>' +
     '<div class="lmv">' + (A.lm.cur ? lmConv() : '<div class="lmpc"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>點左邊的客人看對話</div>') + '</div></div>';
   return '<div class="lmpg' + (A.lm.cur ? ' has' : '') + '">' + x + '</div>';
+}
+// 2026-12-17 Kimi：曼陀羅客服頁顯示這個月 Yui 自動回覆花了多少錢（Yui 每回一則記一筆，12/17 晚上才開始記）
+function lmYui() {
+  if (A.yui === undefined) {
+    A.yui = null;
+    sb.from('yui_usage_monthly').select('*').limit(24).then(function (r) { A.yui = r.error ? false : (r.data || []); if (A.tab === 'soon:msg') render(); });
+  }
+  if (!A.yui) return '';
+  var ym = today().slice(0, 7), m = A.yui.filter(function (z) { return z.month === ym; })[0] || { live_calls: 0, test_calls: 0, cost_twd_est: 0 };
+  var twd = +m.cost_twd_est || 0;
+  return '<p class="lmyui"><span>本月 Yui 花費</span><b>約 NT$' + (twd < 10 ? twd.toFixed(1) : Math.round(twd).toLocaleString('en-US')) + '</b><span>回了 ' + (+m.live_calls || 0) + ' 則' + (+m.test_calls ? '・測試 ' + m.test_calls + ' 次' : '') + '</span><small>12/17 起才開始算</small></p>';
 }
 function lmPaint() {
   var l = document.getElementById('lmL'), m = document.getElementById('lmM');
@@ -2571,7 +2585,7 @@ function hbToday() {
   h += '</div>';
   // 三大營養素
   h += '<div class="co"><p class="hbcap">三大營養素</p>' + [['蛋白質', x.p, G.p, 'p'], ['碳水', x.c, G.c, 'c'], ['脂肪', x.f, G.f, 'f']].map(function (z) {
-    return '<div class="hbm"><p class="hbrow"><span>' + z[0] + '</span><span><b>' + (x.ml.length ? hbG(z[1]) : '—') + '</b> / ' + z[2] + 'g<small>' + (z[2] - z[1] >= 0 ? '還剩 ' + hbG(z[2] - z[1]) + 'g' : '超過 ' + hbG(z[1] - z[2]) + 'g') + '</small></span></p>' + hbBar(z[1], z[2], 'm' + z[3]) + '</div>';
+    return '<div class="hbm"><p class="hbrow"><span>' + z[0] + '</span><span><b>' + (x.ml.length ? hbG(z[1]) : '—') + '</b> / ' + z[2] + 'g<small>' + (Math.round(z[2] - z[1]) >= 0 ? '還剩 ' + hbG(z[2] - z[1]) + 'g' : '超過 ' + hbG(z[1] - z[2]) + 'g') + '</small></span></p>' + hbBar(z[1], z[2], 'm' + z[3]) + '</div>';
   }).join('') + '<p class="hbrow hbleft"><span>還可以吃</span><b>' + hbK(Math.max(0, left)) + ' kcal</b></p></div>';
   // 步數、運動
   h += '<div class="hb2"><div class="co"><p class="hbcap">今日步數</p><p class="hbbig"><b>' + (x.info.steps != null ? hbK(x.info.steps) : '—') + '</b><span>步</span></p></div>' +
@@ -2754,6 +2768,40 @@ function hbKindEditor(d) {
 }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-hbkp]'); if (b && A.hb) { e.stopPropagation(); e.preventDefault(); hbKindEditor(b.getAttribute('data-hbkp')); } }, true);
 function hbSave(kind, x) { if (typeof window.hbPersist === 'function') window.hbPersist(kind, x); }
+// 2026-12-17 身心紀錄接真資料：舊監控台的飲食、運動、心情、步數睡眠、體重搬進 hb_meals／hb_workouts／hb_days／hb_body，之後在後台記
+function hbLoad() {
+  if (A.hb && A.hb.demo) return; // 測試版用假資料
+  Promise.all([
+    sb.from('hb_meals').select('*').order('at').limit(10000),
+    sb.from('hb_workouts').select('*').order('date').limit(5000),
+    sb.from('hb_days').select('*').order('date').limit(5000),
+    sb.from('hb_body').select('*').order('date').limit(2000)
+  ]).then(function (r) {
+    if (r.some(function (x) { return x.error; })) { A.hbOff = true; return; }
+    var H = { meals: [], workouts: [], mood: {}, dayType: {}, days: {}, body: [] };
+    H.meals = r[0].data.map(function (m) { return { id: m.id, date: m.date, name: m.name || '', protein: +m.protein || 0, carbs: +m.carbs || 0, fat: +m.fat || 0, kcal: +m.kcal || 0, at: m.at }; });
+    H.workouts = r[1].data.map(function (w) { var o = Object.assign({}, w.data || {}); o.id = w.id; o.date = w.date; o.min = +o.min || 0; o.kcal = +o.kcal || 0; if (o.ex && !Array.isArray(o.ex)) delete o.ex; return o; });
+    r[2].data.forEach(function (d) {
+      if (d.mood != null || d.energy != null || d.note || d.period) H.mood[d.date] = { mood: d.mood, energy: d.energy, note: d.note || '', period: d.period };
+      if (d.day_type) H.dayType[d.date] = d.day_type;
+      var x = Object.assign({}, d.extra || {}); if (d.steps != null) x.steps = d.steps; if (d.sleep != null) x.sleep = +d.sleep; if (d.cheat != null) x.cheat = d.cheat;
+      H.days[d.date] = x;
+    });
+    H.body = r[3].data.map(function (b) { return { date: b.date, weight: b.weight == null ? null : +b.weight, fat: b.fat == null ? null : +b.fat }; });
+    A.hb = H; if (A.tab === 'soon:body') render(); else chrome();
+  });
+}
+window.hbPersist = function (kind, x) {
+  if (!A.hb || A.hb.demo) return;
+  var H = A.hb, q;
+  if (kind === 'meal') q = sb.from('hb_meals').upsert({ id: x.id, date: x.date, name: x.name, protein: x.protein, carbs: x.carbs, fat: x.fat, kcal: x.kcal, at: x.at || new Date().toISOString() });
+  else if (kind === 'mealdel') q = sb.from('hb_meals').delete().eq('id', x);
+  else if (kind === 'workout') q = sb.from('hb_workouts').upsert({ id: x.id, date: x.date, data: JSON.parse(JSON.stringify(x)), updated_at: new Date().toISOString() });
+  else if (kind === 'workoutdel') q = sb.from('hb_workouts').delete().eq('id', x);
+  else if (kind === 'mood') { var m = (H.mood || {})[x] || {}; q = sb.from('hb_days').upsert({ date: x, mood: m.mood == null ? null : m.mood, energy: m.energy == null ? null : m.energy, note: m.note || null, updated_at: new Date().toISOString() }, { onConflict: 'date' }); }
+  else if (kind === 'dayType') q = sb.from('hb_days').upsert({ date: x, day_type: (H.dayType || {})[x] || null, updated_at: new Date().toISOString() }, { onConflict: 'date' });
+  if (q) q.then(function (b) { if (b.error) toast('沒存到，等一下再試一次'); });
+};
 
 // ================= 電腦版（2026-12-08）：左側圖示側欄、頂部搜尋、統計卡、月曆 =================
 var DESK_MQ = window.matchMedia('(min-width:820px)');

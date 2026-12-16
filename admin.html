@@ -177,11 +177,11 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 /* 2026-12-16 Kimi：會員一人一行、點進去的資料排版 */
 .mlist{border-top:1px solid #DCD5CA;margin-top:4px}
 .mrow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #DCD5CA;padding:12px 2px;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.mrow .ml{flex:1;min-width:0}.mrow b{display:block;font-size:14.5px;font-weight:500;color:var(--ink)}
+.mrow .mnm{flex:1;min-width:0}.mrow b{display:block;font-size:14.5px;font-weight:500;color:var(--ink)}
 .mrow small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .mln{font-style:normal;margin-left:8px;color:#7C9A6E}
 .mrow .mr{flex:none;text-align:right}.mrow .mr b{font-size:14px}
-.mpill{flex:none;background:#EFEBE5;border-radius:99px;padding:4px 11px;font-size:12px;color:#7A756E;white-space:nowrap}
+.mpill{flex:none;background:#E4DED3;border-radius:99px;padding:4px 11px;font-size:12px;color:#7A756E;white-space:nowrap}
 .mif{margin:4px 0 16px;padding-bottom:14px;border-bottom:1px solid #DCD5CA}.mif h2{font-size:19px;font-weight:600;margin:0 0 12px;color:var(--ink)}
 .mifg{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 .mifg small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.mifg b{display:block;font-size:14px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
@@ -1005,7 +1005,7 @@ function render() {
       '<div class="seg sm msrt">' + [['new', '最近加入'], ['amt', '消費金額高到低'], ['cnt', '消費次數高到低']].map(function (z) { return '<button data-msort="' + z[0] + '" class="' + (msrt === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
       '<div class="mlist">' + (ml.length ? ml.map(function (m) {
         var c = cnt[m.id] || [0, 0];
-        return '<button class="mrow" data-mid="' + m.id + '"><span class="ml"><b>' + esc(m.name) + (isNew('members', m.created_at) ? ' <i class="nw">新</i>' : '') + '</b><small>' + esc(m.phone || '沒有手機') + '</small></span><span class="mpill">' + c[0] + ' 次・' + c[1].toLocaleString('en-US') + '</span></button>';
+        return '<button class="mrow" data-mid="' + m.id + '"><span class="mnm"><b>' + esc(m.name) + (isNew('members', m.created_at) ? ' <i class="nw">新</i>' : '') + '</b><small>' + esc(m.phone || '沒有手機') + '</small></span><span class="mpill">' + c[0] + ' 次・' + c[1].toLocaleString('en-US') + '</span></button>';
       }).join('') : '<p class="muted" style="padding:14px 2px">還沒有會員</p>') + '</div>' + stuList(q);
   } else if (A.tab === 'soon:collab' && !A.coOff) {
     body = collabView();
@@ -1348,7 +1348,7 @@ function pgView(k) {
     if (b.chk) { var ck = (A.pgChk = A.pgChk || {});
       return '<div class="co">' + (b.title ? '<p class="pgct">' + esc(b.title) + '</p>' : '') + b.chk.map(function (x, i) { var key = id + '|' + i, on = key in ck ? ck[key] : x[1];
         return '<button class="pgk' + (on ? ' on' : '') + '" data-pgk="' + key + '" data-v="' + (on ? 1 : 0) + '"><i>' + (on ? IC3.ok : '') + '</i><span>' + esc(x[0]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span></button>'; }).join('') + '</div>'; }
-    if (b.mrows) return '<div class="mlist">' + b.mrows.map(function (x) { return '<div class="mrow"><span class="ml"><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span>' + (x.r ? '<span class="mpill">' + esc(x.r) + '</span>' : '') + '</div>'; }).join('') + '</div>';
+    if (b.mrows) return '<div class="mlist">' + b.mrows.map(function (x) { return '<div class="mrow"><span class="mnm"><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span>' + (x.r ? '<span class="mpill">' + esc(x.r) + '</span>' : '') + '</div>'; }).join('') + '</div>';
     if (b.rows) return b.rows.map(function (x, i) {
       var key = id + '|' + i, op = A.pgOpen === key, more = x.more && x.more.length;
       var hd = '<span><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span>' + (x.r ? '<span class="cos ' + (x.rt || '') + '">' + esc(x.r) + '</span>' : '');

@@ -900,7 +900,7 @@ var NAV_GROUPS = [
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
 ['閱讀', [['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨']]]];
 // 兩個事業都有的頁：選單放曼陀羅那頁，頁面上面切到浪人那頁
-var BIZ = { shop: 'rshop', orders: 'soon:rorders', 'soon:pre': 'soon:rpre', 'soon:supply': 'soon:rsupply', 'soon:photo': 'soon:rphoto', members: 'soon:rmembers', products: 'soon:rstock' }, RBIZ = {};
+var BIZ = { shop: 'rshop', orders: 'soon:rorders', 'soon:pre': 'soon:rpre', 'soon:supply': 'soon:rsupply', 'soon:photo': 'soon:rphoto', members: 'soon:rmembers', products: 'soon:rstock', 'soon:ticket': 'soon:rticket' }, RBIZ = {};
 Object.keys(BIZ).forEach(function (k) { RBIZ[BIZ[k]] = k; });
 function bizSeg() {
   var m = BIZ[A.tab] ? A.tab : RBIZ[A.tab]; if (!m) return '';
@@ -921,7 +921,8 @@ var SOON = {
   rsupply: [0, '浪人的耳針、消毒用品、包裝盒記剩多少，快用完會提醒；要補貨就開進貨單，月底可以盤點。'],
   pre: [0, '曼陀羅的客製畫收在這裡，一位客人一張單：訂了哪幾幅、訂金和尾款收了沒。'],
   rpre: [0, '浪人的耳環預購單收在這裡，一位客人一張單：預購打 9 折、下單一次付清。看得到每樣東西到了沒，全部到齊就通知客人來拿。'],
-  ticket: [0, '會員折價券和優惠碼集中在這裡管。'],
+  ticket: [0, '曼陀羅的會員折價券和優惠碼集中在這裡管。'],
+  rticket: [0, '浪人的優惠（像預購 9 折）集中在這裡管。'],
   site: [0, '改官網上的文字和照片。'],
   rsales: [3, 'EasyStore 的每天營業額接進來，看浪人這個月賣了多少。'],
   rstock: [3, '浪人的庫存表接進來，快沒貨的會出現在首頁。'],
@@ -969,7 +970,7 @@ var IC3 = {
   down: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>'
 };
 function isSoon(k) { return String(k).indexOf('soon:') === 0; }
-IC3.pre = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4"/><path d="m9.5 14.5 1.8 1.8 3.4-3.4"/></svg>'; IC3.rpre = IC3.pre; IC3.rphoto = IC3.photo; IC3.supply = '<svg viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/><path d="M16 6v4"/></svg>'; IC3.rsupply = IC3.supply; IC3.rshop = IC3.shop; IC3.rorders = IC.orders; IC3.rmembers = IC.members;
+IC3.pre = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4"/><path d="m9.5 14.5 1.8 1.8 3.4-3.4"/></svg>'; IC3.rpre = IC3.pre; IC3.rticket = IC3.ticket; IC3.rphoto = IC3.photo; IC3.supply = '<svg viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/><path d="M16 6v4"/></svg>'; IC3.rsupply = IC3.supply; IC3.rshop = IC3.shop; IC3.rorders = IC.orders; IC3.rmembers = IC.members;
 IC3.rsvc = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14.5l2 2 4-4"/></svg>';
 IC3.collab = '<svg viewBox="0 0 24 24"><circle cx="8.5" cy="9" r="3"/><circle cx="15.5" cy="9" r="3"/><path d="M3.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M10.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg>';
 IC3.ct = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';

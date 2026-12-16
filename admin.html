@@ -608,7 +608,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmbk{border:0;background:none;font-size:32px;line-height:1;color:var(--olive);padding:0 8px 4px;flex:none}
 .lmok{flex:none;border:0;border-radius:99px;background:var(--olive);color:#fff;font-size:13px;padding:7px 13px}.lmok.gh{background:#EFEDE6;color:var(--olive)}
 .lmns{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:5px 16px;font-size:12px;color:var(--muted)}.lmns #lmQt{flex:none;margin-left:auto}.lmns:has(.lmne) #lmQt{display:none}
-.lmold{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#EEF1F6;border-bottom:1px solid var(--line);padding:7px 16px;font-size:13px;color:var(--ink)}.lmold>b{font-size:12px;font-weight:600;color:#4A5A7A}.lmold>span{flex:1;min-width:0}.lmold>button{border:1px solid #C9D1DF;background:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;color:#4A5A7A}.lmoldc{width:100%;display:flex;flex-direction:column;gap:6px}.lmoldc button{text-align:left;border:1px solid #C9D1DF;background:#fff;border-radius:12px;padding:7px 12px;font-size:13px;color:var(--ink)}.lmoldc button small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.lmb.old .lbx{opacity:.72}.lwold{background:#E9E4F2;color:#5B4A7A}
+.lmold{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#EEF1F6;border-bottom:1px solid var(--line);padding:7px 16px;font-size:13px;color:var(--ink)}.lmold>b{font-size:12px;font-weight:600;color:#4A5A7A}.lmold>span{flex:1;min-width:0}.lmold>button{border:1px solid #C9D1DF;background:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;color:#4A5A7A}.lmoldc{width:100%;display:flex;flex-direction:column;gap:6px}.lmoldc button{text-align:left;border:1px solid #C9D1DF;background:#fff;border-radius:12px;padding:7px 12px;font-size:13px;color:var(--ink)}.lmoldc button small{display:block;white-space:pre-line;font-size:12px;color:var(--muted);margin-top:2px}.lmb.old .lbx{opacity:.72}.lwold{background:#E9E4F2;color:#5B4A7A}
 .lmbg{flex:none;display:flex;align-items:flex-start;gap:10px;width:100%;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#FBF8EF;padding:8px 16px;text-align:left;font-size:13px;color:var(--ink);line-height:1.55}.lmbg>b{flex:none;font-size:12px;font-weight:600;color:var(--muted);padding-top:1px}.lmbg>span{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}.lmbg>span small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}.lmbg>i{flex:none;font-style:normal;font-size:12px;color:var(--muted);padding-top:1px}.lmbg.ed{flex-direction:column;gap:6px}.lmbg.ed textarea{width:100%;margin:0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.5;background:#fff;resize:vertical;outline:none}.lmbga{display:flex;gap:8px;justify-content:flex-end;width:100%}.lmbga .btn{margin:0}
 .lmnt{flex:1;min-width:0;border:0;background:none;padding:2px 0;font-size:12.5px;color:var(--muted);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lmne{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:2px 0}.lmne input{flex:1;min-width:0;width:auto;margin:0;height:36px;border:1px solid var(--line);border-radius:99px;padding:0 14px;background:#F7F6F2;font-size:15px;outline:none}.lmne input:focus{border-color:var(--olive);background:#fff}.lmne .btn{flex:none;width:auto;height:36px;margin:0;padding:0 16px;border-radius:99px;font-size:14px}
 .lmm{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 10px 14px;display:flex;flex-direction:column;gap:4px}
@@ -1990,12 +1990,13 @@ function lmOld(c) {
   var m = A.lm.rlc.filter(function (x) { return lmTr(x.name) === nm || lmTr(x.nickname) === nm; });
   return m.length === 1 ? { one: m[0] } : m.length ? { many: m } : null;
 }
-function lmOldD(t) { if (!t) return ''; return ymd(new Date(t)).replace(/-/g, '/'); }
+function lmOldD(t) { if (!t) return ''; var d = ymd(new Date(t)); return d.slice(0, 4) + '/' + (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
 function lmOldBar(c) {
   var o = lmOld(c); if (!o) return '';
-  if (o.many) return '<div class="lmold"><b>舊帳號？</b><span>以前聊過的人裡，有 ' + o.many.length + ' 位也叫「' + esc(lmTr(c.name)) + '」，是哪一位？</span><div class="lmoldc">' + o.many.map(function (x) { return '<button data-lmoldp="' + esc(x.chat_id) + '">' + esc(x.name || '') + (x.nickname && x.nickname !== x.name ? '（' + esc(x.nickname) + '）' : '') + '・上次對話是' + lmOldD(x.last_talked_at) + (x.bg_note ? '<small>' + esc(x.bg_note) + '</small>' : '') + '</button>'; }).join('') + '</div></div>';
-  var x = o.one, on = A.lm.oldOn === x.chat_id;
-  return '<div class="lmold"><b>舊帳號</b><span>上次對話是' + lmOldD(x.last_talked_at) + '</span><button data-lmoldv="' + esc(x.chat_id) + '">' + (on ? '收起以前的對話' : '看以前的對話') + '</button></div>';
+  if (o.many) return '<div class="lmold"><b>舊帳號？</b><span>以前聊過的人裡，有 ' + o.many.length + ' 位也叫「' + esc(lmTr(c.name)) + '」，是哪一位？</span><div class="lmoldc">' + o.many.map(function (x) { return '<button data-lmoldp="' + esc(x.chat_id) + '">' + esc(x.name || '') + (x.nickname && x.nickname !== x.name ? '（' + esc(x.nickname) + '）' : '') + ((x.bg_note || '').indexOf('上次對話') >= 0 ? '' : '・上次對話 ' + lmOldD(x.last_talked_at)) + (x.bg_note ? '<small>' + esc(x.bg_note) + '</small>' : '') + '</button>'; }).join('') + '</div></div>';
+  var x = o.one, on = A.lm.oldOn === x.chat_id, bs = lmBgSrc(c), bv = bs.o[bs.f] || '';
+  // 2026-12-17 Kimi：備註第一行就寫「上次對話 2024/1/14」，備註有寫就不再重複日期
+  return '<div class="lmold"><b>舊帳號</b><span>' + (bv.indexOf('上次對話') >= 0 ? '' : '上次對話 ' + lmOldD(x.last_talked_at)) + '</span><button data-lmoldv="' + esc(x.chat_id) + '">' + (on ? '收起以前的對話' : '看以前的對話') + '</button></div>';
 }
 var LM_OK = { image: '（照片）', sticker: '（貼圖）', video: '（影片）', file: '（檔案）', audio: '（語音）', callHistory: '（通話）', unsent: '（收回了一則訊息）' };
 function lmOldMsgs() {
@@ -2030,9 +2031,16 @@ function lmBgSrc(c) {
 }
 function lmBg(c) {
   var s = lmBgSrc(c), v = s.o[s.f] || '';
-  if (A.lm.bgEd) return '<div class="lmbg ed" id="lmBg"><b>客人背景</b><textarea id="lmBgTx" rows="3" placeholder="例：只來拆過耳環、改約過 3 次、2025 年有增生">' + esc(v) + '</textarea><div class="lmbga"><button class="btn gh" data-lmbgx>取消</button><button class="btn" data-lmbgs>存</button></div></div>';
+  if (A.lm.bgEd && !v) { var lo = lmLc(c); if (lo && lo.last_talked_at) v = '上次對話 ' + lmOldD(lo.last_talked_at) + '\n・'; }
+  if (A.lm.bgEd) return '<div class="lmbg ed" id="lmBg"><b>客人背景</b><textarea id="lmBgTx" rows="5" placeholder="上次對話 2024/1/14&#10;・只來拆過耳環&#10;・改約過 3 次">' + esc(v) + '</textarea><div class="lmbga"><button class="btn gh" data-lmbgx>取消</button><button class="btn" data-lmbgs>存</button></div></div>';
   return '<button class="lmbg" id="lmBg" data-lmbg><b>客人背景</b><span>' + (v ? esc(v) : '還沒有備註，點這裡寫') + '</span><i>改</i></button>';
 }
+// 2026-12-17 Kimi：客人背景按換行，新的一行自動加「・」（打中文選字時按 Enter 不算）
+document.addEventListener('keydown', function (e) {
+  var t = e.target; if (!t || t.id !== 'lmBgTx' || e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+  e.preventDefault(); var a = t.selectionStart, z = t.selectionEnd, v = t.value, ins = '\n・';
+  t.value = v.slice(0, a) + ins + v.slice(z); t.selectionStart = t.selectionEnd = a + ins.length;
+});
 function lmBgSave() {
   var c = lmCur(), s = c && lmBgSrc(c), tx = document.getElementById('lmBgTx'); if (!s || !tx) return;
   var v = tx.value.trim() || null; if (v === (s.o[s.f] || null)) { A.lm.bgEd = 0; render(); return; }

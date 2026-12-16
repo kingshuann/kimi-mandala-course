@@ -184,6 +184,10 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .mrow.m1{display:grid;grid-template-columns:64px 76px minmax(0,1fr) auto;column-gap:8px;padding:13px 2px}.mrow.m1>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mph,.mrow.m1 .mbd{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mpill{padding:3px 9px}
+.mhd{position:relative;display:flex;align-items:center;justify-content:space-between;margin:16px 0 6px}.mhd h3{font-size:15px;font-weight:500;color:var(--ink)}
+.mfb{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;color:#4A4743;background:none;border:0;padding:6px 2px;cursor:pointer}.mfb svg{width:17px;height:17px}.mfb.on{color:var(--olive)}
+.mfp{position:absolute;right:0;top:100%;z-index:20;background:#FBF9F5;border:1px solid #DCD5CA;border-radius:12px;box-shadow:0 10px 24px -10px rgba(80,66,50,.35);padding:4px;min-width:170px}
+.mfp button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;font:inherit;font-size:13.5px;background:none;border:0;border-radius:8px;padding:10px 12px;text-align:left;color:var(--ink);cursor:pointer}.mfp button.on{background:#EEE9E0;color:var(--olive)}.mfp svg{width:15px;height:15px;fill:none;stroke:var(--olive);stroke-width:2}
 .mpill.no{background:none;border:1px dashed #BDB5A8;color:#9A948B}
 .mpill{flex:none;background:#E4DED3;border-radius:99px;padding:4px 11px;font-size:12px;color:#7A756E;white-space:nowrap}
 .mif{margin:4px 0 16px;padding-bottom:14px;border-bottom:1px solid #DCD5CA}.mif h2{font-size:19px;font-weight:600;margin:0 0 12px;color:var(--ink)}
@@ -1003,12 +1007,13 @@ function render() {
     var ml = ms.filter(function (m) { return !q || [m.name, m.phone, m.email].join(' ').toLowerCase().indexOf(q) >= 0; });
     // 2026-12-16 Kimi：可以照 最近加入／消費金額高到低／消費次數高到低 排
     var msrt = A.msort || 'new', cv = function (m, i) { return (cnt[m.id] || [0, 0])[i]; };
-    ml = ml.slice().sort(function (a, b) { return msrt === 'amt' ? cv(b, 1) - cv(a, 1) : msrt === 'cnt' ? cv(b, 0) - cv(a, 0) || cv(b, 1) - cv(a, 1) : (b.created_at || '') < (a.created_at || '') ? -1 : 1; });
+    ml = ml.slice().sort(function (a, b) { return msrt === 'amt' ? cv(b, 1) - cv(a, 1) : msrt === 'cnt' ? cv(b, 0) - cv(a, 0) || cv(b, 1) - cv(a, 1) : msrt === 'old' ? ((a.created_at || '') < (b.created_at || '') ? -1 : 1) : (b.created_at || '') < (a.created_at || '') ? -1 : 1; });
     var mS = mStats(os); // 2026-12-16 Kimi：會員頁兩邊最上面都放 會員／本月新的／本月舊的回來
     body = pgStats([['會員', ms.length + ' 位'], ['本月新生', mS.n + ' 位'], ['本月舊生回來', mS.o + ' 位']]) +
       '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
       // 2026-12-16 Kimi：會員一人一行（姓名、手機、訂單幾筆、消費多少），細線分開，點進去才看生日、Email 那些
-      '<div class="seg sm msrt">' + [['new', '最近加入'], ['amt', '消費金額高到低'], ['cnt', '消費次數高到低']].map(function (z) { return '<button data-msort="' + z[0] + '" class="' + (msrt === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
+      // 2026-12-16 Kimi：列表上面寫「會員資料」，排序收進右邊的篩選鈕
+      mHead('會員資料', [['new', '加入日期新到舊'], ['old', '加入日期舊到新'], ['amt', '消費金額高到低'], ['cnt', '消費次數高到低']].map(function (z) { return [z[1], 'data-msort="' + z[0] + '"', msrt === z[0]]; })) +
       '<div class="mlist">' + (ml.length ? ml.map(function (m) {
         // 2026-12-16 Kimi：一行就好：姓名、手機、生日、有沒有綁 LINE
         return mRow(m.name + (isNew('members', m.created_at) ? ' 新' : ''), m.phone, m.birthday, mBound(m) ? '已綁定' : '未綁定', 'data-mid="' + m.id + '"');
@@ -1192,6 +1197,13 @@ A.feeds = window.ADMIN_FEEDS || {}; // 晨報、一週回顧、新鮮貨（2026-
 A.prevSeen = {};
 function seenOf(k) { return A.seen[k] || A.seen0; }
 // 2026-12-16 Kimi：會員的 LINE 名稱（會員自己的、學生檔的、或訂單上留的）
+var MF_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+function mHead(title, opts) { // 會員列表標題＋右邊篩選鈕；opts = [[文字, data 屬性, 選中]]
+  var cur = opts.filter(function (o) { return o[2]; })[0];
+  return '<div class="mhd"><h3>' + esc(title) + '</h3><button class="mfb' + (A.mfOpen ? ' on' : '') + '" data-mfilt aria-label="篩選">' + MF_IC + '<span>' + esc(cur ? cur[0] : '篩選') + '</span></button>' +
+    (A.mfOpen ? '<div class="mfp">' + opts.map(function (o) { return '<button ' + o[1] + ' class="' + (o[2] ? 'on' : '') + '">' + esc(o[0]) + (o[2] ? IC3.ok : '') + '</button>'; }).join('') + '</div>' : '') + '</div>';
+}
+document.addEventListener('click', function (e) { if (A.mfOpen && !e.target.closest('.mhd')) { A.mfOpen = false; var p = document.querySelector('.mfp'); if (p) p.remove(); var b = document.querySelector('.mfb.on'); if (b) b.classList.remove('on'); } }, true);
 function mRow(name, phone, bd, tag, attr) { // 會員一行：姓名 手機 生日 已綁定/未綁定
   var d = String(phone || '').replace(/\D/g, ''), b = '';
   if (bd) { var p = String(bd).split(/[-\/]/); b = p.length === 3 ? p[0] + '/' + (+p[1]) + '/' + (+p[2]) : bd; }
@@ -1350,6 +1362,7 @@ function pgView(k) {
   return P.map(function (b, bi) {
     if (b.in && b.in !== sg) return '';
     var id = k + '|' + bi;
+    if (b.seg && b.mhead) return mHead(b.mhead, b.seg.map(function (x) { return [x, 'data-pgs="' + k + '|' + esc(x) + '"', x === sg]; }));
     if (b.seg) return '<div class="seg pgsg">' + b.seg.map(function (x) { return '<button data-pgs="' + k + '|' + esc(x) + '" class="' + (x === sg ? 'on' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div>';
     if (b.stats) return '<div class="pgst">' + b.stats.map(function (x) { return '<div><small>' + esc(x[0]) + '</small><b' + tn(x[3]) + '>' + esc(x[1]) + '</b>' + (x[2] ? '<em>' + esc(x[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>';
     if (b.h) return '<p class="pgh">' + esc(b.h) + (b.sub ? '<small>' + esc(b.sub) + '</small>' : '') + '</p>';
@@ -1424,7 +1437,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-msort],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-pgs],[data-pgo],[data-pgk],[data-pgb],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-msort],[data-mfilt],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-pgs],[data-pgo],[data-pgk],[data-pgb],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
   if (!t) return;
   var d = t.dataset;
   if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; render(); window.scrollTo(0, 0); return; }
@@ -1439,12 +1452,13 @@ document.addEventListener('click', function (e) {
   else if (d.tarea != null) { A.tarea = d.tarea; render(); }
   else if (d.tby != null) { A.tby = d.tby; render(); }
   else if (d.tkind != null) { A.tkind = d.tkind; render(); }
-  else if (d.msort) { A.msort = d.msort; render(); }
+  else if (d.msort) { A.msort = d.msort; A.mfOpen = false; render(); }
+  else if (d.mfilt !== undefined) { A.mfOpen = !A.mfOpen; render(); }
   else if (d.tdx) { A.tdx = A.tdx || {}; A.tdx[d.tdx] = !A.tdx[d.tdx]; render(); }
   else if (d.tdpk) tdPick(d.tdpk);
   else if (d.bcat != null) { A.bcat = d.bcat; render(); window.scrollTo(0, 0); }
   else if (d.rvp) { A.rvp = d.rvp; render(); }
-  else if (d.pgs) { var ps = d.pgs.split('|'); (A.pgSeg = A.pgSeg || {})[ps[0]] = ps[1]; A.pgOpen = ''; render(); }
+  else if (d.pgs) { var ps = d.pgs.split('|'); (A.pgSeg = A.pgSeg || {})[ps[0]] = ps[1]; A.pgOpen = ''; A.mfOpen = false; render(); }
   else if (d.pgo) { A.pgOpen = A.pgOpen === d.pgo ? '' : d.pgo; render(); }
   else if (d.pgk) { (A.pgChk = A.pgChk || {})[d.pgk] = d.v !== '1'; render(); }
   else if (d.pgb) { if (window.toast) toast('測試版：這顆按鈕還沒有作用'); }

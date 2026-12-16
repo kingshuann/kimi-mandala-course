@@ -184,7 +184,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .mrow.m1{display:grid;grid-template-columns:64px 76px minmax(0,1fr) auto;column-gap:8px;padding:13px 2px}.mrow.m1>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mph,.mrow.m1 .mbd{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mpill{padding:3px 9px}
-a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,1fr) repeat(4,minmax(0,1fr));column-gap:4px;padding:12px 2px;text-align:center}.mrow.rmr>b{font-size:14px}.mrow.rmr>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rmr>span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.mrow.rmt{cursor:default;padding:4px 2px 8px}.mrow.rmt>*,.mrow.rmt>b{font-size:12px;font-weight:500;color:var(--muted)}.rmg{font-size:12px;color:var(--muted);margin:14px 2px 2px}.rmh{font-size:12px;margin:2px 2px 6px;line-height:1.6}
+a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,1fr) repeat(4,minmax(0,1fr));column-gap:4px;padding:12px 2px;text-align:center}.mrow.rmr>b{font-size:14px}.mrow.rmr>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rmr>span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.mrow.rmt{cursor:default;padding:4px 2px 8px}.rmsb{border:0;background:none;padding:0;margin:0;font:inherit;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;text-align:center}.rmsb.on{color:var(--ink);font-weight:600}.mrow.rmt>*,.mrow.rmt>b{font-size:12px;font-weight:500;color:var(--muted)}.rmg{font-size:12px;color:var(--muted);margin:14px 2px 2px}.rmh{font-size:12px;margin:2px 2px 6px;line-height:1.6}
 /* 2026-12-16 Kimi：庫存一行一個，商品照放最前面 */
 .mrow.rsr{padding:10px 2px;cursor:default}.mrow .rsi{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#EEE9E0;display:block}
 .mrow .rsi.e{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
@@ -1443,24 +1443,26 @@ function rmRow(c) { // 2026-12-17 Kimi：一行寫 姓名、電話、生日（�
   var d = String(c.phone || '').replace(/\D/g, ''), n = +c.orders_count || 0, open = c.oa_chat_id ? 'a href="' + esc(RM_OA + c.oa_chat_id) + '" target="_blank" rel="noopener" title="打開官方 LINE 的聊天室"' : 'div';
   return '<' + open + ' class="mrow rmr"><b>' + esc(roName(c.name) || c.oa_name || '沒有名字') + '</b><span>' + esc(d || '-') + '</span><span>' + (c.birthday ? esc(c.birthday) : '-') + '</span><span class="rn">' + (n || '-') + '</span><span>' + (n ? rmD(c.last_order_at) : '-') + '</span><span class="rn">' + (n ? (+c.total_spent || 0).toLocaleString('en-US') : '-') + '</span></' + (c.oa_chat_id ? 'a' : 'div') + '>';
 }
-function rmHeadRow() { return '<div class="mrow rmr rmt"><b>姓名</b><span>電話</span><span>生日</span><span class="rn">次數</span><span>最近</span><span class="rn">總金額</span></div>'; }
+// 2026-12-17 Kimi：點「次數、最近、總金額」就排序，再點一次反過來；不用右上方的篩選
+function rmSortBtn(k, t, cl) { var s = A.rms || { k: 'last', d: -1 }, on = s.k === k; return '<button data-rms="' + k + '" class="rmsb' + (cl ? ' ' + cl : '') + (on ? ' on' : '') + '">' + t + (on ? (s.d < 0 ? ' ↓' : ' ↑') : '') + '</button>'; }
+function rmHeadRow() { return '<div class="mrow rmr rmt"><b>姓名</b><span>電話</span><span>生日</span>' + rmSortBtn('cnt', '次數', 'rn') + rmSortBtn('last', '最近') + rmSortBtn('amt', '總金額', 'rn') + '</div>'; }
+document.addEventListener('click', function (e) { var t = e.target.closest('[data-rms]'); if (!t) return; var k = t.dataset.rms, s = A.rms || { k: 'last', d: -1 }; A.rms = { k: k, d: s.k === k ? -s.d : -1 }; render(); });
 function rmView() {
-  var L = A.rm || [], q = (A.q || '').trim().toLowerCase(), f = ['new', 'amt', 'cnt'].indexOf(A.rmf) >= 0 ? A.rmf : 'new', m0 = today().slice(0, 7);
+  var L = A.rm || [], q = (A.q || '').trim().toLowerCase(), f = 'all', so = A.rms || { k: 'last', d: -1 }, m0 = today().slice(0, 7);
   var miss = L.filter(rmMiss), nw = L.filter(function (c) { return c.first_order_at && ymd(new Date(c.first_order_at)).slice(0, 7) === m0; });
   var l = L.filter(function (c) { return (f !== 'miss' || rmMiss(c)) && (f !== 'line' || c.source === 'line') && (f !== 'tt' || c.source === 'timetree') && (!q || [c.name, roName(c.name), c.phone, c.email, c.oa_name, c.note, c.bg_note].join(' ').toLowerCase().indexOf(q) >= 0); });
   var t = function (c) { return c.last_order_at || ''; };
-  l = l.slice().sort(function (a, b) {
-    if (f === 'amt') return (+b.total_spent || 0) - (+a.total_spent || 0);
-    if (f === 'cnt') return (+b.orders_count || 0) - (+a.orders_count || 0) || (+b.total_spent || 0) - (+a.total_spent || 0);
-    if (f === 'miss') { var o = { none: 0, dup: 1 }; return o[rmState(a)] - o[rmState(b)] || (a.oa_name || '').localeCompare(b.oa_name || '') || (t(b) < t(a) ? -1 : 1); }
-    return t(b) < t(a) ? -1 : t(b) > t(a) ? 1 : 0;
+  var tl = function (a, b) { return t(a) < t(b) ? -1 : t(a) > t(b) ? 1 : 0; };
+  l = l.slice().sort(function (a, b) { // 沒消費過的一律排最後
+    var x = so.k === 'amt' ? (+a.total_spent || 0) - (+b.total_spent || 0) : so.k === 'cnt' ? (+a.orders_count || 0) - (+b.orders_count || 0) || (+a.total_spent || 0) - (+b.total_spent || 0) : tl(a, b);
+    var ea = !(+a.orders_count), eb = !(+b.orders_count); if (ea !== eb) return ea ? 1 : -1;
+    return so.d * x || -tl(a, b);
   });
-  var opts = [['new', '最近下單新到舊'], ['amt', '消費金額高到低'], ['cnt', '消費次數高到低']]; // 2026-12-17 Kimi：沒對上 LINE、只在 LINE、只在 TimeTree 這三個都不要顯示
   var hint = f === 'miss' ? '<p class="muted rmh">「沒對上」是官方 LINE 找不到這位；「名字重複」是 LINE 名字跟別人一樣，要妳看一下是哪一個。</p>' : '';
   var rows = f !== 'miss' ? l.map(rmRow).join('') : [['none', '沒對上'], ['dup', '名字重複']].map(function (g) { var x = l.filter(function (c) { return rmState(c) === g[0]; }); return x.length ? '<p class="rmg">' + g[1] + '・' + x.length + ' 位</p>' + x.map(rmRow).join('') : ''; }).join('');
   return pgStats([['會員', L.length + ' 位'], ['本月新客', nw.length + ' 位', '這個月第一次下單'], ['沒對上 LINE', miss.length + ' 位', '', miss.length ? 'w' : '']]) +
     '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email、LINE 名字" value="' + esc(A.q) + '"></div>' +
-    mHead('會員資料', opts.map(function (z) { return [z[1], 'data-rmf="' + z[0] + '"', f === z[0]]; })) + hint +
+    '<div class="mhd"><h3>會員資料</h3></div>' + hint +
     '<div class="mlist">' + (l.length ? rmHeadRow() + rows : '<p class="muted" style="padding:14px 2px">' + (q ? '找不到「' + esc(A.q) + '」' : '沒有') + '</p>') + '</div>' +
     '<p class="muted" style="font-size:12px;margin:10px 2px">有對上 LINE 的，點一下會打開官方 LINE 的聊天室。</p>';
 }

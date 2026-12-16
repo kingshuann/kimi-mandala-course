@@ -1979,25 +1979,31 @@ function lmRc(c) {
 function lmLc(c) { var o = lmOld(c); return o && o.one ? o.one : null; }
 // 2026-12-17 Kimi：以前在官方 LINE 聊過的人（不管有沒有預約）都要標「舊帳號」，也要看得到以前的對話（ronin_chat_msgs，2024 起的匯出）
 function lmTr(v) { return String(v || '').trim(); }
-function lmPick() { try { return JSON.parse(localStorage.getItem('lmOldPick') || '{}'); } catch (e) { return {}; } }
 function lmOld(c) {
   if (!c || c.acct !== 'ronin') return null;
   if (!A.lm.rlc) { lmRlc(); return null; }
   var by = function (id) { return A.lm.rlc.filter(function (x) { return x.chat_id === id; })[0]; };
-  var pk = lmPick()[c.user_id], p = pk && by(pk); if (p) return { one: p };
+  if (c.old_chat_id === 'none') return null;
+  var p = c.old_chat_id && by(c.old_chat_id); if (p) return { one: p, set: 1 }; // 妳點過「上次對話是哪天」就綁在這個聊天上，大家都看得到
   var r = lmRc(c), o = r && r.oa_chat_id && by(r.oa_chat_id); if (o) return { one: o };
   var nm = lmTr(c.name); if (!nm) return null;
   var m = A.lm.rlc.filter(function (x) { return lmTr(x.name) === nm || lmTr(x.nickname) === nm; });
   return m.length === 1 ? { one: m[0] } : m.length ? { many: m } : null;
 }
+function lmOldSet(id) { // 綁上（或拿掉）這個聊天的舊帳號，存在 line_contacts.old_chat_id；none＝都不是
+  var c = lmCur(); if (!c) return;
+  sb.from('line_contacts').update({ old_chat_id: id }).eq('user_id', c.user_id).eq('acct', c.acct).then(function (x) {
+    if (x.error) return toast('沒存成功，再按一次'); c.old_chat_id = id; A.lm.oldOn = 0; toast(id ? (id === 'none' ? '好，這位不是以前聊過的人' : '綁上了') : '拿掉了，可以重選'); render();
+  });
+}
 function lmOldD(t) { if (!t) return ''; var d = ymd(new Date(t)); return d.slice(0, 4) + '/' + (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
 function lmOldBar(c) {
   var o = lmOld(c); if (!o) return '';
-  // 2026-12-17 Kimi：同名的不用問我是哪一位，只要能看以前的對話
-  if (o.many) return '<div class="lmold"><b>舊帳號</b><span>以前有 ' + o.many.length + ' 位也叫這個名字</span><div class="lmoldc">' + o.many.map(function (x) { return '<button data-lmoldv="' + esc(x.chat_id) + '">' + (A.lm.oldOn === x.chat_id ? '收起' : '看') + ' ' + lmOldD(x.last_talked_at) + ' 那段對話' + (x.nickname && x.nickname !== x.name ? '（' + esc(x.nickname) + '）' : '') + '</button>'; }).join('') + '</div></div>';
+  // 2026-12-17 Kimi：同名的就問我「這位上次對話是哪天」，我去 LINE 官方帳號 App 看完點對的那天，就綁上去
+  if (o.many) return '<div class="lmold"><b>舊帳號？</b><span>以前有 ' + o.many.length + ' 位也叫這個名字。這位上次對話是哪一天？到 LINE 官方帳號 App 看一下，再點對的那天</span><div class="lmoldc">' + o.many.slice().sort(function (a, b) { return String(b.last_talked_at).localeCompare(String(a.last_talked_at)); }).map(function (x) { return '<button data-lmoldp="' + esc(x.chat_id) + '">' + lmOldD(x.last_talked_at) + (x.nickname && x.nickname !== x.name ? '（' + esc(x.nickname) + '）' : '') + '</button>'; }).join('') + '<button data-lmoldp="">都不是</button></div></div>';
   var x = o.one, on = A.lm.oldOn === x.chat_id, bs = lmBgSrc(c), bv = bs.o[bs.f] || '';
   // 2026-12-17 Kimi：備註第一行就寫「上次對話 2024/1/14」，備註有寫就不再重複日期
-  return '<div class="lmold"><b>舊帳號</b><span>' + (bv.indexOf('上次對話') >= 0 ? '' : '上次對話 ' + lmOldD(x.last_talked_at)) + '</span><button data-lmoldv="' + esc(x.chat_id) + '">' + (on ? '收起以前的對話' : '看以前的對話') + '</button></div>';
+  return '<div class="lmold"><b>舊帳號</b><span>' + (bv.indexOf('上次對話') >= 0 ? '' : '上次對話 ' + lmOldD(x.last_talked_at)) + '</span><button data-lmoldv="' + esc(x.chat_id) + '">' + (on ? '收起以前的對話' : '看以前的對話') + '</button>' + (o.set ? '<button data-lmoldu>選錯了</button>' : '') + '</div>';
 }
 var LM_OK = { image: '（照片）', sticker: '（貼圖）', video: '（影片）', file: '（檔案）', audio: '（語音）', callHistory: '（通話）', unsent: '（收回了一則訊息）' };
 function lmOldMsgs() {
@@ -2026,8 +2032,9 @@ function lmRlc() {
 }
 // 背景備註存在哪裡：有在浪人會員裡就存會員資料；不在的話存舊聊天紀錄；都對不上就存在這個聊天上。三種都可以改。
 function lmBgSrc(c) {
-  var r = lmRc(c); if (r) return { t: 'ronin_customers', k: 'id', v: r.id, o: r, f: 'bg_note' };
-  lmRlc(); var l = lmLc(c); if (l) return { t: 'ronin_line_chats', k: 'chat_id', v: l.chat_id, o: l, f: 'bg_note' };
+  var r = lmRc(c); lmRlc(); var l = lmLc(c);
+  if (r && (r.bg_note || !l || !l.bg_note)) return { t: 'ronin_customers', k: 'id', v: r.id, o: r, f: 'bg_note' };
+  if (l) return { t: 'ronin_line_chats', k: 'chat_id', v: l.chat_id, o: l, f: 'bg_note' };
   return { t: 'line_contacts', k: 'user_id', v: c.user_id, o: c, f: 'note', acct: c.acct };
 }
 function lmBg(c) {
@@ -2130,10 +2137,11 @@ document.addEventListener('change', function (e) {
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
 });
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-lmoldv],[data-lmoldp],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct]'); if (!t) return;
+  var t = e.target.closest('[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct]'); if (!t) return;
   var d = t.dataset;
   if ('lmoldv' in d) lmOldLoad(d.lmoldv);
-  else if ('lmoldp' in d) { var pc = lmCur(); if (pc) { var pm = lmPick(); pm[pc.user_id] = d.lmoldp; try { localStorage.setItem('lmOldPick', JSON.stringify(pm)); } catch (er) {} render(); } }
+  else if ('lmoldp' in d) lmOldSet(d.lmoldp || 'none');
+  else if ('lmoldu' in d) lmOldSet(null);
   else if ('lmbg' in d) { A.lm.bgEd = 1; render(); var bt = document.getElementById('lmBgTx'); if (bt) { bt.focus(); bt.setSelectionRange(bt.value.length, bt.value.length); } }
   else if ('lmbgx' in d) { A.lm.bgEd = 0; render(); }
   else if ('lmbgs' in d) lmBgSave();

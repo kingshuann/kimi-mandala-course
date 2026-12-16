@@ -627,6 +627,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .hbdl1{display:flex;flex-direction:column;align-items:center;line-height:1.2}.hbdl1 small{font-size:10.5px;color:var(--muted);letter-spacing:.06em}.hbdl1 b{font-size:14px;font-weight:600}.hbday.td .hbdl1 b,.hbday.td .hbdl1 small{color:var(--warn)}
 .hbdsum{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:4px 0;margin:0}.hbdsum i{flex:none;width:3px;height:32px;border-radius:2px;background:var(--line)}.hbday.td .hbdsum i{background:var(--warn);opacity:.5}.hbdsum span{flex:1;min-width:0}.hbdsum span b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbdsum span small{display:block;font-size:12px;color:var(--muted);margin-top:1px}.hbdsum em{font-style:normal;color:var(--muted);transition:transform .2s}.hbdsum em.dn{transform:rotate(90deg)}.hbdsum.fu{color:var(--muted);opacity:.5;padding-left:13px}
 .hbdet{grid-column:2;padding:0 0 6px 13px}.hbml2{margin-top:2px}.hbnone{font-size:13px;color:var(--muted);margin:4px 0}.hbbu{display:inline-block;margin-top:2px;font-size:13px}
+.hbtb{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:14px;font-size:13px;text-align:center}.hbtb th{font-weight:400;color:var(--muted);font-size:12px;padding:7px 0;border-bottom:1px solid var(--line)}.hbtb td{padding:7px 0;white-space:nowrap;overflow:hidden;border-bottom:1px dashed var(--line)}.hbtb tr:last-child td{border-bottom:0}.hbtb td:first-child{font-weight:600}.hbtb tr.fu td{color:var(--muted);opacity:.5;font-weight:400}.hbtb th:first-child,.hbtb td:first-child{width:18%}.hbtb th:last-child,.hbtb td:last-child{width:20%}
 .hbcol{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:8px}.hbcol span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.hbcol i{width:100%;max-width:18px;background:var(--olive2);border-radius:6px;opacity:.8}.hbcol b{font-size:11px;margin-top:4px}.hbcol small{font-size:10.5px;color:var(--muted)}
 </style>
 </head>
@@ -2034,13 +2035,12 @@ function hbWeek() {
   var fv = fatNow != null ? fatNow : fatRef, lo = 18, hi = 31, pos = function (v) { return Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); };
   h += '<div class="co hbfat"><p class="hbcap">本週體脂</p><p class="hbbig hbc"><b>' + (fatNow != null ? fatNow + '%' : '—') + '</b></p><p class="hbsub hbc">' + (fatRef != null ? fatRef + '% → ' + (fatNow != null ? fatNow + '%' : '—') : '還沒量') + '</p>' +
     '<div class="hbfb"><i></i><em class="tg" style="left:' + pos(G.fat) + '%"></em>' + (fv != null ? '<em class="me" style="left:' + pos(fv) + '%"><small>' + fv + '%</small></em>' : '') + '</div><p class="hbfl"><span>' + lo + '%</span><span>目標 ' + G.fat + '%</span><span>' + hi + '%</span></p>' +
-    '<div class="hb2 hbin2"><div><b>' + (past.some(function (x) { return x.def != null; }) ? hbK(Math.abs(defSum)) : '—') + '</b><small>' + (defSum < 0 ? '累計盈餘' : '累計赤字') + '</small></div><div><b>' + (last && last.weight ? last.weight + ' kg' : '—') + '</b><small>最新體重</small></div></div></div>';
-  // 每天一行（不做寬表格，手機不用左右滑）
-  h += '<p class="pgh">這週每天</p><div class="co hbdays">' + days.map(function (x) {
-    var fu = x.d > t, dd = hbDate(x.d), sl = x.info.sleep;
-    return '<div class="hbdr' + (fu ? ' fu' : '') + '"><p><b>' + dd.s + '（' + dd.w + '）</b><span class="hbkt ' + x.kind + '">' + (fu ? '' : HB_KIND[x.kind].replace('日', '')) + '</span><span class="hbdf">' + (x.def == null ? '—' : x.def >= 0 ? '<span class="okt">赤字 ' + hbK(x.def) + '</span>' : '<span class="ow">盈餘 ' + hbK(-x.def) + '</span>') + '</span></p>' +
-      (fu ? '' : '<small>睡眠 ' + (sl != null ? sl + 'h' : '—') + '・心情 ' + (HB_LV[x.mood.mood] || '—') + '・體力 ' + (HB_LV[x.mood.energy] || '—') + (x.ml.length ? '・P' + hbG(x.p) + ' C' + hbG(x.c) + ' F' + hbG(x.f) : '') + '</small>') + '</div>';
-  }).join('') + '</div>';
+    '<div class="hb2 hbin2"><div><b>' + (past.some(function (x) { return x.def != null; }) ? hbK(Math.abs(defSum)) : '—') + '</b><small>' + (defSum < 0 ? '累計盈餘' : '累計赤字') + '</small></div><div><b>' + (last && last.weight ? last.weight + ' kg' : '—') + '</b><small>最新體重</small></div></div>' +
+    '<table class="hbtb"><thead><tr><th>日期</th><th>睡眠</th><th>心情</th><th>體力</th><th>類型</th><th>赤／盈</th></tr></thead><tbody>' + days.map(function (x) {
+      var fu = x.d > t, sl = x.info.sleep;
+      return '<tr' + (fu ? ' class="fu"' : '') + '><td>' + hbDate(x.d).s + '</td>' + (fu ? '<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>' :
+        '<td>' + (sl != null ? sl + 'h' : '—') + '</td><td>' + (HB_LV[x.mood.mood] || '—') + '</td><td>' + (HB_LV[x.mood.energy] || '—') + '</td><td>' + (x.kind === 'workout' ? '運動' : x.kind === 'light' ? '輕動' : '休息') + '</td><td>' + (x.def == null ? '—' : x.def >= 0 ? '<span class="okt">−' + hbK(x.def) + '</span>' : '<span class="ow">+' + hbK(-x.def) + '</span>') + '</td>') + '</tr>';
+    }).join('') + '</tbody></table></div>';
   // 本週總結
   var rec = past.filter(function (x) { return x.ml.length; }), wd = past.filter(function (x) { return x.kind === 'workout'; }).length, pOk = rec.filter(function (x) { return x.p >= G.p * 0.9; }).length;
   var md = past.filter(function (x) { return x.mood.mood; }), en = past.filter(function (x) { return x.mood.energy; }), sls = past.filter(function (x) { return x.info.sleep != null; });

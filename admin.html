@@ -1263,7 +1263,7 @@ function homeView(ms, os, monthOrders) {
     '<button class="gh" data-home="unpaid">待對帳 ' + unpaid + ' 筆<small>點進去對帳</small></button></div>';
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
   var low = (A.prods || []).filter(lowStock);
-  x += '<p class="sec">店舖提醒</p>' + shopBox(os);
+  x += '<p class="sec">店舖提醒</p>' + shopBox(os, false, '曼陀羅');
   var ms2 = mStats(os);
   x += '<p class="sec">數字</p><div class="hsg">' +
     '<button data-tab="orders"><small>昨天營業額</small><b>' + money(ms2.tt) + '</b></button>' +
@@ -1288,23 +1288,24 @@ function myTodoBox() {
   if (!mine.length) return '<div class="todo"><p class="tdone">今天沒有到期的代辦 👍</p></div>';
   return '<div class="todo">' + mine.map(function (y) { return tdRow(y); }).join('') + '</div>';
 }
-function shopBox(os, home) {
+function shopBox(os, home, br) { // br：只看某一邊（店舖總覽用）；不給就是首頁兩邊合併
   var unpaid = os.filter(function (o) { return o.status === '待對帳'; }).length;
   var todo = A.enr.filter(function (e) { return e.status === '待處理' || e.status === '延期中'; }).length;
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
   var low = (A.prods || []).filter(lowStock), weak = weakSess();
-  var ra = (home && A.rAlert) || {}, mw = A.lm.off ? 0 : lmWait('mandala');
+  var ra = ((home || br === '浪人') && A.rAlert) || {}, mw = A.lm.off ? 0 : lmWait('mandala');
   // 2026-12-16 Kimi：同一類的提醒併成一張卡，不分事業；點了跳出小視窗，列出浪人、曼陀羅各是什麼，再點才進去處理
   // 每一行：[說明, 數字, 單位, 要去的地方, 哪一邊]。浪人的等 EasyStore／新網站／LINE 接上後放進 A.rAlert（現在只有測試版有假資料）
   var G = [
-    ['訂單待處理', [['待對帳', unpaid, '筆', 'data-home="unpaid"', '曼陀羅'], ['待出貨', ra.ship || 0, '筆', 'data-tab="rshop"', '浪人'], ['待出貨', toShip, '筆', 'data-home="ship"', '曼陀羅']]],
-    ['庫存不足', [['快沒貨', ra.low || 0, '樣', 'data-tab="rshop"', '浪人'], ['快沒貨', low.length, '樣', 'data-home="stock"', '曼陀羅']]],
+    ['訂單待處理', [['待對帳', unpaid, '筆', 'data-home="unpaid"', '曼陀羅'], ['待出貨', ra.ship || 0, '筆', 'data-tab="soon:rorders"', '浪人'], ['待出貨', toShip, '筆', 'data-home="ship"', '曼陀羅']]],
+    ['庫存不足', [['快沒貨', ra.low || 0, '樣', 'data-tab="soon:rstock"', '浪人'], ['快沒貨', low.length, '樣', 'data-home="stock"', '曼陀羅']]],
     ['客人等回覆', [['LINE 等妳回', ra.wait || 0, '則', 'data-tab="soon:msg"', '浪人'], ['LINE 等妳回', mw, '則', 'data-tab="soon:msg"', '曼陀羅']]],
     ['課程待處理', [['學生的課要處理（取消／延期）', todo, '件', 'data-tab="sched"', '曼陀羅'], ['人數不足的課', weak.length, '堂', weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"', '曼陀羅']]]
-  ].map(function (g) { var l = g[1].filter(function (z) { return z[1]; }); return { t: g[0], l: l, n: l.reduce(function (a, z) { return a + z[1]; }, 0), br: !!home }; });
+  ].filter(function (g) { return !br || g[1].some(function (z) { return z[4] === br; }); }) // 2026-12-16 Kimi：店舖總覽兩邊放一樣的提醒，各看自己的
+  .map(function (g) { var l = g[1].filter(function (z) { return z[1] && (!br || z[4] === br); }); return { t: g[0], l: l, n: l.reduce(function (a, z) { return a + z[1]; }, 0), br: !!home }; });
   // 2026-12-16 Kimi：庫存不足直接列出缺哪些東西，一樣一個框框，點了自動到那個東西的事業（針→浪人、畫板畫布→曼陀羅）
-  G[1].it = ((home && A.rAlert && A.rAlert.lowItems) || []).map(function (z) { return [z.name, z.stock, 'data-tab="rshop"']; })
-    .concat(low.map(function (z) { return [z.name, z.stock, 'data-home="stock"']; }));
+  G[1].it = (((home || br === '浪人') && A.rAlert && A.rAlert.lowItems) || []).map(function (z) { return [z.name, z.stock, 'data-tab="soon:rstock"']; })
+    .concat(br === '浪人' ? [] : low.map(function (z) { return [z.name, z.stock, 'data-home="stock"']; }));
   var on = G.filter(function (g) { return g.n; });
   A.stg = on;
   if (!on.length) return '<p class="stok">店舖都處理好了 👍</p>';
@@ -1323,7 +1324,11 @@ document.addEventListener('click', function (e) {
 });
 // ── 浪人店舖（2026-12-15 Kimi：比照曼陀羅，重要的店舖資訊放一頁，其他頁分開放）──
 function rshopView() {
-  var x = '';
+  // 2026-12-16 Kimi：浪人、曼陀羅的店舖總覽排一樣：上面兩顆快捷鍵 → 店舖提醒 → 數字 → 下面的清單
+  var ra = A.rAlert || {}, prR = ((A.pre && A.pre.r) || []).filter(function (z) { return !z.notified && z.items.every(function (i) { return i.arrived; }); }).length;
+  var x = '<div class="qa"><button data-tab="soon:rorders">待出貨 ' + (ra.ship || 0) + ' 筆<small>點進去出貨</small></button>' +
+    '<button class="gh" data-tab="soon:rpre">預購到齊 ' + prR + ' 位<small>點進去通知客人</small></button></div>';
+  x += '<p class="sec">店舖提醒</p>' + shopBox([], false, '浪人');
   if (A.rdOff || !(A.rd || []).length) x += '<div class="card soon"><span class="si">' + IC3.rsales + '</span><b>浪人營業額</b><p class="muted">EasyStore 每天早上 6 點把前一天的營業額寫進「浪人每日營業額」，接上後這裡會有本月、本週、來店人次。</p><p class="stg">第 3 段會接上，現在還沒有資料</p></div>';
   else {
     var t = today(), m0 = t.slice(0, 8) + '01';
@@ -1340,9 +1345,6 @@ function rshopView() {
       '<div><small>本月客單價</small><b>' + (mc ? money(Math.round(sm(mo, 'total') / mc)) : '—') + '</b></div></div>';
     x += '<p class="sec">本月每天</p><div class="up">' + mo.slice().reverse().map(function (z) { return '<div class="upr"><span><b>' + md(z.date) + '</b></span><span class="r">' + z.count + ' 人・' + money(+z.total) + '</span></div>'; }).join('') + '</div>';
   }
-  x += '<p class="sec">要注意的事</p><div class="todo">' +
-    '<button class="tdr" data-tab="soon:rstock"><span><b>快沒貨</b><small>接上 EasyStore 庫存後，快沒貨的商品會列在這裡（第 3 段）</small></span></button>' +
-    '<button class="tdr" data-tab="soon:rorders"><span><b>網路訂單</b><small>浪人新網站上線後，網路下單的會列在這裡；現場的到 EasyStore 看</small></span></button></div>';
   return x;
 }
 // ── 內容創作（2026-12-16 Kimi）：確定要做的內容一篇一張卡，九宮格用點的挑，初稿、定稿、成效都放在同一張卡，不再散在對話和 Obsidian ──
@@ -1907,6 +1909,7 @@ function homeDesk(ms, os, monthOrders) {
   function stat(lab, val, sub, ic, attr) { return '<button class="sc" ' + attr + '><span class="si">' + ic + '</span><small>' + lab + '</small><b>' + val + '</b><em>' + sub + '</em></button>'; }
   var x = '<div class="dg"><div class="dl">';
   var ms2 = mStats(os); // 2026-12-16 Kimi：店舖總覽放今天、本月、學生、新生舊生、客單價；不放本週、昨天
+  x += '<p class="sec">店舖提醒</p>' + shopBox(os, false, '曼陀羅'); // 2026-12-16 Kimi：跟浪人店舖總覽一樣放最上面
   x += '<div class="scs">' +
     stat('昨天營業額', money(ms2.tt), ms2.td.length + ' 筆訂單', IC2.money, 'data-tab="orders"') +
     stat('本月營業額', money(ms2.mt), '客單價 ' + (ms2.mo.length ? money(Math.round(ms2.mt / ms2.mo.length)) : '—'), IC2.money, 'data-tab="orders"') +
@@ -2027,14 +2030,18 @@ function lowStock(p) { return p.active && sellable(p) && p.stock <= 2; }
 function prodView() {
   if (A.prodOff) return '<div class="card"><b>商品功能還差一步</b><p class="muted" style="margin-top:6px">資料庫還沒加上商品設定（5_商品系統.sql）。</p></div>';
   var c = A.pcat || 'all';
-  var list = A.prods.filter(function (p) { return c === 'all' ? true : c === 'off' ? !p.active : c === 'low' ? lowStock(p) : p.cat === c; });
-  return '<div class="bar"><button class="btn" data-pnew>＋ 新增商品</button></div>' +
-    '<div class="seg" data-pseg style="margin-bottom:10px">' + [['all', '全部']].concat(PCATS, [['off', '已下架'], ['low', '庫存快沒了']]).map(function (x) {
+  var list = A.prods.filter(function (p) { return c === 'all' ? true : c === 'off' ? !p.active : c === 'low' ? lowStock(p) && p.stock > 0 : c === 'out' ? p.active && sellable(p) && !(p.stock > 0) : p.cat === c; });
+  // 2026-12-16 Kimi：商品庫存兩邊最上面都只放「快沒貨」「賣完」，不寫總共幾款
+  var on = A.prods.filter(function (p) { return p.active && sellable(p); });
+  var lowN = on.filter(function (p) { return p.stock > 0 && p.stock <= 2; }).length, outN = on.filter(function (p) { return !(p.stock > 0); }).length;
+  return '<div class="pgst"><div><small>快沒貨</small><b' + (lowN ? ' class="ow"' : '') + '>' + lowN + ' 款</b><em>剩 2 個以下</em></div><div><small>賣完</small><b>' + outN + ' 款</b><em>還在上架中</em></div></div>' +
+    '<div class="bar"><button class="btn" data-pnew>＋ 新增商品</button></div>' +
+    '<div class="seg" data-pseg style="margin-bottom:10px">' + [['all', '全部']].concat(PCATS, [['off', '已下架'], ['low', '快沒貨'], ['out', '賣完']]).map(function (x) {
       return '<button data-pcat="' + x[0] + '" class="' + (c === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     (list.length && isDesk() ? prodTable(list) : list.length ? '<div class="pl">' + list.map(function (p) {
       var st = p.url ? '外部連結' : p.ask ? '私訊詢價' : p.stock > 0 ? '庫存 ' + p.stock : '<span style="color:var(--warn)">缺貨</span>';
       return '<div class="pr' + (p.active ? '' : ' off') + '" data-pid="' + esc(p.id) + '">' + (p.imgs && p.imgs[0] ? '<img src="' + esc(pImg(p.imgs[0])) + '" alt="">' : '<span class="noimg"></span>') +
-        '<span class="pi"><b>' + esc(p.name) + '</b><small>' + money(p.price) + '・' + st + '</small><small>' + ((PCATS.filter(function (x) { return x[0] === p.cat; })[0] || [0, p.cat])[1]) + (p.active ? '' : '・下架中') + '</small></span>' +
+        '<span class="pi"><b>' + esc(p.name) + '</b><small>' + money(p.price) + '・' + st + '</small><small>' + ((PCATS.filter(function (x) { return x[0] === p.cat; })[0] || [0, p.cat])[1] || "") + (p.active ? '' : '・下架中') + '</small></span>' +
         '<button class="sw' + (p.active ? ' on' : '') + '" data-pon="' + esc(p.id) + '" aria-label="上架"></button></div>';
     }).join('') + '</div>' : '<p class="muted">這裡還沒有商品。</p>');
 }
@@ -2081,7 +2088,7 @@ function prodRow(p) {
       var opts = (p.opts || []).map(function (o) { return esc(o.name) + ' ' + o.list.length + ' 種'; }).join('<br>') || '<span class="muted">—</span>';
       return '<tr class="click prow' + (p.active ? '' : ' off') + '" data-pid="' + esc(p.id) + '"><td class="dh" title="按住拖拉，調整官網的商品順序"><svg viewBox="0 0 12 18"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="3" cy="15" r="1.5"/><circle cx="9" cy="15" r="1.5"/></svg></td><td class="pth">' + (p.imgs && p.imgs[0] ? '<img src="' + esc(pImg(p.imgs[0])) + '" alt="">' : '<span class="noimg"></span>') + '</td>' +
         '<td><b>' + esc(p.name) + '</b>' + (p.tag ? ' <span class="tag">' + esc(p.tag) + '</span>' : '') + (p.brief ? '<small>' + esc(p.brief) + '</small>' : '') + '</td>' +
-        '<td>' + ((PCATS.filter(function (x) { return x[0] === p.cat; })[0] || [0, p.cat])[1]) + '</td><td><b>' + pMoney(p) + '</b></td><td>' + how + '</td><td>' + stock + '</td><td>' + sold + '</td><td>' + opts + '</td>' +
+        '<td>' + ((PCATS.filter(function (x) { return x[0] === p.cat; })[0] || [0, p.cat])[1] || "") + '</td><td><b>' + pMoney(p) + '</b></td><td>' + how + '</td><td>' + stock + '</td><td>' + sold + '</td><td>' + opts + '</td>' +
         '<td><button class="sw' + (p.active ? ' on' : '') + '" data-pon="' + esc(p.id) + '" aria-label="上架"></button><small>' + (p.active ? '上架中' : '下架中') + '</small></td></tr>';
     }).join('');
 }

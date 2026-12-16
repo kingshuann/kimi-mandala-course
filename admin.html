@@ -608,6 +608,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmbk{border:0;background:none;font-size:32px;line-height:1;color:var(--olive);padding:0 8px 4px;flex:none}
 .lmok{flex:none;border:0;border-radius:99px;background:var(--olive);color:#fff;font-size:13px;padding:7px 13px}.lmok.gh{background:#EFEDE6;color:var(--olive)}
 .lmns{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:5px 16px;font-size:12px;color:var(--muted)}.lmns #lmQt{flex:none;margin-left:auto}.lmns:has(.lmne) #lmQt{display:none}
+.lmold{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#EEF1F6;border-bottom:1px solid var(--line);padding:7px 16px;font-size:13px;color:var(--ink)}.lmold>b{font-size:12px;font-weight:600;color:#4A5A7A}.lmold>span{flex:1;min-width:0}.lmold>button{border:1px solid #C9D1DF;background:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;color:#4A5A7A}.lmoldc{width:100%;display:flex;flex-wrap:wrap;gap:6px}.lmoldc button{text-align:left;border:1px solid #C9D1DF;background:#fff;border-radius:99px;padding:4px 12px;font-size:13px;color:var(--ink)}.lmoldc button small{display:block;white-space:pre-line;font-size:12px;color:var(--muted);margin-top:2px}.lmb.old .lbx{opacity:.72}.lwold{background:#E9E4F2;color:#5B4A7A}
 .lmbg{flex:none;display:flex;align-items:flex-start;gap:10px;width:100%;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#FBF8EF;padding:8px 16px;text-align:left;font-size:13px;color:var(--ink);line-height:1.55}.lmbg>b{flex:none;font-size:12px;font-weight:600;color:var(--muted);padding-top:1px}.lmbg>span{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}.lmbg>span small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}.lmbg>i{flex:none;font-style:normal;font-size:12px;color:var(--muted);padding-top:1px}.lmbg.ed{flex-direction:column;gap:6px}.lmbg.ed textarea{width:100%;margin:0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.5;background:#fff;resize:vertical;outline:none}.lmbga{display:flex;gap:8px;justify-content:flex-end;width:100%}.lmbga .btn{margin:0}
 .lmnt{flex:1;min-width:0;border:0;background:none;padding:2px 0;font-size:12.5px;color:var(--muted);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lmne{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:2px 0}.lmne input{flex:1;min-width:0;width:auto;margin:0;height:36px;border:1px solid var(--line);border-radius:99px;padding:0 14px;background:#F7F6F2;font-size:15px;outline:none}.lmne input:focus{border-color:var(--olive);background:#fff}.lmne .btn{flex:none;width:auto;height:36px;margin:0;padding:0 16px;border-radius:99px;font-size:14px}
 .lmm{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 10px 14px;display:flex;flex-direction:column;gap:4px}
@@ -1937,15 +1938,16 @@ function lmList() {
   var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && !lmHid(c) && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, c.note, c.last_text, c.acct === 'ronin' ? ((lmRc(c) || lmLc(c) || {}).bg_note || '') : ''].join(' ').toLowerCase().indexOf(q) >= 0); });
   if (!l.length) return '<p class="muted lme">' + (q ? '找不到「' + esc(A.lm.sq) + '」' : A.lm.mine && A.lm.f === 'all' ? '沒有交給妳的對話' : A.lm.f === 'wait' ? '沒有在等妳回的客人 👍' : A.lm.f === 'check' ? '沒有要檢查的 👍' : '還沒有客人訊息') + '</p>';
   return l.map(function (c) {
-    return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
+    return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (c.acct === 'ronin' && lmOld(c) ? '<i class="lwo lwold">舊帳號</i>' : '') + (lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
   }).join('');
 }
 function lmBubbles() {
-  if (A.lm.got !== A.lm.cur) return '<p class="muted lme">讀取中…</p>';
-  if (!A.lm.msgs.length) return '<p class="muted lme">還沒有對話</p>';
+  var od = lmOldMsgs();
+  if (A.lm.got !== A.lm.cur) return od + '<p class="muted lme">讀取中…</p>';
+  if (!A.lm.msgs.length) return od + '<p class="muted lme">還沒有對話</p>';
   // 2026-12-16 Kimi：要像手機常見的聊天畫面。客人在左邊帶頭像、我們在右邊，時間放在泡泡旁邊
   var last = '', prev = '', c = lmCur() || {};
-  return A.lm.msgs.map(function (m) {
+  return od + A.lm.msgs.map(function (m) {
     var d = lmDay(m.at), h = d !== last ? '<p class="lmd"><span>' + d + '</span></p>' : ''; if (h) prev = ''; last = d;
     if (m.dir === 'note') { prev = ''; return h + '<p class="lmn"><span>' + esc(m.text) + '・' + lmHm(m.at) + '</span></p>'; }
     var u = m.media ? (/^https?:/.test(m.media) ? m.media : A.lm.surl[m.media]) : '';
@@ -1963,7 +1965,7 @@ function lmConv() {
   // 2026-12-16 Kimi：要像手機常見的聊天畫面。手機上整頁蓋滿：上面一條是客人，中間是對話，最下面是打字框
   return '<div class="lmc noswipe"><div class="lmh"><button class="lmbk" data-lmc="" aria-label="回到名單">‹</button>' + lmAv(c) + '<span class="lmhn"><b>' + esc(lmName(c)) + '</b><small>' + (c.status === 'wait' ? '在等回覆' : c.status === 'check' ? 'AI 回好了，等妳檢查' : '回好了') + '・<a class="lmown" data-lmown>' + esc(lmOwner(c)) + ' 負責</a></small></span>' +
     (c.status !== 'done' ? '<button class="lmok" data-lmdone="1">' + (c.status === 'check' ? '檢查好了' : '回好了') + '</button>' : '<button class="lmok gh" data-lmdone="0">改成要回</button>') + '</div>' +
-    (c.acct === 'ronin' ? lmBg(c) : '') + '<div class="lmns">' + note + '<span id="lmQt"></span></div>' +
+    (c.acct === 'ronin' ? lmOldBar(c) + lmBg(c) : '') + '<div class="lmns">' + note + '<span id="lmQt"></span></div>' +
     '<div class="lmm" id="lmM">' + lmBubbles() + '</div>' +
     '<div class="lmcp">' + (ok && qs.length ? '<div class="lmq">' + qs.map(function (q) { return '<button data-lmq="' + esc(q.id) + '" title="' + esc(q.text) + '">' + esc(q.text) + '</button>'; }).join('') + '</div>' : '') +
     '<div class="lmi"><textarea id="lmTx" rows="1" placeholder="' + (ok ? '輸入訊息' : '接上 LINE 之後才能回') + '"' + (ok ? '' : ' disabled') + '></textarea><button class="lmsd" data-lmsend aria-label="送出"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div></div></div>';
@@ -1974,25 +1976,79 @@ function lmRc(c) {
   var nm = String(c.name || '').trim(); if (!nm) return null;
   var m = L.filter(function (x) { return String(x.oa_name || '').trim() === nm; }); return m.length === 1 ? m[0] : null;
 }
-function lmLc(c) {
-  var nm = String(c.name || '').trim(); if (!nm || !A.lm.rlc) return null;
-  var m = A.lm.rlc.filter(function (x) { return String(x.name || '').trim() === nm; }); return m.length === 1 ? m[0] : null;
+function lmLc(c) { var o = lmOld(c); return o && o.one ? o.one : null; }
+// 2026-12-17 Kimi：以前在官方 LINE 聊過的人（不管有沒有預約）都要標「舊帳號」，也要看得到以前的對話（ronin_chat_msgs，2024 起的匯出）
+function lmTr(v) { return String(v || '').trim(); }
+function lmOld(c) {
+  if (!c || c.acct !== 'ronin') return null;
+  if (!A.lm.rlc) { lmRlc(); return null; }
+  var by = function (id) { return A.lm.rlc.filter(function (x) { return x.chat_id === id; })[0]; };
+  if (c.old_chat_id === 'none') return null;
+  var p = c.old_chat_id && by(c.old_chat_id); if (p) return { one: p, set: 1 }; // 妳點過「上次對話是哪天」就綁在這個聊天上，大家都看得到
+  var r = lmRc(c), o = r && r.oa_chat_id && by(r.oa_chat_id); if (o) return { one: o };
+  var nm = lmTr(c.name); if (!nm) return null;
+  var m = A.lm.rlc.filter(function (x) { return lmTr(x.name) === nm || lmTr(x.nickname) === nm; });
+  return m.length === 1 ? { one: m[0] } : m.length ? { many: m } : null;
+}
+function lmOldSet(id) { // 綁上（或拿掉）這個聊天的舊帳號，存在 line_contacts.old_chat_id；none＝都不是
+  var c = lmCur(); if (!c) return;
+  sb.from('line_contacts').update({ old_chat_id: id }).eq('user_id', c.user_id).eq('acct', c.acct).then(function (x) {
+    if (x.error) return toast('沒存成功，再按一次'); c.old_chat_id = id; A.lm.oldOn = 0; toast(id ? (id === 'none' ? '好，這位不是以前聊過的人' : '綁上了') : '拿掉了，可以重選'); render();
+  });
+}
+function lmOldD(t) { if (!t) return ''; var d = ymd(new Date(t)); return d.slice(0, 4) + '/' + (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
+function lmOldBar(c) {
+  var o = lmOld(c); if (!o) return '';
+  // 2026-12-17 Kimi：同名的就問我「這位上次對話是哪天」，我去 LINE 官方帳號 App 看完點對的那天，就綁上去
+  if (o.many) return '<div class="lmold"><b>舊帳號？</b><span>以前有 ' + o.many.length + ' 位也叫這個名字。這位上次對話是哪一天？到 LINE 官方帳號 App 看一下，再點對的那天</span><div class="lmoldc">' + o.many.slice().sort(function (a, b) { return String(b.last_talked_at).localeCompare(String(a.last_talked_at)); }).map(function (x) { return '<button data-lmoldp="' + esc(x.chat_id) + '">' + lmOldD(x.last_talked_at) + (x.nickname && x.nickname !== x.name ? '（' + esc(x.nickname) + '）' : '') + '</button>'; }).join('') + '<button data-lmoldp="">都不是</button></div></div>';
+  var x = o.one, on = A.lm.oldOn === x.chat_id, bs = lmBgSrc(c), bv = bs.o[bs.f] || '';
+  // 2026-12-17 Kimi：備註第一行就寫「上次對話 2024/1/14」，備註有寫就不再重複日期
+  return '<div class="lmold"><b>舊帳號</b><span>' + (bv.indexOf('上次對話') >= 0 ? '' : '上次對話 ' + lmOldD(x.last_talked_at)) + '</span><button data-lmoldv="' + esc(x.chat_id) + '">' + (on ? '收起以前的對話' : '看以前的對話') + '</button>' + (o.set ? '<button data-lmoldu>選錯了</button>' : '') + '</div>';
+}
+var LM_OK = { image: '（照片）', sticker: '（貼圖）', video: '（影片）', file: '（檔案）', audio: '（語音）', callHistory: '（通話）', unsent: '（收回了一則訊息）' };
+function lmOldMsgs() {
+  var id = A.lm.oldOn; if (!id) return '';
+  var L = A.lm.oldMsgs && A.lm.oldMsgs.id === id ? A.lm.oldMsgs.l : null;
+  if (!L) return '<p class="muted lme">讀取以前的對話…</p>';
+  var head = '<p class="lmn"><span>以前的對話・' + L.length + ' 則（照片、貼圖要到 LINE 官方帳號 App 看）</span></p>';
+  if (!L.length) return '<p class="lmn"><span>後台沒有這位以前的對話，要到 LINE 官方帳號 App 看</span></p>';
+  var last = '', c = lmCur() || {};
+  return head + L.map(function (m) {
+    var d = lmDay(m.ts), h = d !== last ? '<p class="lmd"><span>' + (ymd(new Date(m.ts)).slice(0, 4) !== today().slice(0, 4) ? ymd(new Date(m.ts)).slice(0, 4) + '/' : '') + d + '</span></p>' : ''; last = d;
+    var out = !!m.from_shop, tx = m.kind === 'text' ? esc(m.text || '').replace(/\n/g, '<br>') : '<i>' + (LM_OK[m.kind] || '（' + esc(m.kind || '') + '）') + '</i>';
+    return h + '<div class="lmb old ' + (out ? 'out' : 'in') + '">' + (out ? '' : lmAv(c)) + '<div class="lbx">' + tx + '</div><small>' + lmHm(m.ts) + '</small></div>';
+  }).join('') + '<p class="lmn"><span>以下是後台的對話</span></p>';
+}
+function lmOldLoad(id) {
+  A.lm.oldOn = A.lm.oldOn === id ? 0 : id; render();
+  if (!A.lm.oldOn || (A.lm.oldMsgs && A.lm.oldMsgs.id === id)) { var m0 = document.getElementById('lmM'); if (m0 && A.lm.oldOn) m0.scrollTop = 0; return; }
+  sb.from('ronin_chat_msgs').select('ts,from_shop,kind,text').eq('chat_id', id).order('ts').limit(5000).then(function (r) {
+    A.lm.oldMsgs = { id: id, l: r.data || [] }; var m = document.getElementById('lmM'); if (m && A.lm.oldOn === id) { m.innerHTML = lmBubbles(); m.scrollTop = 0; }
+  });
 }
 function lmRlc() {
   if (A.lm.rlcReq) return; A.lm.rlcReq = 1;
-  sb.from('ronin_line_chats').select('chat_id,name,bg_note').range(0, 4999).then(function (r) { A.lm.rlc = r.data || []; var b = document.getElementById('lmBg'); if (b && !A.lm.bgEd) { var c = lmCur(); if (c) b.outerHTML = lmBg(c); } });
+  sb.from('ronin_line_chats').select('chat_id,name,nickname,last_talked_at,bg_note').range(0, 4999).then(function (r) { A.lm.rlc = r.data || []; if (A.tab === 'soon:msg' && A.lm.acct === 'ronin' && !A.lm.bgEd) render(); });
 }
 // 背景備註存在哪裡：有在浪人會員裡就存會員資料；不在的話存舊聊天紀錄；都對不上就存在這個聊天上。三種都可以改。
 function lmBgSrc(c) {
-  var r = lmRc(c); if (r) return { t: 'ronin_customers', k: 'id', v: r.id, o: r, f: 'bg_note' };
-  lmRlc(); var l = lmLc(c); if (l) return { t: 'ronin_line_chats', k: 'chat_id', v: l.chat_id, o: l, f: 'bg_note' };
+  var r = lmRc(c); lmRlc(); var l = lmLc(c);
+  if (r && (r.bg_note || !l || !l.bg_note)) return { t: 'ronin_customers', k: 'id', v: r.id, o: r, f: 'bg_note' };
+  if (l) return { t: 'ronin_line_chats', k: 'chat_id', v: l.chat_id, o: l, f: 'bg_note' };
   return { t: 'line_contacts', k: 'user_id', v: c.user_id, o: c, f: 'note', acct: c.acct };
 }
 function lmBg(c) {
   var s = lmBgSrc(c), v = s.o[s.f] || '';
-  if (A.lm.bgEd) return '<div class="lmbg ed" id="lmBg"><b>客人背景</b><textarea id="lmBgTx" rows="3" placeholder="例：只來拆過耳環、改約過 3 次、2025 年有增生">' + esc(v) + '</textarea><div class="lmbga"><button class="btn gh" data-lmbgx>取消</button><button class="btn" data-lmbgs>存</button></div></div>';
+  if (A.lm.bgEd && !v) { var lo = lmLc(c); if (lo && lo.last_talked_at) v = '上次對話 ' + lmOldD(lo.last_talked_at) + '\n・'; }
+  if (A.lm.bgEd) return '<div class="lmbg ed" id="lmBg"><b>客人背景</b><textarea id="lmBgTx" rows="5" placeholder="上次對話 2024/1/14&#10;・只來拆過耳環&#10;・改約過 3 次">' + esc(v) + '</textarea><div class="lmbga"><button class="btn gh" data-lmbgx>取消</button><button class="btn" data-lmbgs>存</button></div></div>';
   return '<button class="lmbg" id="lmBg" data-lmbg><b>客人背景</b><span>' + (v ? esc(v) : '還沒有備註，點這裡寫') + '</span><i>改</i></button>';
 }
+// 2026-12-17 Kimi：客人背景按換行，新的一行自動加「・」（打中文選字時按 Enter 不算）
+document.addEventListener('keydown', function (e) {
+  var t = e.target; if (!t || t.id !== 'lmBgTx' || e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+  e.preventDefault(); var a = t.selectionStart, z = t.selectionEnd, v = t.value, ins = '\n・';
+  t.value = v.slice(0, a) + ins + v.slice(z); t.selectionStart = t.selectionEnd = a + ins.length;
+});
 function lmBgSave() {
   var c = lmCur(), s = c && lmBgSrc(c), tx = document.getElementById('lmBgTx'); if (!s || !tx) return;
   var v = tx.value.trim() || null; if (v === (s.o[s.f] || null)) { A.lm.bgEd = 0; render(); return; }
@@ -2043,7 +2099,7 @@ function lmFit() { var w = document.querySelector('.lmw'); if (!w) return; if (!
 window.addEventListener('resize', function () { if (A.tab === 'soon:msg') lmFit(); });
 function lmGrow() { var t = document.getElementById('lmTx'); if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; } }
 function lmOpen(uid) {
-  A.lm.cur = uid; A.lm.noteEd = 0; A.lm.bgEd = 0; render(); window.scrollTo(0, 0);
+  A.lm.cur = uid; A.lm.noteEd = 0; A.lm.bgEd = 0; A.lm.oldOn = 0; render(); window.scrollTo(0, 0);
   if (uid) lmMsgs().then(function () { var m = document.getElementById('lmM'); if (m) { m.innerHTML = lmBubbles(); m.scrollTop = m.scrollHeight; } });
 }
 function lmSet(st) {
@@ -2081,9 +2137,12 @@ document.addEventListener('change', function (e) {
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
 });
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct]'); if (!t) return;
+  var t = e.target.closest('[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct]'); if (!t) return;
   var d = t.dataset;
-  if ('lmbg' in d) { A.lm.bgEd = 1; render(); var bt = document.getElementById('lmBgTx'); if (bt) { bt.focus(); bt.setSelectionRange(bt.value.length, bt.value.length); } }
+  if ('lmoldv' in d) lmOldLoad(d.lmoldv);
+  else if ('lmoldp' in d) lmOldSet(d.lmoldp || 'none');
+  else if ('lmoldu' in d) lmOldSet(null);
+  else if ('lmbg' in d) { A.lm.bgEd = 1; render(); var bt = document.getElementById('lmBgTx'); if (bt) { bt.focus(); bt.setSelectionRange(bt.value.length, bt.value.length); } }
   else if ('lmbgx' in d) { A.lm.bgEd = 0; render(); }
   else if ('lmbgs' in d) lmBgSave();
   else if ('lmnote' in d) { A.lm.noteEd = 1; render(); var ni = document.getElementById('lmNote'); if (ni) ni.focus(); }

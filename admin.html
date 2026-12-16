@@ -637,6 +637,9 @@ select:not([class*="st-"]){background-color:#ECE6DB!important}
 select:focus{outline:none;box-shadow:inset 0 1px 2px rgba(110,92,72,.14),0 0 0 2px rgba(63,90,71,.25)!important}
 td select,.ocard .c-st select,.hbkind select{height:32px!important;line-height:32px;padding:0 30px 0 12px!important;font-size:12.5px;background-position:right 11px center!important}
 .tadd select{flex:1;width:auto}
+/* 2026-12-16 Kimi：休息日／運動日改成小膠囊，點了跳出框框 */
+.hbkp{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border:0;border-radius:99px;background:#ECE6DB;color:var(--olive);font:inherit;font-size:13px;font-weight:500;cursor:pointer;box-shadow:inset 0 1px 2px rgba(110,92,72,.14)}.hbkp svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.hkq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hkq button{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:#fff;font:inherit;font-size:12.5px;color:var(--ink);cursor:pointer}.hkq button.on{background:var(--olive);color:#fff;border-color:var(--olive)}.hkdone{font-size:12.5px;margin-top:4px}
 /* 2026-12-16 Kimi：身心「今日攝取」的大數字和赤字移到右邊、標題留左邊；攝取數字刻意加大 */
 .hbhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hbhd .hbcap{margin-top:6px}.hbhr{text-align:right}.hbhr .hbbig{justify-content:flex-end}.hbhr .hbbig b{font-size:34px;line-height:1.1}
 /* 2026-12-16 Kimi：圓角統一三種：按鈕、輸入框、下拉、分頁切換、標籤都是全圓（膠囊）；板塊、卡片 18px；卡片裡的照片 12px；多行輸入框 16px */
@@ -2005,7 +2008,7 @@ function hbToday() {
   var d = A.hbd || today(), t = today(), x = hbDay(d), dd = hbDate(d), G = HB_GOAL;
   var left = x.goal - x.eat, h = '';
   h += '<div class="hbnav"><button class="mbtn" data-hb="d:-1" aria-label="前一天">‹</button><div><b>' + dd.md + '</b><small>週' + dd.w + (d === t ? '・今天' : '') + '</small></div><button class="mbtn" data-hb="d:1" aria-label="後一天"' + (d >= t ? ' disabled' : '') + '>›</button></div>';
-  h += '<div class="hbkind"><label><select data-hbk="' + d + '">' + ['rest', 'light', 'workout'].map(function (k) { return '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + HB_KIND[k] + '</option>'; }).join('') + '</select></label><span>' + HB_TIP[x.kind] + '</span></div>';
+  h += '<div class="hbkind"><button class="hbkp" data-hbkp="' + d + '">' + HB_KIND[x.kind] + '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><span>' + HB_TIP[x.kind] + '</span></div>';
   // 今日攝取
   h += '<div class="co hbin"><div class="hbhd"><p class="hbcap">今日攝取 kcal</p><div class="hbhr"><p class="hbbig"><b>' + (x.ml.length ? hbK(x.eat) : '—') + '</b><span>／' + hbK(x.tdee) + '</span></p>' +
     '<p class="hbsub">' + (x.def == null ? '赤字／盈餘 —' : x.def >= 0 ? '赤字 <b class="okt">' + hbK(x.def) + '</b>' : '盈餘 <b class="ow">' + hbK(-x.def) + '</b>') + '</p></div></div>' +
@@ -2151,6 +2154,43 @@ document.addEventListener('click', function (e) {
   render();
 });
 // 存檔：測試版只存在這個畫面；正式版接上資料庫後在這裡寫進去
+// 2026-12-16 Kimi：休息日／運動日改成小膠囊，點了跳出框框填今天做了什麼運動、多久
+var HB_QUICK = ['重訓', '皮拉提斯', '瑜珈', '羽球', '游泳', '慢跑', '快走', '散步', '騎車', '爬山'];
+function hbKindEditor(d) {
+  var H = A.hb, x = hbDay(d), kind = x.kind, name = '', min = '';
+  function met(n) { var hit = HB_MET.filter(function (z) { return n.indexOf(z[0]) >= 0; })[0]; return hit ? hit[1] : 4; }
+  function draw() {
+    mdl.innerHTML = '<div class="mdl mc" id="mBg"><div class="mdl-b hbkm"><h3>' + (+d.slice(5, 7)) + ' 月 ' + (+d.slice(8, 10)) + ' 日的運動</h3>' +
+      '<div class="fld"><label>今天是</label><div class="seg">' + ['rest', 'light', 'workout'].map(function (k) { return '<button data-kk="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + HB_KIND[k] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="fld"><label>做了什麼運動</label><input id="hkN" placeholder="例如：重訓、皮拉提斯" value="' + esc(name) + '"><div class="hkq">' + HB_QUICK.map(function (q) { return '<button data-kq="' + q + '" class="' + (q === name ? 'on' : '') + '">' + q + '</button>'; }).join('') + '</div></div>' +
+      '<div class="fld"><label>做了多久（分鐘）</label><input id="hkM" type="number" inputmode="numeric" min="0" placeholder="例如：50" value="' + esc(min) + '"><div class="hkq">' + [20, 30, 45, 60, 90].map(function (q) { return '<button data-km="' + q + '" class="' + (String(q) === String(min) ? 'on' : '') + '">' + q + ' 分</button>'; }).join('') + '</div></div>' +
+      (x.wo.length ? '<p class="muted hkdone">今天已經記了：' + esc(x.wo.map(function (w) { return w.name + ' ' + w.min + ' 分鐘'; }).join('、')) + '</p>' : '') +
+      '<div class="mdl-f"><button class="btn gh" data-kx>取消</button><button class="btn" data-kok>存起來</button></div></div></div>';
+  }
+  function keep() { var a = document.getElementById('hkN'), b = document.getElementById('hkM'); if (a) name = a.value.trim(); if (b) min = b.value.trim(); }
+  draw();
+  mdl.onclick = function (ev) {
+    var t = ev.target, z;
+    if (t.id === 'mBg' || t.closest('[data-kx]')) return closeM();
+    if ((z = t.closest('[data-kk]'))) { keep(); kind = z.dataset.kk; return draw(); }
+    if ((z = t.closest('[data-kq]'))) { keep(); name = z.dataset.kq; if (kind === 'rest') kind = 'workout'; return draw(); }
+    if ((z = t.closest('[data-km]'))) { keep(); min = z.dataset.km; return draw(); }
+    if (t.closest('[data-kok]')) {
+      keep();
+      if (name && !(+min > 0)) { toast('填一下做了多久'); return; }
+      if (+min > 0 && !name) { toast('寫一下做了什麼運動'); return; }
+      H.dayType = H.dayType || {};
+      if (name) {
+        var kg = hbWeight() || 56, w = { id: hbId('hw'), date: d, name: name, min: Math.round(+min), kcal: Math.round((met(name) - 1) * kg * (+min) / 60) };
+        (H.workouts = H.workouts || []).push(w); hbSave('workout', w);
+        if (kind === 'rest') kind = 'workout';
+      }
+      H.dayType[d] = kind; A.hb.dayType = H.dayType; hbSave('dayType', d);
+      closeM(); render(); toast(name ? '記好了' : '改好了');
+    }
+  };
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-hbkp]'); if (b && A.hb) hbKindEditor(b.getAttribute('data-hbkp')); });
 function hbSave(kind, x) { if (typeof window.hbPersist === 'function') window.hbPersist(kind, x); }
 
 // ================= 電腦版（2026-12-08）：左側圖示側欄、頂部搜尋、統計卡、月曆 =================

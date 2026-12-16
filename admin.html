@@ -609,6 +609,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmok{flex:none;border:0;border-radius:99px;background:var(--olive);color:#fff;font-size:13px;padding:7px 13px}.lmok.gh{background:#EFEDE6;color:var(--olive)}
 .lmns{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:5px 16px;font-size:12px;color:var(--muted)}.lmns #lmQt{flex:none;margin-left:auto}.lmns:has(.lmne) #lmQt{display:none}
 .lmold{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#EEF1F6;border-bottom:1px solid var(--line);padding:7px 16px;font-size:13px;color:var(--ink)}.lmold>b{font-size:12px;font-weight:600;color:#4A5A7A}.lmold>span{flex:1;min-width:0}.lmold>button{border:1px solid #C9D1DF;background:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;color:#4A5A7A}.lmoldc{width:100%;display:flex;flex-wrap:wrap;gap:6px}.lmoldc button{text-align:left;border:1px solid #C9D1DF;background:#fff;border-radius:99px;padding:4px 12px;font-size:13px;color:var(--ink)}.lmoldc button small{display:block;white-space:pre-line;font-size:12px;color:var(--muted);margin-top:2px}.lmb.old .lbx{opacity:.72}.lwold{background:#E9E4F2;color:#5B4A7A}
+.lmmd{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px}.lmsw{display:flex;background:rgba(47,51,40,.07);border-radius:99px;padding:3px;max-width:320px}.lmsw button{flex:1;border:0;background:none;border-radius:99px;padding:6px 10px;font-size:13.5px;color:var(--muted)}.lmsw button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}.lmwhy{margin:7px 2px 0;font-size:13px;line-height:1.5;color:var(--ink)}.lmwhy b{font-weight:600;color:#8A5A2B}.lwme{background:#FBEBD9;color:#8A5A2B}.lmn.ai span{background:#FBEBD9;color:#6B4A25}.lmn.ai b{font-weight:600}.lmb.out.ai small{color:#8A5A2B}
 .lmbg{flex:none;display:flex;align-items:flex-start;gap:10px;width:100%;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#FBF8EF;padding:8px 16px;text-align:left;font-size:13px;color:var(--ink);line-height:1.55}.lmbg>b{flex:none;font-size:12px;font-weight:600;color:var(--muted);padding-top:1px}.lmbg>span{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}.lmbg>span small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}.lmbg>i{flex:none;font-style:normal;font-size:12px;color:var(--muted);padding-top:1px}.lmbg.ed{flex-direction:column;gap:6px}.lmbg.ed textarea{width:100%;margin:0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.5;background:#fff;resize:vertical;outline:none}.lmbga{display:flex;gap:8px;justify-content:flex-end;width:100%}.lmbga .btn{margin:0}
 .lmnt{flex:1;min-width:0;border:0;background:none;padding:2px 0;font-size:12.5px;color:var(--muted);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lmne{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:2px 0}.lmne input{flex:1;min-width:0;width:auto;margin:0;height:36px;border:1px solid var(--line);border-radius:99px;padding:0 14px;background:#F7F6F2;font-size:15px;outline:none}.lmne input:focus{border-color:var(--olive);background:#fff}.lmne .btn{flex:none;width:auto;height:36px;margin:0;padding:0 16px;border-radius:99px;font-size:14px}
 .lmm{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 10px 14px;display:flex;flex-direction:column;gap:4px}
@@ -1903,9 +1904,11 @@ function lmLoad() {
   return Promise.all([
     sb.from('line_contacts').select('*').order('last_at', { ascending: false }).limit(1000),
     sb.from('line_quick').select('*').order('sort').limit(200),
-    sb.rpc('line_status')
+    sb.rpc('line_status'),
+    sb.from('cs_reply_mode').select('*').limit(2000)
   ]).then(function (r) {
     A.lm.off = !!r[0].error; A.lm.cts = r[0].data || []; A.lm.quick = r[1].data || [];
+    A.lm.mode = {}; (r[3].data || []).forEach(function (m) { A.lm.mode[m.acct + '|' + m.user_id] = m; });
     A.lm.ch = {}; (r[2].data || []).forEach(function (c) { A.lm.ch[c.acct] = c; });
     if (A.lm.cur) return lmMsgs();
   });
@@ -1926,6 +1929,22 @@ function lmReady(a) { var c = A.lm.ch[a || A.lm.acct]; return !!(c && c.has_secr
 // 2026-12-17 Kimi：只有「封鎖或刪除好友」、從來沒傳過訊息的人不要顯示（資料留著，只是不列出來）
 function lmHid(c) { return !c.last_in_at && /封鎖|刪除好友/.test(c.last_text || ''); }
 function lmWait(a) { return (A.lm.cts || []).filter(function (c) { return c.acct === (a || A.lm.acct) && c.status === 'wait' && !lmHid(c); }).length; }
+// 2026-12-17 Kimi：每位客人可以切「AI 回／我自己回」。沒設定就是 AI 回；AI 轉給妳時會寫原因。曼陀羅、美業的 AI 是 Yui，浪人是 Kiki
+function lmAi(a) { return (a || A.lm.acct) === 'ronin' ? 'Kiki' : 'Yui'; }
+function lmMode(c) { return (A.lm.mode || {})[c.acct + '|' + c.user_id] || { mode: 'ai' }; }
+function lmModeBar(c) {
+  var m = lmMode(c), me = m.mode === 'me', ai = lmAi(c.acct);
+  return '<div class="lmmd"><div class="lmsw" role="group" aria-label="誰回這位客人"><button class="' + (me ? '' : 'on') + '" data-lmmode="ai">' + ai + ' 回</button><button class="' + (me ? 'on' : '') + '" data-lmmode="me">我自己回</button></div>' +
+    (me && m.set_by && m.set_by !== 'kimi' && m.reason ? '<p class="lmwhy"><b>' + esc(m.set_by === 'kiki' ? 'Kiki' : m.set_by === 'yui' ? 'Yui' : ai) + ' 轉給妳：</b>' + esc(m.reason) + '</p>' : '') + '</div>';
+}
+function lmModeSet(v) {
+  var c = lmCur(); if (!c || (lmMode(c).mode === v)) return;
+  var row = { acct: c.acct, user_id: c.user_id, mode: v, set_by: 'kimi', reason: null, updated_at: new Date().toISOString() };
+  sb.from('cs_reply_mode').upsert(row, { onConflict: 'acct,user_id' }).then(function (r) {
+    if (r.error) return toast('沒改成功，再點一次看看');
+    A.lm.mode[c.acct + '|' + c.user_id] = row; toast(v === 'me' ? '好，這位妳自己回，' + lmAi(c.acct) + ' 不會回' : '好，這位交給 ' + lmAi(c.acct) + ' 回'); render();
+  });
+}
 function lmCur() { return A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && c.user_id === A.lm.cur; })[0]; }
 // 2026-12-16 Kimi：對話有指定給誰回；浪人預設給 Lucas，其他都是 Kimi
 function lmMe() { return /lucas/i.test(whoName()) ? 'Lucas' : 'Kimi'; }
@@ -1941,7 +1960,7 @@ function lmList() {
   var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && !lmHid(c) && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, c.note, c.last_text, c.acct === 'ronin' ? ((lmRc(c) || lmLc(c) || {}).bg_note || '') : ''].join(' ').toLowerCase().indexOf(q) >= 0); });
   if (!l.length) return '<p class="muted lme">' + (q ? '找不到「' + esc(A.lm.sq) + '」' : A.lm.mine && A.lm.f === 'all' ? '沒有交給妳的對話' : A.lm.f === 'wait' ? '沒有在等妳回的客人 👍' : A.lm.f === 'check' ? '沒有要檢查的 👍' : '還沒有客人訊息') + '</p>';
   return l.map(function (c) {
-    return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (c.acct === 'ronin' && lmOld(c) ? '<i class="lwo lwold">舊帳號</i>' : '') + (lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
+    return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmMode(c).mode === 'me' ? '<i class="lwo lwme">我自己回</i>' : '') + (c.acct === 'ronin' && lmOld(c) ? '<i class="lwo lwold">舊帳號</i>' : '') + (lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
   }).join('');
 }
 function lmBubbles() {
@@ -1952,12 +1971,13 @@ function lmBubbles() {
   var last = '', prev = '', c = lmCur() || {};
   return od + A.lm.msgs.map(function (m) {
     var d = lmDay(m.at), h = d !== last ? '<p class="lmd"><span>' + d + '</span></p>' : ''; if (h) prev = ''; last = d;
-    if (m.dir === 'note') { prev = ''; return h + '<p class="lmn"><span>' + esc(m.text) + '・' + lmHm(m.at) + '</span></p>'; }
+    var aiw = m.src === 'yui' || m.src === 'kiki' ? (m.by_who || (m.src === 'kiki' ? 'Kiki' : 'Yui')) : '';
+    if (m.dir === 'note') { prev = ''; return h + '<p class="lmn' + (aiw ? ' ai' : '') + '"><span>' + (aiw ? '<b>' + esc(aiw) + '：</b>' : '') + esc(m.text) + '・' + lmHm(m.at) + '</span></p>'; }
     var u = m.media ? (/^https?:/.test(m.media) ? m.media : A.lm.surl[m.media]) : '';
     var inner = m.kind === 'sticker' && u ? '<img class="lst" src="' + esc(u) + '" alt="貼圖">' : m.kind === 'image' && u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img class="lim" src="' + esc(u) + '" alt="照片"></a>' : esc(m.text || '').replace(/\n/g, '<br>');
-    var out = m.dir === 'out', meta = (out ? esc(m.by_who || '後台') + '<br>' : '') + (m.status === 'fail' ? '沒送出<br>' : m.src === 'gmail' ? '補的<br>' : '') + lmHm(m.at);
+    var out = m.dir === 'out', meta = (out ? esc(aiw || m.by_who || '後台') + '<br>' : '') + (m.status === 'fail' ? '沒送出<br>' : m.src === 'gmail' ? '補的<br>' : '') + lmHm(m.at);
     var av = !out ? (prev === 'in' ? '<span class="lav lsp"></span>' : lmAv(c)) : ''; prev = out ? 'out' : 'in';
-    return h + '<div class="lmb ' + (out ? 'out' : 'in') + (m.status === 'fail' ? ' fail' : '') + (u && (m.kind === 'sticker' || m.kind === 'image') ? ' pic' : '') + '">' + av + '<div class="lbx">' + inner + '</div><small>' + meta + '</small></div>';
+    return h + '<div class="lmb ' + (out ? 'out' : 'in') + (out && aiw ? ' ai' : '') + (m.status === 'fail' ? ' fail' : '') + (u && (m.kind === 'sticker' || m.kind === 'image') ? ' pic' : '') + '">' + av + '<div class="lbx">' + inner + '</div><small>' + meta + '</small></div>';
   }).join('');
 }
 function lmConv() {
@@ -1967,7 +1987,7 @@ function lmConv() {
     : '<button class="lmnt" data-lmnote>' + (c.note ? '📝 ' + esc(c.note) : '＋ 加備註（只有妳看得到）') + '</button>';
   // 2026-12-16 Kimi：要像手機常見的聊天畫面。手機上整頁蓋滿：上面一條是客人，中間是對話，最下面是打字框
   return '<div class="lmc noswipe"><div class="lmh"><button class="lmbk" data-lmc="" aria-label="回到名單">‹</button>' + lmAv(c) + '<span class="lmhn"><b>' + esc(lmName(c)) + '</b><small>' + (c.status === 'wait' ? '在等回覆' : c.status === 'check' ? 'AI 回好了，等妳檢查' : '回好了') + '・<a class="lmown" data-lmown>' + esc(lmOwner(c)) + ' 負責</a></small></span>' +
-    (c.status !== 'done' ? '<button class="lmok" data-lmdone="1">' + (c.status === 'check' ? '檢查好了' : '回好了') + '</button>' : '<button class="lmok gh" data-lmdone="0">改成要回</button>') + '</div>' +
+    (c.status !== 'done' ? '<button class="lmok" data-lmdone="1">' + (c.status === 'check' ? '檢查好了' : '回好了') + '</button>' : '<button class="lmok gh" data-lmdone="0">改成要回</button>') + '</div>' + lmModeBar(c) +
     (c.acct === 'ronin' ? lmOldBar(c) + lmBg(c) : '') + '<div class="lmns">' + note + '<span id="lmQt"></span></div>' +
     '<div class="lmm" id="lmM">' + lmBubbles() + '</div>' +
     '<div class="lmcp">' + (ok && qs.length ? '<div class="lmq">' + qs.map(function (q) { return '<button data-lmq="' + esc(q.id) + '" title="' + esc(q.text) + '">' + esc(q.text) + '</button>'; }).join('') + '</div>' : '') +
@@ -2140,9 +2160,10 @@ document.addEventListener('change', function (e) {
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
 });
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct]'); if (!t) return;
+  var t = e.target.closest('[data-lmmode],[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct]'); if (!t) return;
   var d = t.dataset;
-  if ('lmoldv' in d) lmOldLoad(d.lmoldv);
+  if (d.lmmode) lmModeSet(d.lmmode);
+  else if ('lmoldv' in d) lmOldLoad(d.lmoldv);
   else if ('lmoldp' in d) lmOldSet(d.lmoldp || 'none');
   else if ('lmoldu' in d) lmOldSet(null);
   else if ('lmbg' in d) { A.lm.bgEd = 1; render(); var bt = document.getElementById('lmBgTx'); if (bt) { bt.focus(); bt.setSelectionRange(bt.value.length, bt.value.length); } }

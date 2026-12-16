@@ -742,6 +742,7 @@ body{background:#F1ECE4}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=1208t"></script>
 <script src="admin-students.js?v=1215c"></script>
+<script src="admin-line.js?v=1216a"></script>
 <script>
 // imikdots 後台：排課、看會員、訂單，改對帳狀態，匯出電子報名單
 // 排課（2026-11-23）：場次存在 Supabase，官網直接讀；每次改完會請 Google 試算表跟著同步
@@ -883,6 +884,7 @@ function load(keep) {
     A.members = r[0].data || []; A.orders = r[1].data || [];
     A.schedOff = !!r[2].error; A.sess = r[2].data || []; A.enr = r[3].data || [];
     render();
+    if (typeof ALINE !== 'undefined') { ALINE.onChange = function () { render(); }; ALINE.load().then(function () { render(); }); } // 2026-12-16 LINE 綁定（資料庫還沒設定時 ALINE.off，照舊）
     lmLoad().then(function () { if (A.tab === 'soon:msg' || A.tab === 'home') render(); else chrome(); });
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
@@ -1009,7 +1011,7 @@ function render() {
       '<div class="seg sm msrt">' + [['new', '最近加入'], ['amt', '消費金額高到低'], ['cnt', '消費次數高到低']].map(function (z) { return '<button data-msort="' + z[0] + '" class="' + (msrt === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
       '<div class="mlist">' + (ml.length ? ml.map(function (m) {
         // 2026-12-16 Kimi：一行就好：姓名、手機、生日、有沒有綁 LINE
-        return mRow(m.name + (isNew('members', m.created_at) ? ' 新' : ''), m.phone, m.birthday, memLine(m) ? '已綁定' : '未綁定', 'data-mid="' + m.id + '"');
+        return mRow(m.name + (isNew('members', m.created_at) ? ' 新' : ''), m.phone, m.birthday, mBound(m) ? '已綁定' : '未綁定', 'data-mid="' + m.id + '"');
       }).join('') : '<p class="muted" style="padding:14px 2px">還沒有會員</p>') + '</div>' + stuList(q);
   } else if (A.tab === 'soon:collab' && !A.coOff) {
     body = collabView();
@@ -1032,6 +1034,7 @@ function render() {
     var mo = A.orders.filter(function (o) { return o.member_id === m.id || (m.phone && o.phone === m.phone); });
     body = '<button class="btn gh back" data-tab="members">← 回會員列表</button>' +
       memInfo(m) +
+      (typeof ALINE !== 'undefined' ? ALINE.block({ member_id: m.id, student_id: (stuOfMember(m) || {}).id, name: m.name }) : '') +
       stuSection(stuOfMember(m), m) +
       '<div class="bar" style="justify-content:space-between;align-items:center"><p class="muted">這位會員的所有訂單（含同一支手機沒登入時下的單）</p>' +
       '<button class="btn gh" data-bf="' + esc(m.id) + '" style="flex:none">＋ 補登過去紀錄</button></div>' + orderTable(mo);
@@ -1194,6 +1197,10 @@ function mRow(name, phone, bd, tag, attr) { // 會員一行：姓名 手機 生�
   if (bd) { var p = String(bd).split(/[-\/]/); b = p.length === 3 ? p[0] + '/' + (+p[1]) + '/' + (+p[2]) : bd; }
   return '<' + (attr ? 'button ' + attr : 'div') + ' class="mrow m1"><b>' + esc(name) + '</b><span class="mph">' + esc(d || '沒有手機') + '</span><span class="mbd">' + (b ? '生日 ' + esc(b) : '生日未填') + '</span>' +
     '<span class="mpill' + (tag === '未綁定' ? ' no' : '') + '">' + esc(tag) + '</span></' + (attr ? 'button' : 'div') + '>';
+}
+function mBound(m) { // 有沒有綁 LINE：資料庫設好就看真的綁定，還沒設好先看有沒有 LINE 名字
+  if (typeof ALINE !== 'undefined' && !ALINE.off) return !!ALINE.isBound({ member_id: m.id, student_id: ((typeof stuOfMember === 'function' && stuOfMember(m)) || {}).id });
+  return !!memLine(m);
 }
 function memLine(m) {
   if (!m) return '';

@@ -102,6 +102,7 @@ function stuPage(id) {
   return '<button class="btn gh back" data-tab="members">← 回會員列表</button>' +
     '<div class="card" style="margin-bottom:12px"><div class="sx-h"><b style="font-size:16px">' + esc(st.name) + '</b><button class="btn sm gh" data-sedit="' + st.id + '">改名字／手機</button></div><p class="muted">' +
     [st.phone ? esc(st.phone) : '沒有手機', st.line_name ? 'LINE ' + esc(st.line_name) : '', m ? '已是會員：' + esc(m.name) : '還不是會員', dt(st.created_at) + ' 建立'].filter(Boolean).join('・') + '</p></div>' +
+    (typeof ALINE !== 'undefined' ? ALINE.block({ student_id: st.id, member_id: st.member_id, name: st.name }) : '') +
     stuSection(st, m);
 }
 

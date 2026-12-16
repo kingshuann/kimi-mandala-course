@@ -1407,6 +1407,7 @@ function roSt(o) {
 }
 function roAmt(o) { return Math.max(0, (+o.total || 0) - (+o.shipping || 0) - (+o.refund || 0)); }
 function roAlert() { if (!A.ro) return; A.rAlert = A.rAlert || {}; A.rAlert.ship = A.ro.filter(function (o) { return roSt(o)[0] === '待出貨'; }).length; }
+function roName(n) { n = String(n || '').trim(); var m = n.match(/^([\u3400-\u9fff]+)\s+([\u3400-\u9fff]+)$/); return m ? m[2] + m[1] : n; }
 function roMD(x) { if (!x) return ''; var d = new Date(x); return (d.getMonth() + 1) + '/' + d.getDate(); }
 function roPg() {
   var L = A.ro || [], mon = today().slice(0, 7);
@@ -1418,7 +1419,7 @@ function roPg() {
     var more = [['編號', o.number ? String(o.number) : ''], ['在哪裡買', ROCH[o.channel] || o.channel || ''], ['內容', its.join('、')],
       ['金額', money(+o.total || 0) + ((+o.shipping) ? '（含運費 ' + money(+o.shipping) + '）' : '') + ((+o.refund) ? '，退 ' + money(+o.refund) : '')],
       ['付款', o.paid_at ? dt(o.paid_at, 1) + ' 付款' : '還沒付款'], ['電話', o.phone || ''], ['備註', o.note || '']].filter(function (m) { return m[1]; });
-    return { t: o.customer || '沒有留名字', s: roMD(o.created_at) + '・' + (its.join('、') || '（沒有品項）'), r: st[0], rt: st[1], more: more };
+    return { t: roName(o.customer) || '沒有留名字', s: roMD(o.created_at) + '・' + (its.join('、') || '（沒有品項）'), r: st[0], rt: st[1], more: more };
   };
   var last = L.reduce(function (a, o) { return o.synced_at > a ? o.synced_at : a; }, '');
   var P = [{ stats: [['待出貨', ship.length + ' 筆', '', ship.length ? 'w' : ''], ['待付款', unpaid.length + ' 筆', '', unpaid.length ? 'w' : ''], [(+mon.slice(5)) + ' 月營業額', money(Math.round(mt)), '1 號到今天，不含運費']] },

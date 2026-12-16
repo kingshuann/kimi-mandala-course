@@ -2128,7 +2128,7 @@ function hbToday() {
   // 步數、運動
   h += '<div class="hb2"><div class="co"><p class="hbcap">今日步數</p><p class="hbbig"><b>' + (x.info.steps != null ? hbK(x.info.steps) : '—') + '</b><span>步</span></p></div>' +
     '<button class="co" data-hb="wo"><p class="hbcap">今日運動</p><p class="hbbig"><b class="hbsm">' + (x.wo.length ? esc(x.wo.map(function (w) { return w.name; }).join('、')) : HB_KIND[x.kind]) + '</b></p>' + (x.wo.length ? '<p class="hbsub">' + hbSum(x.wo, 'min') + ' 分鐘・' + hbK(x.wk) + ' kcal</p>' : '<p class="hbsub">點一下記運動 ›</p>') + '</button></div>';
-  if (A.hbWo) h += '<div class="co"><p class="hbcap">記運動</p><textarea id="hbWo" class="hbta" rows="3" placeholder="貼上整份課表，或老師寫的內容，例如：&#10;深蹲 20kg 3×10&#10;臀推 40kg 4組12下&#10;也可以只寫：重訓 50 分"></textarea><div id="hbWoPv" class="hbpv"></div><button class="prb" data-hb="wosave">記下來</button>' +
+  if (A.hbWo) h += '<div class="co"><p class="hbcap">記運動</p><textarea id="hbWo" class="hbta" rows="2" placeholder="今天做了什麼運動"></textarea><div id="hbWoPv" class="hbpv"></div><button class="prb" data-hb="wosave">記下來</button>' +
     hbWoList(x) + '</div>';
   else if (x.wo.length) h += '<div class="co"><p class="hbcap">今天做的運動</p>' + hbWoList(x) + '</div>';
   // 今日身心狀態
@@ -2211,7 +2211,7 @@ function hbSecRows(k, wMain) {
       if (x.wo.length) { l1 = x.wo.map(function (w) { return w.name; }).join('、'); l2 = hbSum(x.wo, 'min') + ' 分鐘・' + hbK(x.wk) + ' kcal' + (st != null ? '・' + hbK(st) + ' 步' : ''); }
       else { l1 = HB_KIND[x.kind]; if (st != null) l2 = hbK(st) + ' 步'; }
       det = (x.wo.length ? '<div class="hbml hbml2">' + x.wo.map(function (w) { var ex = hbExList(w); return '<p class="hbmr"><span>' + esc(w.name) + '<small>' + w.min + ' 分鐘' + (ex.length && !hbWoDetail(w) ? '・' + esc(ex.map(function (e) { return e.name + ' ' + e.sets + ' 組'; }).join('、')) : '') + '</small></span><span>' + hbK(w.kcal) + ' kcal<button class="hbx" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></span></p>' + hbWoDetail(w); }).join('') + '</div>' : '<p class="hbnone">這天沒有運動紀錄</p>') +
-        (A.hbBu === x.d ? '<textarea id="hbWo2" class="hbta" rows="3" placeholder="貼上整份課表，或老師寫的內容，例如：&#10;深蹲 20kg 3×10&#10;臀推 40kg 4組12下&#10;也可以只寫：重訓 50 分"></textarea><div id="hbWo2Pv" class="hbpv"></div><button class="prb" data-hb="wosave2:' + x.d + '">記下來</button>' : '');
+        (A.hbBu === x.d ? '<textarea id="hbWo2" class="hbta" rows="2" placeholder="這天做了什麼運動"></textarea><div id="hbWo2Pv" class="hbpv"></div><button class="prb" data-hb="wosave2:' + x.d + '">記下來</button>' : '');
     }
     return '<div class="hbday' + (x.d === t ? ' td' : '') + (fu ? ' fu' : '') + '"><div class="hbdl1"><small>' + HB_EN[wd] + '</small><b>' + WEEK[wd] + '</b><small>' + hbDate(x.d).s + '</small></div>' +
       (fu ? '<p class="hbdsum fu">—</p>' : '<button class="hbdsum" data-hb="op:' + oid + '"><i></i><span><b>' + esc(l1) + (food ? '' : '<span class="hbbu2" data-hbkp="' + x.d + '" aria-label="補登記">補</span>') + '</b>' + (l2 ? '<small>' + esc(l2) + '</small>' : '') + '</span><em class="' + (isOpen ? 'dn' : '') + '">›</em></button>') +
@@ -2269,7 +2269,7 @@ function hbKindEditor(d) {
       '<div class="fld"><label>今天是</label><div class="seg">' + ['rest', 'light', 'workout'].map(function (k) { return '<button data-kk="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + HB_KIND[k] + '</button>'; }).join('') + '</div></div>' +
       (ex ? hbWoSel('hk', name, min) +
         '<div class="fld"><label>做了哪些動作（可以不填）</label>' + (editing && editing.ex && editing.ex.length ? '<p class="muted hkdone">已經寫了 ' + editing.ex.length + ' 個動作，貼新的會換掉</p>' : '') +
-        '<textarea id="hkT" class="hbta" rows="3" placeholder="貼上整份課表，或老師寫的，例如：&#10;深蹲 20kg 3×10&#10;臀推 40kg 4組12下">' + esc(txt) + '</textarea><div id="hkTPv"></div></div>' +
+        '<textarea id="hkT" class="hbta" rows="3" placeholder="貼上動作或課表">' + esc(txt) + '</textarea><div id="hkTPv"></div></div>' +
         (editing ? '<p class="muted hkdone">正在改今天的「' + esc(editing.name) + ' ' + editing.min + ' 分鐘」<button class="hkn" data-knew>另外再記一筆</button></p>' : '') : '') +
       '<div class="mdl-f"><button class="btn gh" data-kx>取消</button><button class="btn" data-kok>存起來</button></div></div></div>';
     hkPv();

@@ -51,6 +51,10 @@ function alKey(p) { return 'data-almid="' + esc(p.member_id || '') + '" data-als
 // 會員／學生詳細頁的一段
 ALINE.block = function (p) {
   if (ALINE.off) return '';
+  var k = ALINE.keys; if (!(k && k.has_id && k.has_secret)) return ALINE.blockIn(p) + ALINE.keysBlock(); // 鑰匙還沒貼：在會員頁就能貼，不用另外找設定頁
+  return ALINE.blockIn(p);
+};
+ALINE.blockIn = function (p) {
   var l = ALINE.isBound(p);
   if (l) return '<div class="alblk"><small>LINE</small><div class="alrow">' + alAv(l.line_pic, l.line_name) +
     '<span class="alnm"><b>' + esc(l.line_name || 'LINE') + '</b><i>' + (l.by_who === 'self' ? '學生自己綁的' : '妳綁的') + '・' + dt(l.created_at) + '</i></span>' +

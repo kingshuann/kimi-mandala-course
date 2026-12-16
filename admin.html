@@ -637,6 +637,8 @@ select:not([class*="st-"]){background-color:#ECE6DB!important}
 select:focus{outline:none;box-shadow:inset 0 1px 2px rgba(110,92,72,.14),0 0 0 2px rgba(63,90,71,.25)!important}
 td select,.ocard .c-st select,.hbkind select{height:32px!important;line-height:32px;padding:0 30px 0 12px!important;font-size:12.5px;background-position:right 11px center!important}
 .tadd select{flex:1;width:auto}
+/* 2026-12-16 Kimi：身心「今日攝取」的大數字和赤字移到右邊、標題留左邊；攝取數字刻意加大 */
+.hbhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hbhd .hbcap{margin-top:6px}.hbhr{text-align:right}.hbhr .hbbig{justify-content:flex-end}.hbhr .hbbig b{font-size:34px;line-height:1.1}
 /* 2026-12-16 Kimi：圓角統一三種：按鈕、輸入框、下拉、分頁切換、標籤都是全圓（膠囊）；板塊、卡片 18px；卡片裡的照片 12px；多行輸入框 16px */
 .fld textarea{border-radius:16px}
 /* 2026-12-16 Kimi：16px 以上的字全部縮小一級（大數字 26→22、標題 18→16、16→15）；手機輸入框 15px，viewport 加 maximum-scale=1 避免 iPhone 點輸入框時自動放大 */
@@ -2005,8 +2007,8 @@ function hbToday() {
   h += '<div class="hbnav"><button class="mbtn" data-hb="d:-1" aria-label="前一天">‹</button><div><b>' + dd.md + '</b><small>週' + dd.w + (d === t ? '・今天' : '') + '</small></div><button class="mbtn" data-hb="d:1" aria-label="後一天"' + (d >= t ? ' disabled' : '') + '>›</button></div>';
   h += '<div class="hbkind"><label><select data-hbk="' + d + '">' + ['rest', 'light', 'workout'].map(function (k) { return '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + HB_KIND[k] + '</option>'; }).join('') + '</select></label><span>' + HB_TIP[x.kind] + '</span></div>';
   // 今日攝取
-  h += '<div class="co hbin"><p class="hbcap">今日攝取 kcal</p><p class="hbbig"><b>' + (x.ml.length ? hbK(x.eat) : '—') + '</b><span>／' + hbK(x.tdee) + '</span></p>' +
-    '<p class="hbsub">' + (x.def == null ? '赤字／盈餘 —' : x.def >= 0 ? '赤字 <b class="okt">' + hbK(x.def) + '</b>' : '盈餘 <b class="ow">' + hbK(-x.def) + '</b>') + '</p>' +
+  h += '<div class="co hbin"><div class="hbhd"><p class="hbcap">今日攝取 kcal</p><div class="hbhr"><p class="hbbig"><b>' + (x.ml.length ? hbK(x.eat) : '—') + '</b><span>／' + hbK(x.tdee) + '</span></p>' +
+    '<p class="hbsub">' + (x.def == null ? '赤字／盈餘 —' : x.def >= 0 ? '赤字 <b class="okt">' + hbK(x.def) + '</b>' : '盈餘 <b class="ow">' + hbK(-x.def) + '</b>') + '</p></div></div>' +
     '<p class="hbrow"><span>熱量 ' + hbK(x.eat) + ' / ' + hbK(x.goal) + ' kcal</span><span>' + (left >= 0 ? '還剩 ' + hbK(left) : '超過 ' + hbK(-left)) + '</span></p>' + hbBar(x.eat, x.goal, left < 0 ? 'ov' : '') +
     '<textarea id="hbMeal" class="hbta" placeholder="今天吃了什麼？貼上 Lulu 的回覆，或自己寫" rows="2">' + esc(A.hbDraft || '') + '</textarea>' + hbMealFields() +
     '<button class="prb" data-hb="meal">記錄</button>';

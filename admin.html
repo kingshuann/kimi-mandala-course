@@ -1433,7 +1433,7 @@ function rmRow(c) { // 2026-12-17 Kimi：一行寫 姓名、電話、生日（�
   var d = String(c.phone || '').replace(/\D/g, ''), n = +c.orders_count || 0, open = c.oa_chat_id ? 'a href="' + esc(RM_OA + c.oa_chat_id) + '" target="_blank" rel="noopener" title="打開官方 LINE 的聊天室"' : 'div';
   return '<' + open + ' class="mrow rmr"><b>' + esc(c.name || c.oa_name || '沒有名字') + '</b><span>' + esc(d || '-') + '</span><span>' + (c.birthday ? esc(c.birthday) : '-') + '</span><span class="rn">' + (n || '-') + '</span><span>' + (n ? rmD(c.last_order_at) : '-') + '</span><span class="rn">' + (n ? (+c.total_spent || 0).toLocaleString('en-US') : '-') + '</span></' + (c.oa_chat_id ? 'a' : 'div') + '>';
 }
-function rmHeadRow() { return '<div class="mrow rmr rmt"><b>姓名</b><span>電話</span><span>生日</span><span class="rn">消費次數</span><span>最近消費</span><span class="rn">總金額</span></div>'; }
+function rmHeadRow() { return '<div class="mrow rmr rmt"><b>姓名</b><span>電話</span><span>生日</span><span class="rn">次數</span><span>最近</span><span class="rn">總金額</span></div>'; }
 function rmView() {
   var L = A.rm || [], q = (A.q || '').trim().toLowerCase(), f = A.rmf || 'new', m0 = today().slice(0, 7);
   var miss = L.filter(rmMiss), nw = L.filter(function (c) { return c.first_order_at && ymd(new Date(c.first_order_at)).slice(0, 7) === m0; });

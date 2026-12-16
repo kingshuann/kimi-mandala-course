@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>光之村後台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -574,6 +574,66 @@ html,body{overflow-x:hidden;max-width:100%}
 .pgc>div{display:flex;align-items:flex-end;gap:3px;height:120px}.pgc span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.pgc i{width:100%;max-width:22px;background:var(--olive2);border-radius:4px 4px 0 0}.pgc i.z{background:var(--line)}.pgc small{font-size:9.5px;color:var(--muted);margin-top:3px}.pgc p{font-size:12px;margin-top:8px}
 .pgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:12px}.pgg figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.pgg img,.pge{display:flex;width:100%;aspect-ratio:1;object-fit:cover;background:var(--sage);align-items:center;justify-content:center;color:var(--muted);font-size:12px}.pgg figcaption{padding:8px 10px;font-size:12.5px}.pgg figcaption small{display:block;color:var(--muted);font-size:11px}
 .pgk{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;text-align:left;font-size:13.5px}.pgk:first-of-type{border-top:0}.pgk i{flex:none;width:20px;height:20px;border:1.5px solid var(--olive2);border-radius:6px;display:flex;align-items:center;justify-content:center}.pgk.on i{background:var(--olive);border-color:var(--olive)}.pgk.on i svg{width:14px;stroke:#fff}.pgk small{display:block;color:var(--muted);font-size:12px}.pgk.on span{color:var(--muted)}.pgct{font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:4px}
+
+/* ===== 2026-12-16 Kimi：照參考圖重新設計（奶茶底、白色圓角卡片、淡陰影、襯線標題、橄欖綠主色、深咖啡大卡）===== */
+:root{--bg:#F6F1EA;--card:#FFFFFF;--cream:#FBF7F1;--olive:#59603F;--olive2:#8C9270;--ink:#2B2622;--muted:#9A8F83;--line:#EFE7DC;--warn:#B8704A;--sage:#EEEBE0;--esp:#2F2824;--tan:#C9AE90;--sh:0 4px 18px rgba(92,70,48,.07);--sh2:0 10px 28px rgba(92,70,48,.12);--serif:'Noto Serif TC','Songti TC',Georgia,serif}
+body{background:var(--bg)}
+/* 標題：襯線字 */
+h2.ptl,.dhd h2{font-family:var(--serif);font-weight:600;letter-spacing:.02em;color:var(--ink)}
+h2.ptl{font-size:26px;margin:6px 2px 16px}
+.hi{font-family:var(--serif);font-size:15px;color:var(--muted);letter-spacing:.04em;margin:4px 2px 16px;line-height:1.3}
+.hi b{display:block;font-size:28px;font-weight:600;color:var(--ink);letter-spacing:.02em;margin-top:2px}
+.hi small{display:block;font-family:'LINE Seed TW','Noto Sans TC',sans-serif;font-size:13px;color:var(--muted);margin-top:6px;letter-spacing:0}
+.sec{font-size:15px;font-weight:600;color:var(--ink);letter-spacing:.02em;margin:22px 2px 10px}
+.pgh{font-size:14px;font-weight:600;color:var(--ink);letter-spacing:.04em}
+/* 卡片：白底、大圓角、淡陰影，不用框線 */
+.card,.co,.up,.todo,.rv,.pn,.sc,.hsg button,.hsg>div,.stl>button,.stl>div,.pgst div,.pgg figure,.stk button{background:var(--card);border:1px solid rgba(220,206,190,.35)!important;border-radius:20px;box-shadow:var(--sh)}
+.up,.todo{border-radius:20px}
+.up>button,.up>.upr{padding:14px 16px;border-bottom:1px solid #F3ECE3}
+.todo>button,.todo .tdr{border-top-color:#F3ECE3}
+.up b{color:var(--ink)}
+.hsg{gap:12px}.hsg button,.hsg>div{padding:14px 16px}.hsg small{font-size:12.5px}.hsg b{font-size:21px;color:var(--ink);letter-spacing:.01em}
+.stl{gap:12px}.stl>button,.stl>div{min-height:84px;padding:12px 6px}.stl b{font-size:26px;color:var(--ink);line-height:1.15}.stl span{color:var(--muted)}
+.pgst{gap:12px}.pgst div{padding:15px 16px}.pgst b{font-size:24px}
+.co{padding:15px 16px;margin-bottom:12px}
+/* 膠囊按鈕 */
+.seg{gap:8px}
+.seg button{border:1px solid transparent;background:var(--card);box-shadow:var(--sh);padding:8px 16px;font-size:13.5px;color:var(--ink)}
+.seg button.on{background:var(--olive);color:#fff;border-color:var(--olive);box-shadow:0 6px 16px rgba(89,96,63,.25)}
+.bizs{margin:0 0 16px}
+.btn{border-radius:14px;padding:10px 16px;background:var(--olive);color:#fff}
+.btn.gh{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.prb{border-radius:14px;background:var(--olive);padding:11px 14px}
+.qa{gap:12px}.qa button{border-radius:20px;padding:16px 16px;background:var(--olive);color:#fff;box-shadow:0 8px 20px rgba(89,96,63,.22)}
+.qa button.gh{background:var(--card);color:var(--ink);border:0;box-shadow:var(--sh)}
+.qa button small{opacity:.7}
+.lk{color:var(--olive);text-decoration:none;font-weight:600}
+input,select,textarea,.bar input,.bar select{border-radius:14px!important;border-color:var(--line)!important;background:#fff!important}
+/* 頂欄：圓形按鈕、膠囊搜尋框 */
+.top .ham,.top .acc{border:0;border-radius:50%;background:var(--card);box-shadow:var(--sh)}
+.top .gs{border:0!important;border-radius:99px;background:var(--card);box-shadow:var(--sh)}
+.top .apt{font-family:var(--serif);font-size:17px;color:var(--ink);letter-spacing:.04em}
+/* 首頁大卡：深咖啡底 */
+.rv{background:var(--esp)!important;border:0!important;color:#F4EDE4;padding:18px 18px 16px;border-radius:24px;box-shadow:0 14px 30px rgba(47,40,36,.22)}
+.rvh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.rvh>span{font-size:13px;color:#CDBFAF;letter-spacing:.04em}
+.rv .seg button{background:rgba(255,255,255,.08);color:#E9DFD3;box-shadow:none;padding:4px 11px;font-size:12px}
+.rv .seg button.on{background:#F4EDE4;color:var(--esp);border-color:#F4EDE4;box-shadow:none}
+.rvt b{font-size:32px;color:#fff;letter-spacing:.01em}.rvt span{color:#CDBFAF}
+.rvb{background:rgba(255,255,255,.12);height:6px}.rvb i{background:var(--tan)}
+.hbr button small{display:flex;align-items:center;gap:6px}.hbr button small:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--tan)}.hbr button:last-child small:before{background:var(--olive2)}
+/* 底欄：白色、圓角、淡陰影 */
+.bnav{background:rgba(255,255,255,.97);border-top:0;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(92,70,48,.08);padding-top:8px}
+.bnav button{color:#A89D91}.bnav button.on{background:none;color:var(--esp)}
+.bnav svg{stroke:currentColor!important}
+.bnav button.on .bi:after{content:'';position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--olive)}
+/* 小視窗、表格 */
+.mdl-b{background:var(--bg);border-radius:26px 26px 0 0}
+@media (min-width:640px){.mdl-b{border-radius:26px}}
+.dt th{color:var(--muted)}
+.todo p.tdone{color:var(--olive)}
+.nw{background:var(--warn)}
+/* 電腦版側欄 */
+@media (min-width:820px){.side{background:var(--esp);border-radius:26px}.side .sn button.on{background:#F4EDE4;color:var(--esp)}.side .sn button.on svg{stroke:var(--esp)}.dhd h2{font-size:32px}.sc{border-radius:22px}.sc b{font-size:28px}.sc[data-hot]{background:var(--olive)!important}}
 </style>
 </head>
 <body>
@@ -1801,10 +1861,10 @@ function homeMe(os, monthOrders) {
   var t = today(), wd = (new Date().getDay() + 6) % 7, wk0 = addDays(t, -wd), wkL = rOn ? rIn(wk0, addDays(wk0, 7)) : [];
   var tot = mand + ron, pct = Math.round(tot / GOAL * 100);
   var tdo = os.filter(function (o) { return ymd(new Date(o.created_at)) === t && o.status !== '已取消' && !o.backfill; });
-  var x = isDesk() ? '' : '<p class="hi">' + hi + '，Kimi 老大 ✨</p>';
+  var x = isDesk() ? '' : '<p class="hi">' + hi + '，<b>Kimi 老大</b><small>今天要處理 ' + todosNow().length + ' 件事</small></p>';
   x += '<div class="me2"><div>';
-  x += '<p class="sec">營業額</p><div class="seg rvp">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '" class="' + (p === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="rv"><div class="rvt"><b>' + money(tot) + '</b><span>' + (p === 'y' ? '曼陀羅＋浪人' : '／' + money(GOAL) + '・' + pct + '%') + '</span></div>' +
+  x += '<div class="rv"><div class="rvh"><span>總營業額・曼陀羅＋浪人</span><div class="seg rvp">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '" class="' + (p === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div></div>' +
+    '<div class="rvt"><b>' + money(tot) + '</b><span>' + (p === 'y' ? '曼陀羅＋浪人' : '／' + money(GOAL) + '・' + pct + '%') + '</span></div>' +
     (p === 'y' ? '' : '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
     '</div>';
   // 2026-12-16 Kimi：總營業額一張卡，浪人、曼陀羅各一張卡分開放，點了進各自的店舖總覽；來客、客單價那些放店舖總覽

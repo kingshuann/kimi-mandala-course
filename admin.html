@@ -1797,8 +1797,9 @@ function lmSign() {
   if (!ps.length) return;
   return sb.storage.from('line-media').createSignedUrls(ps, 3600).then(function (r) { (r.data || []).forEach(function (x) { if (x.signedUrl) A.lm.surl[x.path] = x.signedUrl; }); });
 }
+function lmBrand(a) { a = a || A.lm.acct; return (LM_ACCTS.filter(function (z) { return z[0] === a; })[0] || [a, a])[1]; }
 function lmReady(a) { var c = A.lm.ch[a || A.lm.acct]; return !!(c && c.has_secret && c.has_token); }
-function lmWait(a) { return (A.lm.cts || []).filter(function (c) { return c.acct === (a || 'mandala') && c.status === 'wait'; }).length; }
+function lmWait(a) { return (A.lm.cts || []).filter(function (c) { return c.acct === (a || A.lm.acct) && c.status === 'wait'; }).length; }
 function lmCur() { return A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && c.user_id === A.lm.cur; })[0]; }
 // 2026-12-16 Kimi：對話有指定給誰回；浪人預設給 Lucas，其他都是 Kimi
 function lmMe() { return /lucas/i.test(whoName()) ? 'Lucas' : 'Kimi'; }
@@ -1847,19 +1848,20 @@ function lmConv() {
 }
 function lmSetup() {
   if (lmReady()) return '';
-  var url = SB_URL + '/functions/v1/line-webhook?acct=' + A.lm.acct, st = A.lm.ch[A.lm.acct];
-  var x = '<div class="card lmset"><b>還沒接上曼陀羅 LINE</b><p class="muted">現在看到的是從 Gmail 通知信補進來的舊訊息。接上之後，客人新傳的文字、貼圖、照片都會自動進來，也能直接在這裡回。</p>';
+  var url = SB_URL + '/functions/v1/line-webhook?acct=' + A.lm.acct, st = A.lm.ch[A.lm.acct], bn = lmBrand();
+  // 2026-12-17 Kimi：浪人也要接上，客服頁可以切到浪人貼鑰匙
+  var x = '<div class="card lmset"><b>還沒接上' + bn + ' LINE</b><p class="muted">' + (A.lm.acct === 'mandala' ? '現在看到的是從 Gmail 通知信補進來的舊訊息。' : '') + '接上之後，客人新傳的文字、貼圖、照片都會自動進來，也能直接在這裡回。</p>';
   if (!A.lm.setup) return x + '<button class="btn" data-lmset>開始接上</button></div>';
-  return x + '<ol><li>打開 LINE Developers，點曼陀羅那個 channel。<b>Basic settings</b> 最下面的 <b>Channel secret</b> 複製，貼到下面第一格。</li>' +
+  return x + '<ol><li>打開 LINE Developers，點' + bn + '那個 channel。<b>Basic settings</b> 最下面的 <b>Channel secret</b> 複製，貼到下面第一格。</li>' +
     '<li>換到 <b>Messaging API</b> 分頁，最下面的 <b>Channel access token</b> 複製（沒有的話按 Issue），貼到第二格，按儲存。</li>' +
-    '<li>同一頁的 <b>Webhook URL</b> 換成下面這串，按 Update，再按 Verify。Gmail 的通知信照舊會寄。</li></ol>' +
+    '<li>同一頁的 <b>Webhook URL</b> 換成下面這串，按 Update，再按 Verify。</li></ol>' +
     '<input id="lmSec" type="password" autocomplete="off" placeholder="Channel secret' + (st && st.has_secret ? '（已存，要換再貼）' : '') + '">' +
     '<input id="lmTok" type="password" autocomplete="off" placeholder="Channel access token' + (st && st.has_token ? '（已存，要換再貼）' : '') + '">' +
     '<button class="btn" data-lmsave>儲存</button><code>' + esc(url) + '</code><button class="btn gh" data-lmcopy="' + esc(url) + '">複製網址</button></div>';
 }
 function msgView() {
   var a = A.lm.acct, all = A.lm.cts.filter(function (c) { return c.acct === a; }), w = lmWait(a);
-  var x = '<div class="lmo"><div class="seg tseg lma hbtabs">' + LM_ACCTS.map(function (z) { return z[0] === a ? '<button class="on">' + z[1] + '</button>' : '<button disabled>' + z[1] + '・還沒接</button>'; }).join('') + '</div>' + lmSetup() + '</div>';
+  var x = '<div class="lmo"><div class="seg tseg lma hbtabs">' + LM_ACCTS.map(function (z) { var lb = z[1] + (lmReady(z[0]) ? '' : '・還沒接'); return z[0] === a ? '<button class="on">' + lb + '</button>' : z[0] === 'beauty' ? '<button disabled>' + lb + '</button>' : '<button data-lmacct="' + z[0] + '">' + lb + '</button>'; }).join('') + '</div>' + lmSetup() + '</div>';
   x += '<div class="lmw' + (A.lm.cur ? ' has' : '') + '"><div class="lml"><div class="seg tseg lmf"><button data-lmf="wait" class="' + (A.lm.f === 'wait' ? 'on' : '') + '">要回的 ' + w + '</button><button data-lmf="all" class="' + (A.lm.f === 'all' ? 'on' : '') + '">全部</button><button data-lmf="check" class="' + (A.lm.f === 'check' ? 'on' : '') + '">要檢查 ' + lmCount('check') + '</button>' +
     '<button data-lmmine class="lmic' + (A.lm.mine ? ' on' : '') + '" title="只看交給我的" aria-label="只看交給我的">' + LM_IC.me + '</button><button data-lmsrch class="lmic' + (A.lm.sOpen ? ' on' : '') + '" title="搜尋" aria-label="搜尋">' + LM_IC.q + '</button></div>' +
     (A.lm.sOpen ? '<input id="lmSq" class="lmsq" type="search" autocomplete="off" placeholder="搜尋客人名字、備註、訊息" value="' + esc(A.lm.sq || '') + '">' : '') +
@@ -1926,7 +1928,7 @@ document.addEventListener('change', function (e) {
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
 });
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy]'); if (!t) return;
+  var t = e.target.closest('[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct]'); if (!t) return;
   var d = t.dataset;
   if ('lmnote' in d) { A.lm.noteEd = 1; render(); var ni = document.getElementById('lmNote'); if (ni) ni.focus(); }
   else if ('lmnsave' in d) { var nv = document.getElementById('lmNote'), cc = lmCur(); if (nv && cc && nv.value.trim() === (cc.note || '')) { A.lm.noteEd = 0; render(); } else if (nv) nv.blur(); }
@@ -1939,6 +1941,7 @@ document.addEventListener('click', function (e) {
   else if ('lmsend' in d) lmSend();
   else if (d.lmq) { var q = A.lm.quick.filter(function (z) { return String(z.id) === d.lmq; })[0], tx = document.getElementById('lmTx'); if (q && tx) { tx.value = (tx.value ? tx.value + '\n' : '') + q.text; tx.focus(); lmGrow(); } }
   else if ('lmset' in d) { A.lm.setup = 1; render(); }
+  else if ('lmacct' in d) { A.lm.acct = d.lmacct; A.lm.cur = ''; A.lm.got = ''; A.lm.msgs = []; A.lm.setup = 0; A.lm.quota = null; A.lm.sq = ''; render(); window.scrollTo(0, 0); }
   else if ('lmsave' in d) lmSave();
   else if (d.lmcopy) { (navigator.clipboard ? navigator.clipboard.writeText(d.lmcopy) : Promise.reject()).then(function () { toast('網址複製好了'); }, function () { toast('沒複製成功，請長按網址自己複製'); }); }
 });

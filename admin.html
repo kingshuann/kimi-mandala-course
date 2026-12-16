@@ -151,7 +151,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .nw{display:inline-block;font-style:normal;font-size:10.5px;font-weight:500;color:#fff;background:#E0483E;border-radius:99px;padding:0 4px;line-height:16px;vertical-align:1px}
 [data-gsw]{position:relative}.sr{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:60vh;overflow:auto;z-index:60;padding:4px 0;text-align:left}
 .sr p{font-size:11.5px;color:var(--muted);letter-spacing:.08em;padding:8px 12px 2px;margin:0}.sr p.no{padding:12px;letter-spacing:0;font-size:13px}
-.sr button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 12px;font-size:14px;color:var(--ink)}.sr button:hover{background:var(--sage)}.sr button small{display:block;font-size:12px;color:var(--muted)}
+.tdr.hit{background:var(--sage);transition:background .4s}.sr button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 12px;font-size:14px;color:var(--ink)}.sr button:hover{background:var(--sage)}.sr button small{display:block;font-size:12px;color:var(--muted)}
 .top .gs{display:flex;align-items:center;border:1px solid var(--line);flex:1;max-width:none;height:38px;padding:0 12px;gap:8px;border-radius:99px;background:#fff}.top .gs svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--muted);stroke-width:2}.top .gs input{font-size:14px;min-width:0}
 .gs input::-webkit-search-cancel-button,.gs input::-webkit-search-decoration{display:none;-webkit-appearance:none}.gs input{-webkit-appearance:none;appearance:none;background:none;border-radius:0;padding:0;box-shadow:none}.top .apt{font-size:15px;font-weight:500;letter-spacing:.06em;color:var(--olive);white-space:nowrap;flex:none}.top .acc{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;flex:none}.top .acn{font-size:12.5px;color:var(--ink);max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top .av{width:32px;height:32px;border-radius:50%;font-size:14px}.acm{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:10px 14px;margin:-4px 0 12px}.acm b{display:block;font-size:14px}.acm small{font-size:12px;color:var(--muted)}.acm button{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--olive);font-size:13px}.acm svg{width:18px;height:18px;fill:none;stroke:var(--olive);stroke-width:1.7}.ptl{font-size:16px;margin:2px 2px 12px;letter-spacing:.04em}
 .drw .tg,.side .tg{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 6px;line-height:17px}
@@ -608,6 +608,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmbk{border:0;background:none;font-size:32px;line-height:1;color:var(--olive);padding:0 8px 4px;flex:none}
 .lmok{flex:none;border:0;border-radius:99px;background:var(--olive);color:#fff;font-size:13px;padding:7px 13px}.lmok.gh{background:#EFEDE6;color:var(--olive)}
 .lmns{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:5px 16px;font-size:12px;color:var(--muted)}.lmns #lmQt{flex:none;margin-left:auto}.lmns:has(.lmne) #lmQt{display:none}
+.lmbg{flex:none;display:flex;align-items:flex-start;gap:10px;width:100%;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#FBF8EF;padding:8px 16px;text-align:left;font-size:13px;color:var(--ink);line-height:1.55}.lmbg>b{flex:none;font-size:12px;font-weight:600;color:var(--muted);padding-top:1px}.lmbg>span{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}.lmbg>span small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}.lmbg>i{flex:none;font-style:normal;font-size:12px;color:var(--muted);padding-top:1px}.lmbg.ed{flex-direction:column;gap:6px}.lmbg.ed textarea{width:100%;margin:0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.5;background:#fff;resize:vertical;outline:none}.lmbga{display:flex;gap:8px;justify-content:flex-end;width:100%}.lmbga .btn{margin:0}
 .lmnt{flex:1;min-width:0;border:0;background:none;padding:2px 0;font-size:12.5px;color:var(--muted);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lmne{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:2px 0}.lmne input{flex:1;min-width:0;width:auto;margin:0;height:36px;border:1px solid var(--line);border-radius:99px;padding:0 14px;background:#F7F6F2;font-size:15px;outline:none}.lmne input:focus{border-color:var(--olive);background:#fff}.lmne .btn{flex:none;width:auto;height:36px;margin:0;padding:0 16px;border-radius:99px;font-size:14px}
 .lmm{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 10px 14px;display:flex;flex-direction:column;gap:4px}
 .lmb{display:flex;align-items:flex-end;gap:6px;max-width:86%}.lmb .lav{width:30px;height:30px;min-width:30px;max-width:30px;font-size:12px;align-self:flex-start}.lmb .lsp{visibility:hidden}
@@ -1280,7 +1281,15 @@ function gsFind(q) {
   out = out.concat((A.stu || []).filter(function (x) { return has([x.name, x.phone, x.line_name, x.note]); }).slice(0, 5).map(function (x) { return ['學生', x.name, x.line_name || x.note || '', 'stu:' + x.id, '']; }));
   out = out.concat((A.bm || []).filter(function (x) { return has([x.title, x.summary, x.source, x.category, x.note, x.url]); }).slice(0, 5).map(function (x) { return ['收藏', x.title, (x.category || '未分類') + (x.source ? '・' + x.source : ''), 'bm', '']; }));
   out = out.concat((A.ct || []).filter(function (x) { return has([x.title, x.brand, x.status, x.source]); }).slice(0, 5).map(function (x) { return ['內容', x.title, (x.status || '') + '・' + md(String(x.created_at).slice(0, 10)), 'ct:' + x.id, '']; }));
-  out = out.concat((A.todos || []).filter(function (x) { return has([x.title, x.note, x.area]); }).slice(0, 5).map(function (x) { return ['代辦', x.title, x.done ? '已完成' : (x.due ? x.due.slice(5).replace('-', '/') + ' 到期' : '沒有日期'), 'todo', '']; }));
+  // 2026-12-17 Kimi：代辦要搜得到標題、專案名稱、細項、備註、回答；細項會寫它在哪一個代辦底下
+  var tds = A.todos || [], tdBy = {}; tds.forEach(function (x) { tdBy[x.id] = x; });
+  var tdHit = tds.filter(function (x) { var pj = tdProj(x), pa = x.parent_id ? tdBy[x.parent_id] : null, pp = pa ? tdProj(pa) : null; return has([x.title, x.note, x.area, x.proj, x.answer, x.who, pj ? pj.t : '', pp ? pp.t : '']); })
+    .sort(function (a, b) { return (!!a.parent_id - !!b.parent_id) || (!!a.done - !!b.done); });
+  out = out.concat(tdHit.slice(0, 8).map(function (x) {
+    var pa = x.parent_id ? tdBy[x.parent_id] : null, pj = tdProj(pa || x), st = x.done ? '已完成' : (x.due ? x.due.slice(5).replace('-', '/') + ' 到期' : '沒有日期');
+    return ['代辦', x.title, (pa ? '細項・在「' + pa.title.slice(0, 18) + (pa.title.length > 18 ? '…' : '') + '」裡' : (pj ? pj.t + '・' : '') + st), 'todo', '', x.id];
+  }));
+  if (tdHit.length > 8) out.push(['代辦', '還有 ' + (tdHit.length - 8) + ' 個代辦也有「' + q + '」', '打更多字可以找得更準', 'todo', '']);
   return out;
 }
 function gsShow(inp) {
@@ -1289,7 +1298,7 @@ function gsShow(inp) {
   box.hidden = false;
   box.innerHTML = r.length ? r.map(function (x) {
     var h = x[0] !== last ? '<p>' + x[0] + '</p>' : ''; last = x[0];
-    return h + '<button type="button" data-gtab="' + esc(x[3]) + '"' + (x[4] ? ' data-gq="' + esc(x[4]) + '"' : '') + '><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></button>';
+    return h + '<button type="button" data-gtab="' + esc(x[3]) + '"' + (x[4] ? ' data-gq="' + esc(x[4]) + '"' : '') + (x[5] ? ' data-gtd="' + x[5] + '"' : '') + '><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></button>';
   }).join('') : '<p class="no">找不到「' + esc(inp.value.trim()) + '」</p>';
 }
 function gsBind(inp) {
@@ -1412,7 +1421,7 @@ function pgView(k, P0) {
 // 2026-12-17 Kimi：先建浪人會員頁，一人一行；加「沒對上 LINE」篩選（LINE 找不到的、LINE 名字跟別人一樣的）
 var RM_OA = 'https://chat.line.biz/Ua5444c75c02f4a57f508e7978aaf0c54/chat/';
 function rmLoad(from, acc) {
-  sb.from('ronin_customers').select('id,name,phone,email,orders_count,total_spent,first_order_at,last_order_at,source,oa_chat_id,oa_name,line_user_id,note,created_at').order('id').range(from, from + 999).then(function (b) {
+  sb.from('ronin_customers').select('id,name,phone,email,orders_count,total_spent,first_order_at,last_order_at,source,oa_chat_id,oa_name,line_user_id,note,bg_note,created_at').order('id').range(from, from + 999).then(function (b) {
     if (b.error) { A.rmOff = true; return; }
     var d = b.data || []; acc = acc.concat(d);
     if (d.length === 1000) return rmLoad(from + 1000, acc);
@@ -1437,7 +1446,7 @@ function rmHeadRow() { return '<div class="mrow rmr rmt"><b>姓名</b><span>電�
 function rmView() {
   var L = A.rm || [], q = (A.q || '').trim().toLowerCase(), f = A.rmf || 'new', m0 = today().slice(0, 7);
   var miss = L.filter(rmMiss), nw = L.filter(function (c) { return c.first_order_at && ymd(new Date(c.first_order_at)).slice(0, 7) === m0; });
-  var l = L.filter(function (c) { return (f !== 'miss' || rmMiss(c)) && (f !== 'line' || c.source === 'line') && (f !== 'tt' || c.source === 'timetree') && (!q || [c.name, c.phone, c.email, c.oa_name, c.note].join(' ').toLowerCase().indexOf(q) >= 0); });
+  var l = L.filter(function (c) { return (f !== 'miss' || rmMiss(c)) && (f !== 'line' || c.source === 'line') && (f !== 'tt' || c.source === 'timetree') && (!q || [c.name, c.phone, c.email, c.oa_name, c.note, c.bg_note].join(' ').toLowerCase().indexOf(q) >= 0); });
   var t = function (c) { return c.last_order_at || ''; };
   l = l.slice().sort(function (a, b) {
     if (f === 'amt') return (+b.total_spent || 0) - (+a.total_spent || 0);
@@ -1591,7 +1600,7 @@ document.addEventListener('click', function (e) {
   var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-msort],[data-mfilt],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-pgs],[data-pgo],[data-pgk],[data-pgb],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
   if (!t) return;
   var d = t.dataset;
-  if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; render(); window.scrollTo(0, 0); return; }
+  if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; if (d.gtd) { tdGo(d.gtd); return; } render(); window.scrollTo(0, 0); return; }
   if (d.tab) { document.body.classList.remove('dopen'); A.tab = d.tab; if (A.biz === 'r' && BIZ[d.tab] && t.closest('#drw,#side')) A.tab = BIZ[d.tab]; /* 選單點進去，回到上次看的事業 */ A.q = ''; if (d.tab !== 'orders') { A.st = 'all'; A.kind = ''; } render(); window.scrollTo(0, 0); }
   else if ('menu' in d) document.body.classList.add('dopen');
   else if ('dclose' in d) document.body.classList.remove('dopen');
@@ -1925,7 +1934,7 @@ function lmT(at) { if (!at) return ''; var d = ymd(new Date(at)), t = today(); r
 function lmAv(c) { return c.pic ? '<img class="lav" src="' + esc(c.pic) + '" alt="">' : '<span class="lav">' + esc(lmName(c).slice(0, 1)) + '</span>'; }
 function lmList() {
   var q = (A.lm.sq || '').trim().toLowerCase();
-  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && !lmHid(c) && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, c.note, c.last_text].join(' ').toLowerCase().indexOf(q) >= 0); });
+  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && !lmHid(c) && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, c.note, c.last_text, c.acct === 'ronin' ? ((lmRc(c) || lmLc(c) || {}).bg_note || '') : ''].join(' ').toLowerCase().indexOf(q) >= 0); });
   if (!l.length) return '<p class="muted lme">' + (q ? '找不到「' + esc(A.lm.sq) + '」' : A.lm.mine && A.lm.f === 'all' ? '沒有交給妳的對話' : A.lm.f === 'wait' ? '沒有在等妳回的客人 👍' : A.lm.f === 'check' ? '沒有要檢查的 👍' : '還沒有客人訊息') + '</p>';
   return l.map(function (c) {
     return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
@@ -1949,15 +1958,46 @@ function lmBubbles() {
 function lmConv() {
   var c = lmCur(); if (!c) return '<p class="muted lme">點客人看對話</p>';
   var ok = lmReady(), qs = A.lm.quick.filter(function (q) { return !q.acct || q.acct === A.lm.acct; });
-  var note = A.lm.noteEd ? '<div class="lmne"><input id="lmNote" autocomplete="off" placeholder="例：住新竹、想上零基礎班" value="' + esc(c.note || '') + '"><button class="btn" data-lmnsave>存</button></div>'
+  var note = c.acct === 'ronin' ? '' : A.lm.noteEd ? '<div class="lmne"><input id="lmNote" autocomplete="off" placeholder="例：住新竹、想上零基礎班" value="' + esc(c.note || '') + '"><button class="btn" data-lmnsave>存</button></div>'
     : '<button class="lmnt" data-lmnote>' + (c.note ? '📝 ' + esc(c.note) : '＋ 加備註（只有妳看得到）') + '</button>';
   // 2026-12-16 Kimi：要像手機常見的聊天畫面。手機上整頁蓋滿：上面一條是客人，中間是對話，最下面是打字框
   return '<div class="lmc noswipe"><div class="lmh"><button class="lmbk" data-lmc="" aria-label="回到名單">‹</button>' + lmAv(c) + '<span class="lmhn"><b>' + esc(lmName(c)) + '</b><small>' + (c.status === 'wait' ? '在等回覆' : c.status === 'check' ? 'AI 回好了，等妳檢查' : '回好了') + '・<a class="lmown" data-lmown>' + esc(lmOwner(c)) + ' 負責</a></small></span>' +
     (c.status !== 'done' ? '<button class="lmok" data-lmdone="1">' + (c.status === 'check' ? '檢查好了' : '回好了') + '</button>' : '<button class="lmok gh" data-lmdone="0">改成要回</button>') + '</div>' +
-    '<div class="lmns">' + note + '<span id="lmQt"></span></div>' +
+    (c.acct === 'ronin' ? lmBg(c) : '') + '<div class="lmns">' + note + '<span id="lmQt"></span></div>' +
     '<div class="lmm" id="lmM">' + lmBubbles() + '</div>' +
     '<div class="lmcp">' + (ok && qs.length ? '<div class="lmq">' + qs.map(function (q) { return '<button data-lmq="' + esc(q.id) + '" title="' + esc(q.text) + '">' + esc(q.text) + '</button>'; }).join('') + '</div>' : '') +
     '<div class="lmi"><textarea id="lmTx" rows="1" placeholder="' + (ok ? '輸入訊息' : '接上 LINE 之後才能回') + '"' + (ok ? '' : ' disabled') + '></textarea><button class="lmsd" data-lmsend aria-label="送出"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div></div></div>';
+}
+// 2026-12-17 Kimi：浪人每個聊天最上面放「客人背景」，AI 先從舊對話寫好，Kimi 和 Lucas 都可以直接改（存在 ronin_customers.bg_note，AI 之後不會蓋掉）
+function lmRc(c) {
+  var L = A.rm || [], r = L.filter(function (x) { return x.line_user_id && x.line_user_id === c.user_id; })[0]; if (r) return r;
+  var nm = String(c.name || '').trim(); if (!nm) return null;
+  var m = L.filter(function (x) { return String(x.oa_name || '').trim() === nm; }); return m.length === 1 ? m[0] : null;
+}
+function lmLc(c) {
+  var nm = String(c.name || '').trim(); if (!nm || !A.lm.rlc) return null;
+  var m = A.lm.rlc.filter(function (x) { return String(x.name || '').trim() === nm; }); return m.length === 1 ? m[0] : null;
+}
+function lmRlc() {
+  if (A.lm.rlcReq) return; A.lm.rlcReq = 1;
+  sb.from('ronin_line_chats').select('chat_id,name,bg_note').range(0, 4999).then(function (r) { A.lm.rlc = r.data || []; var b = document.getElementById('lmBg'); if (b && !A.lm.bgEd) { var c = lmCur(); if (c) b.outerHTML = lmBg(c); } });
+}
+// 背景備註存在哪裡：有在浪人會員裡就存會員資料；不在的話存舊聊天紀錄；都對不上就存在這個聊天上。三種都可以改。
+function lmBgSrc(c) {
+  var r = lmRc(c); if (r) return { t: 'ronin_customers', k: 'id', v: r.id, o: r, f: 'bg_note' };
+  lmRlc(); var l = lmLc(c); if (l) return { t: 'ronin_line_chats', k: 'chat_id', v: l.chat_id, o: l, f: 'bg_note' };
+  return { t: 'line_contacts', k: 'user_id', v: c.user_id, o: c, f: 'note', acct: c.acct };
+}
+function lmBg(c) {
+  var s = lmBgSrc(c), v = s.o[s.f] || '';
+  if (A.lm.bgEd) return '<div class="lmbg ed" id="lmBg"><b>客人背景</b><textarea id="lmBgTx" rows="3" placeholder="例：只來拆過耳環、改約過 3 次、2025 年有增生">' + esc(v) + '</textarea><div class="lmbga"><button class="btn gh" data-lmbgx>取消</button><button class="btn" data-lmbgs>存</button></div></div>';
+  return '<button class="lmbg" id="lmBg" data-lmbg><b>客人背景</b><span>' + (v ? esc(v) : '還沒有備註，點這裡寫') + '</span><i>改</i></button>';
+}
+function lmBgSave() {
+  var c = lmCur(), s = c && lmBgSrc(c), tx = document.getElementById('lmBgTx'); if (!s || !tx) return;
+  var v = tx.value.trim() || null; if (v === (s.o[s.f] || null)) { A.lm.bgEd = 0; render(); return; }
+  var o = {}; o[s.f] = v; var q = sb.from(s.t).update(o).eq(s.k, s.v); if (s.acct) q = q.eq('acct', s.acct);
+  q.then(function (x) { if (x.error) return toast('沒存成功，再按一次'); s.o[s.f] = v; A.lm.bgEd = 0; toast('客人背景存好了'); render(); });
 }
 function lmSetup() {
   if (lmReady()) return '';
@@ -2003,7 +2043,7 @@ function lmFit() { var w = document.querySelector('.lmw'); if (!w) return; if (!
 window.addEventListener('resize', function () { if (A.tab === 'soon:msg') lmFit(); });
 function lmGrow() { var t = document.getElementById('lmTx'); if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; } }
 function lmOpen(uid) {
-  A.lm.cur = uid; A.lm.noteEd = 0; render(); window.scrollTo(0, 0);
+  A.lm.cur = uid; A.lm.noteEd = 0; A.lm.bgEd = 0; render(); window.scrollTo(0, 0);
   if (uid) lmMsgs().then(function () { var m = document.getElementById('lmM'); if (m) { m.innerHTML = lmBubbles(); m.scrollTop = m.scrollHeight; } });
 }
 function lmSet(st) {
@@ -2041,9 +2081,12 @@ document.addEventListener('change', function (e) {
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
 });
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct]'); if (!t) return;
+  var t = e.target.closest('[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct]'); if (!t) return;
   var d = t.dataset;
-  if ('lmnote' in d) { A.lm.noteEd = 1; render(); var ni = document.getElementById('lmNote'); if (ni) ni.focus(); }
+  if ('lmbg' in d) { A.lm.bgEd = 1; render(); var bt = document.getElementById('lmBgTx'); if (bt) { bt.focus(); bt.setSelectionRange(bt.value.length, bt.value.length); } }
+  else if ('lmbgx' in d) { A.lm.bgEd = 0; render(); }
+  else if ('lmbgs' in d) lmBgSave();
+  else if ('lmnote' in d) { A.lm.noteEd = 1; render(); var ni = document.getElementById('lmNote'); if (ni) ni.focus(); }
   else if ('lmnsave' in d) { var nv = document.getElementById('lmNote'), cc = lmCur(); if (nv && cc && nv.value.trim() === (cc.note || '')) { A.lm.noteEd = 0; render(); } else if (nv) nv.blur(); }
   else if ('lmmine' in d) { A.lm.mine = !A.lm.mine; render(); }
   else if ('lmsrch' in d) { A.lm.sOpen = !A.lm.sOpen; if (!A.lm.sOpen) A.lm.sq = ''; render(); var si = document.getElementById('lmSq'); if (si) si.focus(); }
@@ -2138,10 +2181,19 @@ function tdRow(x, noProj, kid) {
   if (pj && !noProj && !kid) ch.push(pj.tab ? '<a data-gtab="' + esc(pj.tab) + '" class="tpj">' + esc(pj.t) + ' ›</a>' : '<i class="tpj">' + esc(pj.t) + '</i>');
   if (x.who && x.who !== 'Kimi') ch.push('<i class="tpj">' + esc(x.who) + ' 負責</i>');
   var qa = x.answer ? '<small class="qa">' + (kindOf(x) === 'lucas' || (kid && kindOf(x) === 'answer' && tdLucasParent(x)) ? '回答' : '妳的回答') + '：' + esc(x.answer) + '</small>' : '';
-  var h = '<div class="tdr' + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span class="tdm"><b>' + esc(x.title) + '</b>' +
+  var h = '<div id="td' + x.id + '" class="tdr' + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span class="tdm"><b>' + esc(x.title) + '</b>' +
     (ch.length ? '<span class="tdc">' + ch.join('') + '</span>' : '') + (x.note ? '<small class="tdn">' + esc(x.note) + '</small>' : '') + qa +
     (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + tdDate(x) + (kid ? '' : '<i class="tdtab' + (x.area ? ' t-' + (AREA_T[x.area] || 'z') : ' t-none') + '">' + (x.area ? esc(String(x.area).replace(/\s+/g, '')) : '') + '</i>') + '</div>';
   return h;
+}
+// 從搜尋點進某一個代辦：打開它的上層、清掉篩選，捲過去並亮一下
+function tdGo(id) {
+  var by = {}; (A.todos || []).forEach(function (y) { by[y.id] = y; });
+  var x = by[id]; if (!x) { render(); return; }
+  var top = x; while (top.parent_id && by[top.parent_id]) { A.tdx = A.tdx || {}; A.tdx[top.parent_id] = true; top = by[top.parent_id]; }
+  A.tkind = ''; A.tdHit = top.id; if (top.done) A.tshow = true;
+  render();
+  setTimeout(function () { var el = document.getElementById('td' + id); if (!el) { window.scrollTo(0, 0); return; } el.scrollIntoView({ block: 'center' }); el.classList.add('hit'); setTimeout(function () { el.classList.remove('hit'); }, 2200); }, 30);
 }
 function tdLucasParent(x) { var p = (A.todos || []).filter(function (y) { return String(y.id) === String(x.parent_id); })[0]; return p && kindOf(p) === 'lucas'; }
 function todoView() {
@@ -2163,7 +2215,7 @@ function todoView() {
   } else grp.forEach(function (g) { var l = op.filter(g[1]); if (!l.length) return; any = 1; x += '<p class="sec">' + g[0] + '・' + l.length + '</p><div class="todo tdl">' + l.map(function (y) { return tdRow(y); }).join('') + '</div>'; });
   if (!any) x += '<p class="muted" style="padding:14px 2px">沒有要做的事 👍</p>';
   var dn = (A.todos || []).filter(function (y) { return y.done && !y.parent_id; }).sort(function (a, b) { return (b.done_at || '') < (a.done_at || '') ? -1 : 1; });
-  if (dn.length) x += '<button class="tshow' + (A.tshow ? ' op' : '') + '" data-tshow><span>已完成・' + dn.length + '</span>' + IC3.down + '</button>' + (A.tshow ? '<div class="todo tdl">' + dn.slice(0, 50).map(function (y) { return tdRow(y); }).join('') + '</div>' : '');
+  if (dn.length) x += '<button class="tshow' + (A.tshow ? ' op' : '') + '" data-tshow><span>已完成・' + dn.length + '</span>' + IC3.down + '</button>' + (A.tshow ? '<div class="todo tdl">' + dn.filter(function (y, i) { return i < 50 || String(y.id) === String(A.tdHit); }).map(function (y) { return tdRow(y); }).join('') + '</div>' : '');
   return x;
 }
 // 打勾後先停在原地 3 秒，這 3 秒內再點一下就取消（防誤點），3 秒後才移到已完成

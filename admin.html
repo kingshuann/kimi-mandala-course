@@ -166,6 +166,22 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .mr{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--line)}.mr:last-of-type{border-bottom:0}.mr b{color:var(--olive)}.mr small{color:var(--muted)}
 .mr img,.mr .mi{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:0 0 auto;background:var(--sage);display:flex;align-items:center;justify-content:center}.mr .mi svg{width:20px;height:20px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mealf{max-width:560px}
+/* 2026-12-16 Kimi：代辦統一樣式 */
+.tdr .tdm{flex:1;min-width:0}.tdr .tdm>b{display:block;line-height:1.4}
+.tdc{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
+.tdc .tpj,.tdc .tk,.tdc .tda{display:inline-flex;align-items:center;margin:0;font-size:11px;font-style:normal;line-height:18px;padding:0 8px;border-radius:99px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tdc .tpj{background:none;border:1px solid var(--line);color:var(--muted)}
+.tda{gap:5px;background:#F1EDE6;color:#6E6A63}.tda:before{content:"";width:6px;height:6px;border-radius:50%;background:#C9B79C;flex:none}
+.tda.a-b:before{background:#8C9AA6}.tda.a-g:before{background:#A6B29D}.tda.a-r:before{background:#C6A699}
+.tdc .tdx{margin:0;padding:0 8px;line-height:18px;font-size:11px;border-radius:99px;gap:2px;background:none;color:var(--olive)}.tdc .tdx svg{width:12px;height:12px}
+.tdn{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px!important;margin-top:4px!important}
+.tdd{flex:none;min-width:40px;text-align:right;line-height:1.25;padding-top:1px}.tdd b{display:block;font-size:13px;font-weight:500;color:var(--ink)}.tdd small{display:block;font-size:10.5px;color:var(--muted);margin:0}
+.tdd.late b,.tdd.late small{color:#B5683F}
+.tdr.tdk{padding-left:38px}
+.tdr .tdm>b{font-size:14px;color:var(--ink);font-weight:500;min-width:0;text-align:left}.tdr.dn .tdm>b{color:var(--muted);font-weight:400}
+div.tdr{align-items:flex-start}
+/* 2026-12-16 Kimi：點上面的「光之村後台」回首頁 */
+button.apt{border:0;background:none;padding:0;cursor:pointer;font-family:inherit}
 /* 2026-12-16 Kimi：補登改成休息日右邊的小膠囊 */
 .hbbu2{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;margin-left:8px;border-radius:50%;background:#8C9AA6;color:#fff;font-size:11px;font-weight:500;line-height:1;vertical-align:2px;cursor:pointer;box-shadow:none}
 /* 2026-12-16 Kimi：三大營養素字大一些 */
@@ -901,7 +917,7 @@ function render() {
   var monthOrders = os.filter(function (o) { var d = new Date(o.created_at); return d.getFullYear() + '-' + d.getMonth() === ym && o.status !== '已取消' && !o.backfill; });
   var cur = navKey();
   // 2026-12-15 Kimi：頂欄 三條線｜光之村後台｜搜尋框｜右上角登入頭像（左邊寫現在是誰在用，之後 Lucas 也會有自己的帳號）
-  var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><b class="apt">光之村後台</b>' + gsBox('gsm', '搜尋訂單、客人、代辦') + '<button class="acc" data-act="acct" aria-label="帳號、切換使用者">' + IC.user + '</button></div>' +
+  var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><button class="apt" data-tab="home" aria-label="回首頁">光之村後台</button>' + gsBox('gsm', '搜尋訂單、客人、代辦') + '<button class="acc" data-act="acct" aria-label="帳號、切換使用者">' + IC.user + '</button></div>' +
     (A.acct ? '<div class="acm"><p><b>' + esc(whoName()) + '</b><small>' + esc(A.who && A.who.email || '') + '</small></p><button data-act="out">' + IC.out + '登出／換人</button></div>' : '') +
     (A.tab === 'home' ? '' : '<h2 class="ptl">' + esc(A.tab === cur ? (pageLabel(cur) || '會員') : stuOrMemberName()) + '</h2>');
   var body = '';
@@ -1853,14 +1869,29 @@ function tdProj(x) {
   if (k.indexOf('co:') === 0) { var o = (A.co || []).filter(function (y) { return 'co:' + y.id === k; })[0]; return o ? { k: k, t: o.name, tab: 'soon:collab' } : null; }
   return null;
 }
+// 2026-12-16 Kimi：代辦每一行長一樣：標題一行、下面一排小標籤（種類／類別／專案／細項），日期放右邊
+var AREA_C = { '個人 IP': 'b', '個人IP': 'b', '曼陀羅': 'g', '浪人': 'r', '紋繡': 'r', '生活': 't', '錢': 't' };
+function tdDate(x) {
+  if (!x.due || x.done) return '';
+  var t = today(), d = new Date(x.due + 'T00:00:00'), n = Math.round((d - new Date(t + 'T00:00:00')) / 864e5);
+  var md = (d.getMonth() + 1) + '/' + d.getDate();
+  if (n < 0) return '<span class="tdd late"><b>' + md + '</b><small>過 ' + (-n) + ' 天</small></span>';
+  if (n === 0) return '<span class="tdd late"><b>今天</b><small>到期</small></span>';
+  return '<span class="tdd"><b>' + md + '</b><small>' + (n === 1 ? '明天' : '週' + WEEK[d.getDay()]) + '</small></span>';
+}
 function tdRow(x, noProj, kid) {
   var pj = tdProj(x), ks = kid ? [] : tdKids(x), kd = ks.filter(function (y) { return y.done; }).length;
-  var meta = [x.done ? '' : dueTxt(x), x.area && !kid ? esc(x.area) : '', x.who && x.who !== 'Kimi' ? esc(x.who) + ' 負責' : ''].filter(Boolean).join('・');
-  if (x.answer) meta += (meta ? '<br>' : '') + '<span class="qa">' + (kindOf(x) === 'lucas' || (kid && kindOf(x) === 'answer' && tdLucasParent(x)) ? '回答' : '妳的回答') + '：' + esc(x.answer) + '</span>';
   var pd = !!TPEND[x.id], op = A.tdx && A.tdx[x.id];
-  var pjTag = pj && !noProj && !kid ? (pj.tab ? '<a data-gtab="' + esc(pj.tab) + '" class="tpj">' + esc(pj.t) + ' ›</a>' : '<i class="tpj">' + esc(pj.t) + '</i>') : '';
-  var h = '<div class="tdr' + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span>' + pjTag + (kid ? '' : tdKindTag(x)) + '<b>' + esc(x.title) + '</b>' + (meta ? '<small>' + meta + '</small>' : '') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') +
-    (ks.length ? '<button class="tdx' + (op ? ' op' : '') + '" data-tdx="' + x.id + '">' + (op ? '收起' : '展開') + ' ' + ks.length + ' 項・做完 ' + kd + IC3.down + '</button>' : (x.done || pd ? '' : tdAsk(x))) + '</span></div>';
+  var ch = [];
+  if (!kid) { var kt = tdKindTag(x); if (kt) ch.push(kt); }
+  if (x.area && !kid) ch.push('<i class="tda a-' + (AREA_C[x.area] || 't') + '">' + esc(x.area) + '</i>');
+  if (pj && !noProj && !kid) ch.push(pj.tab ? '<a data-gtab="' + esc(pj.tab) + '" class="tpj">' + esc(pj.t) + ' ›</a>' : '<i class="tpj">' + esc(pj.t) + '</i>');
+  if (x.who && x.who !== 'Kimi') ch.push('<i class="tpj">' + esc(x.who) + ' 負責</i>');
+  if (ks.length) ch.push('<button class="tdx' + (op ? ' op' : '') + '" data-tdx="' + x.id + '" aria-label="' + (op ? '收起細項' : '展開細項') + '">細項 ' + kd + '/' + ks.length + IC3.down + '</button>');
+  var qa = x.answer ? '<small class="qa">' + (kindOf(x) === 'lucas' || (kid && kindOf(x) === 'answer' && tdLucasParent(x)) ? '回答' : '妳的回答') + '：' + esc(x.answer) + '</small>' : '';
+  var h = '<div class="tdr' + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span class="tdm"><b>' + esc(x.title) + '</b>' +
+    (ch.length ? '<span class="tdc">' + ch.join('') + '</span>' : '') + (x.note ? '<small class="tdn">' + esc(x.note) + '</small>' : '') + qa +
+    (ks.length || x.done || pd ? '' : tdAsk(x)) + '</span>' + tdDate(x) + '</div>';
   if (ks.length && op) h += ks.map(function (y) { return tdRow(y, 1, 1); }).join('');
   return h;
 }

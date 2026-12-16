@@ -580,8 +580,8 @@ html,body{overflow-x:hidden;max-width:100%}
 .seg,.seg.tseg{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:2px}
 .seg::-webkit-scrollbar{display:none}
 .seg>button,.seg>a{flex:none;white-space:nowrap}
-.seg.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
-.seg.more.end{-webkit-mask-image:none;mask-image:none}
+.seg.sgm{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.seg.sgm.end{-webkit-mask-image:none;mask-image:none}
 }
 /* 2026-12-16 Kimi：沒選到的分類按鈕下面不要有線：拿掉框線和任何陰影，只留白底 */
 .seg button{-webkit-appearance:none;appearance:none;box-shadow:none!important;text-decoration:none}
@@ -899,7 +899,7 @@ function segFit() {
   app.querySelectorAll('.seg').forEach(function (g) {
     var on = g.querySelector('button.on');
     if (on && on.offsetLeft + on.offsetWidth > g.clientWidth) g.scrollLeft = on.offsetLeft - 16;
-    var mk = function () { var more = g.scrollWidth > g.clientWidth + 2; g.classList.toggle('more', more); g.classList.toggle('end', more && g.scrollLeft + g.clientWidth >= g.scrollWidth - 4); };
+    var mk = function () { var more = g.scrollWidth > g.clientWidth + 2; g.classList.toggle("sgm", more); g.classList.toggle("end", more && g.scrollLeft + g.clientWidth >= g.scrollWidth - 4); };
     mk(); if (!g._sf) { g._sf = 1; g.addEventListener('scroll', mk, { passive: true }); }
   });
 }

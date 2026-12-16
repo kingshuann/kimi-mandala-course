@@ -85,8 +85,8 @@ function memLineAsk() {
     var el = document.createElement('div'); el.id = 'mbLineAsk'; el.className = 'mb-pop';
     el.innerHTML = '<div class="mb-pop-bx" role="dialog" aria-modal="true" aria-label="綁定 LINE">' +
       '<button class="mb-pop-x" data-lask="x" aria-label="關閉">×</button>' +
-      '<div class="mb-pop-k">LAST STEP</div><div class="mb-pop-h">綁定妳的 LINE</div>' +
-      '<p class="mb-p" style="margin:12px 0 18px">綁好之後，老師在官方 LINE 上就知道妳是哪一位，上課通知和作品的事都能直接在 LINE 找到妳。</p>' +
+      '<div class="mb-pop-k">LAST STEP</div><div class="mb-pop-h">綁定 LINE，領生日禮</div>' +
+      '<p class="mb-p" style="margin:12px 0 18px">綁好之後，生日優惠券會直接送到妳的 LINE。有來上課的話，作品照片和上課通知也會傳到 LINE 給妳。</p>' +
       '<button class="btn full mb-line-btn" data-mact="lineOn">綁定 LINE</button>' +
       '<button class="mb-link" data-lask="x">先跳過，之後在會員專區也能綁</button></div>';
     document.body.appendChild(el);
@@ -253,7 +253,7 @@ function memLineCard() {
     '<div><b>' + memEsc(l.name || 'LINE') + '</b><span>已綁定曼陀羅官方 LINE</span></div>' +
     '<button class="mb-link" data-mact="lineOff">解除綁定</button></div>';
   return '<p class="lbl">LINE　官方 LINE 綁定</p><div class="mb-card mb-line">' +
-    '<p class="mb-p" style="margin:0 0 10px">綁定妳的 LINE，老師在官方 LINE 上就知道妳是哪一位，課程和作品的事可以直接在 LINE 找到妳。</p>' +
+    '<p class="mb-p" style="margin:0 0 10px">綁定 LINE，生日優惠券會直接送到妳的 LINE。有來上課的話，作品照片和上課通知也會傳到 LINE 給妳。</p>' +
     '<button class="btn full mb-line-btn" data-mact="lineOn">綁定 LINE</button></div>';
 }
 

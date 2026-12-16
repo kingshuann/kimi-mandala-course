@@ -163,6 +163,13 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .drw .tg,.side .tg{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 6px;line-height:17px}
 .drw button.all,.side button.all{color:var(--muted);font-weight:500;font-size:12.5px;letter-spacing:.08em;margin-top:4px}.drw button.all svg:last-child,.side button.all svg:last-child{margin-left:auto;width:16px;height:16px;transition:transform .2s}.drw button.all.op svg:last-child,.side button.all.op svg:last-child{transform:rotate(180deg)}
 .bnav button.mealb{color:var(--olive);font-weight:500}.bnav button.mealb span{width:44px;height:44px;margin-top:-20px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(63,90,71,.35)}.bnav button.mealb span svg{stroke:var(--cream);stroke-width:2.2}.bnav button.mealb.on{background:none}
+/* 2026-12-17 Kimi：底欄改成浮起來的膠囊，往下滑會縮小（只剩圖示），往上滑或回到頂端再展開 */
+.bnav{left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:520px;transform:translateX(-50%);border:1px solid rgba(255,255,255,.7);border-radius:32px;background:rgba(248,244,236,.86);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 10px 28px rgba(60,48,30,.16),0 1px 3px rgba(60,48,30,.08);padding:6px;justify-content:space-between;transition:width .32s cubic-bezier(.3,.7,.2,1),padding .32s cubic-bezier(.3,.7,.2,1),bottom .32s cubic-bezier(.3,.7,.2,1)}
+.bnav button{flex:1 1 0;min-width:0;padding:6px 4px;transition:padding .32s cubic-bezier(.3,.7,.2,1)}
+.bnav .bl{font-style:normal;display:block;line-height:1.25;max-height:16px;overflow:hidden;white-space:nowrap;transition:max-height .32s cubic-bezier(.3,.7,.2,1),opacity .2s}
+.bnav.mini{width:256px;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom))}
+.bnav.mini button{padding:9px 4px;gap:0}
+.bnav.mini .bl{max-height:0;opacity:0}
 .top .ham+.tt+.ham,.top .tt+.ham{margin-left:auto}
 .rv{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:4px}
 .rvt b{font-size:19px;color:var(--olive)}.rvt span{font-size:12.5px;color:var(--muted);margin-left:6px}
@@ -208,10 +215,10 @@ a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(
 @media(min-width:820px){.mifg{grid-template-columns:repeat(3,1fr)}.mife{grid-column:auto}}
 /* 2026-12-16 Kimi：代辦類別頁籤（直的，貼右邊） */
 .todo{overflow:hidden}
-div.tdr{position:relative;padding-right:12px}
+div.tdr{position:relative;padding-right:12px}div.tdr:has(>.tdtab){padding-left:12px}
 /* 有頁籤的區塊右邊兩個角改直角，頁籤滿版貼齊 */
-.todo:has(.tdtab){border-top-right-radius:0!important;border-bottom-right-radius:0!important}
-.tdtab{flex:none;align-self:stretch;width:22px;margin:-11px -12px -11px 2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:10.5px;letter-spacing:2px;line-height:1;color:#fff;border-radius:7px 0 0 7px;white-space:nowrap;overflow:hidden;padding:8px 0}
+.todo:has(.tdtab){border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+.tdtab{flex:none;align-self:stretch;width:22px;margin:-11px 2px -11px -12px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:10.5px;letter-spacing:2px;line-height:1;color:#fff;border-radius:0 7px 7px 0;white-space:nowrap;overflow:hidden;padding:8px 0}.tdr .tdrc{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:30px}.tdr .tdrc .tdd{flex:none;min-width:0;text-align:center}
 .tdtab.t-none{background:none}
 .tdtab.t-ip{background:#8C9AA6}.tdtab.t-md{background:#A6B29D}.tdtab.t-rn{background:#C6A699}.tdtab.t-bt{background:#B7A3B0}.tdtab.t-lf{background:#C9B79C}.tdtab.t-mo{background:#B8A27A}.tdtab.t-z{background:#AAA39A}
 /* 2026-12-16 Kimi：首頁營業額四塊 */
@@ -1582,9 +1589,9 @@ function chrome() {
   }
   // 底欄：首頁、代辦、客人訊息、身心健康、更多（更多＝打開側邊選單，紅點是選單裡全部沒看的）
   bn.innerHTML = BNAV.map(function (n) {
-    if (n[0] === 'more') return '<button data-menu class="' + (BNAV.some(function (b) { return b[0] === cur; }) ? '' : 'on') + '"><span class="bi">' + IC3.grid + bdg(unreadAll()) + '</span>更多</button>';
-    if (n[0] === 'meal') return '<button data-tab="meal" class="mealb' + (cur === 'meal' ? ' on' : '') + '"><span>' + IC3.plus + '</span>記一餐</button>';
-    return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '"><span class="bi">' + navIc(n[0]) + bdg(navUnread(n[0])) + '</span>' + n[1] + '</button>';
+    if (n[0] === 'more') return '<button data-menu class="' + (BNAV.some(function (b) { return b[0] === cur; }) ? '' : 'on') + '"><span class="bi">' + IC3.grid + bdg(unreadAll()) + '</span><em class="bl">更多</em></button>';
+    if (n[0] === 'meal') return '<button data-tab="meal" class="mealb' + (cur === 'meal' ? ' on' : '') + '"><span>' + IC3.plus + '</span><em class="bl">記一餐</em></button>';
+    return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '"><span class="bi">' + navIc(n[0]) + bdg(navUnread(n[0])) + '</span><em class="bl">' + n[1] + '</em></button>';
   }).join('');
   if (!A.gopen) A.gopen = { 1: 1, 2: 1, 3: 1 };
   cur = RBIZ[cur] || cur; // 浪人那頁也亮在同一個選單項目
@@ -2276,9 +2283,11 @@ function tdRow(x, noProj, kid) {
   if (pj && !noProj && !kid) ch.push(pj.tab ? '<a data-gtab="' + esc(pj.tab) + '" class="tpj">' + esc(pj.t) + ' ›</a>' : '<i class="tpj">' + esc(pj.t) + '</i>');
   if (x.who && x.who !== 'Kimi') ch.push('<i class="tpj">' + esc(x.who) + ' 負責</i>');
   var qa = x.answer ? '<small class="qa">' + (kindOf(x) === 'lucas' || (kid && kindOf(x) === 'answer' && tdLucasParent(x)) ? '回答' : '妳的回答') + '：' + esc(x.answer) + '</small>' : '';
-  var h = '<div id="td' + x.id + '" class="tdr' + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '"><button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button><span class="tdm"><b>' + esc(x.title) + '</b>' +
+  // 2026-12-17 Kimi：品牌直條放卡片左邊；打勾圓圈放右上角，到期日在圓圈下面；展開的細項圓圈留在左邊
+  var ckb = '<button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button>';
+  var h = '<div id="td' + x.id + '" class="tdr' + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '">' + (kid ? ckb : '<i class="tdtab' + (x.area ? ' t-' + (AREA_T[x.area] || 'z') : ' t-none') + '">' + (x.area ? esc(String(x.area).replace(/\s+/g, '')) : '') + '</i>') + '<span class="tdm"><b>' + esc(x.title) + '</b>' +
     (ch.length ? '<span class="tdc">' + ch.join('') + '</span>' : '') + (x.note ? '<small class="tdn">' + esc(x.note) + '</small>' : '') + qa +
-    (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + tdDate(x) + (kid ? '' : '<i class="tdtab' + (x.area ? ' t-' + (AREA_T[x.area] || 'z') : ' t-none') + '">' + (x.area ? esc(String(x.area).replace(/\s+/g, '')) : '') + '</i>') + '</div>';
+    (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + (kid ? tdDate(x) : '<span class="tdrc">' + ckb + tdDate(x) + '</span>') + '</div>';
   return h;
 }
 // 從搜尋點進某一個代辦：打開它的上層、清掉篩選，捲過去並亮一下
@@ -2751,6 +2760,13 @@ var DESK_MQ = window.matchMedia('(min-width:820px)');
 // 電腦版是面板自己捲動，原本「回到最上面」改成捲面板
 (function () { var ws = window.scrollTo.bind(window); window.scrollTo = function (x, y) { var w = document.querySelector('.wrap.in'); if (DESK_MQ.matches && w) w.scrollTo(typeof x === 'object' ? x : { left: x || 0, top: y || 0 }); else ws.apply(window, arguments); }; })();
 function isDesk() { return DESK_MQ.matches; }
+// 2026-12-17 Kimi：手機底欄往下滑縮小、往上滑展開（像她舊 App 那樣）
+(function () { var last = 0, acc = 0;
+  window.addEventListener('scroll', function () { var bn = document.getElementById('bnav'); if (!bn) return; var y = window.scrollY || 0, d = y - last; last = y;
+    if (y < 40) { acc = 0; bn.classList.remove('mini'); return; }
+    if ((d > 0) !== (acc > 0)) acc = 0; acc += d;
+    if (acc > 24) bn.classList.add('mini'); else if (acc < -24) bn.classList.remove('mini'); }, { passive: true });
+})();
 (DESK_MQ.addEventListener ? function (f) { DESK_MQ.addEventListener('change', f); } : function (f) { DESK_MQ.addListener(f); })(function () { if (app.classList.contains('in')) render(); });
 var IC2 = {
   money: '<svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg>',

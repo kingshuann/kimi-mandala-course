@@ -184,6 +184,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .mrow.m1{display:grid;grid-template-columns:64px 76px minmax(0,1fr) auto;column-gap:8px;padding:13px 2px}.mrow.m1>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mph,.mrow.m1 .mbd{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mpill{padding:3px 9px}
+a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,1fr) repeat(4,minmax(0,1fr));column-gap:4px;padding:12px 2px;text-align:center}.mrow.rmr>b{font-size:14px}.mrow.rmr>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rmr>span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.mrow.rmt{cursor:default;padding:4px 2px 8px}.mrow.rmt>*,.mrow.rmt>b{font-size:12px;font-weight:500;color:var(--muted)}.rmg{font-size:12px;color:var(--muted);margin:14px 2px 2px}.rmh{font-size:12px;margin:2px 2px 6px;line-height:1.6}
 /* 2026-12-16 Kimi：庫存一行一個，商品照放最前面 */
 .mrow.rsr{padding:10px 2px;cursor:default}.mrow .rsi{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#EEE9E0;display:block}
 .mrow .rsi.e{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
@@ -898,6 +899,7 @@ function load(keep) {
     // 2026-12-16 浪人訂單：EasyStore 那支 Google 程式每小時送最近 60 天的訂單進 ronin_orders
     // 2026-12-16 浪人庫存：同一支程式每小時送 EasyStore 全部商品款式進 ronin_stock（一次最多讀 1000 筆，分段讀）
     rsLoad(0, []);
+    rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
     sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop') render(); else chrome(); });
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
@@ -1041,6 +1043,8 @@ function render() {
     body = pgView('rorders', roPg());
   } else if (A.tab === 'soon:rstock' && A.rs) {
     body = pgView('rstock', rsPg());
+  } else if (A.tab === 'soon:rmembers' && A.rm) {
+    body = rmView();
   } else if (isSoon(A.tab) && A.pg && A.pg[A.tab.slice(5)]) {
     body = pgView(A.tab.slice(5));
   } else if (isSoon(A.tab)) {
@@ -1404,6 +1408,53 @@ function pgView(k, P0) {
     return '';
   }).join('');
 }
+// ================= 浪人會員（ronin_customers） =================
+// 2026-12-17 Kimi：先建浪人會員頁，一人一行；加「沒對上 LINE」篩選（LINE 找不到的、LINE 名字跟別人一樣的）
+var RM_OA = 'https://chat.line.biz/Ua5444c75c02f4a57f508e7978aaf0c54/chat/';
+function rmLoad(from, acc) {
+  sb.from('ronin_customers').select('id,name,phone,email,orders_count,total_spent,first_order_at,last_order_at,source,oa_chat_id,oa_name,line_user_id,note,created_at').order('id').range(from, from + 999).then(function (b) {
+    if (b.error) { A.rmOff = true; return; }
+    var d = b.data || []; acc = acc.concat(d);
+    if (d.length === 1000) return rmLoad(from + 1000, acc);
+    A.rm = acc.length ? acc : null; rmDup();
+    if (A.tab === 'soon:rmembers') render(); else chrome();
+  });
+}
+function rmDup() { var n = {}; (A.rm || []).forEach(function (c) { if (c.oa_name) n[c.oa_name] = (n[c.oa_name] || 0) + 1; }); A.rmDupN = n; }
+function rmState(c) { // 綁好了／對上 LINE 聊天室／LINE 名字跟別人一樣／LINE 找不到
+  if (c.line_user_id) return 'bound';
+  if (!c.oa_chat_id) return 'none';
+  if (c.oa_name && (A.rmDupN || {})[c.oa_name] > 1) return 'dup';
+  return 'ok';
+}
+function rmMiss(c) { var s = rmState(c); return s === 'none' || s === 'dup'; }
+function rmD(t) { if (!t) return '—'; var d = ymd(new Date(t)); return d.slice(2, 4) + '/' + (+d.slice(5, 7)) + '/' + (+d.slice(8)); }
+function rmRow(c) { // 2026-12-17 Kimi：一行寫 姓名、電話、生日（沒有就 -）、消費次數、最近消費（最後一次消費的日期）、總金額
+  var d = String(c.phone || '').replace(/\D/g, ''), n = +c.orders_count || 0, open = c.oa_chat_id ? 'a href="' + esc(RM_OA + c.oa_chat_id) + '" target="_blank" rel="noopener" title="打開官方 LINE 的聊天室"' : 'div';
+  return '<' + open + ' class="mrow rmr"><b>' + esc(c.name || c.oa_name || '沒有名字') + '</b><span>' + esc(d || '-') + '</span><span>' + (c.birthday ? esc(c.birthday) : '-') + '</span><span class="rn">' + (n || '-') + '</span><span>' + (n ? rmD(c.last_order_at) : '-') + '</span><span class="rn">' + (n ? (+c.total_spent || 0).toLocaleString('en-US') : '-') + '</span></' + (c.oa_chat_id ? 'a' : 'div') + '>';
+}
+function rmHeadRow() { return '<div class="mrow rmr rmt"><b>姓名</b><span>電話</span><span>生日</span><span class="rn">次數</span><span>最近</span><span class="rn">總金額</span></div>'; }
+function rmView() {
+  var L = A.rm || [], q = (A.q || '').trim().toLowerCase(), f = A.rmf || 'new', m0 = today().slice(0, 7);
+  var miss = L.filter(rmMiss), nw = L.filter(function (c) { return c.first_order_at && ymd(new Date(c.first_order_at)).slice(0, 7) === m0; });
+  var l = L.filter(function (c) { return (f !== 'miss' || rmMiss(c)) && (f !== 'line' || c.source === 'line') && (f !== 'tt' || c.source === 'timetree') && (!q || [c.name, c.phone, c.email, c.oa_name, c.note].join(' ').toLowerCase().indexOf(q) >= 0); });
+  var t = function (c) { return c.last_order_at || ''; };
+  l = l.slice().sort(function (a, b) {
+    if (f === 'amt') return (+b.total_spent || 0) - (+a.total_spent || 0);
+    if (f === 'cnt') return (+b.orders_count || 0) - (+a.orders_count || 0) || (+b.total_spent || 0) - (+a.total_spent || 0);
+    if (f === 'miss') { var o = { none: 0, dup: 1 }; return o[rmState(a)] - o[rmState(b)] || (a.oa_name || '').localeCompare(b.oa_name || '') || (t(b) < t(a) ? -1 : 1); }
+    return t(b) < t(a) ? -1 : t(b) > t(a) ? 1 : 0;
+  });
+  var opts = [['new', '最近下單新到舊'], ['amt', '消費金額高到低'], ['cnt', '消費次數高到低'], ['miss', '沒對上 LINE'], ['line', '只在 LINE 的老客人'], ['tt', '只在 TimeTree 的客人']]; // 2026-12-17 核對表補進 TimeTree 預約過的客人
+  var hint = f === 'miss' ? '<p class="muted rmh">「沒對上」是官方 LINE 找不到這位；「名字重複」是 LINE 名字跟別人一樣，要妳看一下是哪一個。</p>' : '';
+  var rows = f !== 'miss' ? l.map(rmRow).join('') : [['none', '沒對上'], ['dup', '名字重複']].map(function (g) { var x = l.filter(function (c) { return rmState(c) === g[0]; }); return x.length ? '<p class="rmg">' + g[1] + '・' + x.length + ' 位</p>' + x.map(rmRow).join('') : ''; }).join('');
+  return pgStats([['會員', L.length + ' 位'], ['本月新客', nw.length + ' 位', '這個月第一次下單'], ['沒對上 LINE', miss.length + ' 位', '', miss.length ? 'w' : '']]) +
+    '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email、LINE 名字" value="' + esc(A.q) + '"></div>' +
+    mHead('會員資料', opts.map(function (z) { return [z[1], 'data-rmf="' + z[0] + '"', f === z[0]]; })) + hint +
+    '<div class="mlist">' + (l.length ? rmHeadRow() + rows : '<p class="muted" style="padding:14px 2px">' + (q ? '找不到「' + esc(A.q) + '」' : '沒有') + '</p>') + '</div>' +
+    '<p class="muted" style="font-size:12px;margin:10px 2px">有對上 LINE 的，點一下會打開官方 LINE 的聊天室。</p>';
+}
+document.addEventListener('click', function (e) { var t = e.target.closest('[data-rmf]'); if (!t) return; A.rmf = t.dataset.rmf; A.mfOpen = false; render(); });
 // ================= 浪人庫存（EasyStore） =================
 // 2026-12-16 Kimi：商品庫存只看「快賣完」「已完售」。以商品算：全部款式加起來剩 RS_LOW 個以下＝快賣完，每個款式都是 0＝已完售
 var RS_LOW = 1;
@@ -1518,7 +1569,7 @@ function chrome() {
   if (!A.gopen) A.gopen = { 1: 1, 2: 1, 3: 1 };
   cur = RBIZ[cur] || cur; // 浪人那頁也亮在同一個選單項目
   var cg = groupOf(cur); if (A.lastCur !== cur) { A.gopen[cg] = 1; A.lastCur = cur; }
-  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) && !(n[0] === 'soon:msg' && !A.lm.off) && !(n[0] === 'soon:rorders' && A.ro) && !(n[0] === 'soon:rstock' && A.rs) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
+  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) && !(n[0] === 'soon:msg' && !A.lm.off) && !(n[0] === 'soon:rorders' && A.ro) && !(n[0] === 'soon:rstock' && A.rs) && !(n[0] === 'soon:rmembers' && A.rm) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
   // 2026-12-15 Kimi：手機的側邊選單不放代辦、身心健康（底欄已經有）；電腦版沒有底欄，側欄照放
   function mk(drawer) { return NAV_GROUPS.map(function (g, i) {
     if (!g[0]) return '<p class="ngh">常用</p>' + g[1].filter(function (n) { return !drawer || ['todo', 'soon:msg', 'soon:body'].indexOf(n[0]) < 0; }).map(it).join('');
@@ -2587,7 +2638,7 @@ function deskHead(cur) {
     title = '記一餐'; sub = '吃完一餐就記一下';
   } else {
     var nv = NAVS.filter(function (n) { return n[0] === cur; })[0] || NAVS[0];
-    title = A.tab === cur ? (pageLabel(cur) || nv[1]) : '會員資料'; sub = cur === 'soon:news' && A.br && !A.brOff ? '每天早上整理好，一頁看完' : cur === 'soon:rorders' && A.ro ? 'EasyStore 每小時更新一次' : cur === 'soon:rstock' && A.rs ? '只列快賣完和已完售的，EasyStore 每小時更新' : isSoon(cur) ? (A.pg && A.pg[cur.slice(5)] ? '樣子先做好，還在接資料' : (A.feeds[cur.slice(5)] || []).length ? '有新的會標紅色「新」' : '這頁還在做') : A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';
+    title = A.tab === cur ? (pageLabel(cur) || nv[1]) : '會員資料'; sub = cur === 'soon:news' && A.br && !A.brOff ? '每天早上整理好，一頁看完' : cur === 'soon:rorders' && A.ro ? 'EasyStore 每小時更新一次' : cur === 'soon:rstock' && A.rs ? '只列快賣完和已完售的，EasyStore 每小時更新' : cur === 'soon:rmembers' && A.rm ? 'EasyStore 的客人和官方 LINE 的老客人，每天早上更新' : isSoon(cur) ? (A.pg && A.pg[cur.slice(5)] ? '樣子先做好，還在接資料' : (A.feeds[cur.slice(5)] || []).length ? '有新的會標紅色「新」' : '這頁還在做') : A.tab === cur ? TABSUB[cur] || '' : '這位學生的報名與訂單紀錄';
     if (A.tab === 'sched') acts = '<button class="btn" data-home="today">＋ 開課</button>';
   }
   var em = (A.who && A.who.email) || '';

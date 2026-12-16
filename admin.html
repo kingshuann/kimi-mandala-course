@@ -830,14 +830,19 @@ function render() {
       if (!q) return true;
       return [o.order_no, o.name, o.phone, o.line_name, o.last5, JSON.stringify(o.items)].join(' ').toLowerCase().indexOf(q) >= 0;
     });
-    body = '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、訂單編號、後五碼、課程" value="' + esc(A.q) + '">' +
+    // 2026-12-16 Kimi：曼陀羅、浪人的訂單頁最上面都放 待對帳／待出貨／這個月營業額
+    var oS = mStats(os);
+    body = pgStats([['待對帳', os.filter(function (o) { return o.status === '待對帳'; }).length + ' 筆', '', 'w'], ['待出貨', os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length + ' 筆'], [(+today().slice(5, 7)) + ' 月營業額', money(oS.mt), '1 號到今天']]) +
+      '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、訂單編號、後五碼、課程" value="' + esc(A.q) + '">' +
       '<select id="st"><option value="all">全部狀態</option>' + STATUS.map(function (s) { return '<option' + (A.st === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
       '<select id="kd"><option value="">課程＋商品</option><option value="course"' + (A.kind === 'course' ? ' selected' : '') + '>只看課程</option><option value="product"' + (A.kind === 'product' ? ' selected' : '') + '>只看商品</option></select>' +
       '<button class="btn gh" id="csvO">匯出訂單 CSV</button></div>' + orderTable(list);
   } else if (A.tab === 'members') {
     var cnt = {}; A.orders.forEach(function (o) { if (o.member_id && o.status !== '已取消') { cnt[o.member_id] = cnt[o.member_id] || [0, 0]; cnt[o.member_id][0]++; cnt[o.member_id][1] += o.total; } });
     var ml = ms.filter(function (m) { return !q || [m.name, m.phone, m.email].join(' ').toLowerCase().indexOf(q) >= 0; });
-    body = '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
+    var mS = mStats(os); // 2026-12-16 Kimi：會員頁兩邊最上面都放 會員／本月新的／本月舊的回來
+    body = pgStats([['會員', ms.length + ' 位'], ['本月新生', mS.n + ' 位'], ['本月舊生回來', mS.o + ' 位']]) +
+      '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
       '<div class="tw"><table class="cards mcard"><thead><tr><th>加入日期</th><th>姓名</th><th>手機</th><th>生日</th><th>Email</th><th>電子報</th><th>訂單</th><th>消費金額</th></tr></thead><tbody>' +
       (ml.length ? ml.map(function (m) {
         var c = cnt[m.id] || [0, 0];
@@ -1087,7 +1092,8 @@ function preView(r) {
   if (r) {
     var l = (A.pre.r || []);
     var ready = l.filter(function (o) { return !o.notified && o.items.every(function (i) { return i.arrived; }); }).length;
-    var x = '<p class="prs">預購單 <b>' + l.filter(function (o) { return !o.notified; }).length + '</b> 張・到齊可以通知 <b>' + ready + '</b> 張</p>';
+    // 2026-12-16 Kimi：曼陀羅、浪人預購最上面都是三格：預購中／要妳處理的（橘色）／在等的
+    var x = pgStats([['預購中', l.filter(function (o) { return !o.notified; }).length + ' 位'], ['到齊可以通知', ready + ' 位', '', 'w'], ['等到貨', l.filter(function (o) { return !o.items.every(function (i) { return i.arrived; }); }).length + ' 位']]);
     return x + l.map(function (o) {
       var op = A.preOpen === o.id, got = o.items.filter(function (i) { return i.arrived; }).length, all = got === o.items.length;
       var sum = o.items.reduce(function (a, i) { return a + i.qty * i.price; }, 0);
@@ -1101,7 +1107,7 @@ function preView(r) {
   }
   var m = (A.pre.m || []);
   function stOf(c) { var it = c.items; return it.some(function (o) { return !o.depPaid; }) ? ['等訂金', 'w'] : it.some(function (o) { return !o.balPaid; }) ? ['等尾款', 'mu'] : ['都收了', 'ok']; }
-  var x2 = '<p class="prs">等訂金 <b>' + m.filter(function (c) { return stOf(c)[0] === '等訂金'; }).length + '</b> 位・等尾款 <b>' + m.filter(function (c) { return stOf(c)[0] === '等尾款'; }).length + '</b> 位</p>';
+  var x2 = pgStats([['預購中', m.filter(function (c) { return stOf(c)[0] !== '都收了'; }).length + ' 位'], ['等訂金', m.filter(function (c) { return stOf(c)[0] === '等訂金'; }).length + ' 位', '', 'w'], ['等尾款', m.filter(function (c) { return stOf(c)[0] === '等尾款'; }).length + ' 位']]);
   return x2 + m.map(function (c) {
     var op = A.preOpen === c.id, tot = c.items.reduce(function (a, o) { return a + o.total; }, 0), st = stOf(c);
     var y = '<div class="co"><button class="coh" data-pro="' + c.id + '"><span><b>' + esc(c.who) + '</b><small>' + c.items.length + ' 幅・總價 ' + nt(tot) + '</small></span><span class="cos ' + (st[1] === 'w' ? '' : st[1]) + '">' + st[0] + '</span></button>';
@@ -1145,6 +1151,9 @@ function pgView(k) {
     }).join('');
     return '';
   }).join('');
+}
+function pgStats(a) { // 跟測試頁的數字格一樣：[說明, 數字, 小字, 'w' 標橘色]
+  return '<div class="pgst">' + a.map(function (x) { return '<div><small>' + esc(x[0]) + '</small><b' + (x[3] === 'w' && parseInt(x[1], 10) ? ' class="ow"' : '') + '>' + x[1] + '</b>' + (x[2] ? '<em>' + esc(x[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>';
 }
 function soonView(k) {
   var fl = (A.feeds[k] || []).slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });

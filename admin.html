@@ -574,6 +574,16 @@ html,body{overflow-x:hidden;max-width:100%}
 .pgc>div{display:flex;align-items:flex-end;gap:3px;height:120px}.pgc span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.pgc i{width:100%;max-width:22px;background:var(--olive2);border-radius:4px 4px 0 0}.pgc i.z{background:var(--line)}.pgc small{font-size:9.5px;color:var(--muted);margin-top:3px}.pgc p{font-size:12px;margin-top:8px}
 .pgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:12px}.pgg figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.pgg img,.pge{display:flex;width:100%;aspect-ratio:1;object-fit:cover;background:var(--sage);align-items:center;justify-content:center;color:var(--muted);font-size:12px}.pgg figcaption{padding:8px 10px;font-size:12.5px}.pgg figcaption small{display:block;color:var(--muted);font-size:11px}
 .pgk{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;text-align:left;font-size:13.5px}.pgk:first-of-type{border-top:0}.pgk i{flex:none;width:20px;height:20px;border:1.5px solid var(--olive2);border-radius:6px;display:flex;align-items:center;justify-content:center}.pgk.on i{background:var(--olive);border-color:var(--olive)}.pgk.on i svg{width:14px;stroke:#fff}.pgk small{display:block;color:var(--muted);font-size:12px}.pgk.on span{color:var(--muted)}.pgct{font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:4px}
+
+/* 2026-12-16 Kimi：分類按鈕多的時候會排成好幾行很亂，手機上一律排成一排、左右滑；右邊淡出提示還有 */
+@media (max-width:819px){
+.seg,.seg.tseg{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:2px}
+.seg::-webkit-scrollbar{display:none}
+.seg>button,.seg>a{flex:none;white-space:nowrap}
+.seg.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.seg.more.end{-webkit-mask-image:none;mask-image:none}
+}
+.pgk2{cursor:pointer}.pgk2.on{outline:2px solid var(--olive);outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -878,6 +888,16 @@ function render() {
   app.classList.add('in');
   chrome();
   bind();
+  segFit();
+}
+// 2026-12-16 Kimi：分類列一排左右滑。選到的那顆捲進畫面；右邊還有按鈕時淡出提示
+function segFit() {
+  app.querySelectorAll('.seg').forEach(function (g) {
+    var on = g.querySelector('button.on');
+    if (on && on.offsetLeft + on.offsetWidth > g.clientWidth) g.scrollLeft = on.offsetLeft - 16;
+    var mk = function () { var more = g.scrollWidth > g.clientWidth + 2; g.classList.toggle('more', more); g.classList.toggle('end', more && g.scrollLeft + g.clientWidth >= g.scrollWidth - 4); };
+    mk(); if (!g._sf) { g._sf = 1; g.addEventListener('scroll', mk, { passive: true }); }
+  });
 }
 
 // ---- 選單、底部導覽列、主畫面 ----
@@ -2044,9 +2064,9 @@ function prodView() {
   // 2026-12-16 Kimi：商品庫存兩邊最上面都只放「快沒貨」「賣完」，不寫總共幾款
   var on = A.prods.filter(function (p) { return p.active && sellable(p); });
   var lowN = on.filter(function (p) { return p.stock > 0 && p.stock <= 2; }).length, outN = on.filter(function (p) { return !(p.stock > 0); }).length;
-  return '<div class="pgst"><div><small>快沒貨</small><b' + (lowN ? ' class="ow"' : '') + '>' + lowN + ' 款</b><em>剩 2 個以下</em></div><div><small>賣完</small><b>' + outN + ' 款</b><em>還在上架中</em></div></div>' +
+  return '<div class="pgst"><div class="pgk2' + (c === 'low' ? ' on' : '') + '" data-pcat="' + (c === 'low' ? 'all' : 'low') + '"><small>快沒貨</small><b' + (lowN ? ' class="ow"' : '') + '>' + lowN + ' 款</b><em>剩 2 個以下' + (c === 'low' ? '・再按一次看全部' : '') + '</em></div><div class="pgk2' + (c === 'out' ? ' on' : '') + '" data-pcat="' + (c === 'out' ? 'all' : 'out') + '"><small>賣完</small><b>' + outN + ' 款</b><em>還在上架中' + (c === 'out' ? '・再按一次看全部' : '') + '</em></div></div>' +
     '<div class="bar"><button class="btn" data-pnew>＋ 新增商品</button></div>' +
-    '<div class="seg" data-pseg style="margin-bottom:10px">' + [['all', '全部']].concat(PCATS, [['off', '已下架'], ['low', '快沒貨'], ['out', '賣完']]).map(function (x) {
+    '<div class="seg" data-pseg style="margin-bottom:10px">' + [['all', '全部']].concat(PCATS, [['off', '已下架']]).map(function (x) {
       return '<button data-pcat="' + x[0] + '" class="' + (c === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     (list.length && isDesk() ? prodTable(list) : list.length ? '<div class="pl">' + list.map(function (p) {
       var st = p.url ? '外部連結' : p.ask ? '私訊詢價' : p.stock > 0 ? '庫存 ' + p.stock : '<span style="color:var(--warn)">缺貨</span>';

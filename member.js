@@ -18,6 +18,13 @@ var sb = null;
     history.replaceState(null, '', location.pathname + location.search + '#me');
   }
 })();
+// 2026-12-16 從 LINE 綁定回來：網址帶 ?line=ok／cancel／expired／fail，記下來給登入後跳提示，再把網址清乾淨
+(function () {
+  var m = /[?&]line=(ok|cancel|expired|fail)\b/.exec(location.search);
+  if (!m) return;
+  MEM.lineBack = m[1];
+  history.replaceState(null, '', location.pathname + '#me');
+})();
 function memJoinTok() { try { return localStorage.getItem('imk_join') || ''; } catch (e) { return ''; } }
 
 function memEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -45,7 +52,7 @@ function memInit() {
 }
 
 function memLoad(user) {
-  MEM.user = user; MEM.profile = null; MEM.welcome = null; MEM.orders = null; MEM.admin = false; MEM.stu = null;
+  MEM.user = user; MEM.profile = null; MEM.welcome = null; MEM.orders = null; MEM.admin = false; MEM.stu = null; MEM.line = undefined;
   if (!user) { MEM.ready = true; memAfter(); return Promise.resolve(); }
   // 用個人加入連結來的：先把學生檔連到這個帳號，再讀作品
   var tok = memJoinTok();
@@ -58,10 +65,16 @@ function memLoad(user) {
     sb.rpc('my_welcome'),
     sb.from('orders').select('order_no,created_at,kind,items,amount,discount,total,status,pay_method').eq('member_id', user.id).order('created_at', { ascending: false }),
     sb.rpc('admin_account').then(function (r) { return r.error ? sb.rpc('is_admin') : r; }),
-    sb.rpc('my_student')
+    sb.rpc('my_student'),
+    sb.rpc('my_line')
   ]); }).then(function (r) {
+    MEM.line = r[5].error ? undefined : (r[5].data || null);
     MEM.profile = r[0].data; MEM.welcome = r[1].data; MEM.orders = r[2].data || []; MEM.admin = !!r[3].data; MEM.stu = r[4].error ? null : r[4].data;
-  }).catch(function () {}).then(function () { MEM.ready = true; memAfter(); });
+  }).catch(function () {}).then(function () { MEM.ready = true; memAfter(); memLineToast(); });
+}
+function memLineToast() {
+  var r = MEM.lineBack; if (!r || !MEM.user) return; MEM.lineBack = '';
+  setTimeout(function () { toast({ ok: 'LINE 綁定好了 🌿', cancel: '已取消綁定 LINE', expired: '等太久了，請再按一次「綁定 LINE」', fail: 'LINE 綁定沒有成功，請再試一次，或私訊官方 LINE' }[r]); }, 500);
 }
 
 // 登入狀態改變後：更新會員頁、結帳頁，報名表自動帶入姓名手機
@@ -199,10 +212,23 @@ function memRender() {
     '<p class="lbl">My Records　我的報名與訂單</p>' + list + memWorks() +
     '<p class="lbl">Profile　會員資料</p><div class="mb-card mb-pf">' +
     '<div><span>手機</span><b>' + memEsc(p.phone || '') + '</b></div><div><span>生日</span><b>' + memEsc(p.birthday || '未填') + '</b></div><div><span>Email</span><b>' + memEsc(p.email || MEM.user.email) + '</b></div>' +
-    '<label class="mb-agree" style="margin:8px 0 0"><input type="checkbox" id="mbNews"' + (p.newsletter ? ' checked' : '') + '> 收到 imikdots 電子報</label></div>' +
+    '<label class="mb-agree" style="margin:8px 0 0"><input type="checkbox" id="mbNews"' + (p.newsletter ? ' checked' : '') + '> 收到 imikdots 電子報</label></div>' + memLineCard() +
     (MEM.admin ? '<a class="btn full" href="admin.html" style="margin-top:14px">進入後台</a>' : '') +
     '<button class="btn full ghost" data-mact="logout" style="margin-top:12px">登出</button>' +
     '<p class="mb-p" style="font-size:11.5px;margin-top:14px">以前上過的課沒出現在這裡？歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>，我們幫妳補上紀錄</p>';
+}
+
+// 2026-12-16 會員專區「綁定 LINE」：資料庫還沒設定好（my_line 讀不到）時整塊不顯示
+function memLineCard() {
+  if (MEM.line === undefined) return '';
+  var l = MEM.line;
+  if (l) return '<p class="lbl">LINE　官方 LINE 綁定</p><div class="mb-card mb-line">' +
+    (l.pic ? '<img src="' + memEsc(l.pic) + '" alt="">' : '<i class="mb-line-av"></i>') +
+    '<div><b>' + memEsc(l.name || 'LINE') + '</b><span>已綁定曼陀羅官方 LINE</span></div>' +
+    '<button class="mb-link" data-mact="lineOff">解除綁定</button></div>';
+  return '<p class="lbl">LINE　官方 LINE 綁定</p><div class="mb-card mb-line">' +
+    '<p class="mb-p" style="margin:0 0 10px">綁定妳的 LINE，老師在官方 LINE 上就知道妳是哪一位，課程和作品的事可以直接在 LINE 找到妳。</p>' +
+    '<button class="btn full mb-line-btn" data-mact="lineOn">綁定 LINE</button></div>';
 }
 
 function memErr(e) {
@@ -268,6 +294,19 @@ document.addEventListener('click', function (e) {
       memBusy(a, false);
       if (r.error) { toast(memErr(r.error)); return; }
       toast('密碼更新好了 🌿'); MEM.msg = ''; go('me');
+    });
+  } else if (act === 'lineOn') {
+    memBusy(a, true, '前往 LINE…');
+    sb.functions.invoke('line-login', { body: { action: 'start', acct: 'mandala', back: memBase() } }).then(function (r) {
+      if (r.data && r.data.url) { location.href = r.data.url; return; }
+      memBusy(a, false);
+      toast('LINE 綁定還在準備中，請稍後再試，或私訊官方 LINE');
+    });
+  } else if (act === 'lineOff') {
+    if (!confirm('確定要解除 LINE 綁定嗎？')) return;
+    sb.rpc('my_line_unlink').then(function (r) {
+      if (r.error) { toast('解除失敗，請稍後再試'); return; }
+      MEM.line = null; toast('已解除 LINE 綁定'); memRender();
     });
   } else if (act === 'logout') {
     sb.auth.signOut().then(function () { toast('已登出'); MEM.mode = 'login'; memLoad(null); });

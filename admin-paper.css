@@ -193,3 +193,12 @@ small,.muted{letter-spacing:.06em}
 :root{--chip:#DCDBD6}
 .btn:not(.gh):not(.sm),.wrap.in .btn:not(.gh):not(.sm){border-radius:2px!important}
 .ostat,select.ost,.ost{border-radius:99px!important}
+/* 2026-12-17 19:20 Kimi：字體回到原本的（數字 Jost、中文黑體）；邊角改成小小的圓弧 */
+.ceoNum,.rvt b,.hsg b,.sc b,.stats b,.pgst b,.mcal button,.cal .n,.rc .rvt b,.rc .hsg.h4 b{font-family:'Jost','Noto Sans TC',sans-serif!important;font-weight:400!important;letter-spacing:.01em!important}
+.rc,.pgst{border-radius:8px!important;overflow:hidden}
+.seg button,.wrap.in .seg button,.seg button:not(.on),.wrap.in .seg button:not(.on),.seg button.on,.wrap.in .seg button.on,.rc .seg.rvp button,.rc .seg.rvp button.on,.wrap.in .rc .seg.rvp button,.wrap.in .rc .seg.rvp button.on{border-radius:6px!important}
+.btn,.wrap.in .btn,.btn:not(.gh):not(.sm),.wrap.in .btn:not(.gh):not(.sm),.btn.gh,.dact .btn.gh,.ph2 .btn.sm{border-radius:6px!important}
+.gs,.top .gs,.wrap.in .bar input,.wrap.in .bar select,.bar input,.bar select,.fld input,.fld textarea,.stk,.hbta,input.note,td input.note{border-radius:6px!important}
+.pill,.mpill,.ostat,select.ost,.ost{border-radius:6px!important}
+.bnav button,.bnav button.on{border-radius:10px!important}
+.drw button.on,.side .sn button.on{border-radius:8px!important}

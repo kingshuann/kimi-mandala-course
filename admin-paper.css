@@ -120,3 +120,72 @@ input.note,td input.note{background:transparent!important;border:0!important;bor
 .seg button.on,.wrap.in .seg button.on{border:0!important}
 .rc .seg.rvp button:not(.on),.wrap.in .rc .seg.rvp button:not(.on){background:transparent!important}
 .pgst>div,.pgst>button,.pgst .ceoCard{border-radius:0!important;border-top:0!important;border-bottom:0!important}
+
+/* ===== 2026-12-17 晚 Kimi 傳參考 App：淺灰紙紋底＋莫蘭迪灰綠；黑體、字距寬、細線清單；平面、不加框和陰影 ===== */
+:root{--bg:#EDECE9;--olive:#6F8068;--olive2:#93A38A;--sage:#A9B8A1;--cream:#F7F7F5;--ink:#4E4E4B;--muted:#9B9A95;--line:#DEDDD9;--soft:#B6B5B0;--panel:#F6F6F4;--chip:#E6E6E2}
+.bz-md{--olive:#6F8068;--olive2:#93A38A}.bz-rn{--olive:#8C7268;--olive2:#B19C93}
+html,html body,html:has(.wrap.in) body{background-color:#EDECE9!important;
+ background-image:radial-gradient(120% 60% at 85% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .32  0 0 0 0 .31  0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.4'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .3  0 0 0 0 .3  0 0 0 0 .29  -1 0 0 0 .9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.55'/%3E%3C/svg%3E")!important;color:var(--ink)}
+html{background:#EDECE9!important}
+
+/* 字：全部黑體、字距寬、顏色是深灰不是黑 */
+.ptl,.dhd h2,.mnav h2,.drw h2,.ph2 h3,.hi,.sx-c h4,.mifh h2,.sec{font-family:'Noto Sans TC','PingFang TC',sans-serif!important;font-weight:500!important;color:#5A5A56!important}
+.hi{font-size:19px!important;letter-spacing:.08em!important;margin:4px 2px 8px!important}
+.ptl{font-size:20px!important;letter-spacing:.1em!important;margin:4px 2px 12px!important}
+.sec{font-size:14.5px!important;letter-spacing:.1em!important;border-bottom:0!important;padding-bottom:2px!important;margin:18px 2px 2px!important}
+.top .apt{font-family:'Noto Sans TC',sans-serif!important;font-weight:500!important;letter-spacing:.14em!important;color:#5A5A56!important}
+.tdr,.up>button,.up>.upr,table.cards tr,.mrow{color:#5A5A56;letter-spacing:.04em}
+small,.muted{letter-spacing:.06em}
+
+/* 清單：像 App 的選單，一列一件事，中間淡細線，右邊箭頭色淡 */
+.tdr,.up>button,.up>.upr{padding:12px 2px!important;border-bottom:1px solid var(--line)!important}
+.dt td,.wrap.in table:not(.dt) td,table.cards tr,.mrow,.nm{border-color:var(--line)!important}
+
+/* 營業額小卡：一整塊淡白平色，像 App 的點數／票券／購物金那塊 */
+.rc{background:var(--panel)!important;border-radius:0!important;padding:12px 14px 10px!important}
+.rc .rvt b{font-size:28px!important;color:var(--olive)!important;letter-spacing:.06em!important}
+.rc .rvt span{color:var(--muted)!important;letter-spacing:.06em}
+.rc .rvb{height:3px!important;border-radius:0!important;background:#fff!important;margin:6px 0 10px!important}.rc .rvb i{background:var(--olive)!important;border-radius:0!important}
+.rc .hsg.h4{border-top:0!important;padding-top:4px!important}
+.rc .hsg.h4>button,.rc .hsg.h4>div{border-left:1px solid var(--line)!important}.rc .hsg.h4>:first-child{border-left:0!important}
+.rc .hsg.h4 small{color:var(--muted)!important;letter-spacing:.08em}
+.rc .hsg.h4 b{font-size:16px!important;color:var(--ink)!important}
+
+/* 切換鈕（本月／上月／今年、曼陀羅／浪人）：照 App 的「總覽／今天／本週末」，圓角小標籤，選到的填淡灰 */
+.seg{gap:8px!important}
+.seg button,.wrap.in .seg button,.seg button:not(.on),.wrap.in .seg button:not(.on),.rc .seg.rvp button,.rc .seg.rvp button:not(.on),.wrap.in .rc .seg.rvp button:not(.on){background:transparent!important;border:1px solid #D6D5D0!important;border-radius:99px!important;color:#6B6B66!important;padding:4px 14px!important;font-size:12.5px!important;letter-spacing:.08em!important;font-weight:400!important}
+.seg button.on,.wrap.in .seg button.on,.rc .seg.rvp button.on,.wrap.in .rc .seg.rvp button.on{background:var(--chip)!important;border:1px solid var(--chip)!important;color:#4E4E4B!important;font-weight:500!important}
+.rc .seg.rvp{gap:8px!important;margin:0 0 10px!important}
+.rc .seg.rvp>button:first-of-type,.wrap.in .rc .seg.rvp>button:first-of-type{padding-left:14px!important}
+.rc .seg.rvp button+button{border-left:1px solid #D6D5D0!important}
+.rc .seg.rvp button.on+button,.rc .seg.rvp button+button.on{border-left-color:#D6D5D0!important}.rc .seg.rvp button.on{border-color:var(--chip)!important}
+
+/* 按鈕：主要按鈕是灰綠實心長方形，白字；次要是圓角細框 */
+.btn{background:var(--olive)!important;color:#fff!important;border-radius:2px!important;letter-spacing:.12em}
+.btn.gh,.dact .btn.gh,.ph2 .btn.sm{background:transparent!important;color:#6B6B66!important;border:1px solid #D6D5D0!important;border-radius:99px!important}
+.lk,a.lk,button.lk,.lnk{color:var(--olive)!important}
+.pill,.mpill{border-radius:99px!important}
+
+/* 輸入框：不要底線，改成 App 那種淡灰色塊 */
+.gs,.wrap.in .bar input,.wrap.in .bar select,.bar input,.bar select,.fld input,.fld textarea,.stk,.hbta,input.note,td input.note{background:#E6E5E1!important;border:0!important;border-radius:2px!important}
+.top .gs{background:#E6E5E1!important;border:0!important;border-radius:99px!important}
+
+/* 頂欄：右上圓形按鈕，白底細框 */
+.top{border-bottom:0!important}
+.top .acc,.top .ham{background:#FAFAF8!important;border:1px solid #E2E1DD!important;border-radius:50%!important}
+.top .acc svg,.top .ham svg{stroke:#6B6B66!important}
+
+/* 底欄：白底，選到的那格是淡灰圓角塊 */
+.bnav{background:rgba(253,253,252,.97)!important;border-top:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.bnav button{color:#7A7A75!important;border-radius:22px!important;letter-spacing:.06em;font-size:10.5px!important}
+.bnav button.on{color:#4E4E4B!important;background:#ECECE9!important;font-weight:600}
+.bnav button svg{stroke:currentColor!important}
+
+/* 選單、電腦版側欄 */
+.drw{background:#F4F4F2!important;border-right:0!important}
+.drw button.on,.side .sn button.on{background:#E9E9E6!important;color:#4E4E4B!important;border-radius:99px!important}
+
+/* 訂單、會員、商品頁的數字列：淡白平色塊，三格直細線，像 App 的點數／票券／購物金 */
+.pgst{background:var(--panel)!important;border:0!important}
+.pgst small{color:var(--muted)!important}
+.pgst b{color:var(--ink)!important;font-size:19px!important}

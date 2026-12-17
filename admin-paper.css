@@ -107,3 +107,6 @@ input.note,td input.note{background:transparent!important;border:0!important;bor
 /* 2026-12-17 Kimi：底線很醜。連結字不加底線；輸入框下面的線改成淡色 */
 .lk,a.lk,button.lk,.lnk{text-decoration:none!important;border-bottom:0!important}
 .gs,.wrap.in .bar input,.wrap.in .bar select,.bar input,.bar select,.fld input,.fld textarea,.stk,.hbta{border-bottom-color:var(--line)!important}
+.rc .seg.rvp button,.rc .seg.rvp button.on,.wrap.in .rc .seg.rvp button,.wrap.in .rc .seg.rvp button.on{border-left:0!important}
+.rc .seg.rvp button+button{border-left:1px solid var(--line)!important}
+.rc .seg.rvp>button:first-of-type{padding-left:0!important}

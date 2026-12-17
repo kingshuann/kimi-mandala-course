@@ -88,3 +88,10 @@ table.cards tr{border-bottom:1px solid var(--line)!important;padding:10px 2px!im
 input.note,td input.note{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
 .mpill{background:transparent!important;border:1px solid var(--line)!important;color:var(--muted)!important}
 .mpill:not(.no){border-color:var(--olive)!important;color:var(--olive)!important}
+/* 訂單、會員、商品頁最上面的數字：一排三格，中間直細線 */
+.pgst{display:flex!important;gap:0!important;margin:4px 0 8px!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pgst>div,.pgst>button{flex:1 1 0;min-width:0;border:0!important;border-left:1px solid var(--line)!important;padding:8px 6px!important;text-align:center;background:transparent!important}
+.pgst>:first-child{border-left:0!important}
+.pgst small{display:block;font-size:11px!important;color:var(--muted);letter-spacing:.1em;white-space:nowrap}
+.pgst b{font-size:19px!important;color:var(--ink)}
+.pgst p,.pgst em{font-size:10.5px!important;color:var(--soft)}

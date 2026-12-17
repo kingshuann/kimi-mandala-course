@@ -95,3 +95,7 @@ input.note,td input.note{background:transparent!important;border:0!important;bor
 .pgst small{display:block;font-size:11px!important;color:var(--muted);letter-spacing:.1em;white-space:nowrap}
 .pgst b{font-size:19px!important;color:var(--ink)}
 .pgst p,.pgst em{font-size:10.5px!important;color:var(--soft)}
+/* 2026-12-17 Kimi 不喜歡本月／上月／今年的膠囊：改成文字，選到的字變深加底線 */
+.rc .seg.rvp{gap:16px!important;margin:0 0 8px!important}
+.rc .seg.rvp button,.rc .seg.rvp button:not(.on),.wrap.in .rc .seg.rvp button:not(.on){background:transparent!important;border:0!important;border-radius:0!important;padding:0 0 3px!important;font-size:12.5px!important;letter-spacing:.14em;color:var(--soft)!important;border-bottom:1px solid transparent!important}
+.rc .seg.rvp button.on,.wrap.in .rc .seg.rvp button.on{background:transparent!important;color:var(--ink)!important;border-bottom:1px solid var(--ink)!important;font-weight:500}

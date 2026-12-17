@@ -104,3 +104,6 @@ input.note,td input.note{background:transparent!important;border:0!important;bor
 .rc .seg.rvp button,.rc .seg.rvp button:not(.on),.wrap.in .rc .seg.rvp button:not(.on),.rc .seg.rvp button.on,.wrap.in .rc .seg.rvp button.on{border:0!important;border-left:1px solid var(--line)!important;padding:0 12px!important;line-height:1.1;border-bottom:0!important}
 .rc .seg.rvp button:first-child{border-left:0!important;padding-left:0!important}
 .rc .seg.rvp button.on{color:var(--olive)!important;font-weight:600}
+/* 2026-12-17 Kimi：底線很醜。連結字不加底線；輸入框下面的線改成淡色 */
+.lk,a.lk,button.lk,.lnk{text-decoration:none!important;border-bottom:0!important}
+.gs,.wrap.in .bar input,.wrap.in .bar select,.bar input,.bar select,.fld input,.fld textarea,.stk,.hbta{border-bottom-color:var(--line)!important}

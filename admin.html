@@ -204,6 +204,11 @@ a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(
 .mrow.rsr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rsr .mpill{flex:none;padding:3px 10px}
 .mhd{position:relative;display:flex;align-items:center;justify-content:space-between;margin:16px 0 6px}.mhd h3{font-size:15px;font-weight:500;color:var(--ink)}
 .mfb{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;color:#4A4743;background:none;border:0;padding:6px 2px;cursor:pointer}.mfb svg{width:17px;height:17px}.mfb.on{color:var(--olive)}
+.ofb{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 0 10px}.ofb .btn{margin-left:auto}
+.ofp{left:0;right:auto;min-width:200px;padding:6px}.ofp p{font-size:11.5px;color:#8A847B;margin:8px 10px 2px}
+.ofp .ofc{justify-content:flex-start;gap:10px;padding:9px 10px}.ofp .ofc.on{background:none;color:var(--ink)}
+.ofc i{width:18px;height:18px;flex:0 0 18px;border:1.5px solid #BDB4A6;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;background:#fff}.ofc.on i{background:var(--olive);border-color:var(--olive)}.ofc.on i svg{stroke:#fff;width:13px;height:13px}
+.ofp .ofx{justify-content:center;color:#8A847B;font-size:12.5px;border-top:1px solid #E6DDCF;border-radius:0 0 8px 8px;margin-top:4px}
 .mfp{position:absolute;right:0;top:100%;z-index:20;background:#FBF9F5;border:1px solid #DCD5CA;border-radius:12px;box-shadow:0 10px 24px -10px rgba(80,66,50,.35);padding:4px;min-width:170px}
 .mfp button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;font:inherit;font-size:13.5px;background:none;border:0;border-radius:8px;padding:10px 12px;text-align:left;color:var(--ink);cursor:pointer}.mfp button.on{background:#EEE9E0;color:var(--olive)}.mfp svg{width:15px;height:15px;fill:none;stroke:var(--olive);stroke-width:2}
 .mpill.no{background:none;border:1px dashed #BDB5A8;color:#9A948B}
@@ -1020,8 +1025,9 @@ function render() {
     body = prodView();
   } else if (A.tab === 'orders') {
     var list = os.filter(function (o) {
-      if (A.st !== 'all' && o.status !== A.st) return false;
-      if (A.kind && o.kind !== A.kind) return false;
+      var fS = ofSel('st'), fK = ofSel('kind');
+      if (fS.length && fS.indexOf(o.status) < 0) return false;
+      if (fK.length && fK.indexOf(o.kind) < 0) return false;
       if (!q) return true;
       return [o.order_no, o.name, o.phone, o.line_name, o.last5, JSON.stringify(o.items)].join(' ').toLowerCase().indexOf(q) >= 0;
     });
@@ -1029,9 +1035,7 @@ function render() {
     var oS = mStats(os);
     body = pgStats([['待對帳', os.filter(function (o) { return o.status === '待對帳'; }).length + ' 筆', '', 'w'], ['待出貨', os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length + ' 筆'], [(+today().slice(5, 7)) + ' 月營業額', money(oS.mt), '1 號到今天']]) +
       '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、訂單編號、後五碼、課程" value="' + esc(A.q) + '">' +
-      '<select id="st"><option value="all">全部狀態</option>' + STATUS.map(function (s) { return '<option' + (A.st === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
-      '<select id="kd"><option value="">課程＋商品</option><option value="course"' + (A.kind === 'course' ? ' selected' : '') + '>只看課程</option><option value="product"' + (A.kind === 'product' ? ' selected' : '') + '>只看商品</option></select>' +
-      '<button class="btn gh" id="csvO">匯出訂單 CSV</button></div>' + orderTable(list);
+      '</div>' + ofBar() + orderTable(list); // 2026-12-17 Kimi：狀態和類別收進一個「篩選」，裡面打勾、可以複選；匯出移到右邊
   } else if (A.tab === 'members') {
     var cnt = {}; A.orders.forEach(function (o) { if (o.member_id && o.status !== '已取消') { cnt[o.member_id] = cnt[o.member_id] || [0, 0]; cnt[o.member_id][0]++; cnt[o.member_id][1] += o.total; } });
     var ml = ms.filter(function (m) { return !q || [m.name, m.phone, m.email].join(' ').toLowerCase().indexOf(q) >= 0; });
@@ -1235,6 +1239,16 @@ A.prevSeen = {};
 function seenOf(k) { return A.seen[k] || A.seen0; }
 // 2026-12-16 Kimi：會員的 LINE 名稱（會員自己的、學生檔的、或訂單上留的）
 var MF_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+function ofSel(k) { var v = A[k]; return Array.isArray(v) ? v : !v || v === 'all' ? [] : [v]; } // 訂單篩選：A.st／A.kind 可以是一個值或打勾的清單，空的＝全部
+function ofBar() {
+  var S = ofSel('st'), K = ofSel('kind'), n = S.length + K.length;
+  function ck(k, v, label) { var on = ofSel(k).indexOf(v) >= 0; return '<button class="ofc' + (on ? ' on' : '') + '" data-ofk="' + k + '|' + v + '"><i>' + (on ? IC3.ok : '') + '</i>' + esc(label) + '</button>'; }
+  return '<div class="ofb"><button class="mfb' + (A.ofOpen || n ? ' on' : '') + '" data-ofopen>' + MF_IC + '<span>篩選' + (n ? '・' + n : '') + '</span></button>' +
+    '<button class="btn gh" id="csvO">匯出訂單 CSV</button>' +
+    (A.ofOpen ? '<div class="mfp ofp"><p>狀態</p>' + STATUS.map(function (x) { return ck('st', x, x); }).join('') + '<p>類別</p>' + ck('kind', 'course', '課程') + ck('kind', 'product', '商品') +
+      (n ? '<button class="ofx" data-ofclr>全部清掉</button>' : '') + '</div>' : '') + '</div>';
+}
+document.addEventListener('click', function (e) { if (A.ofOpen && !e.target.closest('.ofb')) { A.ofOpen = false; var p = document.querySelector('.ofp'); if (p) p.remove(); } }, true);
 function mHead(title, opts) { // 會員列表標題＋右邊篩選鈕；opts = [[文字, data 屬性, 選中]]
   var cur = opts.filter(function (o) { return o[2]; })[0];
   return '<div class="mhd"><h3>' + esc(title) + '</h3><button class="mfb' + (A.mfOpen ? ' on' : '') + '" data-mfilt aria-label="篩選">' + MF_IC + '<span>' + esc(cur ? cur[0] : '篩選') + '</span></button>' +
@@ -1669,7 +1683,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-msort],[data-mfilt],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-pgs],[data-pgo],[data-pgk],[data-pgb],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-msort],[data-mfilt],[data-ofopen],[data-ofk],[data-ofclr],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-pgs],[data-pgo],[data-pgk],[data-pgb],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
   if (!t) return;
   var d = t.dataset;
   if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; if (d.gtd) { tdGo(d.gtd); return; } render(); window.scrollTo(0, 0); return; }
@@ -1686,6 +1700,9 @@ document.addEventListener('click', function (e) {
   else if (d.tkind != null) { A.tkind = d.tkind; render(); }
   else if (d.msort) { A.msort = d.msort; A.mfOpen = false; render(); }
   else if (d.mfilt !== undefined) { A.mfOpen = !A.mfOpen; render(); }
+  else if (d.ofopen !== undefined) { A.ofOpen = !A.ofOpen; render(); }
+  else if (d.ofk) { var ok = d.ofk.split('|'), ol = ofSel(ok[0]).slice(), oi = ol.indexOf(ok[1]); if (oi >= 0) ol.splice(oi, 1); else ol.push(ok[1]); A[ok[0]] = ol.length ? ol : (ok[0] === 'st' ? 'all' : ''); render(); }
+  else if (d.ofclr !== undefined) { A.st = 'all'; A.kind = ''; render(); }
   else if (d.tdx) { A.tdx = A.tdx || {}; A.tdx[d.tdx] = !A.tdx[d.tdx]; render(); }
   else if (d.tdpk) tdPick(d.tdpk);
   else if (d.bcat != null) { A.bcat = d.bcat; render(); window.scrollTo(0, 0); }

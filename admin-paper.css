@@ -119,3 +119,4 @@ input.note,td input.note{background:transparent!important;border:0!important;bor
 .seg button:not(.on),.wrap.in .seg button:not(.on){border:0!important;background:#EFEAE1!important;color:var(--muted)!important}
 .seg button.on,.wrap.in .seg button.on{border:0!important}
 .rc .seg.rvp button:not(.on),.wrap.in .rc .seg.rvp button:not(.on){background:transparent!important}
+.pgst>div,.pgst>button,.pgst .ceoCard{border-radius:0!important;border-top:0!important;border-bottom:0!important}

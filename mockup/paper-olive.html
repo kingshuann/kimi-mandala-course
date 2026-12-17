@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光之村後台・新風格預覽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Noto+Serif+TC:wght@500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E7E1D8;--olive:#3D4936;--ink:#2E2C27;--mute:#8C857A;--soft:#A9A193;--line:#CEC5B7;--cream:#F6F2EB}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d8d2c8;font-family:'Noto Sans TC',sans-serif;color:var(--ink);padding:24px 0}
+.wall{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;background-color:var(--paper);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .27  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .3  0 0 0 0 .27  0 0 0 0 .22  -1 0 0 0 .9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.35'/%3E%3C/svg%3E");
+ box-shadow:0 10px 30px rgba(60,50,40,.18);border-radius:28px}
+.sc{height:100%;overflow:hidden;padding:54px 26px 96px}
+.top{display:flex;justify-content:space-between;font-family:'Marcellus',serif;font-size:11px;letter-spacing:.32em;color:var(--ink)}
+.en{font-family:'Marcellus',serif;letter-spacing:.28em;text-transform:uppercase}
+.it{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--mute)}
+.ser{font-family:'Noto Serif TC',serif}
+h1{font-family:'Noto Serif TC',serif;font-weight:600;font-size:28px;letter-spacing:.12em;line-height:1.35}
+h1 em{font-style:normal;color:var(--olive)}
+.lab{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 8px}
+.lab b{font-family:'Noto Serif TC',serif;font-weight:600;font-size:15px;letter-spacing:.14em}
+.lab span{font-family:'Marcellus',serif;font-size:10px;letter-spacing:.3em;color:var(--soft)}
+.vr{width:1px;height:38px;background:var(--ink);opacity:.55;margin:16px auto}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row .t{font-family:'Marcellus',serif;font-size:14px;width:48px;color:var(--olive)}
+.row .m{flex:1;min-width:0}.row .m b{font-weight:500;font-size:14.5px;display:block}.row .m small{font-size:11.5px;color:var(--mute)}
+.pill{font-size:11px;padding:3px 10px;border-radius:99px;border:1px solid var(--olive);color:var(--olive);white-space:nowrap}
+.pill.f{background:var(--olive);color:var(--cream)}.pill.g{border-color:var(--line);color:var(--mute)}
+.ck{width:18px;height:18px;border:1px solid var(--soft);border-radius:50%;flex:none}
+.num{font-family:'Marcellus',serif}
+.split{display:flex;align-items:stretch;margin-top:6px}.split>div{flex:1;text-align:center}.split>i{width:1px;background:var(--line)}
+.split small{display:block;font-size:11px;letter-spacing:.2em;color:var(--mute);margin-bottom:6px}
+.split .num{font-size:26px;color:var(--ink)}.split .num sup{font-size:11px;margin-right:2px;vertical-align:top;position:relative;top:6px;color:var(--mute)}
+.tk{position:relative;margin:22px 0 4px;display:flex;border-radius:14px;overflow:hidden;box-shadow:0 8px 18px rgba(50,60,40,.18)}
+.tk .a{flex:1;background:var(--olive);color:var(--cream);padding:18px 20px}
+.tk .b{width:104px;background:#D9CDB6;color:var(--ink);padding:18px 10px;text-align:center;border-left:2px dashed rgba(61,73,54,.45)}
+.tk .a .en{font-size:9.5px;opacity:.8}.tk .a .big{font-family:'Marcellus',serif;font-size:40px;line-height:1.1;margin-top:6px}.tk .a .big sup{font-size:14px;margin-right:4px;vertical-align:top;position:relative;top:10px}
+.tk .a p{font-size:11.5px;opacity:.85;margin-top:4px;letter-spacing:.08em}
+.tk .b .en{font-size:9px}.tk .b b{display:block;font-family:'Noto Serif TC',serif;font-size:15px;margin:8px 0 4px;letter-spacing:.1em}.tk .b small{font-size:10.5px;color:#6d6658}
+.tk:before,.tk:after{content:'';position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--paper)}
+.tk:before{left:-7px}.tk:after{right:-7px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:78px;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 10px 0;background:rgba(231,225,216,.92)}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;letter-spacing:.14em;color:var(--soft);text-decoration:none}
+.nav a.on{color:var(--olive)}.nav a.on:after{content:'';width:4px;height:4px;border-radius:50%;background:var(--olive);margin-top:1px}
+.nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.4}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--olive)}
+.seg{display:flex;gap:18px;margin-top:18px;font-size:13px;letter-spacing:.12em;color:var(--mute)}.seg b{color:var(--ink);font-weight:500;border-bottom:1px solid var(--ink);padding-bottom:4px}
+.srch{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ink);padding:8px 0;margin-top:18px;font-size:13px;color:var(--soft)}
+.srch svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.4}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:14px}.kv small{display:block;font-size:10.5px;letter-spacing:.22em;color:var(--mute);margin-bottom:3px}.kv b{font-weight:400;font-size:14.5px}
+.cap{text-align:center}
+.mrow{display:grid;grid-template-columns:4.6em 7.4em 6.2em 1fr;align-items:center;gap:6px;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px}
+.mrow .num{font-size:13px}.mrow .s{text-align:right;font-size:11.5px;color:var(--mute)}.mrow .s.ok{color:var(--olive)}
+.mrow.h{font-size:10.5px;letter-spacing:.2em;color:var(--mute);border-top:0;padding-bottom:6px}
+.lnk{font-size:12px;letter-spacing:.14em;color:var(--olive);border-bottom:1px solid var(--olive);padding-bottom:2px}
+.cap-t{font-size:11px;color:var(--mute);text-align:center;margin-top:10px}
+</style></head><body><div class="wall">
+
+<!-- 首頁 -->
+<div class="ph"><div class="sc">
+ <div class="top"><span>IMIKDOTS</span><span>THU · DEC 17</span></div>
+ <div class="cap" style="margin-top:34px"><p class="en" style="font-size:11px;color:var(--mute)">Good evening</p>
+ <h1 style="margin-top:10px">晚安，<em>Kimi</em></h1>
+ <p class="it" style="font-size:17px;margin-top:6px">one small thing at a time</p></div>
+ <div class="vr"></div>
+ <p class="cap ser" style="font-size:14px;letter-spacing:.1em;line-height:1.8">「慢慢來，比較快。」</p>
+ <p class="cap-t">台中 14°・晚上偏涼，記得帶外套</p>
+ <div class="tk"><div class="a"><p class="en">This month · 本月營業額</p><p class="big"><sup>NT$</sup>186,400</p><p>曼陀羅 128,600 ・ 浪人 57,800</p></div>
+  <div class="b"><p class="en">Today</p><b>今日</b><small>NT$ 8,900</small></div></div>
+ <div class="lab"><b>今天的課</b><span>TODAY</span></div>
+ <div class="row"><span class="t">19:00</span><div class="m"><b>初階班・零基礎入門</b><small>台中工作室・4 位</small></div><span class="pill">曼陀羅</span></div>
+ <div class="lab"><b>等妳回覆</b><span>MESSAGES</span></div>
+ <div class="row"><span class="ck" style="border-color:var(--olive);background:var(--olive)"></span><div class="m"><b>林小涵</b><small>想問 1 月進階班還有位子嗎？</small></div><span class="pill f">3</span></div>
+ <div class="row"><span class="ck" style="border-color:var(--olive);background:var(--olive)"></span><div class="m"><b>陳安安</b><small>好的謝謝，那我週六過去</small></div><span class="pill g">浪人</span></div>
+</div>
+<nav class="nav"><a class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4z"/></svg>首頁</a><a><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 7l1 1 2-2M4 12l1 1 2-2M4 17l1 1 2-2"/></svg>代辦</a><a><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>客服</a><a><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>身心健康</a><a><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg>更多</a></nav></div>
+
+<!-- 身心健康 -->
+<div class="ph"><div class="sc">
+ <div class="top"><span>IMIKDOTS</span><span>WELLNESS</span></div>
+ <div class="cap" style="margin-top:28px"><h1 style="font-size:24px">身心健康</h1><p class="it" style="font-size:16px;margin-top:4px">listen to your body, gently</p></div>
+ <div class="seg" style="justify-content:center"><b>每日</b><span>一週</span></div>
+ <p class="cap num" style="margin-top:18px;font-size:13px;letter-spacing:.3em;color:var(--mute)">‹ &nbsp; 12 / 17 &nbsp;THU &nbsp; ›</p>
+ <div class="cap" style="margin-top:18px"><p class="en" style="font-size:10px;color:var(--mute)">Intake · 今日攝取</p>
+ <p class="num" style="font-size:52px;line-height:1.1;margin-top:6px;color:var(--olive)">1,240<span style="font-size:16px;color:var(--mute)"> / 1,650 kcal</span></p>
+ <p style="font-size:12px;color:var(--mute);margin-top:4px">還可以吃 <b style="color:var(--olive);font-weight:500">410 kcal</b>・赤字 320</p></div>
+ <div class="split" style="margin-top:20px"><div><small>蛋白質</small><span class="num" style="font-size:19px">82<span style="font-size:11px;color:var(--mute)">/100g</span></span><div class="bar" style="margin:6px 14px 0"><i style="width:82%"></i></div></div><i></i>
+ <div><small>碳水</small><span class="num" style="font-size:19px">120<span style="font-size:11px;color:var(--mute)">/160g</span></span><div class="bar" style="margin:6px 14px 0"><i style="width:75%"></i></div></div><i></i>
+ <div><small>脂肪</small><span class="num" style="font-size:19px">38<span style="font-size:11px;color:var(--mute)">/50g</span></span><div class="bar" style="margin:6px 14px 0"><i style="width:76%"></i></div></div></div>
+ <div class="srch" style="margin-top:22px"><span style="flex:1">今天吃了什麼？貼上 Lulu 的回覆</span><span class="pill f">記錄</span></div>
+ <div class="split" style="margin-top:22px"><div><small>步數</small><span class="num">6,842</span></div><i></i><div><small>運動</small><span class="num">35<span style="font-size:12px;color:var(--mute)"> 分</span></span></div><i></i><div><small>睡眠</small><span class="num">7.2<span style="font-size:12px;color:var(--mute)"> 時</span></span></div></div>
+ <div class="vr" style="height:28px"></div>
+ <p class="cap en" style="font-size:10px;color:var(--mute)">Today · 今日身心狀態</p>
+ <p class="cap ser" style="font-size:20px;letter-spacing:.14em;margin-top:8px">恢復得<em style="font-style:normal;color:var(--olive)">不錯</em></p>
+ <p class="cap" style="font-size:12.5px;color:var(--mute);margin-top:6px">想運動的話，今天很適合</p>
+ <div style="display:flex;gap:8px;justify-content:center;margin-top:16px"><span class="pill g">累</span><span class="pill g">普通</span><span class="pill f">很好</span></div>
+</div>
+<nav class="nav"><a><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4z"/></svg>首頁</a><a><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 7l1 1 2-2M4 12l1 1 2-2M4 17l1 1 2-2"/></svg>代辦</a><a><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>客服</a><a class="on"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>身心健康</a><a><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg>更多</a></nav></div>
+
+<!-- 訂單 -->
+<div class="ph"><div class="sc">
+ <div class="top"><span>IMIKDOTS</span><span>ORDERS</span></div>
+ <div class="cap" style="margin-top:28px"><h1 style="font-size:24px">訂單</h1><p class="it" style="font-size:16px;margin-top:4px">every order, in its place</p></div>
+ <div class="split" style="margin-top:22px"><div><small>本月訂單</small><span class="num">42</span></div><i></i><div><small>待對帳</small><span class="num" style="color:var(--olive)">5</span></div><i></i><div><small>本月營業額</small><span class="num" style="font-size:21px">128,600</span></div></div>
+ <div class="srch" style="margin-top:24px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span style="flex:1">搜尋姓名、手機、訂單編號</span></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="pill">篩選・待對帳</span><span class="lnk">匯出 CSV</span></div>
+ <div style="margin-top:14px">
+ <div class="row"><div class="m"><b>王小明</b><small>#M1217-03・初階班 1/22 台中</small></div><div style="text-align:right"><p class="num" style="font-size:15px">3,500</p><span class="pill" style="font-size:10px">待對帳</span></div></div>
+ <div class="row"><div class="m"><b>林小涵</b><small>#M1216-11・兩日進階班</small></div><div style="text-align:right"><p class="num" style="font-size:15px">12,800</p><span class="pill g" style="font-size:10px">已完成</span></div></div>
+ <div class="row"><div class="m"><b>陳安安</b><small>#M1216-08・點點工具組 ×2</small></div><div style="text-align:right"><p class="num" style="font-size:15px">1,360</p><span class="pill g" style="font-size:10px">已出貨</span></div></div>
+ <div class="row"><div class="m"><b>張雅婷</b><small>#M1215-02・線上初階班</small></div><div style="text-align:right"><p class="num" style="font-size:15px">2,400</p><span class="pill" style="font-size:10px">待對帳</span></div></div>
+ <div class="row"><div class="m"><b>吳思妤</b><small>#M1214-07・初階班 兩人同行</small></div><div style="text-align:right"><p class="num" style="font-size:15px">6,666</p><span class="pill g" style="font-size:10px">已完成</span></div></div>
+ </div>
+</div>
+<nav class="nav"><a><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4z"/></svg>首頁</a><a><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 7l1 1 2-2M4 12l1 1 2-2M4 17l1 1 2-2"/></svg>代辦</a><a><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>客服</a><a><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>身心健康</a><a class="on"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg>更多</a></nav></div>
+
+<!-- 會員列表 -->
+<div class="ph"><div class="sc">
+ <div class="top"><span>IMIKDOTS</span><span>MEMBERS</span></div>
+ <div class="cap" style="margin-top:28px"><h1 style="font-size:24px">會員</h1><p class="it" style="font-size:16px;margin-top:4px">the people who walk with us</p></div>
+ <div class="split" style="margin-top:22px"><div><small>會員</small><span class="num">286</span></div><i></i><div><small>本月新生</small><span class="num" style="color:var(--olive)">12</span></div><i></i><div><small>舊生回來</small><span class="num">5</span></div></div>
+ <div class="srch" style="margin-top:24px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span style="flex:1">搜尋姓名、手機、Email</span><span class="lnk" style="font-size:11px">排序</span></div>
+ <div style="margin-top:14px">
+ <div class="mrow h"><span>姓名</span><span>手機</span><span>生日</span><span style="text-align:right">LINE</span></div>
+ <div class="mrow"><b style="font-weight:500">王小明</b><span class="num">0912345678</span><span class="num">1992/1/1</span><span class="s ok">已綁定</span></div>
+ <div class="mrow"><b style="font-weight:500">林小涵</b><span class="num">0921556780</span><span class="num">1990/6/14</span><span class="s ok">已綁定</span></div>
+ <div class="mrow"><b style="font-weight:500">陳安安</b><span class="num">0933128904</span><span class="num">1988/11/3</span><span class="s">未綁定</span></div>
+ <div class="mrow"><b style="font-weight:500">張雅婷</b><span class="num">0955671234</span><span class="num">1995/2/27</span><span class="s ok">已綁定</span></div>
+ <div class="mrow"><b style="font-weight:500">吳思妤</b><span class="num">0978220145</span><span class="num">1993/8/9</span><span class="s">未綁定</span></div>
+ <div class="mrow"><b style="font-weight:500">黃郁晴</b><span class="num">0910883412</span><span class="num">1986/4/21</span><span class="s ok">已綁定</span></div>
+ <div class="mrow" style="border-bottom:1px solid var(--line)"><b style="font-weight:500">李宜蓁</b><span class="num">0936004571</span><span class="num">1991/12/5</span><span class="s">未綁定</span></div>
+ </div>
+</div>
+<nav class="nav"><a><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4z"/></svg>首頁</a><a><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 7l1 1 2-2M4 12l1 1 2-2M4 17l1 1 2-2"/></svg>代辦</a><a><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>客服</a><a><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>身心健康</a><a class="on"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg>更多</a></nav></div>
+
+<!-- 會員詳細 -->
+<div class="ph"><div class="sc">
+ <div class="top"><span>‹ 會員</span><span>MEMBER</span></div>
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:30px"><div><h1 style="font-size:26px">王小明</h1><p class="it" style="font-size:15px">member since 2026 · 12 · 14</p></div><span class="lnk">編輯</span></div>
+ <div class="kv"><div><small>手機</small><b class="num">0912345678</b></div><div><small>生日</small><b class="num">1992 / 1 / 1</b></div><div style="grid-column:1/-1"><small>EMAIL</small><b>xiaoming@example.com</b></div><div><small>電子報</small><b>有訂</b></div><div><small>LINE</small><b style="color:var(--olive)">已綁定・小明</b></div></div>
+ <div class="lab" style="margin-top:28px"><b>上過的課</b><span>COURSES</span></div>
+ <div class="row"><span class="t">1/22</span><div class="m"><b>初階班</b><small>台中・09:00–12:30</small></div><span class="pill g">2 人同行</span></div>
+ <div class="lab"><b>作品</b><span class="lnk" style="font-family:'Noto Sans TC';letter-spacing:.1em;font-size:11px">＋ 上傳</span></div>
+ <p style="font-size:12px;color:var(--mute);line-height:1.7">學生在會員專區看得到；勾「放上網站」才會出現在學生作品集。</p>
+ <div class="lab"><b>課堂照</b><span class="lnk" style="font-family:'Noto Sans TC';letter-spacing:.1em;font-size:11px">＋ 上傳</span></div>
+ <p style="font-size:12px;color:var(--mute);line-height:1.7">整堂課的照片到「排課」那堂課上傳，一次給全班。</p>
+ <div class="lab"><b>老師備註</b><span>NOTE</span></div>
+ <p class="ser" style="font-size:14px;line-height:1.8;color:var(--soft);border-bottom:1px solid var(--line);padding-bottom:10px">例如：喜歡藍綠色、想開課、手比較會抖</p>
+</div>
+<nav class="nav"><a><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4z"/></svg>首頁</a><a><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 7l1 1 2-2M4 12l1 1 2-2M4 17l1 1 2-2"/></svg>代辦</a><a><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>客服</a><a><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>身心健康</a><a class="on"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg>更多</a></nav></div>
+
+</div></body></html>

@@ -80,3 +80,11 @@ table.cards tr{border-bottom:1px solid var(--line)!important;padding:10px 2px!im
 .rc .hsg.h4 b.na{font-family:'Noto Sans TC',sans-serif!important;font-size:11.5px!important;color:var(--soft)}
 .ceoNum,.rvt b,.hsg b{font-family:'Marcellus','Noto Sans TC',serif!important;font-weight:400!important;letter-spacing:.02em}
 .sec:has(+.rc){display:none}
+/* 舊的「立體板塊」拿掉：變成細線分隔 */
+.ceoCard{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
+.co,.co.hbin,button.co{background:transparent!important;border:0!important;border-radius:0!important;border-top:1px solid var(--line)!important;padding:12px 2px!important;margin-bottom:0!important}
+.hbta{background:transparent!important;border:0!important;border-bottom:1px solid var(--ink)!important;border-radius:0!important;padding:8px 2px!important;min-height:44px}
+.qa button{border-radius:12px!important}.qa button.gh{background:transparent!important}
+input.note,td input.note{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+.mpill{background:transparent!important;border:1px solid var(--line)!important;color:var(--muted)!important}
+.mpill:not(.no){border-color:var(--olive)!important;color:var(--olive)!important}

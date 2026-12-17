@@ -78,7 +78,7 @@ function stuSection(st, m) {
   h += '<div class="sx-c"><h4>上過的課</h4>' + stuCourseHtml(stuCourses(st, m)) + '</div>';
   STU_KINDS.forEach(function (k) {
     var l = of(k);
-    h += '<div class="sx-c"><div class="sx-h"><h4>' + k + '</h4><button class="btn sm" data-sup1="' + key + '" data-kind="' + k + '">＋ 上傳' + k + '</button></div>' +
+    h += '<div class="sx-c"><div class="sx-h"><h4>' + k + '</h4><button class="btn sm" data-sup1="' + key + '" data-kind="' + k + '">＋ 上傳</button></div>' +
       (l.length ? thumbs(l) : '<p class="muted">' + STU_HINT[k] + '</p>') + '</div>';
   });
   h += '<div class="sx-c"><h4>老師備註 <small class="muted">只有後台看得到</small></h4><textarea class="sx-n" data-snote="' + key + '" placeholder="例如：喜歡藍綠色、想開課、手比較會抖">' + esc(st ? st.note : '') + '</textarea></div>';

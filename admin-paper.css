@@ -189,3 +189,7 @@ small,.muted{letter-spacing:.06em}
 .pgst{background:var(--panel)!important;border:0!important}
 .pgst small{color:var(--muted)!important}
 .pgst b{color:var(--ink)!important;font-size:19px!important}
+/* 選到的切換鈕再深一點，才看得出選了哪個；記錄等主要按鈕改長方形 */
+:root{--chip:#DCDBD6}
+.btn:not(.gh):not(.sm),.wrap.in .btn:not(.gh):not(.sm){border-radius:2px!important}
+.ostat,select.ost,.ost{border-radius:99px!important}

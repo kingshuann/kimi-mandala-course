@@ -217,6 +217,9 @@ a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(
 .mifg{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 .mifg small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.mifg b{display:block;font-size:14px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
 .mife{grid-column:1/-1}
+.mifh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.mifh h2{margin:0}
+.mifed .fld{margin:0}.mfnl{display:flex;align-items:center;gap:6px;height:40px;font-size:14px}.mfnl input{width:18px;height:18px}
+.mfhint{font-size:12px;margin:10px 0 0}.mifb{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 @media(min-width:820px){.mifg{grid-template-columns:repeat(3,1fr)}.mife{grid-column:auto}}
 /* 2026-12-16 Kimi：代辦類別頁籤（直的，貼右邊） */
 .todo{overflow:hidden}
@@ -1275,10 +1278,33 @@ function memLine(m) {
 }
 function memInfo(m) {
   var f = function (l, v) { return '<div><small>' + l + '</small><b>' + v + '</b></div>'; };
-  return '<div class="mif"><h2>' + esc(m.name || '') + '</h2><div class="mifg">' +
+  // 2026-12-17 Kimi：會員資料要能自己進去微調 → 右上「編輯」，改完按「存起來」
+  if (A.mEdit === m.id) {
+    var i = function (l, k, v, t) { return '<div class="fld"><label>' + l + '</label><input data-mef="' + k + '" type="' + (t || 'text') + '" value="' + esc(v || '') + '"></div>'; };
+    return '<div class="mif mifed"><div class="mifh"><h2>編輯會員資料</h2></div><div class="mifg">' +
+      i('姓名', 'name', m.name) + i('手機', 'phone', m.phone, 'tel') + i('生日', 'birthday', m.birthday, 'date') +
+      '<div class="mife">' + i('Email', 'email', m.email, 'email') + '</div>' +
+      '<div class="fld"><label>電子報</label><label class="mfnl"><input type="checkbox" data-mef="newsletter"' + (m.newsletter ? ' checked' : '') + '> 有訂</label></div></div>' +
+      '<p class="muted mfhint">改 Email 只會改這裡記的資料，學生登入用的帳號不會跟著變。</p>' +
+      '<div class="mifb"><button class="btn gh" data-medx>取消</button><button class="btn" data-meok="' + esc(m.id) + '">存起來</button></div></div>';
+  }
+  return '<div class="mif"><div class="mifh"><h2>' + esc(m.name || '') + '</h2><button class="btn sm gh" data-med="' + esc(m.id) + '">編輯</button></div><div class="mifg">' +
     f('手機', esc(m.phone || '—')) +
     f('生日', esc(m.birthday || '未填')) + f('加入日期', dt(m.created_at) || '—') +
     '<div class="mife"><small>Email</small><b>' + esc(m.email || '—') + '</b></div>' + f('電子報', m.newsletter ? '有訂' : '沒訂') + '</div></div>';
+}
+function memSave(id, btn) {
+  var m = A.members.filter(function (x) { return x.id === id; })[0]; if (!m) return;
+  var v = {}; app.querySelectorAll('[data-mef]').forEach(function (e) { v[e.dataset.mef] = e.type === 'checkbox' ? e.checked : e.value.trim(); });
+  if (!v.name) { toast('姓名不能空白'); return; }
+  if (v.phone && !/^09\d{8}$/.test(v.phone.replace(/[\s-]/g, ''))) { toast('手機要是 09 開頭 10 碼'); return; }
+  if (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) { toast('Email 格式不對'); return; }
+  var up = { name: v.name, phone: v.phone ? v.phone.replace(/[\s-]/g, '') : null, birthday: v.birthday || null, email: v.email || null, newsletter: !!v.newsletter };
+  btn.disabled = true; btn.textContent = '存檔中…';
+  sb.from('members').update(up).eq('id', id).then(function (r) {
+    if (r.error) { btn.disabled = false; btn.textContent = '存起來'; toast('沒存成功，再試一次'); return; }
+    Object.assign(m, up); A.mEdit = null; render(); toast('存好了');
+  });
 }
 function rdKey(tab) { if (tab === 'members' || tab === 'orders' || tab === 'bm') return tab; if (isSoon(tab) && ['news', 'weekly', 'digest'].indexOf(tab.slice(5)) >= 0) return tab.slice(5); return ''; }
 function unread(k) {
@@ -3663,6 +3689,9 @@ function bind() {
   if ($('q')) { var qi = $('q'); qi.oninput = function () { A.q = this.value; clearTimeout(qi._t); qi._t = setTimeout(function () { render(); var n = $('q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 300); }; }
   document.querySelectorAll('[data-mid]').forEach(function (r) { r.onclick = function () { A.tab = r.dataset.mid; A.q = ''; render(); window.scrollTo(0, 0); }; });
   document.querySelectorAll('[data-bf]').forEach(function (b) { b.onclick = function () { backfillEditor(b.dataset.bf); }; });
+  document.querySelectorAll('[data-med]').forEach(function (b) { b.onclick = function () { A.mEdit = b.dataset.med; render(); }; });
+  document.querySelectorAll('[data-medx]').forEach(function (b) { b.onclick = function () { A.mEdit = null; render(); }; });
+  document.querySelectorAll('[data-meok]').forEach(function (b) { b.onclick = function () { memSave(b.dataset.meok, b); }; });
   document.querySelectorAll('[data-bfdel]').forEach(function (b) {
     b.onclick = function () {
       if (!confirm('確定刪除這筆補登紀錄？學生的會員專區也會一起拿掉')) return;

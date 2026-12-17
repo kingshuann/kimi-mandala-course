@@ -111,3 +111,11 @@ input.note,td input.note{background:transparent!important;border:0!important;bor
 .rc .seg.rvp button+button{border-left:1px solid var(--line)!important}
 .rc .seg.rvp>button:first-of-type{padding-left:0!important}
 .wrap.in .rc .seg.rvp>button:first-of-type,.rc .seg.rvp>button.on:first-of-type{padding-left:0!important}
+/* 2026-12-17 Kimi：走 2D 平面雜誌風。卡片沒有外框、沒有陰影、沒有漸層，就是一塊平的色 */
+.rc{background:#EFEAE1!important;border:0!important;box-shadow:none!important;border-radius:4px!important}
+*{text-shadow:none!important}
+.wrap *:not(.toast):not(.mdl-b):not(.acm){box-shadow:none!important}
+/* 切換（曼陀羅／浪人等）沒選到的不要框，平的淡色塊 */
+.seg button:not(.on),.wrap.in .seg button:not(.on){border:0!important;background:#EFEAE1!important;color:var(--muted)!important}
+.seg button.on,.wrap.in .seg button.on{border:0!important}
+.rc .seg.rvp button:not(.on),.wrap.in .rc .seg.rvp button:not(.on){background:transparent!important}

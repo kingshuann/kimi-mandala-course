@@ -203,3 +203,7 @@ small,.muted{letter-spacing:.06em}
 .bnav button,.bnav button.on{border-radius:10px!important}
 .drw button.on,.side .sn button.on{border-radius:8px!important}
 .ceoNum,.rvt b,.hsg b,.sc b,.stats b,.pgst b,.rc .rvt b,.rc .hsg.h4 b{font-weight:500!important;letter-spacing:.04em!important}
+/* 2026-12-17 Kimi：身心健康的每日總覽（今日攝取）也做成一張小卡，跟營業額卡同款 */
+.bzw .co.hbin,.co.hbin{background:var(--panel)!important;border:0!important;border-radius:8px!important;padding:14px 14px 12px!important;margin:8px 0 6px!important}
+.co.hbin+.co{border-top:0!important}
+.co.hbin .hbta{background:#ECEBE8!important}

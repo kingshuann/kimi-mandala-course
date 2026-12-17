@@ -207,3 +207,4 @@ small,.muted{letter-spacing:.06em}
 .bzw .co.hbin,.co.hbin{background:var(--panel)!important;border:0!important;border-radius:8px!important;padding:14px 14px 12px!important;margin:8px 0 6px!important}
 .co.hbin+.co{border-top:0!important}
 .co.hbin .hbta{background:#ECEBE8!important}
+.prb,button.prb{border-radius:6px!important}

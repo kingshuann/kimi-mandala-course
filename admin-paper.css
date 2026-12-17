@@ -111,3 +111,5 @@ input.note,td input.note{background:transparent!important;border:0!important;bor
 .rc .seg.rvp button+button{border-left:1px solid var(--line)!important}
 .rc .seg.rvp>button:first-of-type{padding-left:0!important}
 .wrap.in .rc .seg.rvp>button:first-of-type,.rc .seg.rvp>button.on:first-of-type{padding-left:0!important}
+/* 2026-12-17 Kimi：營業額卡要跟現在版本一樣有陰影 */
+.rc{background:linear-gradient(#FBF9F5,#F4EFE7)!important;border:1px solid transparent!important;box-shadow:0 14px 26px -12px rgba(110,92,72,.42),0 2px 6px rgba(110,92,72,.10)!important}

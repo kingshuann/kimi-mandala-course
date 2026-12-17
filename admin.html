@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="img/admin-icon-180.png?v=2">
 <meta name="apple-mobile-web-app-title" content="光之村後台">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Marcellus&family=Noto+Serif+TC:wght@500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -773,6 +773,7 @@ body{background:#F1ECE4}
 .ceoNum{font-family:'Jost','Noto Sans TC',sans-serif!important;letter-spacing:.04em;font-weight:500!important}
 .ceoNum.sm{font-weight:400!important}
 </style>
+<link rel="stylesheet" href="admin-paper.css?v=1217a">
 </head>
 <body>
 <div class="wrap" id="app"><p class="muted" style="padding:40px 0;text-align:center">載入中…</p></div>
@@ -2493,7 +2494,7 @@ function homeMe(os, monthOrders) {
   var tdo = os.filter(function (o) { return ymd(new Date(o.created_at)) === t && o.status !== '已取消' && !o.backfill; });
   var x = isDesk() ? '' : '<p class="hi">' + hi + '，Kimi 老大 ✨</p>';
   x += '<div class="me2"><div>';
-  x += '<p class="sec">營業額</p><div class="seg rvp">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '" class="' + (p === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
+  x += '<p class="sec">營業額</p><div class="rc"><div class="seg rvp">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '" class="' + (p === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
     '<div class="rv"><div class="rvt"><b>' + money(tot) + '</b><span>' + (p === 'y' ? '曼陀羅＋浪人' : '／' + money(GOAL) + '・' + pct + '%') + '</span></div>' +
     (p === 'y' ? '' : '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
     '</div>';
@@ -2502,7 +2503,7 @@ function homeMe(os, monthOrders) {
   var n0 = function (v) { return (v || 0).toLocaleString('en-US'); };
   x += '<div class="hsg hbr h4"><button data-tab="rshop"><small>浪人</small><b>' + (rOn ? n0(ron) : '—') + '</b></button>' +
     '<button data-tab="shop"><small>曼陀羅</small><b>' + n0(mand) + '</b></button>' +
-    '<div><small>美業</small><b class="na">還沒接</b></div><div><small>個人IP</small><b class="na">還沒接</b></div></div>';
+    '<div><small>美業</small><b class="na">還沒接</b></div><div><small>個人IP</small><b class="na">還沒接</b></div></div></div>';
   x += '<p class="sec">今天要處理</p>' + myTodoBox() + '<button class="lk" data-tab="todo">全部代辦（' + todoOpen().length + ' 件）›</button>';
   // 首頁不放「今天吃了什麼」，她會到身心健康裡記；2026-12-16 Kimi：電腦版也不分兩欄，店舖接在今天要處理下面
   x += '</div><div>';

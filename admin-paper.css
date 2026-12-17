@@ -99,3 +99,8 @@ input.note,td input.note{background:transparent!important;border:0!important;bor
 .rc .seg.rvp{gap:16px!important;margin:0 0 8px!important}
 .rc .seg.rvp button,.rc .seg.rvp button:not(.on),.wrap.in .rc .seg.rvp button:not(.on){background:transparent!important;border:0!important;border-radius:0!important;padding:0 0 3px!important;font-size:12.5px!important;letter-spacing:.14em;color:var(--soft)!important;border-bottom:1px solid transparent!important}
 .rc .seg.rvp button.on,.wrap.in .rc .seg.rvp button.on{background:transparent!important;color:var(--ink)!important;border-bottom:1px solid var(--ink)!important;font-weight:500}
+/* 2026-12-17 Kimi：不要底線。三個字用直細線隔開，選到的字變深 */
+.rc .seg.rvp{gap:0!important;align-items:center}
+.rc .seg.rvp button,.rc .seg.rvp button:not(.on),.wrap.in .rc .seg.rvp button:not(.on),.rc .seg.rvp button.on,.wrap.in .rc .seg.rvp button.on{border:0!important;border-left:1px solid var(--line)!important;padding:0 12px!important;line-height:1.1;border-bottom:0!important}
+.rc .seg.rvp button:first-child{border-left:0!important;padding-left:0!important}
+.rc .seg.rvp button.on{color:var(--olive)!important;font-weight:600}

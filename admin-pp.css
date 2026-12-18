@@ -204,20 +204,19 @@ html.pp .tdtab{border-radius:0 8px 8px 0!important}
 /* 排課開課那塊：老大 12/19 要整塊框起來（直角，跟代辦一樣） */
 html.pp .pqk{border:1px solid var(--box);border-radius:12px;padding:14px 8px 12px;margin:16px 0 4px}
 /* 圖例跟頁籤同色：初階綠、進階紅、取消灰，小頁籤形狀 */
-html.pp .legend i{width:10px!important;height:10px!important;border-radius:50%!important}
+html.pp .legend i{width:10px!important;height:10px!important;border-radius:3px!important}
 html.pp .legend i[style*="sage"]{background:#A6B29D!important}html.pp .legend i[style="background:var(--olive)"]{background:#BF8A7E!important}html.pp .legend i[style*="e3ddd2"]{background:#CFC8BD!important}
 
-/* 月曆早午晚：老大 12/19 不要頁籤，改實心圓圈；初階綠、進階紅（寫「進」）、取消灰；✓＝確定開班、旁邊小數字＝報名人數 */
-html.pp .cal .chip{display:flex!important;align-items:center;gap:2px;background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:3px 0 0;width:auto!important;overflow:visible!important;text-decoration:none!important}
-html.pp .cal .chip .cm{display:flex;align-items:center;gap:2px}
-html.pp .cal .chip b{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#A6B29D;color:#fff;font-size:10px!important;font-weight:400!important;line-height:1}
-html.pp .cal .chip.t b{background:#BF8A7E}html.pp .cal .chip.t b::after{content:'進'}html.pp .cal .chip.t i.cn{display:none!important}
-html.pp .cal .chip.x b{background:#CFC8BD}
-html.pp .cal .chip i.ok{font-size:9px!important;color:var(--olive);margin:0}
-html.pp .cal .chip em{font-size:9px!important;color:var(--muted);font-weight:400}
-/* 圓圈旁邊加開始時間（老大 12/19 想看「早 09:00」），報名人數擠不下先收起，點日期看 */
-html.pp .cal .chip small.ctm{font-size:9.5px!important;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:0}
-html.pp .cal .chip b{width:16px!important;height:16px!important;font-size:9.5px!important}
-html.pp .cal .chip em{display:none!important}
-html.pp .cal .d{align-items:flex-start!important}html.pp .cal .chip .cm{position:relative}html.pp .cal .chip i.ok{position:absolute;left:11px;top:-5px;font-size:8.5px!important;font-weight:600!important;color:var(--olive)}
+/* 月曆早午晚（老大 12/19）：圓角方形寫「早 09:00」；還沒開成只有框線、確定開班填底色；初階綠、進階紅（寫「進」）、取消灰 */
+html.pp .cal .chip{display:block!important;width:fit-content!important;margin:3px 0 0;padding:1px 3px!important;background:none!important;border:1px solid #A6B29D!important;border-radius:5px!important;color:#6F7F62!important;overflow:visible!important;text-decoration:none!important;line-height:1.3}
+html.pp .cal .chip .cm{display:flex;align-items:center;gap:2px;white-space:nowrap}
+html.pp .cal .chip b{font-size:9.5px!important;font-weight:500!important;color:inherit}
+html.pp .cal .chip small.ctm{font-size:9.5px!important;color:inherit;font-variant-numeric:tabular-nums;letter-spacing:0}
+html.pp .cal .chip i.ok,html.pp .cal .chip em,html.pp .cal .chip.t i.cn{display:none!important}
+html.pp .cal .chip.t{border-color:#BF8A7E!important;color:#A0675B!important}html.pp .cal .chip.t b::after{content:'進'}
+html.pp .cal .chip:has(i.ok){background:#A6B29D!important;color:#fff!important}
+html.pp .cal .chip.t:has(i.ok){background:#BF8A7E!important}
+html.pp .cal .chip.x{border-color:#CFC8BD!important;color:#A9A193!important;background:none!important}
+html.pp .cal .d{align-items:flex-start!important}
+html.pp .legend span:nth-child(4){font-size:0}html.pp .legend span:nth-child(4)::after{content:'實心＝確定開班　框線＝還沒開成';font-size:11.5px}
 html.pp .legend span:last-child{display:none}

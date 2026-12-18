@@ -337,3 +337,20 @@ html.pp .prw .r small.ok{color:var(--olive)}
 html.pp .prw .r.mu{color:var(--soft);font-size:11.5px}
 html.pp .pcap .plm{font-size:11px;letter-spacing:.06em}
 html.pp .pwd.pwc{align-items:center}
+
+/* 發文、耗材與進貨、記帳（照設計稿） */
+html.pp .pzs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:10px 0}
+html.pp .pzs>div+div{border-left:1px solid var(--line)}
+html.pp .pzs small{display:block;font-size:10.5px;color:var(--muted);font-family:'Marcellus',serif;letter-spacing:.04em}
+html.pp .pzs b{display:block;font-size:14px;font-weight:400;margin:3px 0 5px;font-variant-numeric:tabular-nums}
+html.pp .pzd{display:inline-flex;gap:6px}
+html.pp .pzd i{width:9px;height:9px;border-radius:50%;border:1px solid var(--soft)}
+html.pp .pzd i.on{background:var(--olive);border-color:var(--olive)}
+html.pp .pzp{font-size:10px;color:var(--olive);border:1px solid var(--box);border-radius:6px;padding:0 5px;margin-right:6px}
+html.pp .prw .r.mu,html.pp .prw .m b .mu,html.pp .prw .m .mu{color:var(--muted)}
+html.pp .prw .r small{display:block;font-size:10px;color:var(--muted);text-align:right}
+html.pp .prw .r.ow,html.pp .psp span.ow,html.pp small.ow{color:var(--wait)}
+html.pp .psn{display:block;font-style:normal;font-size:10px;color:var(--muted);margin-top:3px;padding:0 6px}
+html.pp .pwx0{padding-left:12px}
+html.pp .pwho{flex:none;width:18px;font-family:'Marcellus',serif;font-size:11px;color:var(--muted);text-align:center}
+html.pp .prw .m b small{font-size:10.5px;color:var(--muted)}

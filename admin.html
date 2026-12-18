@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219k">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219l">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -2906,36 +2906,40 @@ function ppDayRow(d, inner, cnt, key, open) {
 }
 function igDay(p) { return p.day || ymd(new Date(p.ts)); }
 function igTime(p) { var d = new Date(p.ts); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+function igThumb(p, c) {
+  var im = p.thumb ? '<img src="' + esc(p.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'gone\')">' : '';
+  var cls = c + (p.thumb ? '' : ' gone');
+  return p.permalink ? '<a class="' + cls + '" href="' + esc(p.permalink) + '" target="_blank" rel="noopener">' + im + '</a>' : '<span class="' + cls + '">' + im + '</span>';
+}
 function ppPost() {
-  var t = today(), w0 = hbWeekStart(t), L = A.ig || [], x = '';
+  var t = today(), w0 = hbWeekStart(t), AC = A.igA || 'imikdots', x = '';
+  var L = (A.ig || []).filter(function (p) { return p.account === AC; });
   var wk = L.filter(function (p) { var d = igDay(p); return d >= w0 && d <= t; });
   var posts = wk.filter(function (p) { return p.type !== 'story'; }), st = wk.filter(function (p) { return p.type === 'story'; });
+  x += ppSeg([['imikdots', '@imikdots'], ['ronin.piercing', '@ronin.piercing']], AC, 'iga');
   x += '<p class="pcap">IG 已經發出去的・每小時更新一次</p>';
-  x += '<div class="psp"><div><small>這週發了</small><span>' + posts.length + '</span></div><i></i><div><small>限動</small><span>' + st.length + '</span></div><i></i><div><small>觀看</small><span>' + ppNum(posts.reduce(function (a, p) { return a + (+p.views || 0); }, 0)) + '</span></div></div>';
-  x += '<p class="plb"><b>今天的限動</b><span>STORIES</span></p><div class="pzs">' + ['imikdots', 'ronin.piercing'].map(function (a) {
-    var n = L.filter(function (p) { return p.type === 'story' && p.account === a && igDay(p) === t; }).length, dots = '';
-    for (var i = 0; i < Math.max(3, n); i++) dots += '<i' + (i < n ? ' class="on"' : '') + '></i>';
-    return '<div><small>@' + a + '</small><b>' + n + ' / 3</b><span class="pzd">' + dots + '</span></div>';
-  }).join('') + '</div>';
-  // 這週：一天一列，那天發的限動和貼文縮圖橫著排
+  x += '<div class="psp"><div><small>這週貼文</small><span>' + posts.length + '</span></div><i></i><div><small>這週限動</small><span>' + st.length + '</span></div><i></i><div><small>貼文觀看</small><span>' + ppNum(posts.reduce(function (a, p) { return a + (+p.views || 0); }, 0)) + '</span></div></div>';
+  // 貼文：像 IG 主頁一樣三格一排，下面寫日期和觀看
+  var pl = L.filter(function (p) { return p.type !== 'story'; }).sort(function (a, b) { var da = igDay(a), db = igDay(b); return da < db ? 1 : da > db ? -1 : 0; }).slice(0, 9);
+  x += '<p class="plb"><b>貼文</b><span>POSTS</span></p>';
+  x += pl.length ? '<div class="pgrid">' + pl.map(function (p) {
+    var hd = hbDate(igDay(p)), n = p.views != null ? '觀看 ' + ppNum(p.views) : '讚 ' + ppNum(p.likes || 0);
+    return '<div class="pgi">' + igThumb(p, 'pgt') + '<small>' + hd.s + '・' + n + '</small></div>';
+  }).join('') + '</div>' : '<p class="pem">還沒有貼文資料</p>';
+  // 限動：今天幾則，加上這週每天一列的直長小圖
+  var tn = L.filter(function (p) { return p.type === 'story' && igDay(p) === t; }).length, dots = '';
+  for (var i = 0; i < Math.max(3, tn); i++) dots += '<i' + (i < tn ? ' class="on"' : '') + '></i>';
+  x += '<p class="plb"><b>限動</b><span>STORIES</span></p>';
+  x += '<div class="pstd"><span>今天 ' + tn + ' / 3</span><span class="pzd">' + dots + '</span></div>';
   var rows = '';
   for (var d = t; d >= w0; d = addDays(d, -1)) {
-    var dl = wk.filter(function (p) { return igDay(p) === d; }).sort(function (a, b) { return a.ts > b.ts ? 1 : -1; });
-    var hd = hbDate(d);
-    var strip = dl.length ? '<div class="pigs">' + dl.map(function (p) {
-      var c = 'pig' + (p.type === 'story' ? ' st' : '');
-      var im = p.thumb ? '<img src="' + esc(p.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'gone\')">' : '';
-      return p.permalink ? '<a class="' + c + (p.thumb ? '' : ' gone') + '" href="' + esc(p.permalink) + '" target="_blank" rel="noopener">' + im + '</a>' : '<span class="' + c + (p.thumb ? '' : ' gone') + '">' + im + '</span>';
-    }).join('') + '</div>' : '<span class="pign">沒有發</span>';
-    rows += '<div class="pigr' + (d === t ? ' td' : '') + '"><div class="pwl"><small>週' + hd.w + '</small><span>' + hd.s + '</span></div>' + strip + '</div>';
+    var dl = st.filter(function (p) { return igDay(p) === d; }).sort(function (a, b) { return a.ts > b.ts ? 1 : -1; }), hd = hbDate(d);
+    rows += '<div class="pigr' + (d === t ? ' td' : '') + '"><div class="pwl"><small>週' + hd.w + '</small><span>' + hd.s + '</span></div>' + (dl.length ? '<div class="pigs">' + dl.map(function (p) { return igThumb(p, 'pig st'); }).join('') + '</div>' : '<span class="pign">沒有發</span>') + '</div>';
   }
-  x += '<p class="plb"><b>這週</b><span>THIS WEEK</span></p><div class="prl">' + rows + '</div>';
-  var f = A.igf || [], fl = ['imikdots', 'ronin.piercing', 'kimixbeauty'].map(function (a) {
-    var s = f.filter(function (z) { return z.account === a; }).sort(function (p, q) { return p.day < q.day ? -1 : 1; }), last = s[s.length - 1], wb = s.filter(function (z) { return z.day <= addDays(t, -7); }).pop();
-    return last ? [a, last.followers, wb ? last.followers - wb.followers : null] : null;
-  }).filter(Boolean);
-  if (fl.length) x += '<p class="plb"><b>追蹤人數</b><span>FOLLOWERS</span></p><div class="prl">' + fl.map(function (z) { return '<div class="prw"><div class="m"><b>@' + z[0] + '</b>' + (z[2] != null ? '<small>這 7 天 ' + (z[2] >= 0 ? '+' : '−') + ppNum(Math.abs(z[2])) + '</small>' : '') + '</div><span class="r">' + ppNum(z[1]) + '</span></div>'; }).join('') + '</div>';
-  x += '<p class="pcap">要發的計畫（行事曆「發佈」）還沒接上，接上後這週會多出「要發／還沒拍」</p>';
+  x += '<div class="prl">' + rows + '</div>';
+  var f = (A.igf || []).filter(function (z) { return z.account === AC; }).sort(function (p, q) { return p.day < q.day ? -1 : 1; }), last = f[f.length - 1], wb = f.filter(function (z) { return z.day <= addDays(t, -7); }).pop();
+  if (last) x += '<p class="plb"><b>追蹤人數</b><span>FOLLOWERS</span></p><div class="prl"><div class="prw"><div class="m"><b>@' + AC + '</b>' + (wb ? '<small>這 7 天 ' + (last.followers - wb.followers >= 0 ? '+' : '−') + ppNum(Math.abs(last.followers - wb.followers)) + '</small>' : '') + '</div><span class="r">' + ppNum(last.followers) + '</span></div></div>';
+  x += '<p class="pcap">要發的計畫（行事曆「發佈」）還沒接上，接上後會多出「要發／還沒拍」</p>';
   return x;
 }
 function scRows(src, tab) { return ((A.sc || {})[src] || {})[tab] || null; }
@@ -3025,6 +3029,7 @@ document.addEventListener('click', function (e) {
   var a = b.getAttribute('data-pq'), i = a.indexOf(':'), k = a.slice(0, i), v = a.slice(i + 1);
   if (k === 'op') { A.pqOpen = A.pqOpen || {}; var cur = A.pqOpen[v]; if (cur == null) cur = !!b.closest('.pwo'); A.pqOpen[v] = !cur; }
   else if (k === 'sup') A.supB = v;
+  else if (k === 'iga') A.igA = v;
   else if (k === 'bk') A.bkM = v;
   render();
 });

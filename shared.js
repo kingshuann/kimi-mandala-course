@@ -833,7 +833,7 @@ function addToCart() {
 }
 // 報名表、訂單上的兩日進階班註記：加購陪跑、零基礎在哪上、折抵金額
 function tTag(x) {
-  if (x.free) return '・兩日進階班贈送零基礎';
+  if (x.free) return '・兩日進階班贈送初階班';
   if (x.k === 'coach') return '・單買陪跑' + (x.code ? '・優惠碼 ' + x.code + '（折 ' + x.credit + '）' : '');
   if (x.k !== 'teacher') return '';
   return (x.addon ? '・加購陪跑' : '') + (x.base ? '・' + BASE_NAME[x.base] + (x.credit ? '（折抵 ' + x.credit + '）' : '') : '') + (x.code ? '・優惠碼 ' + x.code : '');

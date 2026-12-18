@@ -154,8 +154,8 @@ function setupCourseSub(ctaLabel, ctaFn) {
 function worksGrid() { return '<div class="grid3">' + WORKS.concat(['img/final-teacher.jpg']).map(function (w) { return '<img src="' + w + '" alt="">'; }).join('') + '</div>'; }
 function reviewsHtml() { return REVIEWS.map(function (r) { return '<div class="rv2"><div class="s">★★★★★<span class="who">' + r.who + '</span></div>' + r.text + '</div>'; }).join(''); }
 var FAQ = [
-  ['需要帶什麼嗎？', '零基礎課程什麼都不用帶，開心來就好！師資班請自備「平頭筆」及「點珠筆」。'],
-  ['完全沒畫過畫可以嗎？', '可以！零基礎課程就是為新手設計的，3.5 小時完整教會基本功。'],
+  ['需要帶什麼嗎？', '初階班什麼都不用帶，開心來就好！師資班請自備「平頭筆」及「點珠筆」。'],
+  ['完全沒畫過畫可以嗎？', '可以！初階班就是為新手設計的，3.5 小時完整教會基本功。'],
   ['人數不夠會開班嗎？', '台中班、線上課 1 人就開班，時間可討論；台中以外的縣市滿 3 人才開班。最晚於開課前一週通知，未成功開班全額退費，也可延期或轉讓。'],
   ['臨時不能來怎麼辦？', '完成匯款後如因個人因素無法參加，可延期補課或轉讓他人，恕不退費。'],
   ['有線上課嗎？', '有！選地區時點「線上」，填好報名資料送出，我們會用 LINE 跟你約上課時間。報名後會把工具材料包寄到家，上課時在家透過視訊跟著老師一起畫，上課連結會在課前傳給你。線上課 1 人就開班，每人 NT$3,333，已含材料包與運費。'],

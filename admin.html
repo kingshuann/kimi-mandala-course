@@ -16,6 +16,8 @@
 <meta name="apple-mobile-web-app-title" content="光之村後台">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219a">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -1012,7 +1014,7 @@ function render() {
   var q = A.q.toLowerCase();
   var bseg = bizSeg();
   if (A.tab === 'home') {
-    body = homeMe(os, monthOrders);
+    body = PP ? ppHome(os, monthOrders) : homeMe(os, monthOrders);
   } else if (A.tab === 'todo') {
     body = todoView();
   } else if (A.tab === 'meal') {
@@ -2521,6 +2523,43 @@ function homeMe(os, monthOrders) {
   x += '</div></div>';
   return x;
 }
+// ── 2026-12-19 新樣子（紙紋）首頁：照 Kimi 看過的樣子（營業額深綠卡、今天要處理、店舖提醒三格、接下來兩週的課） ──
+function ppHome(os, monthOrders) {
+  var d = new Date(), h = d.getHours(), hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
+  var en = h < 5 ? 'Late night' : h < 11 ? 'Good morning' : h < 18 && h >= 5 ? 'Good afternoon' : 'Good evening';
+  var WD = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], MO = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  var p = A.rvp || 'm', po = p === 'm' ? monthOrders : rvOrders(os, p);
+  var mand = po.reduce(function (a, o) { return a + o.total; }, 0);
+  var rg = rvRange(p), rOn = !A.rdOff && (A.rd || []).length;
+  var ron = rOn ? (A.rd || []).filter(function (z) { return z.date >= ymd(rg[0]) && z.date < ymd(rg[1]); }).reduce(function (a, z) { return a + (+z.total || 0); }, 0) : 0;
+  var tot = mand + ron, pct = Math.round(tot / GOAL * 100), n0 = function (v) { return (v || 0).toLocaleString('en-US'); };
+  var x = '<div class="kp"><div class="ktop"><span>IMIKDOTS</span><span>' + WD[d.getDay()] + ' · ' + MO[d.getMonth()] + ' ' + d.getDate() + '</span></div>';
+  x += '<div class="khd"><div><p class="ken">' + en + '</p><h1>' + hi + '，<em>Kimi 老大</em></h1></div><button class="klnk" data-tab="meal">＋ 記一餐</button></div>';
+  // 營業額：深綠卡
+  x += '<div class="kcard"><div class="klab"><b>營業額</b><span>REVENUE</span></div><div class="kseg">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '"' + (p === z[0] ? ' class="on"' : '') + '>' + z[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<br><b>' + pct + '%</b></p>') + '</div>' +
+    (p === 'y' ? '' : '<div class="kbar"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
+    '<div class="ksplit"><button data-tab="rshop"><small>浪人</small><span>' + (rOn ? n0(ron) : '—') + '</span></button><i></i><button data-tab="shop"><small>曼陀羅</small><span>' + n0(mand) + '</span></button><i></i><div><small>美業</small><em>' + (p === 'm' ? '月底結帳後' : '—') + '</em></div></div></div>';
+  // 今天要處理
+  x += '<div class="klab"><b>今天要處理</b><button class="klnk" data-tab="todo">全部代辦 ' + todoOpen().length + ' ›</button></div>' + myTodoBox();
+  // 店舖提醒：三格（訂單待處理、庫存不足、客人等回覆），點了跟原本一樣跳小視窗
+  shopBox(os, true);
+  var gi = function (t) { for (var i = 0; i < (A.stg || []).length; i++) if (A.stg[i].t === t) return i; return -1; };
+  x += '<div class="klab"><b>店舖提醒</b><span>SHOP</span></div><div class="ksplit kshop">' + ['訂單待處理', '庫存不足', '客人等回覆'].map(function (t) {
+    var i = gi(t), g = i >= 0 ? A.stg[i] : null, n = g ? g.n : 0;
+    var at = !g ? '' : g.t === '客人等回覆' || (g.l.length === 1 && !g.it) ? ' ' + g.l[0][3] : ' data-stg="' + i + '"';
+    return '<button' + at + '><small>' + t + '</small><span' + (n ? ' class="kw"' : '') + '>' + n + '</span></button>';
+  }).join('<i></i>') + '</div>';
+  // 接下來兩週的課
+  var t = today(), wk = weakSess().map(function (s) { return s.id; }), W = '日一二三四五六';
+  var up = A.sess.filter(function (s) { return s.status === '開放' && s.date >= t && s.date <= addDays(t, 13); }).sort(function (a, b) { return (a.date + a.time_start).localeCompare(b.date + b.time_start); });
+  x += '<div class="klab"><b>接下來兩週的課</b><span>CLASSES</span></div>' + (up.length ? up.slice(0, 6).map(function (s) {
+    var n = heads(enrOf(s.id)), w = wk.indexOf(s.id) >= 0;
+    return '<button class="krow" data-home="' + s.date + '"><span class="kt">' + (+s.date.slice(5, 7)) + '/' + (+s.date.slice(8, 10)) + '</span><span class="km"><b>' + CNAME[s.course] + '・' + sTime(s) + '</b><small>' + esc(s.location) + '・週' + W[new Date(s.date + 'T00:00:00').getDay()] + '</small></span><span class="kr' + (w ? ' kw' : '') + '">' + (n ? n + ' 人' : '還沒有人') + (w ? '・人數不足' : '') + ' ›</span></button>';
+  }).join('') + (up.length > 6 ? '<button class="klnk kmore" data-tab="sched">還有 ' + (up.length - 6) + ' 堂，看全部排課 ›</button>' : '') : '<p class="kempty">接下來兩週還沒有排課</p>');
+  return x + '</div>';
+}
+
 function mealView() {
   var h = new Date().getHours();
   if (!A.mealKind) A.mealKind = h < 10 ? '早餐' : h < 15 ? '午餐' : h < 21 ? '晚餐' : '點心';

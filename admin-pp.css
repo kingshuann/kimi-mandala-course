@@ -136,3 +136,31 @@ html.pp .co>:not(.coh):not(.cot):not(.cop){grid-column:1/-1}
 html.pp .co.ceoCard{column-gap:0}
 html.pp .co .cot{padding-right:16px!important;line-height:20px!important;padding-top:9px!important;padding-bottom:9px!important}
 html.pp .co .cop{line-height:20px!important;padding-top:9px!important;padding-bottom:9px!important}
+/* 排課月曆：拿掉一格一格的白框，只留橫線 */
+html.pp .sg-cal{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html.pp .cal{gap:0!important;border-top:1px solid var(--line)}
+html.pp .cal .d{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;min-height:64px!important;padding:5px 2px!important;align-items:center}
+html.pp .cal .d.past{background:transparent!important;color:var(--soft)}
+html.pp .cal .d.out{opacity:.35}
+html.pp .cal .d .n{font-size:12px;font-weight:500;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%}
+html.pp .cal .d.today .n{background:none!important;color:var(--olive)!important;border:1px solid var(--olive)}
+html.pp .cal .d.sel{background:rgba(61,73,54,.07)!important;box-shadow:none!important}
+html.pp .cal .chip{background:none!important;border:0!important;color:var(--olive)!important;font-size:10px!important;padding:0!important;line-height:1.35}
+html.pp .cal .chip.t{color:var(--wait)!important}
+html.pp .cal .chip.x{color:var(--soft)!important;opacity:.7}
+html.pp .legend{color:var(--muted)}
+/* 排課點開那天：地區太多時從左邊開始排；拿掉底線；刪除鈕用淡紅褐 */
+html.pp .seg{justify-content:safe center!important;overflow-x:auto}
+html.pp .seg.sm{justify-content:flex-start!important;gap:16px!important}
+html.pp .qk .more{text-decoration:none!important;color:var(--olive)!important;font-size:12px}
+html.pp .ss-a .btn.sm{color:var(--ink)}
+html.pp .ss-a .btn.sm:last-child{color:var(--wait)!important;border-color:var(--wait)!important}
+html.pp .op{background:none!important;border:1px solid var(--box)!important;color:var(--muted)!important}
+/* 商品庫存：一行一個商品，細線分開；原本會超出右邊，這裡修掉 */
+html.pp .pl{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+html.pp .pr.ceoCard{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:10px 2px!important;min-width:0}
+html.pp .pr.ceoCard:last-child{border-bottom:1px solid var(--line)!important}
+html.pp .pr .pi{min-width:0;flex:1}
+html.pp .pr img{border-radius:8px}
+html.pp .pr .pi b{font-weight:500;font-size:14px}
+html.pp .pr .pi small{color:var(--muted)}

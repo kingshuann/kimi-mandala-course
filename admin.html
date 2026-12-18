@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219g">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219h">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -1022,11 +1022,11 @@ function render() {
   } else if (A.tab === 'bm') {
     body = bmView();
   } else if (A.tab === 'rshop') {
-    body = rshopView();
+    body = PP ? ppRshop() : rshopView();
   } else if (A.tab === 'ct') {
     body = ctView();
   } else if (A.tab === 'shop') {
-    body = isDesk() ? homeDesk(ms, os, monthOrders) : homeView(ms, os, monthOrders);
+    body = PP ? ppShop(ms, os) : isDesk() ? homeDesk(ms, os, monthOrders) : homeView(ms, os, monthOrders);
   } else if (A.tab === 'sched') {
     body = schedView();
   } else if (A.tab === 'products') {
@@ -2837,6 +2837,56 @@ function ppHbWeek() {
   h += '<p class="plb"><b>本週肌群訓練量</b><span>MUSCLES</span></p>' + (mk.length ? '<div class="pbx">' + mk.map(function (g) { return '<div class="pmr"><b>' + g + '<span class="r">' + mus[g] + ' 組</span></b><i class="pbar"><u style="width:' + Math.round(mus[g] / mmax * 100) + '%"></u></i></div>'; }).join('') + '<p class="pcap" style="text-align:left;margin:4px 0 8px">這週一共 ' + setsAll + ' 組' + (mk.length > 1 ? '，' + mk[0] + '練最多' : '') + '</p></div>' : '<p class="pwe">這週還沒記下動作和組數，記重訓時寫上動作，這裡就會統計。</p>');
   h += '<p class="pcap pft">赤字照舊監控台算：休息日 ' + hbK(HB_GOAL.tdee) + ' kcal 減吃的</p>';
   return h;
+}
+// 紙感版店舖總覽（老大看過的設計稿）：要處理一個框（數字＋項目＋從哪來）→ 兩個文字連結 → 數字一條 → 清單
+function ppNum(n) { return n == null ? '—' : Math.round(n).toLocaleString('en-US'); }
+function ppTodo(L) {
+  return '<div class="ptg"><p class="plb"><b>要處理</b><span>TO DO</span></p><div class="ptgg">' + L.map(function (z) {
+    return '<button class="ptc" ' + z[3] + '><span class="n' + (z[1] ? ' w' : '') + '">' + ppNum(z[1]) + '</span><span><b>' + z[0] + '</b><small>' + z[2] + '</small></span></button>';
+  }).join('') + '</div></div>';
+}
+function ppQ4(L) { return '<div class="pq4">' + L.map(function (z) { return '<div><small>' + z[0] + '</small><span>' + z[1] + '</span></div>'; }).join('') + '</div>'; }
+function ppShop(ms, os) {
+  var t = today(), end = addDays(t, 13);
+  var unpaid = os.filter(function (o) { return o.status === '待對帳'; }).length;
+  var todo = A.enr.filter(function (e) { return e.status === '待處理' || e.status === '延期中'; }).length;
+  var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
+  var low = (A.prods || []).filter(lowStock), weak = weakSess(), mw = A.lm.off ? 0 : lmWait('mandala');
+  var x = ppTodo([['客人等回覆', mw, 'LINE', 'data-tab="soon:msg"'], ['待對帳', unpaid, '訂單', 'data-home="unpaid"'], ['待出貨', toShip, '商品訂單', 'data-home="ship"'],
+    ['學生要處理', todo, '取消／延期', 'data-tab="sched"'], ['人數不足的課', weak.length, '7 天內', weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'], ['快沒貨', low.length, '剩 2 個以下', 'data-home="stock"']]);
+  x += '<div class="plk2"><button data-home="unpaid">去對帳</button><button data-home="today">＋ 開課</button></div>';
+  var m = mStats(os);
+  x += '<p class="plb"><b>數字</b><span>NUMBERS</span></p>' + ppQ4([['昨天營業額', ppNum(m.tt)], ['本月營業額', ppNum(m.mt)], ['本月學生', m.n + m.o], ['客單價', m.mo.length ? ppNum(m.mt / m.mo.length) : '—']]) +
+    '<p class="pcap">新生 ' + m.n + '／舊生 ' + m.o + '・會員 ' + ms.length + ' 人</p>';
+  var ro = os.filter(function (o) { return !o.backfill; }).slice(0, 3);
+  x += '<p class="plb"><b>最近訂單</b><button class="plm" data-tab="orders">看全部 ›</button></p>' + (ro.length ? '<div class="prl">' + ro.map(function (o) {
+    var it = (o.items || []).map(function (z) { return z.name; }).join('、');
+    return '<button class="prw" data-home="o:' + esc(o.order_no) + '"><div class="m"><b>' + esc(o.name) + '</b><small>' + esc(it) + (o.pay_method ? '・' + esc(o.pay_method) : '') + (o.last5 ? ' 後五碼 ' + esc(o.last5) : '') + '</small></div><span class="r">' + ppNum(o.total) + '<small class="' + (o.status === '待對帳' ? 'w' : o.status === '已對帳' ? 'ok' : '') + '">' + esc(o.status || '') + '</small></span></button>';
+  }).join('') + '</div>' : '<p class="pem">還沒有訂單</p>');
+  var up = A.sess.filter(function (s) { return s.status === '開放' && s.date >= t && s.date <= end; }).sort(function (a, b) { return (a.date + a.time_start).localeCompare(b.date + b.time_start); });
+  x += '<p class="plb"><b>接下來兩週的課</b><button class="plm" data-tab="sched">去排課 ›</button></p>' + (up.length ? '<div class="prl">' + up.map(function (s) {
+    var n = heads(enrOf(s.id)), d = hbDate(s.date);
+    return '<button class="prw pwd pwc" data-home="' + s.date + '"><div class="pwl"><small>週' + d.w + '</small><span>' + d.s + '</span></div><div class="m"><b>' + (CNAME[s.course] || '') + '・' + sTime(s) + '</b><small>' + esc(s.location || '') + '</small></div><span class="r' + (n ? '' : ' mu') + '">' + (n ? n + ' 人報名' : '還沒有人') + '</span></button>';
+  }).join('') + '</div>' : '<p class="pem">接下來兩週還沒有排課</p>');
+  return x;
+}
+function ppRshop() {
+  var ra = A.rAlert || {}, ro = A.ro || [], un = ro.filter(function (o) { return roSt(o)[0] === '待付款'; }).length, wait = !A.lm.off && lmReady('ronin') ? lmWait('ronin') : null;
+  var x = ppTodo([['待出貨', ra.ship || 0, 'EasyStore', 'data-tab="soon:rorders"'], ['待付款', un, 'EasyStore', 'data-tab="soon:rorders"'],
+    ['客人等回覆', wait || ra.wait || 0, wait == null ? 'LINE 還沒接' : 'LINE', 'data-tab="soon:msg"'], ['快沒貨', ra.low || 0, RS_LOW === 1 ? '只剩 1 個' : '剩 ' + RS_LOW + ' 個以下', 'data-tab="soon:rstock"']]);
+  x += '<div class="plk2"><button data-tab="soon:rorders">去出貨</button><button data-tab="soon:rstock">看庫存</button></div>';
+  var prR = ((A.pre && A.pre.r) || []).filter(function (z) { return !z.notified && z.items.every(function (i) { return i.arrived; }); }).length;
+  if (prR) x += '<p class="pcap"><button class="plm" data-tab="soon:rpre">預購到齊 ' + prR + ' 位，點進去通知客人 ›</button></p>';
+  if (A.rdOff || !(A.rd || []).length) return x + '<p class="plb"><b>數字</b><span>NUMBERS</span></p><p class="pem">浪人每天的營業額還沒接上，接上後這裡會有本月數字。</p>';
+  var t = today(), m0 = t.slice(0, 8) + '01';
+  var inR = function (a, b) { return A.rd.filter(function (z) { return z.date >= a && z.date < b; }); };
+  var sm = function (l, k) { return l.reduce(function (a, z) { return a + (+z[k] || 0); }, 0); };
+  var mo = inR(m0, addDays(t, 1)), mc = sm(mo, 'count'), yd = inR(addDays(t, -1), t), rcu = A.rCust && A.rCust.m;
+  x += '<p class="plb"><b>數字</b><span>NUMBERS</span></p>' + ppQ4([['昨天營業額', yd.length ? ppNum(sm(yd, 'total')) : '—'], ['本月營業額', ppNum(sm(mo, 'total'))], ['本月來客', mc], ['客單價', mc ? ppNum(sm(mo, 'total') / mc) : '—']]) +
+    '<p class="pcap">' + (yd.length ? '昨天來客 ' + sm(yd, 'count') + ' 人・' : '') + (rcu ? '新客 ' + (rcu.n || 0) + '／舊客 ' + (rcu.o || 0) + '・' : '') + '每天早上 6 點更新到前一天</p>';
+  var dl = mo.filter(function (z) { return +z.count || +z.total; }).reverse();
+  x += '<p class="plb"><b>本月每天</b><span>DAILY</span></p>' + (dl.length ? '<div class="prl">' + dl.map(function (z) { var d = hbDate(z.date); return '<div class="prw pwd pwc"><div class="pwl"><small>週' + d.w + '</small><span>' + d.s + '</span></div><div class="m"><b>' + z.count + ' 人</b></div><span class="r">' + ppNum(+z.total) + '</span></div>'; }).join('') + '</div>' : '<p class="pem">這個月還沒有來客</p>');
+  return x;
 }
 function hbMealFields() {
   var o = A.hbParsed; if (!o) return '';

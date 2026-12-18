@@ -313,3 +313,27 @@ html.pp .pwx .pad{margin:4px 0 0;padding:6px 0 0;width:100%;text-align:left;bord
 html.pp .pbu{font-style:normal;font-size:10px;font-weight:400;color:var(--olive);border:1px solid var(--olive);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:1px;cursor:pointer}
 html.pp .pmr b .r{float:right;color:var(--muted);font-size:12px}
 html.pp .pwe{font-size:12px;color:var(--muted);border:1px solid var(--box);border-radius:12px;padding:12px 14px;line-height:1.6;margin:8px 0 0}
+
+/* 店舖總覽（照設計稿）：要處理一個框、文字連結、數字一條、清單細線 */
+html.pp .ptg{border:1px solid var(--box);border-radius:12px;padding:4px 14px 6px;margin-top:14px}
+html.pp .ptg .plb{margin:12px 0 4px}
+html.pp .ptgg{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+html.pp .ptc{display:flex;align-items:center;gap:10px;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
+html.pp .ptgg .ptc:nth-child(-n+2){border-top:0}
+html.pp .ptc .n{font-size:17px;min-width:30px;white-space:nowrap;flex:none;color:var(--soft);font-variant-numeric:tabular-nums}
+html.pp .ptc .n.w{color:var(--wait)}
+html.pp .ptc b{display:block;font-size:12.5px;font-weight:400;color:var(--ink)}
+html.pp .ptc small{display:block;font-size:10px;color:var(--muted)}
+html.pp .plk2{display:flex;justify-content:center;gap:22px;margin-top:12px}
+html.pp .plk2 button,html.pp .plm{background:none;border:0;padding:2px 0;font-size:12px;letter-spacing:.14em;color:var(--olive);cursor:pointer}
+html.pp .plb .plm{font-size:11px;letter-spacing:.1em}
+html.pp .pq4{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-top:8px}
+html.pp .pq4>div+div{border-left:1px solid var(--line)}
+html.pp .pq4 small{display:block;font-size:9.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:3px}
+html.pp .pq4 span{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .prw .r small{display:block;text-align:right;font-size:10px;color:var(--muted);margin-top:2px}
+html.pp .prw .r small.w,html.pp .prw .r.w{color:var(--wait)}
+html.pp .prw .r small.ok{color:var(--olive)}
+html.pp .prw .r.mu{color:var(--soft);font-size:11.5px}
+html.pp .pcap .plm{font-size:11px;letter-spacing:.06em}
+html.pp .pwd.pwc{align-items:center}

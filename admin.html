@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219b">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219c">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -3507,7 +3507,8 @@ function schedView() {
 
 function sessCard(s) {
   var es = enrOf(s.id, true), act = enrOf(s.id), n = heads(act), cx = s.status !== '開放', gone = (s.end_date || s.date) < today();
-  var h = '<div class="ss' + (cx ? ' cx' : '') + '"><div class="ss-h"><div><b>' + CNAME[s.course] + '　' + sTime(s) + '</b>' +
+  // 2026-12-19 老大：紙感版一班一個頁籤，初階班綠、進階班紅
+  var h = '<div class="ss' + (cx ? ' cx' : '') + (PP ? ' k-' + s.course : '') + '">' + (PP ? '<i class="sstab">' + CNAME[s.course] + '</i>' : '') + '<div class="ss-h"><div><b>' + CNAME[s.course] + '　' + sTime(s) + '</b>' +
     (cx ? '　<span class="tag o">已取消</span>' : '') + '<div class="muted">' + esc(s.mode === '線上' ? '線上課' : s.location + '教室') + '・' + sDate(s) + (noteText(s) ? '・' + esc(noteText(s)) : '') + '</div></div>' +
     (cx ? '<div class="muted">還要處理 <b style="color:var(--warn);font-size:15px">' + act.filter(function (e) { return e.status === '待處理'; }).length + '</b> 位</div></div>' : (gone ? '<div class="muted">參加 <b style="color:var(--olive);font-size:15px">' + n + '</b> 人</div></div>' : '<div class="muted">報名 <b style="color:var(--olive);font-size:15px">' + n + '</b> 人' + '／滿 ' + needOf(s) + ' 人開班</div></div>') +
     (cx || gone ? '' : (function () { var o = openState(s); return '<div class="opl">' + openPill(s) + '<span class="muted">' + (o.manual ? '妳手動設定的' : '照人數自動判斷') + '</span><span class="seg sm">' +

@@ -145,9 +145,10 @@ html.pp .cal .d.out{opacity:.35}
 html.pp .cal .d .n{font-size:12px;font-weight:500;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%}
 html.pp .cal .d.today .n{background:none!important;color:var(--olive)!important;border:1px solid var(--olive)}
 html.pp .cal .d.sel{background:rgba(61,73,54,.07)!important;box-shadow:none!important}
-html.pp .cal .chip{background:none!important;border:0!important;color:var(--olive)!important;font-size:10px!important;padding:0!important;line-height:1.35}
-html.pp .cal .chip.t{color:var(--wait)!important}
-html.pp .cal .chip.x{color:var(--soft)!important;opacity:.7}
+html.pp .cal .chip{display:block;width:fit-content;min-width:20px;box-sizing:border-box;margin:2px 0 0;background:#A6B29D!important;border:0!important;border-radius:0 5px 5px 0!important;color:#fff!important;font-size:10px!important;padding:1px 3px!important;line-height:1.35;text-align:center;text-decoration:none!important}
+html.pp .cal .chip.t{background:#BF8A7E!important}
+html.pp .cal .chip.t i.cn{display:inline!important;margin:0!important;font-weight:400!important;font-size:10px!important}html.pp .cal .chip i.ok{margin-right:1px}
+html.pp .cal .chip.x{background:#CFC8BD!important;opacity:.8}
 html.pp .legend{color:var(--muted)}
 /* 排課點開那天：地區太多時從左邊開始排；拿掉底線；刪除鈕用淡紅褐 */
 html.pp .seg{justify-content:safe center!important;overflow-x:auto}
@@ -196,9 +197,16 @@ html.pp .pqs small{display:block;font-size:11px;letter-spacing:0;color:var(--mut
 html.pp .pqf{display:flex;justify-content:center;gap:22px;margin-top:16px}
 html.pp .pqf button{background:none;border:0;padding:2px 0;font-size:12px;letter-spacing:.08em;color:var(--muted)}
 /* 那天的每堂課：不要一張一張卡片，用細線一堂一堂分開 */
-html.pp .pday .ss{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 2px!important;margin:0!important}
+html.pp .pday .ss{position:relative;background:none!important;border:1px solid var(--box)!important;border-radius:0!important;padding:12px 12px 12px 36px!important;margin:0 0 10px!important}
+/* 一班一個頁籤（老大 12/19）：左邊直角、右邊圓角，初階班綠、進階班紅 */
+html.pp .sstab{position:absolute;left:-1px;top:-1px;bottom:-1px;width:22px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:10.5px;letter-spacing:2px;line-height:1;color:#fff;border-radius:0 8px 8px 0;background:#A6B29D}
+html.pp .ss.k-teacher .sstab{background:#BF8A7E}
+html.pp .ss.cx .sstab{background:#AAA39A}
 /* 代辦：老大 12/19 要左邊直角、色條右邊帶弧度，像頁籤 */
 html.pp .todo{border-radius:0!important}
 html.pp .tdtab{border-radius:0 8px 8px 0!important}
 /* 排課開課那塊：老大 12/19 要整塊框起來（直角，跟代辦一樣） */
 html.pp .pqk{border:1px solid var(--box);padding:14px 8px 12px;margin:16px 0 4px}
+/* 圖例跟頁籤同色：初階綠、進階紅、取消灰，小頁籤形狀 */
+html.pp .legend i{width:8px!important;height:11px!important;border-radius:0 3px 3px 0!important}
+html.pp .legend i[style*="sage"]{background:#A6B29D!important}html.pp .legend i[style="background:var(--olive)"]{background:#BF8A7E!important}html.pp .legend i[style*="e3ddd2"]{background:#CFC8BD!important}

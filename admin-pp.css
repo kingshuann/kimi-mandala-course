@@ -197,3 +197,6 @@ html.pp .pqf{display:flex;justify-content:center;gap:22px;margin-top:16px}
 html.pp .pqf button{background:none;border:0;padding:2px 0;font-size:12px;letter-spacing:.08em;color:var(--muted)}
 /* 那天的每堂課：不要一張一張卡片，用細線一堂一堂分開 */
 html.pp .pday .ss{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 2px!important;margin:0!important}
+/* 代辦：老大 12/19 要左邊直角、色條右邊帶弧度，像頁籤 */
+html.pp .todo{border-radius:0!important}
+html.pp .tdtab{border-radius:0 8px 8px 0!important}

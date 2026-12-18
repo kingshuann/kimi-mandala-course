@@ -354,3 +354,7 @@ html.pp .psn{display:block;font-style:normal;font-size:10px;color:var(--muted);m
 html.pp .pwx0{padding-left:12px}
 html.pp .pwho{flex:none;width:18px;font-family:'Marcellus',serif;font-size:11px;color:var(--muted);text-align:center}
 html.pp .prw .m b small{font-size:10.5px;color:var(--muted)}
+
+html.pp .prw .pth{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none;background:#E6DED2;display:block}
+html.pp .prw .pth.st{width:36px;height:64px}
+html.pp .prw .pth.gone{background:#E6DED2;border:1px solid #BFB5A5}

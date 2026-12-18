@@ -200,3 +200,5 @@ html.pp .pday .ss{background:none!important;border:0!important;border-bottom:1px
 /* 代辦：老大 12/19 要左邊直角、色條右邊帶弧度，像頁籤 */
 html.pp .todo{border-radius:0!important}
 html.pp .tdtab{border-radius:0 8px 8px 0!important}
+/* 排課開課那塊：老大 12/19 要整塊框起來（直角，跟代辦一樣） */
+html.pp .pqk{border:1px solid var(--box);padding:14px 8px 12px;margin:16px 0 4px}

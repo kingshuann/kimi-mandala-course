@@ -215,3 +215,9 @@ html.pp .cal .chip.t b{background:#BF8A7E}html.pp .cal .chip.t b::after{content:
 html.pp .cal .chip.x b{background:#CFC8BD}
 html.pp .cal .chip i.ok{font-size:9px!important;color:var(--olive);margin:0}
 html.pp .cal .chip em{font-size:9px!important;color:var(--muted);font-weight:400}
+/* 圓圈旁邊加開始時間（老大 12/19 想看「早 09:00」），報名人數擠不下先收起，點日期看 */
+html.pp .cal .chip small.ctm{font-size:9.5px!important;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:0}
+html.pp .cal .chip b{width:16px!important;height:16px!important;font-size:9.5px!important}
+html.pp .cal .chip em{display:none!important}
+html.pp .cal .d{align-items:flex-start!important}html.pp .cal .chip .cm{position:relative}html.pp .cal .chip i.ok{position:absolute;left:11px;top:-5px;font-size:8.5px!important;font-weight:600!important;color:var(--olive)}
+html.pp .legend span:last-child{display:none}

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219a">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219b">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -1009,7 +1009,7 @@ function render() {
   // 2026-12-15 Kimi：頂欄 三條線｜光之村後台｜搜尋框｜右上角登入頭像（左邊寫現在是誰在用，之後 Lucas 也會有自己的帳號）
   var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><button class="apt" data-tab="home" aria-label="回首頁">光之村後台</button>' + gsBox('gsm', '搜尋訂單、客人、代辦') + '<button class="acc" data-act="acct" aria-label="帳號、切換使用者">' + IC.user + '</button></div>' +
     (A.acct ? '<div class="acm"><p><b>' + esc(whoName()) + '</b><small>' + esc(A.who && A.who.email || '') + '</small></p><button data-act="out">' + IC.out + '登出／換人</button></div>' : '') +
-    (A.tab === 'home' ? '' : '<h2 class="ptl' + (A.tab === 'soon:msg' && !A.lm.off ? ' ptlx' : '') + '">' + esc(A.tab === cur ? (pageLabel(cur) || '會員') : stuOrMemberName()) + (A.tab === 'soon:msg' && !A.lm.off ? lmSrchBtn() : '') + '</h2>');
+    (A.tab === 'home' ? '' : (PP && A.tab === cur && PPH[cur]) ? ppHead(cur) : '<h2 class="ptl' + (A.tab === 'soon:msg' && !A.lm.off ? ' ptlx' : '') + '">' + esc(A.tab === cur ? (pageLabel(cur) || '會員') : stuOrMemberName()) + (A.tab === 'soon:msg' && !A.lm.off ? lmSrchBtn() : '') + '</h2>');
   var body = '';
   var q = A.q.toLowerCase();
   var bseg = bizSeg();
@@ -1234,6 +1234,19 @@ IC3.ct = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4
 IC3.ipplan = '<svg viewBox="0 0 24 24"><path d="m12 3.5 2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.4l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>';
 function navIc(k) { return isSoon(k) ? IC3[k.slice(5)] : (IC[k] || IC3[k]); }
 // 浪人那區的子項目叫「店舖」「訂單」，頁面標題前面補上浪人，才不會跟曼陀羅的搞混
+// 2026-12-19 新樣子（紙紋）的頁首：上面一排小英文、中間置中的大標、下面一行斜體英文（照老大核准的設計稿）
+var PPH = { todo: ['TO-DO', 'one thing, then the next'], 'soon:msg': ['MESSAGES', 'every message, answered with care'], 'soon:news': ['MORNING', 'the day, in one read'], shop: ['SHOP', 'the shop, at a glance'], rshop: ['RONIN · SHOP', 'the shop, at a glance'], bm: ['BOOKMARKS', 'things worth keeping'], 'soon:body': ['WELLNESS', 'eat well, rest well'], meal: ['WELLNESS', 'eat well, rest well'],
+  orders: ['MANDALA · ORDERS', 'every order, in its place'], 'soon:rorders': ['RONIN · ORDERS', 'every order, in its place'], 'soon:pre': ['PRE-ORDERS', 'waiting, kept in order'], 'soon:rpre': ['RONIN · PRE-ORDERS', 'waiting, kept in order'], products: ['PRODUCTS', 'made by hand, kept with care'], 'soon:rstock': ['RONIN · PRODUCTS', 'made by hand, kept with care'], 'soon:supply': ['SUPPLY', 'what is left on the shelf'], 'soon:rsupply': ['RONIN · SUPPLY', 'what is left on the shelf'], 'soon:ticket': ['COUPONS', 'small gifts, kept well'], 'soon:rticket': ['RONIN · COUPONS', 'small gifts, kept well'],
+  members: ['MEMBERS', 'the people who came'], 'soon:rmembers': ['RONIN · MEMBERS', 'the people who came'],
+  sched: ['SCHEDULE', 'a month of classes', '點日期開課、看報名、改時間'], 'soon:att': ['ATTENDANCE', 'who came to the table'], 'soon:photo': ['WORKS', 'kept from the table'], 'soon:rphoto': ['RONIN · WORKS', 'kept from the table'], 'soon:rsvc': ['IN STORE', 'who came in today'],
+  ct: ['CONTENT', 'one story at a time'], 'soon:post': ['POSTS', 'what goes out, and when'], 'soon:fans': ['FOLLOWERS', 'who follows, and how many'], 'soon:ads': ['ADS', 'what we spend'], 'soon:site': ['WEBSITE', 'the words on imikdots.com'], 'soon:collab': ['COLLABS', 'good work, made together'], 'soon:ipplan': ['IP PLAN', 'where this is going'],
+  'soon:books': ['SPENDING', 'where the home money goes'], 'soon:report': ['REPORTS', 'the numbers, laid out'], 'soon:fin': ['FINANCE', 'one month, on one page'], 'soon:vault': ['CASH', 'what came in, what went out'],
+  'soon:weekly': ['WEEKLY', 'the week, looking back'], 'soon:digest': ['FRESH', 'picked for you this week'] };
+function ppHead(k) {
+  var h = PPH[k], srch = k === 'soon:msg' && !A.lm.off;
+  return '<div class="pph"><div class="ppt"><span>' + (k === 'soon:rsvc' ? 'RONIN' : 'IMIKDOTS') + '</span><span>' + h[0] + '</span></div>' +
+    '<h2>' + esc(pageLabel(k) || '會員') + '</h2><p class="ppi">' + h[1] + '</p>' + (h[2] ? '<p class="ppc">' + h[2] + '</p>' : '') + (srch ? '<div class="ppx">' + lmSrchBtn() + '</div>' : '') + '</div>';
+}
 function pageLabel(k) { return navLabel(RBIZ[k] || k); }
 function navLabel(k) { var all = [['meal', '記一餐']]; NAV_GROUPS.forEach(function (g) { all = all.concat(g[1]); }); var n = all.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : ''; }
 function groupOf(k) { for (var i = 0; i < NAV_GROUPS.length; i++) if (NAV_GROUPS[i][1].some(function (x) { return x[0] === k; })) return i; return 2; }
@@ -3467,6 +3480,17 @@ function schedView() {
   if (A.day) {
     var list = shownSess().filter(function (s) { return s.date === A.day || (s.end_date && s.date < A.day && s.end_date >= A.day); }).sort(function (a, b) { return (a.time_start || "").localeCompare(b.time_start || ""); });
     var past = A.day < t;
+    if (PP) {
+      // 2026-12-19 老大：開課那塊不要框、不要膠囊、不要一排一排；照設計稿，平常只有一行「＋ 這天開一堂」，點了才出現選項
+      var qo = A.qkDay === A.day;
+      h += '<div class="day pday" id="dayBox"><div class="pdl"><b>' + md(A.day) + '</b><span>' + (past ? 'PAST' : list.length + (list.length === 1 ? ' CLASS' : ' CLASSES')) + '</span></div>' +
+        (list.length ? list.map(sessCard).join('') : '<p class="pdn">' + (past ? '這天沒有開課' : '這天還沒有課') + '</p>') +
+        (past ? '' : qo ? '<div class="pqk"><div class="pqc">' + CITIES.concat(['線上']).map(function (c) { return '<button data-city="' + c + '" class="' + (A.city === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>' +
+          '<div class="pqs">' + SLOTS.map(function (x) { return '<button data-quick="' + x[0] + '">' + x[0] + '<small>' + x[1] + '</small></button>'; }).join('') +
+          (A.city === '線上' ? '' : '<button data-quick="師資班">進階班<small>兩天</small></button>') + '</div>' +
+          '<div class="pqf"><button data-add="自訂">自訂時間</button><button data-qk="0">收起</button></div></div>'
+          : '<button class="pqo" data-qk="1">＋ 這天開一堂</button>') + '</div>';
+    } else
     h += '<div class="day" id="dayBox"><h3>' + md(A.day) + (past ? '　<span class="muted">（已經過了）</span>' : '') + '</h3>' +
       (past ? '' : '<div class="qk">' + '<small class="t">① 選地區</small><div class="seg">' + CITIES.concat(['線上']).map(function (c) { return '<button data-city="' + c + '" class="' + (A.city === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>' +
       '<small class="t">② 點時段，馬上開好一堂（' + esc(A.city) + '）</small><div class="adds">' + SLOTS.map(function (x) { return '<button data-quick="' + x[0] + '">＋ ' + x[0] + '<small>' + x[1] + '–' + x[2] + '</small></button>'; }).join('') +
@@ -3626,6 +3650,7 @@ function done(msg, eids) {
 
 function bindSched() {
   var root = app;
+  root.querySelectorAll('[data-qk]').forEach(function (b) { b.onclick = function () { A.qkDay = b.dataset.qk === '1' ? A.day : ''; render(); if (A.qkDay) { var d = document.querySelector('.pqk'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }; });
   // 月曆左右滑：往左滑＝下個月，往右滑＝上個月
   var cg = document.getElementById('calGrid');
   if (cg) {

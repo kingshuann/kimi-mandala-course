@@ -171,7 +171,29 @@ html.pp .hsg>.ceoCard:nth-child(2n){border-left:1px solid var(--line)!important}
 html.pp .hsg>.ceoCard:nth-child(n+3){border-top:1px solid var(--line)!important}
 html.pp .hsg small{color:var(--muted)!important;font-size:10.5px!important;letter-spacing:.08em}
 html.pp .hsg .ceoNum{font-weight:400!important}
-/* 排課點開那天的「＋ 早上／下午／晚上／進階班」：老大 12/19 說虛線膠囊不好看，改成一行一個、細線分開，時間靠右 */
-html.pp .adds{display:block!important;margin:4px 0 12px!important;border-top:1px solid var(--line)}
-html.pp .adds button{display:flex!important;width:100%;justify-content:space-between;align-items:baseline;gap:12px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:12px 2px!important;font-size:14px!important;letter-spacing:.06em;color:var(--olive)!important;font-weight:500;text-align:left}
-html.pp .adds button small{display:inline!important;font-size:12px!important;letter-spacing:0;color:var(--muted)!important;font-weight:400;font-variant-numeric:tabular-nums}
+/* 頁首：照設計稿，置中的明體大標＋上面一排小英文＋斜體英文 */
+html.pp .pph{position:relative;text-align:center;margin:4px 0 18px}
+html.pp .ppt{display:flex;justify-content:space-between;font-family:'Marcellus',serif;font-size:11px;letter-spacing:.32em;color:var(--ink);margin:2px 2px 0}
+html.pp .pph h2{font-family:'Noto Serif TC',serif;font-weight:600;font-size:24px;letter-spacing:.12em;color:var(--ink);margin:22px 0 0;line-height:1.3}
+html.pp .ppi{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--muted);margin:2px 0 0}
+html.pp .ppc{font-size:11.5px;color:var(--muted);letter-spacing:.06em;margin:6px 0 0}
+html.pp .ppx{position:absolute;right:0;top:48px}
+/* 排課點開那天：照設計稿，日期一行、課一行一行，開課只是一行字，點了才出現選項，沒有框 */
+html.pp .pday{border:0!important;background:none!important;padding:0!important;margin-top:18px}
+html.pp .pdl{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:0 2px 8px;margin-bottom:6px}
+html.pp .pdl b{font-weight:500;font-size:14px;letter-spacing:.06em;color:var(--ink)}
+html.pp .pdl span{font-family:'Marcellus',serif;font-size:10px;letter-spacing:.28em;color:var(--muted)}
+html.pp .pdn{font-size:13px;color:var(--muted);padding:14px 2px;margin:0}
+html.pp .pqo{display:block;margin:14px auto 4px;background:none;border:0;padding:6px 10px;font-size:13px;letter-spacing:.12em;color:var(--olive)}
+html.pp .pqk{margin:16px 0 4px;text-align:center}
+html.pp .pqc{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;font-size:13px;color:var(--muted);padding:0 8px}
+html.pp .pqc button{white-space:nowrap;background:none;border:0;padding:4px 2px;font-size:13px;letter-spacing:.08em;color:var(--muted)}
+html.pp .pqc button.on{color:var(--olive);font-weight:500}
+html.pp .pqs{display:flex;justify-content:center;margin:14px 0 0}
+html.pp .pqs button{flex:1;background:none;border:0;border-left:1px solid var(--line);padding:4px 0;font-size:14px;letter-spacing:.1em;color:var(--olive)}
+html.pp .pqs button:first-child{border-left:0}
+html.pp .pqs small{display:block;font-size:11px;letter-spacing:0;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+html.pp .pqf{display:flex;justify-content:center;gap:22px;margin-top:16px}
+html.pp .pqf button{background:none;border:0;padding:2px 0;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+/* 那天的每堂課：不要一張一張卡片，用細線一堂一堂分開 */
+html.pp .pday .ss{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 2px!important;margin:0!important}

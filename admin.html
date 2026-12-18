@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219e">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219f">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -2717,8 +2717,8 @@ function hbBar(v, max, cls) { return '<i class="hbbar' + (cls ? ' ' + cls : '') 
 function hbDate(d) { var p = d.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); return { md: (+p[1]) + ' 月 ' + (+p[2]) + ' 日', s: (+p[1]) + '/' + (+p[2]), w: WEEK[dt.getDay()] }; }
 function hbView() {
   var v = A.hbv || 'day';
-  return '<div class="seg pgsg hbtabs">' + [['day', '每日總覽'], ['week', '一週總覽']].map(function (z) { return '<button data-hb="v:' + z[0] + '" class="' + (v === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
-    (v === 'week' ? hbWeek() : hbToday()) + (A.hb.demo ? '<p class="muted pgn">測試版：這些是假資料。正式上線時，舊監控台的飲食、運動、心情、體重紀錄會一起搬過來。</p>' : '');
+  return '<div class="seg pgsg hbtabs">' + (PP ? [['day', '今日'], ['week', '本週']] : [['day', '每日總覽'], ['week', '一週總覽']]).map(function (z) { return '<button data-hb="v:' + z[0] + '" class="' + (v === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
+    (v === 'week' ? hbWeek() : PP ? ppHbToday() : hbToday()) + (A.hb.demo ? '<p class="muted pgn">測試版：這些是假資料。正式上線時，舊監控台的飲食、運動、心情、體重紀錄會一起搬過來。</p>' : '');
 }
 function hbToday() {
   var d = A.hbd || today(), t = today(), x = hbDay(d), dd = hbDate(d), G = HB_GOAL;
@@ -2750,6 +2750,48 @@ function hbToday() {
   h += '<p class="pgh">今日心情</p><div class="co">' + [['mood', '今天感覺怎麼樣？'], ['energy', '今天體力怎麼樣？']].map(function (z) {
     return '<p class="hbq">' + z[1] + '</p><div class="seg hbmood">' + [3, 2, 1].map(function (n) { return '<button data-hb="' + z[0] + ':' + n + '" class="' + (x.mood[z[0]] === n ? 'on' : '') + '">' + HB_LV[n] + '</button>'; }).join('') + '</div>';
   }).join('') + (A.hbNote || x.mood.note ? '<textarea id="hbNote" class="hbta" rows="2" placeholder="今天想記下什麼？">' + esc(x.mood.note || '') + '</textarea><button class="btn gh" data-hb="note" style="margin-top:8px">存備註</button>' : '<button class="lk" data-hb="noteopen">寫備註 ›</button>') + '</div>';
+  return h;
+}
+// 2026-12-19 新樣子（紙紋）的身心健康「今日」：照老大看過的設計稿（半圓熱量、三大營養素一個框、今天吃的、身體、今天感覺）
+function ppHbToday() {
+  var d = A.hbd || today(), t = today(), x = hbDay(d), dd = hbDate(d), G = HB_GOAL, left = x.goal - x.eat, h = '', L = 270.2;
+  var g1 = function (n) { return n == null ? '—' : Math.round(n * 10) / 10; };
+  var hm = function (iso) { if (!iso) return ''; var z = new Date(iso); return isNaN(z) ? '' : ('0' + z.getHours()).slice(-2) + ':' + ('0' + z.getMinutes()).slice(-2); };
+  h += '<div class="phd"><button data-hb="d:-1" aria-label="前一天">‹</button><span>' + dd.s + ' 週' + dd.w + (d === t ? '・今天' : '') + '・<button class="phk" data-hbkp="' + d + '">' + HB_KIND[x.kind] + '</button></span><button data-hb="d:1" aria-label="後一天"' + (d >= t ? ' disabled' : '') + '>›</button></div>';
+  // 半圓熱量：點一下記錄吃的
+  var pct = x.goal ? Math.min(1, x.eat / x.goal) : 0;
+  h += '<button class="pkc" data-hb="mopen"><svg viewBox="0 0 200 112"><path d="M14 100A86 86 0 0 1 186 100" class="t"/>' + (pct ? '<path d="M14 100A86 86 0 0 1 186 100" class="f' + (left < 0 ? ' ov' : '') + '" style="stroke-dasharray:' + (pct * L).toFixed(1) + ' ' + L + '"/>' : '') + '</svg>' +
+    '<span class="pkn"><b>' + hbK(x.eat) + '</b><small>/ ' + hbK(x.goal) + ' kcal</small></span>' +
+    '<span class="pkl">' + (left >= 0 ? '還可以吃 <b>' + hbK(left) + '</b> kcal' : '超過 <b class="ow">' + hbK(-left) + '</b> kcal') + '</span>' + (A.hbMo ? '' : '<span class="pkh">點一下記錄吃的</span>') + '</button>';
+  if (A.hbMo || A.hbParsed) h += '<div class="pme"><textarea id="hbMeal" class="hbta" placeholder="今天吃了什麼？貼上 Lulu 的回覆，或自己寫" rows="2">' + esc(A.hbDraft || '') + '</textarea>' + hbMealFields() +
+    '<div class="pmf"><button data-hb="mclose">收起</button><button class="pmb" data-hb="meal">記錄</button></div></div>';
+  // 三大營養素：一個框
+  h += '<div class="pbx"><div class="plb"><b>三大營養素</b><span>MACROS</span></div>' + [['蛋白質', x.p, G.p], ['碳水', x.c, G.c], ['脂肪', x.f, G.f]].map(function (z) {
+    var r = Math.round((z[2] - z[1]) * 10) / 10;
+    return '<div class="pmr' + (r < 0 ? ' ov' : '') + '"><b>' + z[0] + '</b><small>' + (x.ml.length ? g1(z[1]) : '—') + ' / ' + z[2] + 'g・' + (r >= 0 ? '還剩 ' + r + 'g' : '超過 ' + (-r) + 'g') + '</small><i class="pbar"><u style="width:' + Math.min(100, Math.round(z[1] / z[2] * 100)) + '%"></u></i></div>';
+  }).join('') + '</div>';
+  // 今天吃的
+  h += '<div class="plb"><b>' + (d === t ? '今天吃的' : '這天吃的') + '</b><span>MEALS</span></div>' + (x.ml.length ? '<div class="prl">' + x.ml.map(function (m) {
+    return '<div class="prw"><div class="m"><b>' + esc(m.name || '（沒寫品名）') + '</b><small>' + (hm(m.at) ? hm(m.at) + '・' : '') + 'P' + g1(m.protein) + ' C' + g1(m.carbs) + ' F' + g1(m.fat) + '</small></div><span class="r">' + hbK(m.kcal) + '</span><button class="px" data-hb="mdel:' + esc(m.id) + '" aria-label="刪掉">×</button></div>';
+  }).join('') + '</div>' : '<p class="pem">還沒有記錄</p>');
+  // 今天動的：運動和步數（點一下記運動）
+  h += '<div class="plb"><b>' + (d === t ? '今天動的' : '這天動的') + '</b><span>MOVE</span></div><div class="prl">' +
+    x.wo.map(function (w) { return '<div class="prw"><div class="m"><b>' + esc(w.name) + '</b><small>' + w.min + ' 分鐘</small></div><span class="r">' + hbK(w.kcal) + '</span><button class="px" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></div>'; }).join('') +
+    '<div class="prw"><div class="m"><b>步數</b></div><span class="r">' + (x.info.steps != null ? hbK(x.info.steps) + ' 步' : '—') + '</span></div></div>' +
+    '<button class="pad" data-hbkp="' + d + '">＋ 記運動</button>';
+  // 身體：最近一次量的體重、體脂
+  var bd = (A.hb.body || []).filter(function (z) { return z.date <= d; }).sort(function (a, c) { return a.date < c.date ? 1 : -1; });
+  var bw = bd.filter(function (z) { return z.weight; })[0], bf = bd.filter(function (z) { return z.fat; })[0];
+  h += '<div class="plb"><b>身體</b><span>BODY</span></div><div class="psp"><div><small>體重</small><span' + (bw && bw.date === d ? '' : ' class="old"') + '>' + (bw ? bw.weight : '—') + '</span></div><i></i><div><small>體脂</small><span' + (bf && bf.date === d ? '' : ' class="old"') + '>' + (bf ? bf.fat + '%' : '—') + '</span></div></div>' +
+    (bw || bf ? '<p class="pcap">最近一次量：' + hbDate((bw || bf).date).s + '</p>' : '');
+  // 今天感覺
+  var sl = x.info.sleep;
+  h += '<div class="plb"><b>' + (d === t ? '今天感覺' : '這天感覺') + '</b><span>FEELING</span></div><div class="pfe">' + [['mood', '心情'], ['energy', '體力']].map(function (z) {
+    return '<div class="pfr"><small>' + z[1] + '</small><div class="seg hbmood">' + [3, 2, 1].map(function (n) { return '<button data-hb="' + z[0] + ':' + n + '" class="' + (x.mood[z[0]] === n ? 'on' : '') + '">' + HB_LV[n] + '</button>'; }).join('') + '</div></div>';
+  }).join('') + (A.hbNote || x.mood.note ? '<div class="pfr pfn"><textarea id="hbNote" class="hbta" rows="2" placeholder="今天想記下什麼？">' + esc(x.mood.note || '') + '</textarea><button data-hb="note">存備註</button></div>' : '') + '</div>' +
+    (A.hbNote || x.mood.note ? '' : '<button class="pad" data-hb="noteopen">＋ 寫一句備註</button>') +
+    (sl != null ? '<p class="pcap">昨晚睡了 ' + sl + ' 小時' + (sl >= 7 ? '，恢復得不錯' : sl < 6 ? '，今天動輕一點' : '') + '</p>' : '');
+  h += '<p class="pcap pft">目標：' + HB_KIND[x.kind] + ' ' + hbK(x.goal) + ' kcal、蛋白質 ' + G.p + 'g、碳水 ' + G.c + 'g、脂肪 ' + G.f + 'g</p>';
   return h;
 }
 function hbMealFields() {
@@ -2846,7 +2888,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-hb]'); if (!b || !A.hb) return;
   var a = b.getAttribute('data-hb'), i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), d = A.hbd || today(), H = A.hb;
   if (k === 'v') { A.hbv = v; }
-  else if (k === 'd') { var nd = addDays(d, +v); if (nd > today()) return; A.hbd = nd; A.hbWo = false; A.hbNote = false; }
+  else if (k === 'd') { var nd = addDays(d, +v); if (nd > today()) return; A.hbd = nd; A.hbWo = false; A.hbNote = false; A.hbMo = false; }
   else if (k === 'w') { var w = addDays(A.hbw || hbWeekStart(today()), +v); if (w > today()) return; A.hbw = w; A.hbwf = null; A.hbwm = null; }
   else if (k === 'wf' || k === 'wm') { var kk = k === 'wf' ? 'hbwf' : 'hbwm', w2 = addDays(A[kk] || A.hbw || hbWeekStart(today()), +v); if (w2 > today()) return; A[kk] = w2; }
   else if (k === 'op') { A.hbOpen = A.hbOpen || {}; A.hbOpen[v] = !A.hbOpen[v]; }
@@ -2858,9 +2900,11 @@ document.addEventListener('click', function (e) {
     if (!o) { toast('寫一下吃了什麼'); return; }
     var kc = parseFloat(o.kcal); if (isNaN(kc)) { toast('填一下熱量就能記'); render(); return; }
     var m = { id: hbId('hm'), date: d, name: String(o.name || '').trim(), protein: +o.protein || 0, carbs: +o.carbs || 0, fat: +o.fat || 0, kcal: kc, at: new Date().toISOString() };
-    (H.meals = H.meals || []).push(m); A.hbDraft = ''; A.hbParsed = null; hbSave('meal', m); toast('記好了');
+    (H.meals = H.meals || []).push(m); A.hbDraft = ''; A.hbParsed = null; A.hbMo = false; hbSave('meal', m); toast('記好了');
   }
   else if (k === 'mdel') { if (!confirm('刪掉這一餐？')) return; H.meals = H.meals.filter(function (m) { return m.id !== v; }); hbSave('mealdel', v); }
+  else if (k === 'mopen') { A.hbMo = !A.hbMo; if (!A.hbMo) { A.hbParsed = null; } else setTimeout(function () { var ta = document.getElementById('hbMeal'); if (ta) ta.focus(); }, 30); }
+  else if (k === 'mclose') { A.hbMo = false; A.hbParsed = null; }
   else if (k === 'wo') { A.hbWo = !A.hbWo; }
   else if (k === 'wosave') { var wo = hbWoFromBox('hbWo'); if (!wo) return; wo.id = hbId('hw'); wo.date = d; wo = hbWoMerge(H, wo); H.dayType = H.dayType || {}; H.dayType[d] = 'workout'; A.hbWo = false; hbSave('workout', wo); toast('記好了'); }
   else if (k === 'wodel') { H.workouts = H.workouts.filter(function (w) { return w.id !== v; }); hbSave('workoutdel', v); }

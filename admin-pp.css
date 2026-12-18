@@ -220,3 +220,61 @@ html.pp .cal .chip.x{border-color:#CFC8BD!important;color:#A9A193!important;back
 html.pp .cal .d{align-items:flex-start!important}
 html.pp .legend span:nth-child(4){font-size:0}html.pp .legend span:nth-child(4)::after{content:'實心＝確定開班　框線＝還沒開成';font-size:11.5px}
 html.pp .legend span:last-child{display:none}
+/* 身心健康「今日」（老大看過的設計稿 12/19）：半圓熱量、三大營養素一個框、清單細線、體重體脂兩格、今天感覺一個框 */
+html.pp .hbtabs{display:flex!important;grid-template-columns:none!important}
+html.pp .phd{display:flex;align-items:center;justify-content:center;gap:14px;font-size:12px;color:var(--muted);letter-spacing:.06em;margin:12px 0 0}
+html.pp .phd>button{background:none;border:0;padding:2px 8px;font-size:16px;color:var(--muted);line-height:1}
+html.pp .phd>button:disabled{opacity:.3}
+html.pp .phk{background:none;border:1px solid var(--olive);border-radius:6px;padding:0 7px;font-size:12px;color:var(--olive);line-height:20px}
+html.pp .pkc{position:relative;display:block;width:220px;margin:16px auto 4px;background:none;border:0;padding:0;text-align:center;color:inherit;font:inherit;cursor:pointer}
+html.pp .pkc svg{width:220px;display:block}
+html.pp .pkc path{fill:none;stroke-width:7;stroke-linecap:round}
+html.pp .pkc .t{stroke:var(--line)}html.pp .pkc .f{stroke:var(--olive)}html.pp .pkc .f.ov{stroke:var(--wait)}
+html.pp .pkn{position:absolute;left:0;right:0;top:44px}
+html.pp .pkn b{display:block;font-size:32px;font-weight:400;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .pkn small{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+html.pp .pkl{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+html.pp .pkl b{font-weight:400;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .pkh{display:block;font-size:11px;color:var(--soft);margin-top:4px;letter-spacing:.05em}
+html.pp .pme{border:1px solid var(--box);border-radius:12px;padding:4px 12px 12px;margin:12px 0 0}
+html.pp .pme .hbta,html.pp .pfn .hbta{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:10px 2px!important;font-size:13.5px}
+html.pp .pmf{display:flex;justify-content:flex-end;align-items:center;gap:18px;margin-top:12px}
+html.pp .pmf button{background:none;border:0;padding:4px 0;font-size:12.5px;color:var(--muted);letter-spacing:.08em}
+html.pp .pmf .pmb{border:1px solid var(--olive);border-radius:99px;padding:5px 20px;color:var(--olive)}
+html.pp .hbpf input{background:transparent!important;border:1px solid var(--box)!important;border-radius:8px!important}
+html.pp .pbx{border:1px solid var(--box);border-radius:12px;padding:12px 14px 6px;margin-top:16px}
+html.pp .plb{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 6px}
+html.pp .pbx .plb{margin:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+html.pp .plb b{font-size:13px;font-weight:500;letter-spacing:.12em;color:var(--ink)}
+html.pp .plb span{font-family:'Marcellus',serif;font-size:9px;letter-spacing:.3em;color:var(--soft)}
+html.pp .pmr{padding:9px 0}
+html.pp .pmr b{display:block;font-size:13px;font-weight:400;letter-spacing:.02em}
+html.pp .pmr small{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+html.pp .pmr.ov small{color:var(--wait)}
+html.pp .pbar{display:block;height:2px;background:var(--line);margin-top:7px}
+html.pp .pbar u{display:block;height:100%;background:var(--olive);text-decoration:none}
+html.pp .pmr.ov .pbar u{background:var(--wait)}
+html.pp .prw{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+html.pp .prl .prw:last-child{border-bottom:1px solid var(--line)}
+html.pp .prw .m{flex:1;min-width:0}
+html.pp .prw .m b{display:block;font-size:13px;font-weight:400;letter-spacing:.02em}
+html.pp .prw .m small{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+html.pp .prw .r{flex:none;font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .px{flex:none;background:none;border:0;padding:0 2px;font-size:14px;color:var(--soft);line-height:1}
+html.pp .pem{font-size:12px;color:var(--soft);padding:10px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0}
+html.pp .pad{display:block;margin:10px auto 0;background:none;border:0;padding:4px 10px;font-size:12px;letter-spacing:.1em;color:var(--olive)}
+html.pp .psp{display:flex;align-items:stretch;border:1px solid var(--box);border-radius:12px;padding:12px 4px 10px;margin-top:8px}
+html.pp .psp>div{flex:1;text-align:center}
+html.pp .psp>i{width:1px;background:var(--line)}
+html.pp .psp small{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted);margin-bottom:4px}
+html.pp .psp span{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .psp span.old{color:var(--soft)}
+html.pp .pcap{font-size:10.5px;color:var(--muted);text-align:center;margin:8px 0 0;letter-spacing:.04em}
+html.pp .pft{margin-top:22px;color:var(--soft)}
+html.pp .pfe{border:1px solid var(--box);border-radius:12px;padding:2px 14px;margin-top:8px}
+html.pp .pfr{display:flex;align-items:center;gap:12px;padding:10px 0}
+html.pp .pfr+.pfr{border-top:1px solid var(--line)}
+html.pp .pfr>small{width:30px;flex:none;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+html.pp .pfr .hbmood{display:flex!important;flex:1;justify-content:flex-start!important;gap:18px!important;margin:0!important}
+html.pp .pfn{flex-direction:column;align-items:stretch}
+html.pp .pfn>button{align-self:flex-end;background:none;border:1px solid var(--olive);border-radius:99px;padding:4px 16px;font-size:12px;color:var(--olive)}

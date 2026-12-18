@@ -164,3 +164,10 @@ html.pp .pr .pi{min-width:0;flex:1}
 html.pp .pr img{border-radius:8px}
 html.pp .pr .pi b{font-weight:500;font-size:14px}
 html.pp .pr .pi small{color:var(--muted)}
+/* 店舖總覽的數字：六張小卡併成一個框，裡面用細線分格 */
+html.pp .hsg{border:1px solid var(--box);border-radius:12px;gap:0!important;overflow:hidden}
+html.pp .hsg>.ceoCard{border:0!important;border-radius:0!important;background:none!important}
+html.pp .hsg>.ceoCard:nth-child(2n){border-left:1px solid var(--line)!important}
+html.pp .hsg>.ceoCard:nth-child(n+3){border-top:1px solid var(--line)!important}
+html.pp .hsg small{color:var(--muted)!important;font-size:10.5px!important;letter-spacing:.08em}
+html.pp .hsg .ceoNum{font-weight:400!important}

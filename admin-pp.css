@@ -171,3 +171,7 @@ html.pp .hsg>.ceoCard:nth-child(2n){border-left:1px solid var(--line)!important}
 html.pp .hsg>.ceoCard:nth-child(n+3){border-top:1px solid var(--line)!important}
 html.pp .hsg small{color:var(--muted)!important;font-size:10.5px!important;letter-spacing:.08em}
 html.pp .hsg .ceoNum{font-weight:400!important}
+/* 排課點開那天的「＋ 早上／下午／晚上／進階班」：老大 12/19 說虛線膠囊不好看，改成一行一個、細線分開，時間靠右 */
+html.pp .adds{display:block!important;margin:4px 0 12px!important;border-top:1px solid var(--line)}
+html.pp .adds button{display:flex!important;width:100%;justify-content:space-between;align-items:baseline;gap:12px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:12px 2px!important;font-size:14px!important;letter-spacing:.06em;color:var(--olive)!important;font-weight:500;text-align:left}
+html.pp .adds button small{display:inline!important;font-size:12px!important;letter-spacing:0;color:var(--muted)!important;font-weight:400;font-variant-numeric:tabular-nums}

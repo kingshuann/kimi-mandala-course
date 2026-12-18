@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219f">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219g">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -2718,7 +2718,7 @@ function hbDate(d) { var p = d.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]
 function hbView() {
   var v = A.hbv || 'day';
   return '<div class="seg pgsg hbtabs">' + (PP ? [['day', '今日'], ['week', '本週']] : [['day', '每日總覽'], ['week', '一週總覽']]).map(function (z) { return '<button data-hb="v:' + z[0] + '" class="' + (v === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
-    (v === 'week' ? hbWeek() : PP ? ppHbToday() : hbToday()) + (A.hb.demo ? '<p class="muted pgn">測試版：這些是假資料。正式上線時，舊監控台的飲食、運動、心情、體重紀錄會一起搬過來。</p>' : '');
+    (v === 'week' ? (PP ? ppHbWeek() : hbWeek()) : PP ? ppHbToday() : hbToday()) + (A.hb.demo ? '<p class="muted pgn">測試版：這些是假資料。正式上線時，舊監控台的飲食、運動、心情、體重紀錄會一起搬過來。</p>' : '');
 }
 function hbToday() {
   var d = A.hbd || today(), t = today(), x = hbDay(d), dd = hbDate(d), G = HB_GOAL;
@@ -2792,6 +2792,50 @@ function ppHbToday() {
     (A.hbNote || x.mood.note ? '' : '<button class="pad" data-hb="noteopen">＋ 寫一句備註</button>') +
     (sl != null ? '<p class="pcap">昨晚睡了 ' + sl + ' 小時' + (sl >= 7 ? '，恢復得不錯' : sl < 6 ? '，今天動輕一點' : '') + '</p>' : '');
   h += '<p class="pcap pft">目標：' + HB_KIND[x.kind] + ' ' + hbK(x.goal) + ' kcal、蛋白質 ' + G.p + 'g、碳水 ' + G.c + 'g、脂肪 ' + G.f + 'g</p>';
+  return h;
+}
+function ppHbWeek() {
+  var t = today(), w0 = A.hbw || hbWeekStart(t), days = [], i, h = '', cur = w0 === hbWeekStart(t), op = A.hbOpen || {};
+  var g1 = function (n) { return n == null ? '—' : Math.round(n * 10) / 10; }, hm = function (iso) { if (!iso) return ''; var z = new Date(iso); return isNaN(z) ? '' : ('0' + z.getHours()).slice(-2) + ':' + ('0' + z.getMinutes()).slice(-2); };
+  for (i = 0; i < 7; i++) days.push(hbDay(addDays(w0, i)));
+  var we = addDays(w0, 6);
+  h += '<p class="phd"><button data-hb="w:-7" aria-label="上一週">‹</button><span>' + hbDate(w0).s + ' – ' + hbDate(we).s + (cur ? '・本週' : w0 === addDays(hbWeekStart(t), -7) ? '・上週' : '') + '</span><button data-hb="w:7" aria-label="下一週"' + (cur ? ' disabled' : '') + '>›</button></p>';
+  // 總覽
+  h += '<p class="plb"><b>總覽</b><span>WEEK</span></p><div class="pwt"><div class="pwh"><span>日期</span><span>睡眠</span><span>心情</span><span>體力</span><span>類型</span><span>赤／盈</span></div>' + days.map(function (x) {
+    var fu = x.d > t, sl = x.info.sleep;
+    return '<div class="pwr' + (fu ? ' fu' : '') + (x.d === t ? ' td' : '') + '"><span>' + hbDate(x.d).s + '</span>' + (fu ? '<span>—</span><span>—</span><span>—</span><span>—</span><span>—</span>' :
+      '<span>' + (sl != null ? sl + 'h' : '—') + '</span><span>' + (HB_LV[x.mood.mood] || '—') + '</span><span>' + (HB_LV[x.mood.energy] || '—') + '</span><span>' + (x.kind === 'workout' ? '運動' : x.kind === 'light' ? '輕動' : '休息') + '</span><span' + (x.def != null && x.def < 0 ? ' class="ow"' : '') + '>' + (x.def == null ? '—' : x.def >= 0 ? '−' + hbK(x.def) : '+' + hbK(-x.def)) + '</span>') + '</div>';
+  }).join('');
+  // 這個月合計（週的最後一天或今天所在的月）
+  var ref = we < t ? we : t, ms = ref.slice(0, 8) + '01', mn = +ref.slice(5, 7), md = [], d = ms;
+  while (d <= ref) { md.push(hbDay(d)); d = addDays(d, 1); }
+  var mr = md.filter(function (x) { return x.ml.length; }), ms2 = hbSum(mr, 'def');
+  h += '<div class="pwm"><div><span>' + mn + ' 月合計</span><small>' + hbDate(ms).s + ' – ' + hbDate(ref).s + (mr.length ? ' 有記錄的 ' + mr.length + ' 天' : ' 還沒有記錄') + '</small></div>' + (mr.length ? '<div class="r"><span class="v' + (ms2 < 0 ? ' ow' : '') + '">' + (ms2 >= 0 ? '赤字 ' : '盈餘 ') + hbK(Math.abs(ms2)) + ' kcal</span><small>平均每天 ' + (ms2 >= 0 ? '−' : '+') + hbK(Math.abs(ms2) / mr.length) + '</small></div>' : '') + '</div></div>';
+  // 飲食
+  var wl = function (x) { var p = x.d.split('-'), wd = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); return '<div class="pwl"><small>週' + '日一二三四五六'.charAt(wd) + '</small><span>' + hbDate(x.d).s + '</span></div>'; };
+  h += '<p class="plb"><b>飲食</b><span>FOOD</span></p><div class="prl">' + days.map(function (x) {
+    var fu = x.d > t, oid = 'food' + x.d, o = op[oid];
+    if (fu) return '<div class="prw pwd fu">' + wl(x) + '<div class="m"><small>—</small></div></div>';
+    var hd = x.ml.length ? '<b>' + (x.def >= 0 ? '赤字 ' + hbK(x.def) : '盈餘 ' + hbK(-x.def)) + ' kcal</b><small>' + hbK(x.eat) + ' kcal・P ' + hbG(x.p) + '　C ' + hbG(x.c) + '　F ' + hbG(x.f) + '</small>' : '<b class="mu">還沒記錄</b>';
+    return '<div class="pwg' + (o ? ' pwo' : '') + '"><button class="prw pwd' + (x.d === t ? ' td' : '') + '" data-hb="op:' + oid + '">' + wl(x) + '<div class="m">' + hd + '</div><i class="chv">›</i></button>' +
+      (o ? '<div class="pwx">' + (x.ml.length ? x.ml.map(function (m) { return '<div class="prw"><div class="m"><b>' + esc(m.name || '（沒寫品名）') + '</b><small>' + (hm(m.at) ? hm(m.at) + '・' : '') + 'P ' + g1(m.protein) + '　C ' + g1(m.carbs) + '　F ' + g1(m.fat) + '</small></div><span class="r">' + hbK(m.kcal) + '</span><button class="px" data-hb="mdel:' + esc(m.id) + '" aria-label="刪掉">×</button></div>'; }).join('') : '<p class="pem">這天沒有記錄</p>') + '<button class="pad" data-hb="mday:' + x.d + '">＋ 記一餐</button></div>' : '') + '</div>';
+  }).join('') + '</div>';
+  // 運動
+  h += '<p class="plb"><b>運動</b><span>MOVE</span></p><div class="prl">' + days.map(function (x) {
+    var fu = x.d > t, oid = 'move' + x.d, o = op[oid], st = x.info.steps;
+    if (fu) return '<div class="prw pwd fu">' + wl(x) + '<div class="m"><small>—</small></div></div>';
+    var l1 = x.wo.length ? x.wo.map(function (w) { return esc(w.name); }).join('、') : HB_KIND[x.kind], l2 = x.wo.length ? hbSum(x.wo, 'min') + ' 分鐘・' + hbK(x.wk) + ' kcal' + (st != null ? '・' + hbK(st) + ' 步' : '') : st != null ? hbK(st) + ' 步' : '';
+    var row = wl(x) + '<div class="m"><b>' + l1 + '<i class="pbu" data-hbkp="' + x.d + '">補登</i></b>' + (l2 ? '<small>' + l2 + '</small>' : '') + '</div>';
+    if (!x.wo.length) return '<div class="prw pwd' + (x.d === t ? ' td' : '') + '">' + row + '</div>';
+    return '<div class="pwg' + (o ? ' pwo' : '') + '"><button class="prw pwd' + (x.d === t ? ' td' : '') + '" data-hb="op:' + oid + '">' + row + '<i class="chv">›</i></button>' +
+      (o ? '<div class="pwx">' + x.wo.map(function (w) { var ex = hbExList(w); return '<div class="prw"><div class="m"><b>' + esc(w.name) + '</b><small>' + w.min + ' 分鐘' + (ex.length ? '・' + esc(ex.map(function (e) { return e.name + ' ' + e.sets + ' 組'; }).join('、')) : '') + '</small></div><span class="r">' + hbK(w.kcal) + '</span><button class="px" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></div>'; }).join('') + '</div>' : '') + '</div>';
+  }).join('') + '</div>';
+  // 本週肌群訓練量
+  var mus = {}, setsAll = 0;
+  days.forEach(function (x) { x.wo.forEach(function (w) { hbExList(w).forEach(function (e) { var g = hbMuscle(e.name + ' ' + (e.mus || '')); mus[g] = (mus[g] || 0) + e.sets; setsAll += e.sets; }); }); });
+  var mk = Object.keys(mus).sort(function (a, c) { return mus[c] - mus[a]; }), mmax = mk.length ? mus[mk[0]] : 1;
+  h += '<p class="plb"><b>本週肌群訓練量</b><span>MUSCLES</span></p>' + (mk.length ? '<div class="pbx">' + mk.map(function (g) { return '<div class="pmr"><b>' + g + '<span class="r">' + mus[g] + ' 組</span></b><i class="pbar"><u style="width:' + Math.round(mus[g] / mmax * 100) + '%"></u></i></div>'; }).join('') + '<p class="pcap" style="text-align:left;margin:4px 0 8px">這週一共 ' + setsAll + ' 組' + (mk.length > 1 ? '，' + mk[0] + '練最多' : '') + '</p></div>' : '<p class="pwe">這週還沒記下動作和組數，記重訓時寫上動作，這裡就會統計。</p>');
+  h += '<p class="pcap pft">赤字照舊監控台算：休息日 ' + hbK(HB_GOAL.tdee) + ' kcal 減吃的</p>';
   return h;
 }
 function hbMealFields() {
@@ -2903,6 +2947,7 @@ document.addEventListener('click', function (e) {
     (H.meals = H.meals || []).push(m); A.hbDraft = ''; A.hbParsed = null; A.hbMo = false; hbSave('meal', m); toast('記好了');
   }
   else if (k === 'mdel') { if (!confirm('刪掉這一餐？')) return; H.meals = H.meals.filter(function (m) { return m.id !== v; }); hbSave('mealdel', v); }
+  else if (k === 'mday') { A.hbv = 'day'; A.hbd = v; A.hbMo = true; A.hbParsed = null; setTimeout(function () { var ta = document.getElementById('hbMeal'); if (ta) ta.focus(); }, 30); }
   else if (k === 'mopen') { A.hbMo = !A.hbMo; if (!A.hbMo) { A.hbParsed = null; } else setTimeout(function () { var ta = document.getElementById('hbMeal'); if (ta) ta.focus(); }, 30); }
   else if (k === 'mclose') { A.hbMo = false; A.hbParsed = null; }
   else if (k === 'wo') { A.hbWo = !A.hbWo; }

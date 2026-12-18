@@ -358,3 +358,15 @@ html.pp .prw .m b small{font-size:10.5px;color:var(--muted)}
 html.pp .prw .pth{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none;background:#E6DED2;display:block}
 html.pp .prw .pth.st{width:36px;height:64px}
 html.pp .prw .pth.gone{background:#E6DED2;border:1px solid #BFB5A5}
+
+html.pp .pigr{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+html.pp .prl .pigr:last-child{border-bottom:1px solid var(--line)}
+html.pp .pigr .pwl{flex:none;width:44px;text-align:center}
+html.pp .pigs{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.pp .pigs::-webkit-scrollbar{display:none}
+html.pp .pig{flex:none;display:block;width:60px;height:76px;border-radius:6px;overflow:hidden;background:#E6DED2}
+html.pp .pig.st{width:43px}
+html.pp .pig img{width:100%;height:100%;object-fit:cover;display:block}
+html.pp .pig.gone{border:1px solid var(--box)}html.pp .pig.gone img{display:none}
+html.pp .pign{font-size:12px;color:var(--muted)}
+html.pp .pigr.td .pwl small,html.pp .pigr.td .pwl span{color:var(--olive)}

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219q">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219r">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -3012,28 +3012,30 @@ function ppBooks() {
   x += '<div class="psp"><div><small>本月合計</small><span>' + ppNum(tot) + '</span></div><i></i><div><small>Kimi</small><span>' + ppNum(who('Kimi')) + '</span></div><i></i><div><small>Lucas</small><span>' + ppNum(who('Lucas')) + '</span></div></div>';
   var C = {}; M.forEach(function (z) { C[z.c] = (C[z.c] || 0) + z.a; });
   var cs = Object.keys(C).sort(function (a, b) { return C[b] - C[a]; });
-  // 花在哪：一條細線繞一整圈，每個類別一段，旁邊直接寫類別和金額
+  // 花在哪：一條細線繞一整圈，每個類別一段，左右寫類別和金額，直線指向圓
   var PAL = ['#3D4936', '#B08A7A', '#7E8B6E', '#C4A48A', '#8C857A', '#BFB5A5', '#D9CFC0'];
   var ring = function () {
-    var W = 350, cx = 175, cy = 96, r = 66, gap = cs.length > 1 ? 0.035 : 0, a0 = 0, segs = '', labs = [], P = function (ang, rr) { return [cx + rr * Math.sin(ang), cy - rr * Math.cos(ang)]; };
+    var W = 350, cx = 175, cy = 100, r = 70, gap = cs.length > 1 ? 0.035 : 0, a0 = 0, segs = '', labs = [], P = function (ang, rr) { return [cx + rr * Math.sin(ang), cy - rr * Math.cos(ang)]; };
     cs.forEach(function (c, i) {
       var sw = tot ? C[c] / tot * 2 * Math.PI : 0, s = a0 + gap / 2, e = a0 + sw - gap / 2, col = PAL[Math.min(i, PAL.length - 1)];
       if (e > s) { var p = P(s, r), q = P(e, r); segs += '<path d="M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'A' + r + ' ' + r + ' 0 ' + (e - s > Math.PI ? 1 : 0) + ' 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + '" stroke="' + col + '"/>'; }
       var m = a0 + sw / 2; labs.push({ c: c, m: m, col: col, right: Math.sin(m) >= 0, y: P(m, r + 14)[1] });
       a0 += sw;
     });
-    // 字直接寫在每段旁邊，貼著圓排；左右兩邊各自錯開，不重疊
-    var RL = r + 16, top = cy - RL + 6, bot = cy + RL - 2, step = 28;
+    // 左右兩欄寫字，下面一條水平直線指向圓；左右兩邊各自錯開，不重疊
+    var top = 22, bot = 2 * cy - 8, step = 34, RL = r + 8;
     [true, false].forEach(function (side) {
       var g = labs.filter(function (l) { return l.right === side; }).sort(function (a, b) { return a.y - b.y; });
-      g.forEach(function (l, k) { l.ly = Math.max(P(l.m, RL)[1], k ? g[k - 1].ly + step : top); });
+      g.forEach(function (l, k) { l.ly = Math.max(P(l.m, r)[1], k ? g[k - 1].ly + step : top); });
       for (var k = g.length - 1; k >= 0; k--) { var lim = k === g.length - 1 ? bot : g[k + 1].ly - step; if (g[k].ly > lim) g[k].ly = lim; }
     });
     var lines = labs.map(function (l) {
-      var dy = Math.min(Math.abs(l.ly - cy), RL), dx = Math.sqrt(RL * RL - dy * dy), tx = l.right ? cx + dx + 4 : cx - dx - 4, an = l.right ? 'start' : 'end', pc = tot ? Math.round(C[l.c] / tot * 100) : 0;
-      return '<text x="' + tx.toFixed(1) + '" y="' + (l.ly - 1).toFixed(1) + '" text-anchor="' + an + '" class="ln"><tspan fill="' + l.col + '">●</tspan> ' + esc(l.c) + '</text><text x="' + tx.toFixed(1) + '" y="' + (l.ly + 12).toFixed(1) + '" text-anchor="' + an + '" class="lv">' + ppNum(C[l.c]) + '・' + pc + '%</text>';
+      var dy = Math.min(Math.abs(l.ly - cy), RL - 1), edge = Math.sqrt(RL * RL - dy * dy), pc = tot ? Math.round(C[l.c] / tot * 100) : 0;
+      var x1 = l.right ? cx + edge : cx - edge, x2 = l.right ? W - 6 : 6, tx = x2, an = l.right ? 'end' : 'start';
+      return '<line x1="' + x1.toFixed(1) + '" y1="' + l.ly.toFixed(1) + '" x2="' + x2 + '" y2="' + l.ly.toFixed(1) + '" class="ld"/>' +
+        '<text x="' + tx + '" y="' + (l.ly - 5).toFixed(1) + '" text-anchor="' + an + '" class="ln"><tspan fill="' + l.col + '">●</tspan> ' + esc(l.c) + '</text><text x="' + tx + '" y="' + (l.ly + 13).toFixed(1) + '" text-anchor="' + an + '" class="lv">' + ppNum(C[l.c]) + '・' + pc + '%</text>';
     }).join('');
-    return '<div class="pdn"><svg viewBox="0 0 ' + W + ' ' + (cy + 102) + '"><g class="rg">' + segs + '</g>' + lines + '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" class="cs">本月</text><text x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle" class="cv">' + ppNum(tot) + '</text></svg></div>';
+    return '<div class="pdn"><svg viewBox="0 0 ' + W + ' ' + (2 * cy + 6) + '"><g class="rg">' + segs + '</g>' + lines + '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" class="cs">本月</text><text x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle" class="cv">' + ppNum(tot) + '</text></svg></div>';
   };
   x += '<p class="plb"><b>花在哪</b><span>CATEGORY</span></p>' + (cs.length ? ring() : '<p class="pem">這個月還沒有記</p>');
   var ds = []; M.forEach(function (z) { if (ds.indexOf(z.d) < 0) ds.push(z.d); }); ds.sort().reverse();

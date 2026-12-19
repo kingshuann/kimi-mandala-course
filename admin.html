@@ -3082,15 +3082,13 @@ document.addEventListener('click', function (e) {
   else if (k === 'at') { attMark(v); return; }
   render();
 });
-// 2026-12-19 上課點名：前 7 天到後 45 天有人報名的課，一堂課一個框，點開看誰報名，一位一列，點「到了／沒到」就記好（再點一次取消）
+// 2026-12-19 上課點名：前 7 天到後 45 天確定開班的課（老大：只要看確定有開的課跟那天誰來），一堂課一個框，點開看誰報名，一位一列，點「到了／沒到」就記好（再點一次取消）
 function ppAtt() {
   var t = today(), from = addDays(t, -7), to = addDays(t, 45), AT = {}, x = '';
   (A.att || []).forEach(function (a) { AT[a.enrollment_id + ':' + a.seat] = a.status; });
   var S = (A.sess || []).filter(function (s) { return s.date >= from && s.date <= to && !s.cancelled_at; }).sort(function (a, b) { return (a.date + a.time_start) < (b.date + b.time_start) ? -1 : 1; });
-  var withP = S.filter(function (s) { return heads(enrOf(s.id)) > 0; }), up = S.filter(function (s) { return s.date >= t; });
+  var withP = S.filter(function (s) { return heads(enrOf(s.id)) > 0 && openState(s).st === '確定開班'; }), up = S.filter(function (s) { return s.date >= t; });
   var wk = withP.filter(function (s) { return s.date >= t && s.date <= addDays(t, 6); }).reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0);
-  x += '<p class="pcap">報名的人會自己出現・點一下記到了或沒到</p>';
-  x += '<div class="psp"><div><small>接下來的課</small><span>' + up.length + '</span></div><i></i><div><small>有人報名</small><span>' + withP.filter(function (s) { return s.date >= t; }).length + ' 堂</span></div><i></i><div><small>這 7 天要來</small><span>' + wk + ' 位</span></div></div>';
   A.pqOpen = A.pqOpen || {};
   var rows = withP.map(function (s, si) {
     var hd = hbDate(s.date), sl = slotOf(s), el = enrOf(s.id).filter(function (e) { return e.status === '正常'; }), ppl = [];
@@ -3103,9 +3101,7 @@ function ppAtt() {
     var right = s.date > t ? ppl.length + ' 位' : (done < ppl.length ? '<span class="pw">點了 ' + done + ' / ' + ppl.length + '</span>' : '<span class="pok">點完了</span>');
     return '<div class="pwg pab' + (open ? ' pwo' : '') + '"><button class="prw pwd' + (s.date === t ? ' td' : '') + '" data-pq="op:' + k + '"><div class="pwl"><small>週' + hd.w + '</small><span>' + hd.s + '</span></div><div class="m"><b>' + (CNAME[s.course] || s.course) + '</b><small>' + (sl ? sl + ' ' : '') + esc(s.time_start || '') + '・' + esc(s.location || s.mode || '') + '</small></div><span class="r">' + right + '</span><i class="chv">›</i></button>' + (open ? '<div class="pwx">' + inner + '</div>' : '') + '</div>';
   }).join('');
-  x += '<p class="plb"><b>有人報名的課</b><span>CLASSES</span></p>' + (rows ? '<div class="pabs">' + rows + '</div>' : '<p class="pem">接下來 45 天還沒有人報名</p>');
-  var empty = up.length - withP.filter(function (s) { return s.date >= t; }).length;
-  if (empty > 0) x += '<p class="pcap">還沒人報名的 ' + empty + ' 堂課先收起來，有人報名就會出現在這裡</p>';
+  x += '<p class="plb"><b>確定開班的課</b><span>CLASSES</span></p>' + (rows ? '<div class="pabs">' + rows + '</div>' : '<p class="pem">接下來 45 天還沒有確定開班的課</p>');
   return x;
 }
 function attMark(v) {

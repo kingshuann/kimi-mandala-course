@@ -3590,7 +3590,7 @@ function ppOrderList(list) {
   A.moOpen = A.moOpen || {};
   return list.map(function (o) {
     var op = A.moOpen[o.id], d = new Date(o.created_at), stc = o.status === '待對帳' ? '' : o.status === '已取消' ? 'mu' : 'ok';
-    var its = (o.items || []).map(function (x) { return esc(x.name) + (x.detail ? '<em>' + esc(x.detail) + '</em>' : ''); });
+    var its = (o.items || []).map(function (x) { return esc(x.name) + (x.detail ? '<em>' + esc(x.detail) + '</em>' : ''); }); // 課程的日期場次放在課名下一行
     var pay = (o.pay_method || '') + (o.last5 ? ' 後五碼 ' + o.last5 : '');
     var y = '<div class="co mo"><button class="coh" data-moo="' + o.id + '"><span><b>' + esc(o.order_no || '') + '　' + esc(o.name || '') + (o.member_id ? ' <i class="lnk">會員</i>' : '') + (o.backfill ? ' <i class="lnk">補登</i>' : '') + '</b>' +
       '<small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + money(o.total) + (pay ? '・' + esc(pay) : '') + '</small>' + its.map(function (z) { return '<small class="coi">' + z + '</small>'; }).join('') + '</span><span class="cos ' + stc + '">' + esc(o.status || '') + '</span></button>';

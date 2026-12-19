@@ -470,7 +470,8 @@ html.pp small.coi{display:block;white-space:nowrap;overflow:hidden;text-overflow
 html.pp .coi:before{content:"・";color:var(--soft)}
 html.pp .coh small.coi{color:var(--ink)!important;opacity:.75;font-size:12px!important}
 html.pp .coh>span:first-child{min-width:0;flex:1}
-html.pp .mo .coi em{font-style:normal;color:var(--muted);margin-left:6px;font-size:11px}
+html.pp .mo .coi em{display:block;font-style:normal;color:var(--muted);font-size:11px;padding-left:1.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.pp .mo small.coi{white-space:normal}
 html.pp .mo .moa{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:10px 0 12px;border-top:1px solid var(--line)}
 html.pp .mo .moa select{flex:none;height:34px;border:1px solid var(--box);border-radius:99px;background:none;padding:0 12px;font:inherit;font-size:12.5px;color:var(--ink)}
 html.pp .mo .moa .pnt{margin:0;flex:1}

@@ -16,6 +16,8 @@
 <meta name="apple-mobile-web-app-title" content="光之村後台">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219v">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -931,6 +933,11 @@ function load(keep) {
     hbLoad(); // 2026-12-17 身心紀錄
     rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
     sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop') render(); else chrome(); });
+    sb.from('ig_posts').select('*').order('ts', { ascending: false }).limit(600).then(function (b) { A.igOff = !!b.error; A.ig = b.error ? null : (b.data || []); if (A.tab === 'soon:post') render(); }); // 2026-12-19 發文接 IG
+    sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
+    sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab)) render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本
+    sb.from('promo_codes').select('*').then(function (b) { A.pcOff = !!b.error; A.pc = b.data || []; if (A.tab === 'soon:ticket') render(); }); // 2026-12-19 優惠券（只看）
+    sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
   });
@@ -1007,12 +1014,12 @@ function render() {
   // 2026-12-15 Kimi：頂欄 三條線｜光之村後台｜搜尋框｜右上角登入頭像（左邊寫現在是誰在用，之後 Lucas 也會有自己的帳號）
   var head = '<div class="top"><button class="ham" data-menu aria-label="選單">' + IC.menu + '</button><button class="apt" data-tab="home" aria-label="回首頁">光之村後台</button>' + gsBox('gsm', '搜尋訂單、客人、代辦') + '<button class="acc" data-act="acct" aria-label="帳號、切換使用者">' + IC.user + '</button></div>' +
     (A.acct ? '<div class="acm"><p><b>' + esc(whoName()) + '</b><small>' + esc(A.who && A.who.email || '') + '</small></p><button data-act="out">' + IC.out + '登出／換人</button></div>' : '') +
-    (A.tab === 'home' ? '' : '<h2 class="ptl' + (A.tab === 'soon:msg' && !A.lm.off ? ' ptlx' : '') + '">' + esc(A.tab === cur ? (pageLabel(cur) || '會員') : stuOrMemberName()) + (A.tab === 'soon:msg' && !A.lm.off ? lmSrchBtn() : '') + '</h2>');
+    (A.tab === 'home' ? '' : (PP && A.tab === cur && PPH[cur]) ? ppHead(cur) : '<h2 class="ptl' + (A.tab === 'soon:msg' && !A.lm.off ? ' ptlx' : '') + '">' + esc(A.tab === cur ? (pageLabel(cur) || '會員') : stuOrMemberName()) + (A.tab === 'soon:msg' && !A.lm.off ? lmSrchBtn() : '') + '</h2>');
   var body = '';
   var q = A.q.toLowerCase();
   var bseg = bizSeg();
   if (A.tab === 'home') {
-    body = homeMe(os, monthOrders);
+    body = PP ? ppHome(os, monthOrders) : homeMe(os, monthOrders);
   } else if (A.tab === 'todo') {
     body = todoView();
   } else if (A.tab === 'meal') {
@@ -1020,11 +1027,11 @@ function render() {
   } else if (A.tab === 'bm') {
     body = bmView();
   } else if (A.tab === 'rshop') {
-    body = rshopView();
+    body = PP ? ppRshop() : rshopView();
   } else if (A.tab === 'ct') {
     body = ctView();
   } else if (A.tab === 'shop') {
-    body = isDesk() ? homeDesk(ms, os, monthOrders) : homeView(ms, os, monthOrders);
+    body = PP ? ppShop(ms, os) : isDesk() ? homeDesk(ms, os, monthOrders) : homeView(ms, os, monthOrders);
   } else if (A.tab === 'sched') {
     body = schedView();
   } else if (A.tab === 'products') {
@@ -1074,6 +1081,16 @@ function render() {
     body = pgView('rstock', rsPg());
   } else if (A.tab === 'soon:rmembers' && A.rm) {
     body = rmView();
+  } else if (PP && A.tab === 'soon:post' && A.ig) {
+    body = ppPost();
+  } else if (PP && (A.tab === 'soon:supply' || A.tab === 'soon:rsupply') && A.sc) {
+    bseg = ''; body = ppSupply();
+  } else if (PP && A.tab === 'soon:ticket' && A.pc && !A.pcOff) {
+    body = ppTicket();
+  } else if (PP && A.tab === 'soon:att' && A.att) {
+    body = ppAtt();
+  } else if (PP && A.tab === 'soon:books' && A.sc) {
+    body = ppBooks();
   } else if (isSoon(A.tab) && A.pg && A.pg[A.tab.slice(5)]) {
     body = pgView(A.tab.slice(5));
   } else if (isSoon(A.tab)) {
@@ -1224,6 +1241,18 @@ var IC3 = {
   grid: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg>',
   down: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>'
 };
+// 2026-12-19 已經接上真資料的頁，側邊選單不再標「還在做」
+function navLive(k) {
+  if (k === 'soon:news') return !!(A.br && !A.brOff);
+  if (k === 'soon:body') return !!A.hb;
+  if (k === 'soon:pre' || k === 'soon:rpre') return !!A.pre;
+  if (!PP) return false;
+  if (k === 'soon:post') return !!A.ig;
+  if (k === 'soon:supply' || k === 'soon:rsupply' || k === 'soon:books') return !!A.sc;
+  if (k === 'soon:att') return !!A.att && !A.attOff;
+  if (k === 'soon:ticket') return !!A.pc && !A.pcOff;
+  return false;
+}
 function isSoon(k) { return String(k).indexOf('soon:') === 0; }
 IC3.pre = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4"/><path d="m9.5 14.5 1.8 1.8 3.4-3.4"/></svg>'; IC3.rpre = IC3.pre; IC3.rticket = IC3.ticket; IC3.rphoto = IC3.photo; IC3.supply = '<svg viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/><path d="M16 6v4"/></svg>'; IC3.rsupply = IC3.supply; IC3.rshop = IC3.shop; IC3.rorders = IC.orders; IC3.rmembers = IC.members;
 IC3.rsvc = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14.5l2 2 4-4"/></svg>';
@@ -1232,6 +1261,19 @@ IC3.ct = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4
 IC3.ipplan = '<svg viewBox="0 0 24 24"><path d="m12 3.5 2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.4l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>';
 function navIc(k) { return isSoon(k) ? IC3[k.slice(5)] : (IC[k] || IC3[k]); }
 // 浪人那區的子項目叫「店舖」「訂單」，頁面標題前面補上浪人，才不會跟曼陀羅的搞混
+// 2026-12-19 新樣子（紙紋）的頁首：上面一排小英文、中間置中的大標、下面一行斜體英文（照老大核准的設計稿）
+var PPH = { todo: ['TO-DO', 'one thing, then the next'], 'soon:msg': ['MESSAGES', 'every message, answered with care'], 'soon:news': ['MORNING', 'the day, in one read'], shop: ['SHOP', 'the shop, at a glance'], rshop: ['RONIN · SHOP', 'the shop, at a glance'], bm: ['BOOKMARKS', 'things worth keeping'], 'soon:body': ['WELLNESS', 'eat well, rest well'], meal: ['WELLNESS', 'eat well, rest well'],
+  orders: ['MANDALA · ORDERS', 'every order, in its place'], 'soon:rorders': ['RONIN · ORDERS', 'every order, in its place'], 'soon:pre': ['PRE-ORDERS', 'waiting, kept in order'], 'soon:rpre': ['RONIN · PRE-ORDERS', 'waiting, kept in order'], products: ['PRODUCTS', 'made by hand, kept with care'], 'soon:rstock': ['RONIN · PRODUCTS', 'made by hand, kept with care'], 'soon:supply': ['SUPPLY', 'what is left on the shelf'], 'soon:rsupply': ['RONIN · SUPPLY', 'what is left on the shelf'], 'soon:ticket': ['COUPONS', 'small gifts, kept well'], 'soon:rticket': ['RONIN · COUPONS', 'small gifts, kept well'],
+  members: ['MEMBERS', 'the people who came'], 'soon:rmembers': ['RONIN · MEMBERS', 'the people who came'],
+  sched: ['SCHEDULE', 'a month of classes'], 'soon:att': ['ATTENDANCE', 'who came to the table'], 'soon:photo': ['WORKS', 'kept from the table'], 'soon:rphoto': ['RONIN · WORKS', 'kept from the table'], 'soon:rsvc': ['IN STORE', 'who came in today'],
+  ct: ['CONTENT', 'one story at a time'], 'soon:post': ['POSTS', 'what goes out, and when'], 'soon:fans': ['FOLLOWERS', 'who follows, and how many'], 'soon:ads': ['ADS', 'what we spend'], 'soon:site': ['WEBSITE', 'the words on imikdots.com'], 'soon:collab': ['COLLABS', 'good work, made together'], 'soon:ipplan': ['IP PLAN', 'where this is going'],
+  'soon:books': ['SPENDING', 'where the home money goes'], 'soon:report': ['REPORTS', 'the numbers, laid out'], 'soon:fin': ['FINANCE', 'one month, on one page'], 'soon:vault': ['CASH', 'what came in, what went out'],
+  'soon:weekly': ['WEEKLY', 'the week, looking back'], 'soon:digest': ['FRESH', 'picked for you this week'] };
+function ppHead(k) {
+  var h = PPH[k], srch = k === 'soon:msg' && !A.lm.off;
+  return '<div class="pph"><div class="ppt"><span>' + (k === 'soon:rsvc' ? 'RONIN' : 'IMIKDOTS') + '</span><span>' + h[0] + '</span></div>' +
+    '<h2>' + esc(pageLabel(k) || '會員') + '</h2><p class="ppi">' + h[1] + '</p>' + (h[2] ? '<p class="ppc">' + h[2] + '</p>' : '') + (srch ? '<div class="ppx">' + lmSrchBtn() + '</div>' : '') + '</div>';
+}
 function pageLabel(k) { return navLabel(RBIZ[k] || k); }
 function navLabel(k) { var all = [['meal', '記一餐']]; NAV_GROUPS.forEach(function (g) { all = all.concat(g[1]); }); var n = all.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : ''; }
 function groupOf(k) { for (var i = 0; i < NAV_GROUPS.length; i++) if (NAV_GROUPS[i][1].some(function (x) { return x[0] === k; })) return i; return 2; }
@@ -1693,7 +1735,7 @@ function chrome() {
   if (!A.gopen) A.gopen = { 1: 1, 2: 1, 3: 1 };
   cur = RBIZ[cur] || cur; // 浪人那頁也亮在同一個選單項目
   var cg = groupOf(cur); if (A.lastCur !== cur) { A.gopen[cg] = 1; A.lastCur = cur; }
-  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) && !(n[0] === 'soon:msg' && !A.lm.off) && !(n[0] === 'soon:rorders' && A.ro) && !(n[0] === 'soon:rstock' && A.rs) && !(n[0] === 'soon:rmembers' && A.rm) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
+  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) && !(n[0] === 'soon:msg' && !A.lm.off) && !(n[0] === 'soon:rorders' && A.ro) && !(n[0] === 'soon:rstock' && A.rs) && !(n[0] === 'soon:rmembers' && A.rm) && !navLive(n[0]) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
   // 2026-12-15 Kimi：手機的側邊選單不放代辦、身心健康（底欄已經有）；電腦版沒有底欄，側欄照放
   function mk(drawer) { return NAV_GROUPS.map(function (g, i) {
     if (!g[0]) return '<p class="ngh">常用</p>' + g[1].filter(function (n) { return !drawer || ['todo', 'soon:msg', 'soon:body'].indexOf(n[0]) < 0; }).map(it).join('');
@@ -2521,6 +2563,43 @@ function homeMe(os, monthOrders) {
   x += '</div></div>';
   return x;
 }
+// ── 2026-12-19 新樣子（紙紋）首頁：照 Kimi 看過的樣子（營業額深綠卡、今天要處理、店舖提醒三格、接下來兩週的課） ──
+function ppHome(os, monthOrders) {
+  var d = new Date(), h = d.getHours(), hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
+  var en = h < 5 ? 'Late night' : h < 11 ? 'Good morning' : h < 18 && h >= 5 ? 'Good afternoon' : 'Good evening';
+  var WD = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], MO = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  var p = A.rvp || 'm', po = p === 'm' ? monthOrders : rvOrders(os, p);
+  var mand = po.reduce(function (a, o) { return a + o.total; }, 0);
+  var rg = rvRange(p), rOn = !A.rdOff && (A.rd || []).length;
+  var ron = rOn ? (A.rd || []).filter(function (z) { return z.date >= ymd(rg[0]) && z.date < ymd(rg[1]); }).reduce(function (a, z) { return a + (+z.total || 0); }, 0) : 0;
+  var tot = mand + ron, pct = Math.round(tot / GOAL * 100), n0 = function (v) { return (v || 0).toLocaleString('en-US'); };
+  var x = '<div class="kp"><div class="ktop"><span>IMIKDOTS</span><span>' + WD[d.getDay()] + ' · ' + MO[d.getMonth()] + ' ' + d.getDate() + '</span></div>';
+  x += '<div class="khd"><div><p class="ken">' + en + '</p><h1>' + hi + '，<em>Kimi 老大</em></h1></div><button class="klnk" data-tab="meal">＋ 記一餐</button></div>';
+  // 營業額：深綠卡
+  x += '<div class="kcard"><div class="klab"><b>營業額</b><span>REVENUE</span></div><div class="kseg">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '"' + (p === z[0] ? ' class="on"' : '') + '>' + z[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<br><b>' + pct + '%</b></p>') + '</div>' +
+    (p === 'y' ? '' : '<div class="kbar"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
+    '<div class="ksplit"><button data-tab="rshop"><small>浪人</small><span>' + (rOn ? n0(ron) : '—') + '</span></button><i></i><button data-tab="shop"><small>曼陀羅</small><span>' + n0(mand) + '</span></button><i></i><div><small>美業</small><em>' + (p === 'm' ? '月底結帳後' : '—') + '</em></div></div></div>';
+  // 今天要處理
+  x += '<div class="klab"><b>今天要處理</b><button class="klnk" data-tab="todo">全部代辦 ' + todoOpen().length + ' ›</button></div>' + myTodoBox();
+  // 店舖提醒：三格（訂單待處理、庫存不足、客人等回覆），點了跟原本一樣跳小視窗
+  shopBox(os, true);
+  var gi = function (t) { for (var i = 0; i < (A.stg || []).length; i++) if (A.stg[i].t === t) return i; return -1; };
+  x += '<div class="klab"><b>店舖提醒</b><span>SHOP</span></div><div class="ksplit kshop">' + ['訂單待處理', '庫存不足', '客人等回覆'].map(function (t) {
+    var i = gi(t), g = i >= 0 ? A.stg[i] : null, n = g ? g.n : 0;
+    var at = !g ? '' : g.t === '客人等回覆' || (g.l.length === 1 && !g.it) ? ' ' + g.l[0][3] : ' data-stg="' + i + '"';
+    return '<button' + at + '><small>' + t + '</small><span' + (n ? ' class="kw"' : '') + '>' + n + '</span></button>';
+  }).join('<i></i>') + '</div>';
+  // 接下來兩週的課
+  var t = today(), wk = weakSess().map(function (s) { return s.id; }), W = '日一二三四五六';
+  var up = A.sess.filter(function (s) { return s.status === '開放' && s.date >= t && s.date <= addDays(t, 13); }).sort(function (a, b) { return (a.date + a.time_start).localeCompare(b.date + b.time_start); });
+  x += '<div class="klab"><b>接下來兩週的課</b><span>CLASSES</span></div>' + (up.length ? up.slice(0, 6).map(function (s) {
+    var n = heads(enrOf(s.id)), w = wk.indexOf(s.id) >= 0;
+    return '<button class="krow" data-home="' + s.date + '"><span class="kt">' + (+s.date.slice(5, 7)) + '/' + (+s.date.slice(8, 10)) + '</span><span class="km"><b>' + CNAME[s.course] + '・' + sTime(s) + '</b><small>' + esc(s.location) + '・週' + W[new Date(s.date + 'T00:00:00').getDay()] + '</small></span><span class="kr' + (w ? ' kw' : '') + '">' + (n ? n + ' 人' : '還沒有人') + (w ? '・人數不足' : '') + ' ›</span></button>';
+  }).join('') + (up.length > 6 ? '<button class="klnk kmore" data-tab="sched">還有 ' + (up.length - 6) + ' 堂，看全部排課 ›</button>' : '') : '<p class="kempty">接下來兩週還沒有排課</p>');
+  return x + '</div>';
+}
+
 function mealView() {
   var h = new Date().getHours();
   if (!A.mealKind) A.mealKind = h < 10 ? '早餐' : h < 15 ? '午餐' : h < 21 ? '晚餐' : '點心';
@@ -2665,8 +2744,8 @@ function hbBar(v, max, cls) { return '<i class="hbbar' + (cls ? ' ' + cls : '') 
 function hbDate(d) { var p = d.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); return { md: (+p[1]) + ' 月 ' + (+p[2]) + ' 日', s: (+p[1]) + '/' + (+p[2]), w: WEEK[dt.getDay()] }; }
 function hbView() {
   var v = A.hbv || 'day';
-  return '<div class="seg pgsg hbtabs">' + [['day', '每日總覽'], ['week', '一週總覽']].map(function (z) { return '<button data-hb="v:' + z[0] + '" class="' + (v === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
-    (v === 'week' ? hbWeek() : hbToday()) + (A.hb.demo ? '<p class="muted pgn">測試版：這些是假資料。正式上線時，舊監控台的飲食、運動、心情、體重紀錄會一起搬過來。</p>' : '');
+  return '<div class="seg pgsg hbtabs">' + (PP ? [['day', '今日'], ['week', '本週']] : [['day', '每日總覽'], ['week', '一週總覽']]).map(function (z) { return '<button data-hb="v:' + z[0] + '" class="' + (v === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
+    (v === 'week' ? (PP ? ppHbWeek() : hbWeek()) : PP ? ppHbToday() : hbToday()) + (A.hb.demo ? '<p class="muted pgn">測試版：這些是假資料。正式上線時，舊監控台的飲食、運動、心情、體重紀錄會一起搬過來。</p>' : '');
 }
 function hbToday() {
   var d = A.hbd || today(), t = today(), x = hbDay(d), dd = hbDate(d), G = HB_GOAL;
@@ -2699,6 +2778,358 @@ function hbToday() {
     return '<p class="hbq">' + z[1] + '</p><div class="seg hbmood">' + [3, 2, 1].map(function (n) { return '<button data-hb="' + z[0] + ':' + n + '" class="' + (x.mood[z[0]] === n ? 'on' : '') + '">' + HB_LV[n] + '</button>'; }).join('') + '</div>';
   }).join('') + (A.hbNote || x.mood.note ? '<textarea id="hbNote" class="hbta" rows="2" placeholder="今天想記下什麼？">' + esc(x.mood.note || '') + '</textarea><button class="btn gh" data-hb="note" style="margin-top:8px">存備註</button>' : '<button class="lk" data-hb="noteopen">寫備註 ›</button>') + '</div>';
   return h;
+}
+// 2026-12-19 新樣子（紙紋）的身心健康「今日」：照老大看過的設計稿（半圓熱量、三大營養素一個框、今天吃的、身體、今天感覺）
+function ppHbToday() {
+  var d = A.hbd || today(), t = today(), x = hbDay(d), dd = hbDate(d), G = HB_GOAL, left = x.goal - x.eat, h = '', L = 270.2;
+  var g1 = function (n) { return n == null ? '—' : Math.round(n * 10) / 10; };
+  var hm = function (iso) { if (!iso) return ''; var z = new Date(iso); return isNaN(z) ? '' : ('0' + z.getHours()).slice(-2) + ':' + ('0' + z.getMinutes()).slice(-2); };
+  h += '<div class="phd"><button data-hb="d:-1" aria-label="前一天">‹</button><span>' + dd.s + ' 週' + dd.w + (d === t ? '・今天' : '') + '・<button class="phk" data-hbkp="' + d + '">' + HB_KIND[x.kind] + '</button></span><button data-hb="d:1" aria-label="後一天"' + (d >= t ? ' disabled' : '') + '>›</button></div>';
+  // 半圓熱量：點一下記錄吃的
+  var pct = x.goal ? Math.min(1, x.eat / x.goal) : 0;
+  h += '<button class="pkc" data-hb="mopen"><svg viewBox="0 0 200 112"><path d="M14 100A86 86 0 0 1 186 100" class="t"/>' + (pct ? '<path d="M14 100A86 86 0 0 1 186 100" class="f' + (left < 0 ? ' ov' : '') + '" style="stroke-dasharray:' + (pct * L).toFixed(1) + ' ' + L + '"/>' : '') + '</svg>' +
+    '<span class="pkn"><b>' + hbK(x.eat) + '</b><small>/ ' + hbK(x.goal) + ' kcal</small></span>' +
+    '<span class="pkl">' + (left >= 0 ? '還可以吃 <b>' + hbK(left) + '</b> kcal' : '超過 <b class="ow">' + hbK(-left) + '</b> kcal') + '</span>' + (A.hbMo ? '' : '<span class="pkh">點一下記錄吃的</span>') + '</button>';
+  if (A.hbMo || A.hbParsed) h += '<div class="pme"><textarea id="hbMeal" class="hbta" placeholder="今天吃了什麼？貼上 Lulu 的回覆，或自己寫" rows="2">' + esc(A.hbDraft || '') + '</textarea>' + hbMealFields() +
+    '<div class="pmf"><button data-hb="mclose">收起</button><button class="pmb" data-hb="meal">記錄</button></div></div>';
+  // 三大營養素：一個框
+  h += '<div class="pbx"><div class="plb"><b>三大營養素</b><span>MACROS</span></div>' + [['蛋白質', x.p, G.p], ['碳水', x.c, G.c], ['脂肪', x.f, G.f]].map(function (z) {
+    var r = Math.round((z[2] - z[1]) * 10) / 10;
+    return '<div class="pmr' + (r < 0 ? ' ov' : '') + '"><b>' + z[0] + '</b><small>' + (x.ml.length ? g1(z[1]) : '—') + ' / ' + z[2] + 'g・' + (r >= 0 ? '還剩 ' + r + 'g' : '超過 ' + (-r) + 'g') + '</small><i class="pbar"><u style="width:' + Math.min(100, Math.round(z[1] / z[2] * 100)) + '%"></u></i></div>';
+  }).join('') + '</div>';
+  // 今天吃的
+  h += '<div class="plb"><b>' + (d === t ? '今天吃的' : '這天吃的') + '</b><span>MEALS</span></div>' + (x.ml.length ? '<div class="prl">' + x.ml.map(function (m) {
+    return '<div class="prw"><div class="m"><b>' + esc(m.name || '（沒寫品名）') + '</b><small>' + (hm(m.at) ? hm(m.at) + '・' : '') + 'P' + g1(m.protein) + ' C' + g1(m.carbs) + ' F' + g1(m.fat) + '</small></div><span class="r">' + hbK(m.kcal) + '</span><button class="px" data-hb="mdel:' + esc(m.id) + '" aria-label="刪掉">×</button></div>';
+  }).join('') + '</div>' : '<p class="pem">還沒有記錄</p>');
+  // 今天動的：運動和步數（點一下記運動）
+  h += '<div class="plb"><b>' + (d === t ? '今天動的' : '這天動的') + '</b><span>MOVE</span></div><div class="prl">' +
+    x.wo.map(function (w) { return '<div class="prw"><div class="m"><b>' + esc(w.name) + '</b><small>' + w.min + ' 分鐘</small></div><span class="r">' + hbK(w.kcal) + '</span><button class="px" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></div>'; }).join('') +
+    '<div class="prw"><div class="m"><b>步數</b></div><span class="r">' + (x.info.steps != null ? hbK(x.info.steps) + ' 步' : '—') + '</span></div></div>' +
+    '<button class="pad" data-hbkp="' + d + '">＋ 記運動</button>';
+  // 身體：最近一次量的體重、體脂
+  var bd = (A.hb.body || []).filter(function (z) { return z.date <= d; }).sort(function (a, c) { return a.date < c.date ? 1 : -1; });
+  var bw = bd.filter(function (z) { return z.weight; })[0], bf = bd.filter(function (z) { return z.fat; })[0];
+  h += '<div class="plb"><b>身體</b><span>BODY</span></div><div class="psp"><div><small>體重</small><span' + (bw && bw.date === d ? '' : ' class="old"') + '>' + (bw ? bw.weight : '—') + '</span></div><i></i><div><small>體脂</small><span' + (bf && bf.date === d ? '' : ' class="old"') + '>' + (bf ? bf.fat + '%' : '—') + '</span></div></div>' +
+    (bw || bf ? '<p class="pcap">最近一次量：' + hbDate((bw || bf).date).s + '</p>' : '');
+  // 今天感覺
+  var sl = x.info.sleep;
+  h += '<div class="plb"><b>' + (d === t ? '今天感覺' : '這天感覺') + '</b><span>FEELING</span></div><div class="pfe">' + [['mood', '心情'], ['energy', '體力']].map(function (z) {
+    return '<div class="pfr"><small>' + z[1] + '</small><div class="seg hbmood">' + [3, 2, 1].map(function (n) { return '<button data-hb="' + z[0] + ':' + n + '" class="' + (x.mood[z[0]] === n ? 'on' : '') + '">' + HB_LV[n] + '</button>'; }).join('') + '</div></div>';
+  }).join('') + (A.hbNote || x.mood.note ? '<div class="pfr pfn"><textarea id="hbNote" class="hbta" rows="2" placeholder="今天想記下什麼？">' + esc(x.mood.note || '') + '</textarea><button data-hb="note">存備註</button></div>' : '') + '</div>' +
+    (A.hbNote || x.mood.note ? '' : '<button class="pad" data-hb="noteopen">＋ 寫一句備註</button>') +
+    (sl != null ? '<p class="pcap">昨晚睡了 ' + sl + ' 小時' + (sl >= 7 ? '，恢復得不錯' : sl < 6 ? '，今天動輕一點' : '') + '</p>' : '');
+  h += '<p class="pcap pft">目標：' + HB_KIND[x.kind] + ' ' + hbK(x.goal) + ' kcal、蛋白質 ' + G.p + 'g、碳水 ' + G.c + 'g、脂肪 ' + G.f + 'g</p>';
+  return h;
+}
+function ppHbWeek() {
+  var t = today(), w0 = A.hbw || hbWeekStart(t), days = [], i, h = '', cur = w0 === hbWeekStart(t), op = A.hbOpen || {};
+  var g1 = function (n) { return n == null ? '—' : Math.round(n * 10) / 10; }, hm = function (iso) { if (!iso) return ''; var z = new Date(iso); return isNaN(z) ? '' : ('0' + z.getHours()).slice(-2) + ':' + ('0' + z.getMinutes()).slice(-2); };
+  for (i = 0; i < 7; i++) days.push(hbDay(addDays(w0, i)));
+  var we = addDays(w0, 6);
+  h += '<p class="phd"><button data-hb="w:-7" aria-label="上一週">‹</button><span>' + hbDate(w0).s + ' – ' + hbDate(we).s + (cur ? '・本週' : w0 === addDays(hbWeekStart(t), -7) ? '・上週' : '') + '</span><button data-hb="w:7" aria-label="下一週"' + (cur ? ' disabled' : '') + '>›</button></p>';
+  // 總覽
+  h += '<p class="plb"><b>總覽</b><span>WEEK</span></p><div class="pwt"><div class="pwh"><span>日期</span><span>睡眠</span><span>心情</span><span>體力</span><span>類型</span><span>赤／盈</span></div>' + days.map(function (x) {
+    var fu = x.d > t, sl = x.info.sleep;
+    return '<div class="pwr' + (fu ? ' fu' : '') + (x.d === t ? ' td' : '') + '"><span>' + hbDate(x.d).s + '</span>' + (fu ? '<span>—</span><span>—</span><span>—</span><span>—</span><span>—</span>' :
+      '<span>' + (sl != null ? sl + 'h' : '—') + '</span><span>' + (HB_LV[x.mood.mood] || '—') + '</span><span>' + (HB_LV[x.mood.energy] || '—') + '</span><span>' + (x.kind === 'workout' ? '運動' : x.kind === 'light' ? '輕動' : '休息') + '</span><span' + (x.def != null && x.def < 0 ? ' class="ow"' : '') + '>' + (x.def == null ? '—' : x.def >= 0 ? '−' + hbK(x.def) : '+' + hbK(-x.def)) + '</span>') + '</div>';
+  }).join('');
+  // 這個月合計（週的最後一天或今天所在的月）
+  var ref = we < t ? we : t, ms = ref.slice(0, 8) + '01', mn = +ref.slice(5, 7), md = [], d = ms;
+  while (d <= ref) { md.push(hbDay(d)); d = addDays(d, 1); }
+  var mr = md.filter(function (x) { return x.ml.length; }), ms2 = hbSum(mr, 'def');
+  h += '<div class="pwm"><div><span>' + mn + ' 月合計</span><small>' + hbDate(ms).s + ' – ' + hbDate(ref).s + (mr.length ? ' 有記錄的 ' + mr.length + ' 天' : ' 還沒有記錄') + '</small></div>' + (mr.length ? '<div class="r"><span class="v' + (ms2 < 0 ? ' ow' : '') + '">' + (ms2 >= 0 ? '赤字 ' : '盈餘 ') + hbK(Math.abs(ms2)) + ' kcal</span><small>平均每天 ' + (ms2 >= 0 ? '−' : '+') + hbK(Math.abs(ms2) / mr.length) + '</small></div>' : '') + '</div></div>';
+  // 飲食
+  var wl = function (x) { var p = x.d.split('-'), wd = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); return '<div class="pwl"><small>週' + '日一二三四五六'.charAt(wd) + '</small><span>' + hbDate(x.d).s + '</span></div>'; };
+  h += '<p class="plb"><b>飲食</b><span>FOOD</span></p><div class="prl">' + days.map(function (x) {
+    var fu = x.d > t, oid = 'food' + x.d, o = op[oid];
+    if (fu) return '<div class="prw pwd fu">' + wl(x) + '<div class="m"><small>—</small></div></div>';
+    var hd = x.ml.length ? '<b>' + (x.def >= 0 ? '赤字 ' + hbK(x.def) : '盈餘 ' + hbK(-x.def)) + ' kcal</b><small>' + hbK(x.eat) + ' kcal・P ' + hbG(x.p) + '　C ' + hbG(x.c) + '　F ' + hbG(x.f) + '</small>' : '<b class="mu">還沒記錄</b>';
+    return '<div class="pwg' + (o ? ' pwo' : '') + '"><button class="prw pwd' + (x.d === t ? ' td' : '') + '" data-hb="op:' + oid + '">' + wl(x) + '<div class="m">' + hd + '</div><i class="chv">›</i></button>' +
+      (o ? '<div class="pwx">' + (x.ml.length ? x.ml.map(function (m) { return '<div class="prw"><div class="m"><b>' + esc(m.name || '（沒寫品名）') + '</b><small>' + (hm(m.at) ? hm(m.at) + '・' : '') + 'P ' + g1(m.protein) + '　C ' + g1(m.carbs) + '　F ' + g1(m.fat) + '</small></div><span class="r">' + hbK(m.kcal) + '</span><button class="px" data-hb="mdel:' + esc(m.id) + '" aria-label="刪掉">×</button></div>'; }).join('') : '<p class="pem">這天沒有記錄</p>') + '<button class="pad" data-hb="mday:' + x.d + '">＋ 記一餐</button></div>' : '') + '</div>';
+  }).join('') + '</div>';
+  // 運動
+  h += '<p class="plb"><b>運動</b><span>MOVE</span></p><div class="prl">' + days.map(function (x) {
+    var fu = x.d > t, oid = 'move' + x.d, o = op[oid], st = x.info.steps;
+    if (fu) return '<div class="prw pwd fu">' + wl(x) + '<div class="m"><small>—</small></div></div>';
+    var l1 = x.wo.length ? x.wo.map(function (w) { return esc(w.name); }).join('、') : HB_KIND[x.kind], l2 = x.wo.length ? hbSum(x.wo, 'min') + ' 分鐘・' + hbK(x.wk) + ' kcal' + (st != null ? '・' + hbK(st) + ' 步' : '') : st != null ? hbK(st) + ' 步' : '';
+    var row = wl(x) + '<div class="m"><b>' + l1 + '<i class="pbu" data-hbkp="' + x.d + '">補登</i></b>' + (l2 ? '<small>' + l2 + '</small>' : '') + '</div>';
+    if (!x.wo.length) return '<div class="prw pwd' + (x.d === t ? ' td' : '') + '">' + row + '</div>';
+    return '<div class="pwg' + (o ? ' pwo' : '') + '"><button class="prw pwd' + (x.d === t ? ' td' : '') + '" data-hb="op:' + oid + '">' + row + '<i class="chv">›</i></button>' +
+      (o ? '<div class="pwx">' + x.wo.map(function (w) { var ex = hbExList(w); return '<div class="prw"><div class="m"><b>' + esc(w.name) + '</b><small>' + w.min + ' 分鐘' + (ex.length ? '・' + esc(ex.map(function (e) { return e.name + ' ' + e.sets + ' 組'; }).join('、')) : '') + '</small></div><span class="r">' + hbK(w.kcal) + '</span><button class="px" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></div>'; }).join('') + '</div>' : '') + '</div>';
+  }).join('') + '</div>';
+  // 本週肌群訓練量
+  var mus = {}, setsAll = 0;
+  days.forEach(function (x) { x.wo.forEach(function (w) { hbExList(w).forEach(function (e) { var g = hbMuscle(e.name + ' ' + (e.mus || '')); mus[g] = (mus[g] || 0) + e.sets; setsAll += e.sets; }); }); });
+  var mk = Object.keys(mus).sort(function (a, c) { return mus[c] - mus[a]; }), mmax = mk.length ? mus[mk[0]] : 1;
+  h += '<p class="plb"><b>本週肌群訓練量</b><span>MUSCLES</span></p>' + (mk.length ? '<div class="pbx">' + mk.map(function (g) { return '<div class="pmr"><b>' + g + '<span class="r">' + mus[g] + ' 組</span></b><i class="pbar"><u style="width:' + Math.round(mus[g] / mmax * 100) + '%"></u></i></div>'; }).join('') + '<p class="pcap" style="text-align:left;margin:4px 0 8px">這週一共 ' + setsAll + ' 組' + (mk.length > 1 ? '，' + mk[0] + '練最多' : '') + '</p></div>' : '<p class="pwe">這週還沒記下動作和組數，記重訓時寫上動作，這裡就會統計。</p>');
+  h += '<p class="pcap pft">赤字照舊監控台算：休息日 ' + hbK(HB_GOAL.tdee) + ' kcal 減吃的</p>';
+  return h;
+}
+// 紙感版店舖總覽（老大看過的設計稿）：要處理一個框（數字＋項目＋從哪來）→ 兩個文字連結 → 數字一條 → 清單
+function ppNum(n) { return n == null ? '—' : Math.round(n).toLocaleString('en-US'); }
+function ppTodo(L) {
+  return '<div class="ptg"><p class="plb"><b>要處理</b><span>TO DO</span></p><div class="ptgg">' + L.map(function (z) {
+    return '<button class="ptc" ' + z[3] + '><span class="n' + (z[1] ? ' w' : '') + '">' + ppNum(z[1]) + '</span><span><b>' + z[0] + '</b><small>' + z[2] + '</small></span></button>';
+  }).join('') + '</div></div>';
+}
+function ppQ4(L) { return '<div class="pq4">' + L.map(function (z) { return '<div><small>' + z[0] + '</small><span>' + z[1] + '</span></div>'; }).join('') + '</div>'; }
+function ppShop(ms, os) {
+  var t = today(), end = addDays(t, 13);
+  var unpaid = os.filter(function (o) { return o.status === '待對帳'; }).length;
+  var todo = A.enr.filter(function (e) { return e.status === '待處理' || e.status === '延期中'; }).length;
+  var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
+  var low = (A.prods || []).filter(lowStock), weak = weakSess(), mw = A.lm.off ? 0 : lmWait('mandala');
+  var x = ppTodo([['客人等回覆', mw, 'LINE', 'data-tab="soon:msg"'], ['待對帳', unpaid, '訂單', 'data-home="unpaid"'], ['待出貨', toShip, '商品訂單', 'data-home="ship"'],
+    ['學生要處理', todo, '取消／延期', 'data-tab="sched"'], ['人數不足的課', weak.length, '7 天內', weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'], ['快沒貨', low.length, '剩 2 個以下', 'data-home="stock"']]);
+  x += '<div class="plk2"><button data-home="unpaid">去對帳</button><button data-home="today">＋ 開課</button></div>';
+  var m = mStats(os);
+  x += '<p class="plb"><b>數字</b><span>NUMBERS</span></p>' + ppQ4([['昨天營業額', ppNum(m.tt)], ['本月營業額', ppNum(m.mt)], ['本月學生', m.n + m.o], ['客單價', m.mo.length ? ppNum(m.mt / m.mo.length) : '—']]) +
+    '<p class="pcap">新生 ' + m.n + '／舊生 ' + m.o + '・會員 ' + ms.length + ' 人</p>';
+  var ro = os.filter(function (o) { return !o.backfill; }).slice(0, 3);
+  x += '<p class="plb"><b>最近訂單</b><button class="plm" data-tab="orders">看全部 ›</button></p>' + (ro.length ? '<div class="prl">' + ro.map(function (o) {
+    var it = (o.items || []).map(function (z) { return z.name; }).join('、');
+    return '<button class="prw" data-home="o:' + esc(o.order_no) + '"><div class="m"><b>' + esc(o.name) + '</b><small>' + esc(it) + (o.pay_method ? '・' + esc(o.pay_method) : '') + (o.last5 ? ' 後五碼 ' + esc(o.last5) : '') + '</small></div><span class="r">' + ppNum(o.total) + '<small class="' + (o.status === '待對帳' ? 'w' : o.status === '已對帳' ? 'ok' : '') + '">' + esc(o.status || '') + '</small></span></button>';
+  }).join('') + '</div>' : '<p class="pem">還沒有訂單</p>');
+  var up = A.sess.filter(function (s) { return s.status === '開放' && s.date >= t && s.date <= end; }).sort(function (a, b) { return (a.date + a.time_start).localeCompare(b.date + b.time_start); });
+  x += '<p class="plb"><b>接下來兩週的課</b><button class="plm" data-tab="sched">去排課 ›</button></p>' + (up.length ? '<div class="prl">' + up.map(function (s) {
+    var n = heads(enrOf(s.id)), d = hbDate(s.date);
+    return '<button class="prw pwd pwc" data-home="' + s.date + '"><div class="pwl"><small>週' + d.w + '</small><span>' + d.s + '</span></div><div class="m"><b>' + (CNAME[s.course] || '') + '・' + sTime(s) + '</b><small>' + esc(s.location || '') + '</small></div><span class="r' + (n ? '' : ' mu') + '">' + (n ? n + ' 人報名' : '還沒有人') + '</span></button>';
+  }).join('') + '</div>' : '<p class="pem">接下來兩週還沒有排課</p>');
+  return x;
+}
+function ppRshop() {
+  var ra = A.rAlert || {}, ro = A.ro || [], un = ro.filter(function (o) { return roSt(o)[0] === '待付款'; }).length, wait = !A.lm.off && lmReady('ronin') ? lmWait('ronin') : null;
+  var x = ppTodo([['待出貨', ra.ship || 0, 'EasyStore', 'data-tab="soon:rorders"'], ['待付款', un, 'EasyStore', 'data-tab="soon:rorders"'],
+    ['客人等回覆', wait || ra.wait || 0, wait == null ? 'LINE 還沒接' : 'LINE', 'data-tab="soon:msg"'], ['快沒貨', ra.low || 0, RS_LOW === 1 ? '只剩 1 個' : '剩 ' + RS_LOW + ' 個以下', 'data-tab="soon:rstock"']]);
+  x += '<div class="plk2"><button data-tab="soon:rorders">去出貨</button><button data-tab="soon:rstock">看庫存</button></div>';
+  var prR = ((A.pre && A.pre.r) || []).filter(function (z) { return !z.notified && z.items.every(function (i) { return i.arrived; }); }).length;
+  if (prR) x += '<p class="pcap"><button class="plm" data-tab="soon:rpre">預購到齊 ' + prR + ' 位，點進去通知客人 ›</button></p>';
+  if (A.rdOff || !(A.rd || []).length) return x + '<p class="plb"><b>數字</b><span>NUMBERS</span></p><p class="pem">浪人每天的營業額還沒接上，接上後這裡會有本月數字。</p>';
+  var t = today(), m0 = t.slice(0, 8) + '01';
+  var inR = function (a, b) { return A.rd.filter(function (z) { return z.date >= a && z.date < b; }); };
+  var sm = function (l, k) { return l.reduce(function (a, z) { return a + (+z[k] || 0); }, 0); };
+  var mo = inR(m0, addDays(t, 1)), mc = sm(mo, 'count'), yd = inR(addDays(t, -1), t), rcu = A.rCust && A.rCust.m;
+  x += '<p class="plb"><b>數字</b><span>NUMBERS</span></p>' + ppQ4([['昨天營業額', yd.length ? ppNum(sm(yd, 'total')) : '—'], ['本月營業額', ppNum(sm(mo, 'total'))], ['本月來客', mc], ['客單價', mc ? ppNum(sm(mo, 'total') / mc) : '—']]) +
+    '<p class="pcap">' + (yd.length ? '昨天來客 ' + sm(yd, 'count') + ' 人・' : '') + (rcu ? '新客 ' + (rcu.n || 0) + '／舊客 ' + (rcu.o || 0) + '・' : '') + '每天早上 6 點更新到前一天</p>';
+  var dl = mo.filter(function (z) { return +z.count || +z.total; }).reverse();
+  x += '<p class="plb"><b>本月每天</b><span>DAILY</span></p>' + (dl.length ? '<div class="prl">' + dl.map(function (z) { var d = hbDate(z.date); return '<div class="prw pwd pwc"><div class="pwl"><small>週' + d.w + '</small><span>' + d.s + '</span></div><div class="m"><b>' + z.count + ' 人</b></div><span class="r">' + ppNum(+z.total) + '</span></div>'; }).join('') + '</div>' : '<p class="pem">這個月還沒有來客</p>');
+  return x;
+}
+// 2026-12-19 發文（接 IG）、耗材與進貨（接庫存表）、記帳（接家庭消費記帳）：資料由 Google 程式每小時送進 ig_posts、ig_followers、sheet_copy
+var IG_FMT = { post: '貼文', carousel: '輪播', reels: 'Reels', story: '限動' };
+function ppSeg(L, cur, act) { return '<div class="seg hbtabs">' + L.map(function (z) { return '<button data-pq="' + act + ':' + esc(z[0]) + '" class="' + (z[0] === cur ? 'on' : '') + '">' + esc(z[1]) + '</button>'; }).join('') + '</div>'; }
+function ppDayRow(d, inner, cnt, key, open) {
+  var hd = hbDate(d), t = today();
+  return '<div class="pwg' + (open ? ' pwo' : '') + '"><button class="prw pwd' + (d === t ? ' td' : '') + '" data-pq="op:' + key + '"><div class="pwl"><small>週' + hd.w + '</small><span>' + hd.s + '</span></div><div class="m"><b>' + cnt + '</b></div><i class="chv">›</i></button>' + (open ? '<div class="pwx">' + inner + '</div>' : '') + '</div>';
+}
+function igDay(p) { return p.day || ymd(new Date(p.ts)); }
+function igTime(p) { var d = new Date(p.ts); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+function igThumb(p, c) {
+  var im = p.thumb ? '<img src="' + esc(p.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'gone\')">' : '';
+  var cls = c + (p.thumb ? '' : ' gone');
+  return p.permalink ? '<a class="' + cls + '" href="' + esc(p.permalink) + '" target="_blank" rel="noopener">' + im + '</a>' : '<span class="' + cls + '">' + im + '</span>';
+}
+function ppPost() {
+  var t = today(), w0 = hbWeekStart(t), AC = A.igA || 'imikdots', x = '', GR = 2, GS = 3;
+  var ALL = A.ig || [], L = ALL.filter(function (p) { return p.account === AC; });
+  var st0 = ALL.filter(function (p) { return p.type === 'story'; }).map(igDay).sort()[0] || t; // 限動從這天開始有紀錄
+  var wk = L.filter(function (p) { var d = igDay(p); return d >= w0 && d <= t; });
+  var reels = wk.filter(function (p) { return p.type !== 'story'; }).sort(function (a, b) { return igDay(a) > igDay(b) ? 1 : -1; });
+  var sDay = function (d) { return wk.filter(function (p) { return p.type === 'story' && igDay(p) === d; }); };
+  var days = []; for (var d = w0; d <= t; d = addDays(d, 1)) days.push(d);
+  var tracked = days.filter(function (d) { return d >= st0; }), okDays = tracked.filter(function (d) { return d < t ? sDay(d).length >= GS : false; }).length + (sDay(t).length >= GS ? 1 : 0);
+  var tn = sDay(t).length;
+  x += ppSeg([['imikdots', '@imikdots'], ['ronin.piercing', '@ronin.piercing']], AC, 'iga');
+  x += '<p class="pcap">每週 ' + GR + ' 則貼文・每天 ' + GS + ' 則限動・每小時更新</p>';
+  x += '<div class="psp"><div><small>這週貼文</small><span' + (reels.length >= GR ? ' class="pok"' : '') + '>' + reels.length + ' / ' + GR + '</span></div><i></i><div><small>今天限動</small><span' + (tn >= GS ? ' class="pok"' : '') + '>' + tn + ' / ' + GS + '</span></div><i></i><div><small>限動達標</small><span>' + okDays + ' / ' + tracked.length + ' 天</span></div></div>';
+  // 貼文（Reels、輪播都算）：每週 2 格，發了放縮圖，沒發留空框
+  var slots = reels.map(function (p) { return '<div class="prs">' + igThumb(p, 'prt') + '<small>週' + hbDate(igDay(p)).w + '</small></div>'; });
+  for (var i = reels.length; i < GR; i++) slots.push('<div class="prs"><span class="prt gone"></span><small class="pw">還沒發</small></div>');
+  x += '<p class="plb"><b>貼文</b><span>' + (reels.length >= GR ? '這週完成' : '還差 ' + (GR - reels.length) + ' 則') + '</span></p><div class="prss">' + slots.join('') + '</div>';
+  // 限動：一週七天排成一排，每天三顆點
+  var wd = []; for (var k = 0; k < 7; k++) wd.push(addDays(w0, k));
+  x += '<p class="plb"><b>限動</b><span>' + (tn >= GS ? '今天完成' : '今天還差 ' + (GS - tn) + ' 則') + '</span></p><div class="pwk">' + wd.map(function (d) {
+    var n = sDay(d).length, fut = d > t, off = d < st0, dots = '', c = '';
+    for (var j = 0; j < GS; j++) dots += '<i' + (!fut && !off && j < n ? ' class="on"' : '') + '></i>';
+    if (fut || off) c = ' off'; else if (n >= GS) c = ' ok'; else if (d < t) c = ' miss';
+    return '<div class="pwkd' + c + (d === t ? ' td' : '') + '"><small>' + hbDate(d).w + '</small><span class="pwkt">' + dots + '</span><b>' + (fut || off ? '' : n >= GS ? '✓' : n + '/' + GS) + '</b></div>';
+  }).join('') + '</div>';
+  if (st0 > w0) x += '<p class="pcap">限動只在發出後 24 小時內抓得到，' + hbDate(st0).s + ' 以前的沒有紀錄</p>';
+  var f = (A.igf || []).filter(function (z) { return z.account === AC; }).sort(function (p, q) { return p.day < q.day ? -1 : 1; }), last = f[f.length - 1], wb = f.filter(function (z) { return z.day <= addDays(t, -7); }).pop();
+  if (last) x += '<p class="plb"><b>追蹤人數</b><span>FOLLOWERS</span></p><div class="prl"><div class="prw"><div class="m"><b>@' + AC + '</b>' + (wb ? '<small>這 7 天 ' + (last.followers - wb.followers >= 0 ? '+' : '−') + ppNum(Math.abs(last.followers - wb.followers)) + '</small>' : '') + '</div><span class="r">' + ppNum(last.followers) + '</span></div></div>';
+  return x;
+}
+function scRows(src, tab) { return ((A.sc || {})[src] || {})[tab] || null; }
+function scNum(s) { if (s == null || s === '') return null; var n = +String(s).replace(/,/g, ''); return isNaN(n) ? null : n; }
+var SUP_CLS = { '曼陀羅零基礎班': ['曼陀羅', '初階班'], '曼陀羅師資班': ['曼陀羅', '師資班'], '紋繡唇部課程': ['美業', '唇部課程'] };
+function supQty(r) { var v = r['本月底盤點'] != null ? r['本月底盤點'] : r['上月底數量']; if (v == null) return { k: 'none' }; if (/充足/.test(v)) return { k: 'ok' }; var n = scNum(v); return n == null ? { k: 'none' } : { k: n > 0 ? 'n' : 'out', n: n }; }
+function ppSupply() {
+  var B = A.supB || (A.tab === 'soon:rsupply' ? '浪人' : '曼陀羅'), R = scRows('stock', B), x = ppSeg([['曼陀羅', '曼陀羅'], ['浪人', '浪人'], ['美業', '美業']], B, 'sup');
+  if (!R) return x + '<p class="pem">庫存表的「' + B + '」還沒送進來</p>';
+  var its = R.map(function (r) { return { r: r, q: supQty(r), c: scNum(r['每單位成本']), u: r['單位'] || '' }; });
+  var out = its.filter(function (z) { return z.q.k === 'out'; }), none = its.filter(function (z) { return z.q.k === 'none'; });
+  var amt = its.reduce(function (a, z) { return a + (z.q.k === 'n' && z.c ? z.q.n * z.c : 0); }, 0);
+  x += '<p class="pcap">庫存表・' + (A.scAt && A.scAt.stock ? '每小時更新・' : '') + '有填「本月底盤點」就用它，沒填用上月底數量</p>';
+  x += '<div class="psp"><div><small>品項</small><span>' + its.length + '</span></div><i></i><div><small>用完了</small><span' + (out.length ? ' class="ow"' : '') + '>' + out.length + '</span></div><i></i><div><small>庫存金額</small><span>' + (amt ? ppNum(amt) : '—') + '</span></div></div>';
+  // 下一班還夠幾位：照課程用量表
+  var U = scRows('stock', '課程用量表') || [], cls = {}, need = {};
+  U.forEach(function (u) { var c = SUP_CLS[u['課程']]; if (!c || c[0] !== B) return; (cls[c[1]] = cls[c[1]] || []).push(u); });
+  var cl = Object.keys(cls);
+  if (cl.length) {
+    x += '<p class="plb"><b>下一班還夠幾位</b><span>PER CLASS</span></p><div class="psp">' + cl.map(function (c, ci) {
+      var min = null, by = [];
+      cls[c].forEach(function (u) {
+        var it = its.filter(function (z) { return z.r['品項'] === u['品項']; })[0], use = scNum(u['每位學員用量']); if (!it || !use) return;
+        if (it.q.k === 'ok' || it.q.k === 'none') return;
+        var can = Math.floor((it.q.n || 0) / use + 1e-9), nm = u['品項'];
+        need[nm] = need[nm] == null ? can : Math.min(need[nm], can);
+        if (min == null || can < min) { min = can; by = [nm]; } else if (can === min) by.push(nm);
+      });
+      return (ci ? '<i></i>' : '') + '<div><small>' + c + '</small><span' + (min === 0 ? ' class="ow"' : '') + '>' + (min == null ? '—' : min + ' 位') + '</span>' + (by.length ? '<em class="psn">卡在' + esc(by.slice(0, 2).join('、')) + '</em>' : '') + '</div>';
+    }).join('') + '</div><p class="pcap">照「課程用量表」每位學員的用量算</p>';
+  }
+  // 先補這些
+  var safe = its.filter(function (z) { return scNum(z.r['安全庫存']) != null; }).length;
+  var low = its.filter(function (z) {
+    if (z.q.k === 'out') return true; if (z.q.k !== 'n') return false;
+    var s = scNum(z.r['安全庫存']); if (s != null) return z.q.n <= s;
+    return need[z.r['品項']] != null && need[z.r['品項']] <= 5;
+  }).sort(function (a, b) { var p = a.q.k === 'out' ? -1 : need[a.r['品項']] || 0, q = b.q.k === 'out' ? -1 : need[b.r['品項']] || 0; return p - q; });
+  x += '<p class="plb"><b>先補這些</b><span>TO RESTOCK</span></p>' + (low.length ? '<div class="prl">' + low.map(function (z) {
+    var nd = need[z.r['品項']], sub = z.q.k === 'out' ? '一位都不夠' : nd != null ? '只夠 ' + nd + ' 位學員' : '低於安全庫存';
+    return '<div class="prw"><div class="m"><b>' + esc(z.r['品項']) + '</b><small>' + sub + (z.c ? '・每' + esc(z.u) + ' ' + ppNum(z.c) + ' 元' : '') + '</small></div><span class="r' + (z.q.k === 'out' || nd === 0 ? ' ow' : '') + '">' + (z.q.k === 'out' ? '用完了' : z.q.n + ' ' + esc(z.u)) + '</span></div>';
+  }).join('') + '</div>' : '<p class="pem">' + (none.length === its.length ? '數量都還沒填，填了這裡才算得出來' : '目前都夠') + '</p>');
+  if (!safe && low.length) x += '<p class="pcap">安全庫存還沒填，先列只夠 5 位以內的</p>';
+  // 全部品項：照種類分組，點開看
+  var G = {}, go = []; its.forEach(function (z) { var g = z.r['種類'] || '其他'; if (!G[g]) { G[g] = []; go.push(g); } G[g].push(z); });
+  A.pqOpen = A.pqOpen || {};
+  x += '<p class="plb"><b>全部品項</b><span>ALL</span></p><div class="prl">' + go.map(function (g) {
+    var k = 's' + B + g, open = !!A.pqOpen[k], gl = G[g], o = gl.filter(function (z) { return z.q.k === 'out'; }).length;
+    return '<div class="pwg' + (open ? ' pwo' : '') + '"><button class="prw" data-pq="op:' + esc(k) + '"><div class="m"><b>' + esc(g) + '</b>' + (o ? '<small class="ow">' + o + ' 項用完了</small>' : '') + '</div><span class="r mu">' + gl.length + ' 項</span><i class="chv">›</i></button>' + (open ? '<div class="pwx pwx0">' + gl.map(function (z) {
+      var sp = [z.r['規格'], z.c != null ? '每' + z.u + ' ' + ppNum(z.c) + ' 元' : ''].filter(Boolean).join('・');
+      return '<div class="prw"><div class="m"><b>' + esc(z.r['品項']) + '</b>' + (sp ? '<small>' + esc(sp) + '</small>' : '') + '</div><span class="r' + (z.q.k === 'out' ? ' ow' : z.q.k === 'n' ? '' : ' mu') + '">' + (z.q.k === 'n' ? z.q.n + ' ' + esc(z.u) : z.q.k === 'out' ? '用完了' : z.q.k === 'ok' ? '充足' : '沒填') + '</span></div>';
+    }).join('') + '</div>' : '') + '</div>';
+  }).join('') + '</div>';
+  // 進貨單：庫存表「本月進貨」有填的
+  var rin = its.filter(function (z) { return scNum(z.r['本月進貨']); });
+  x += '<p class="plb"><b>這個月進貨</b><span>RESTOCK</span></p>' + (rin.length ? '<div class="prl">' + rin.map(function (z) { var n = scNum(z.r['本月進貨']); return '<div class="prw"><div class="m"><b>' + esc(z.r['品項']) + '</b></div><span class="r">' + n + ' ' + esc(z.u) + (z.c ? '<small>' + ppNum(n * z.c) + ' 元</small>' : '') + '</span></div>'; }).join('') + '</div>' : '<p class="pem">這個月還沒記進貨</p>');
+  if (none.length) x += '<p class="pcap">還要補的資料：' + none.length + ' 項還沒填數量' + (its.filter(function (z) { return z.c == null && z.r['種類'] !== '飾品'; }).length ? '、' + its.filter(function (z) { return z.c == null && z.r['種類'] !== '飾品'; }).length + ' 項沒填成本' : '') + '</p>';
+  x += '<p class="pcap">進貨和盤點記在庫存表，這裡只讀</p>';
+  return x;
+}
+function ppBooks() {
+  var R = scRows('vault', '家庭消費記帳');
+  if (!R) return '<p class="pem">家庭消費記帳還沒送進來</p>';
+  var L = R.map(function (r) { var d = String(r['日期'] || '').replace(/\//g, '-'); return { d: d, m: d.slice(0, 7), a: scNum(r['金額']) || 0, w: r['誰'] || '', i: r['項目'] || '', c: r['類別'] || '其他', p: r['付款方式'] || '' }; }).filter(function (z) { return /^\d{4}-\d{2}-\d{2}$/.test(z.d); });
+  var ms = []; L.forEach(function (z) { if (ms.indexOf(z.m) < 0) ms.push(z.m); }); ms.sort();
+  var cur = A.bkM && ms.indexOf(A.bkM) >= 0 ? A.bkM : ms[ms.length - 1], seg = ms.slice(-3);
+  var x = ppSeg(seg.map(function (m) { return [m, (+m.slice(5)) + ' 月']; }), cur, 'bk');
+  var M = L.filter(function (z) { return z.m === cur; }), tot = M.reduce(function (a, z) { return a + z.a; }, 0), last = M.reduce(function (a, z) { return z.d > a ? z.d : a; }, '');
+  var who = function (w) { return M.filter(function (z) { return z.w === w; }).reduce(function (a, z) { return a + z.a; }, 0); };
+  x += '<p class="pcap">家庭消費記帳' + (last ? '・記到 ' + hbDate(last).s : '') + '</p>';
+  x += '<div class="psp"><div><small>本月合計</small><span>' + ppNum(tot) + '</span></div><i></i><div><small>Kimi</small><span>' + ppNum(who('Kimi')) + '</span></div><i></i><div><small>Lucas</small><span>' + ppNum(who('Lucas')) + '</span></div></div>';
+  var C = {}; M.forEach(function (z) { C[z.c] = (C[z.c] || 0) + z.a; });
+  var cs = Object.keys(C).sort(function (a, b) { return C[b] - C[a]; });
+  // 花在哪：一條細線繞一整圈，每個類別一段，左右寫類別和金額，直線指向圓
+  var PAL = ['#3D4936', '#B08A7A', '#7E8B6E', '#C4A48A', '#8C857A', '#BFB5A5', '#D9CFC0'];
+  var ring = function () {
+    var W = 350, cx = 175, cy = 122, r = 70, H = 248, gap = cs.length > 1 ? 0.035 : 0, segs = '', labs = [], P = function (ang, rr) { return [cx + rr * Math.sin(ang), cy - rr * Math.cos(ang)]; };
+    // 大小交錯排，小的夾在大的中間，字才不會擠在一起；最大的一段放在右邊正中間
+    var ord = [], lo = cs.length - 1, hi = 0; while (hi <= lo) { ord.push(cs[hi++]); if (hi <= lo) ord.push(cs[lo--]); }
+    var f0 = tot ? C[ord[0]] / tot * 2 * Math.PI : 0, a0 = Math.PI / 2 - f0 / 2;
+    ord.forEach(function (c) {
+      var i = cs.indexOf(c), sw = tot ? C[c] / tot * 2 * Math.PI : 0, s = a0 + gap / 2, e = a0 + sw - gap / 2, col = PAL[Math.min(i, PAL.length - 1)];
+      if (e > s) { var p = P(s, r), q = P(e, r); segs += '<path d="M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'A' + r + ' ' + r + ' 0 ' + (e - s > Math.PI ? 1 : 0) + ' 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + '" stroke="' + col + '"/>'; }
+      var m = a0 + sw / 2, pt = P(m, r + 7); labs.push({ c: c, m: m, col: col, pt: pt, sx: Math.sin(m), y: pt[1] });
+      a0 += sw;
+    });
+    // 在圓左半邊的寫左邊、右半邊的寫右邊；靠近正上方、正下方的，直接寫在圓的上面或下面
+    labs.forEach(function (l) { l.pos = Math.abs(l.sx) >= 0.4 ? (l.sx > 0 ? 'R' : 'L') : (Math.cos(l.m) > 0 ? 'T' : 'B'); });
+    ['T', 'B'].forEach(function (p) { var g = labs.filter(function (l) { return l.pos === p; }).sort(function (a, b) { return a.pt[0] - b.pt[0]; }); for (var k = 1; k < g.length; k++) if (g[k].pt[0] - g[k - 1].pt[0] < 84) g[k].pos = g[k].sx > 0 ? 'R' : 'L'; });
+    var top = 18, bot = H - 10, step = 34;
+    ['R', 'L'].forEach(function (side) {
+      var g = labs.filter(function (l) { return l.pos === side; }).sort(function (a, b) { return a.y - b.y; });
+      g.forEach(function (l, k) { l.ly = Math.max(l.y, k ? g[k - 1].ly + step : top); });
+      for (var k = g.length - 1; k >= 0; k--) { var lim = k === g.length - 1 ? bot : g[k + 1].ly - step; if (g[k].ly > lim) g[k].ly = lim; }
+    });
+    var lines = labs.map(function (l) {
+      var pc = tot ? Math.round(C[l.c] / tot * 100) : 0, x1 = l.pt[0], y1 = l.pt[1], dot = '', nm = '<tspan fill="' + l.col + '">●</tspan> ' + esc(l.c), vl = ppNum(C[l.c]) + '・' + pc + '%';
+      if (l.pos === 'T' || l.pos === 'B') {
+        var up = l.pos === 'T', y2 = up ? y1 - 12 : y1 + 12, tx = Math.min(Math.max(x1, 46), W - 46);
+        return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + y2.toFixed(1) + '" class="ld"/>' + dot +
+          '<text x="' + tx.toFixed(1) + '" y="' + (up ? y2 - 18 : y2 + 13).toFixed(1) + '" text-anchor="middle" class="ln">' + nm + '</text><text x="' + tx.toFixed(1) + '" y="' + (up ? y2 - 4 : y2 + 27).toFixed(1) + '" text-anchor="middle" class="lv">' + vl + '</text>';
+      }
+      var R = l.pos === 'R', x2 = R ? W - 6 : 6, an = R ? 'end' : 'start', ex = R ? W - 70 : 70;
+      return '<polyline points="' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' ' + (Math.abs(l.ly - y1) < 1 ? x2 : ex) + ',' + l.ly.toFixed(1) + ' ' + x2 + ',' + l.ly.toFixed(1) + '" class="ld"/>' + dot +
+        '<text x="' + x2 + '" y="' + (l.ly - 5).toFixed(1) + '" text-anchor="' + an + '" class="ln">' + nm + '</text><text x="' + x2 + '" y="' + (l.ly + 13).toFixed(1) + '" text-anchor="' + an + '" class="lv">' + vl + '</text>';
+    }).join('');
+    return '<div class="pdn"><svg viewBox="0 0 ' + W + ' ' + H + '"><g class="rg">' + segs + '</g>' + lines + '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" class="cs">本月</text><text x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle" class="cv">' + ppNum(tot) + '</text></svg></div>';
+  };
+  x += '<p class="plb"><b>花在哪</b><span>CATEGORY</span></p>' + (cs.length ? ring() : '<p class="pem">這個月還沒有記</p>');
+  var ds = []; M.forEach(function (z) { if (ds.indexOf(z.d) < 0) ds.push(z.d); }); ds.sort().reverse();
+  A.pqOpen = A.pqOpen || {};
+  x += '<p class="plb"><b>每天</b><span>DAILY</span></p>' + (ds.length ? '<div class="prl">' + ds.map(function (d, i) {
+    var dl = M.filter(function (z) { return z.d === d; }), k = 'b' + d, open = A.pqOpen[k] == null ? i === 0 : A.pqOpen[k];
+    var inner = dl.map(function (z) { return '<div class="prw"><span class="pwho">' + (z.w === 'Lucas' ? 'L' : z.w === 'Kimi' ? 'K' : '') + '</span><div class="m"><b>' + esc(z.i) + '</b><small>' + esc(z.c) + (z.p ? '・' + esc(z.p) : '') + '</small></div><span class="r">' + ppNum(z.a) + '</span></div>'; }).join('');
+    return ppDayRow(d, inner, ppNum(dl.reduce(function (a, z) { return a + z.a; }, 0)) + '<small> ' + dl.length + ' 筆</small>', k, open);
+  }).join('') + '</div>' : '<p class="pem">這個月還沒有記</p>');
+  x += '<p class="pcap">消費記在買的那天，分期也整筆算在買的月。</p>';
+  return x;
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-pq]'); if (!b) return;
+  var a = b.getAttribute('data-pq'), i = a.indexOf(':'), k = a.slice(0, i), v = a.slice(i + 1);
+  if (k === 'op') { A.pqOpen = A.pqOpen || {}; var cur = A.pqOpen[v]; if (cur == null) cur = !!b.closest('.pwo'); A.pqOpen[v] = !cur; }
+  else if (k === 'sup') A.supB = v;
+  else if (k === 'iga') A.igA = v;
+  else if (k === 'bk') A.bkM = v;
+  else if (k === 'at') { attMark(v); return; }
+  render();
+});
+// 2026-12-19 優惠券：曼陀羅的優惠碼，跟結帳時的判斷一樣（過了結束日＝已停用；沒設開始日＝還沒開放）。這頁只看不改
+function pcState(c) { var t = today(); if (c.ends_at && t > c.ends_at) return ['已停用', 'mu']; if (!c.starts_at) return ['還沒開放', 'mu']; if (t < c.starts_at) return ['還沒開始', 'mu']; return ['使用中', 'pok']; }
+function ppTicket() {
+  var L = (A.pc || []).slice(), x = '', used = function (c) { var k = '優惠碼 ' + String(c.code).toLowerCase(); return (A.orders || []).filter(function (o) { return o.status !== '已取消' && JSON.stringify(o.items || '').toLowerCase().indexOf(k) >= 0; }).length; };
+  var rk = { '使用中': 0, '還沒開始': 1, '還沒開放': 2, '已停用': 3 };
+  L.sort(function (a, b) { return rk[pcState(a)[0]] - rk[pcState(b)[0]]; });
+  var md = function (d) { return d ? hbDate(d).s : ''; };
+  x += '<p class="pcap">結帳時輸入的優惠碼・這頁只看，要改跟我說</p>';
+  x += '<p class="plb"><b>優惠碼</b><span>CODES</span></p>';
+  x += L.length ? '<div class="pabs">' + L.map(function (c) {
+    var st = pcState(c), per = c.starts_at ? md(c.starts_at) + '～' + (c.ends_at ? md(c.ends_at) : '不限') : c.ends_at ? md(c.ends_at) + ' 停用' : '還沒設日期', n = used(c);
+    return '<div class="pab pcb"><div class="prw"><div class="m"><b class="pcc">' + esc(c.code) + '</b><small>' + (CNAME[c.course] || c.course || '全部課程') + '・折 ' + ppNum(c.amount) + '・' + per + '</small></div><span class="r"><span class="' + st[1] + '">' + st[0] + '</span><small>用過 ' + n + ' 次</small></span></div>' + '</div>';
+  }).join('') + '</div>' : '<p class="pem">還沒有優惠碼</p>';
+  return x;
+}
+// 2026-12-19 上課點名：前 7 天到後 45 天確定開班的課（老大：只要看確定有開的課跟那天誰來），一堂課一個框，點開看誰報名，一位一列，點「到了／沒到」就記好（再點一次取消）
+function ppAtt() {
+  var t = today(), from = addDays(t, -7), to = addDays(t, 45), AT = {}, x = '';
+  (A.att || []).forEach(function (a) { AT[a.enrollment_id + ':' + a.seat] = a.status; });
+  var S = (A.sess || []).filter(function (s) { return s.date >= from && s.date <= to && !s.cancelled_at; }).sort(function (a, b) { return (a.date + a.time_start) < (b.date + b.time_start) ? -1 : 1; });
+  var withP = S.filter(function (s) { return heads(enrOf(s.id)) > 0 && openState(s).st === '確定開班'; }), up = S.filter(function (s) { return s.date >= t; });
+  var wk = withP.filter(function (s) { return s.date >= t && s.date <= addDays(t, 6); }).reduce(function (a, s) { return a + heads(enrOf(s.id)); }, 0);
+  A.pqOpen = A.pqOpen || {};
+  var rows = withP.map(function (s, si) {
+    var hd = hbDate(s.date), sl = slotOf(s), el = enrOf(s.id).filter(function (e) { return e.status === '正常'; }), ppl = [];
+    el.forEach(function (e) { var o = orderOf(e), q = e.qty || 1; for (var i = 1; i <= q; i++) ppl.push({ e: e, seat: i, nm: (o.name || '沒填名字') + (i > 1 ? ' 的同行 ' + (i - 1) : ''), st: AT[e.id + ':' + i] }); });
+    var done = ppl.filter(function (p) { return p.st; }).length, k = 'a' + s.id, open = !!A.pqOpen[k];
+    var inner = ppl.map(function (p) {
+      var v = p.e.id + '|' + p.seat;
+      return '<div class="prw"><div class="m"><b>' + esc(p.nm) + '</b></div><span class="pat"><button data-pq="at:' + v + '|到了" class="' + (p.st === '到了' ? 'on' : '') + '">到了</button><button data-pq="at:' + v + '|沒到" class="no' + (p.st === '沒到' ? ' on' : '') + '">沒到</button></span></div>';
+    }).join('');
+    var right = s.date > t ? ppl.length + ' 位' : (done < ppl.length ? '<span class="pw">點了 ' + done + ' / ' + ppl.length + '</span>' : '<span class="pok">點完了</span>');
+    return '<div class="pwg pab' + (open ? ' pwo' : '') + '"><button class="prw pwd' + (s.date === t ? ' td' : '') + '" data-pq="op:' + k + '"><div class="pwl"><small>週' + hd.w + '</small><span>' + hd.s + '</span></div><div class="m"><b>' + (CNAME[s.course] || s.course) + '</b><small>' + (sl ? sl + ' ' : '') + esc(s.time_start || '') + '・' + esc(s.location || s.mode || '') + '</small></div><span class="r">' + right + '</span><i class="chv">›</i></button>' + (open ? '<div class="pwx">' + inner + '</div>' : '') + '</div>';
+  }).join('');
+  x += '<p class="plb"><b>確定開班的課</b><span>CLASSES</span></p>' + (rows ? '<div class="pabs">' + rows + '</div>' : '<p class="pem">接下來 45 天還沒有確定開班的課</p>');
+  return x;
+}
+function attMark(v) {
+  var p = v.split('|'), eid = +p[0], seat = +p[1], st = p[2], L = A.att || (A.att = []);
+  var cur = L.filter(function (a) { return a.enrollment_id === eid && a.seat === seat; })[0], q;
+  if (cur && cur.status === st) { A.att = L.filter(function (a) { return a !== cur; }); q = sb.from('attendance').delete().eq('enrollment_id', eid).eq('seat', seat); }
+  else { if (cur) cur.status = st; else L.push({ enrollment_id: eid, seat: seat, status: st }); q = sb.from('attendance').upsert({ enrollment_id: eid, seat: seat, status: st, marked_at: new Date().toISOString() }); }
+  render();
+  q.then(function (r) { if (r.error) { toast('沒記到：' + r.error.message); sb.from('attendance').select('*').then(function (b) { A.att = b.data || []; render(); }); } });
 }
 function hbMealFields() {
   var o = A.hbParsed; if (!o) return '';
@@ -2794,7 +3225,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-hb]'); if (!b || !A.hb) return;
   var a = b.getAttribute('data-hb'), i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), d = A.hbd || today(), H = A.hb;
   if (k === 'v') { A.hbv = v; }
-  else if (k === 'd') { var nd = addDays(d, +v); if (nd > today()) return; A.hbd = nd; A.hbWo = false; A.hbNote = false; }
+  else if (k === 'd') { var nd = addDays(d, +v); if (nd > today()) return; A.hbd = nd; A.hbWo = false; A.hbNote = false; A.hbMo = false; }
   else if (k === 'w') { var w = addDays(A.hbw || hbWeekStart(today()), +v); if (w > today()) return; A.hbw = w; A.hbwf = null; A.hbwm = null; }
   else if (k === 'wf' || k === 'wm') { var kk = k === 'wf' ? 'hbwf' : 'hbwm', w2 = addDays(A[kk] || A.hbw || hbWeekStart(today()), +v); if (w2 > today()) return; A[kk] = w2; }
   else if (k === 'op') { A.hbOpen = A.hbOpen || {}; A.hbOpen[v] = !A.hbOpen[v]; }
@@ -2806,9 +3237,12 @@ document.addEventListener('click', function (e) {
     if (!o) { toast('寫一下吃了什麼'); return; }
     var kc = parseFloat(o.kcal); if (isNaN(kc)) { toast('填一下熱量就能記'); render(); return; }
     var m = { id: hbId('hm'), date: d, name: String(o.name || '').trim(), protein: +o.protein || 0, carbs: +o.carbs || 0, fat: +o.fat || 0, kcal: kc, at: new Date().toISOString() };
-    (H.meals = H.meals || []).push(m); A.hbDraft = ''; A.hbParsed = null; hbSave('meal', m); toast('記好了');
+    (H.meals = H.meals || []).push(m); A.hbDraft = ''; A.hbParsed = null; A.hbMo = false; hbSave('meal', m); toast('記好了');
   }
   else if (k === 'mdel') { if (!confirm('刪掉這一餐？')) return; H.meals = H.meals.filter(function (m) { return m.id !== v; }); hbSave('mealdel', v); }
+  else if (k === 'mday') { A.hbv = 'day'; A.hbd = v; A.hbMo = true; A.hbParsed = null; setTimeout(function () { var ta = document.getElementById('hbMeal'); if (ta) ta.focus(); }, 30); }
+  else if (k === 'mopen') { A.hbMo = !A.hbMo; if (!A.hbMo) { A.hbParsed = null; } else setTimeout(function () { var ta = document.getElementById('hbMeal'); if (ta) ta.focus(); }, 30); }
+  else if (k === 'mclose') { A.hbMo = false; A.hbParsed = null; }
   else if (k === 'wo') { A.hbWo = !A.hbWo; }
   else if (k === 'wosave') { var wo = hbWoFromBox('hbWo'); if (!wo) return; wo.id = hbId('hw'); wo.date = d; wo = hbWoMerge(H, wo); H.dayType = H.dayType || {}; H.dayType[d] = 'workout'; A.hbWo = false; hbSave('workout', wo); toast('記好了'); }
   else if (k === 'wodel') { H.workouts = H.workouts.filter(function (w) { return w.id !== v; }); hbSave('workoutdel', v); }
@@ -3415,7 +3849,7 @@ function schedView() {
     if (i >= 35 && d.getMonth() !== m - 1) break;
     var daySess = shownSess().filter(function (s) { return s.date === ds || (s.end_date && s.date < ds && s.end_date >= ds); }).sort(function (a, b) { return (a.time_start || '').localeCompare(b.time_start || ''); });
     h += '<div class="d' + (d.getMonth() !== m - 1 ? ' out' : '') + (ds < t ? ' past' : '') + (ds === t ? ' today' : '') + (ds === A.day ? ' sel' : '') + '" data-day="' + ds + '"><span class="n">' + d.getDate() + '</span>' +
-      daySess.map(function (s) { var n = heads(enrOf(s.id)); return '<span class="chip' + (s.course === 'teacher' ? ' t' : '') + (s.status !== '開放' ? ' x' : '') + '">' + '<span class="cm">' + (s.status === '開放' && openState(s).st === '確定開班' ? '<i class="ok">✓</i>' : '') + '<i class="cn">' + (s.course === 'teacher' ? '進階' : '初階') + '</i><b>' + slotOf(s) + '</b>' + esc(s.location.slice(0, 2)) + (n ? '<em>' + n + '</em>' : '') + '</span>' +
+      daySess.map(function (s) { var n = heads(enrOf(s.id)); return '<span class="chip' + (s.course === 'teacher' ? ' t' : '') + (s.status !== '開放' ? ' x' : '') + '">' + '<span class="cm">' + (s.status === '開放' && openState(s).st === '確定開班' ? '<i class="ok">✓</i>' : '') + '<i class="cn">' + (s.course === 'teacher' ? '進階' : '初階') + '</i><b>' + slotOf(s) + '</b>' + (PP ? '<small class="ctm">' + esc(s.time_start || '') + '</small>' : '') + esc(s.location.slice(0, 2)) + (n ? '<em>' + n + '</em>' : '') + '</span>' +
         // 電腦版：兩行，第一行「初階・早上」＋開班勾勾和人數，第二行「時間＋縣市」
         '<span class="cd"><span class="c1"><b>' + (s.course === 'teacher' ? '進階' : '初階') + '</b><span class="sl">' + (s.course === 'teacher' ? '整天' : { 早: '早上', 午: '下午', 晚: '晚上' }[slotOf(s)]) + '</span>' + (s.status === '開放' && openState(s).st === '確定開班' ? '<i class="ck">✓</i>' : '') + '</span>' +
         '<span class="c2"><time>' + esc(s.time_start) + '–' + esc(s.time_end) + '</time></span>' +
@@ -3428,6 +3862,17 @@ function schedView() {
   if (A.day) {
     var list = shownSess().filter(function (s) { return s.date === A.day || (s.end_date && s.date < A.day && s.end_date >= A.day); }).sort(function (a, b) { return (a.time_start || "").localeCompare(b.time_start || ""); });
     var past = A.day < t;
+    if (PP) {
+      // 2026-12-19 老大：開課那塊不要框、不要膠囊、不要一排一排；照設計稿，平常只有一行「＋ 這天開一堂」，點了才出現選項
+      var qo = A.qkDay === A.day;
+      h += '<div class="day pday" id="dayBox"><div class="pdl"><b>' + md(A.day) + '</b><span>' + (past ? 'PAST' : list.length + (list.length === 1 ? ' CLASS' : ' CLASSES')) + '</span></div>' +
+        (list.length ? list.map(sessCard).join('') : '<p class="pdn">' + (past ? '這天沒有開課' : '這天還沒有課') + '</p>') +
+        (past ? '' : qo ? '<div class="pqk"><div class="pqc">' + CITIES.concat(['線上']).map(function (c) { return '<button data-city="' + c + '" class="' + (A.city === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>' +
+          '<div class="pqs">' + SLOTS.map(function (x) { return '<button data-quick="' + x[0] + '">' + x[0] + '<small>' + x[1] + '</small></button>'; }).join('') +
+          (A.city === '線上' ? '' : '<button data-quick="師資班">進階班<small>兩天</small></button>') + '</div>' +
+          '<div class="pqf"><button data-add="自訂">自訂時間</button><button data-qk="0">收起</button></div></div>'
+          : '<button class="pqo" data-qk="1">＋ 這天開一堂</button>') + '</div>';
+    } else
     h += '<div class="day" id="dayBox"><h3>' + md(A.day) + (past ? '　<span class="muted">（已經過了）</span>' : '') + '</h3>' +
       (past ? '' : '<div class="qk">' + '<small class="t">① 選地區</small><div class="seg">' + CITIES.concat(['線上']).map(function (c) { return '<button data-city="' + c + '" class="' + (A.city === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>' +
       '<small class="t">② 點時段，馬上開好一堂（' + esc(A.city) + '）</small><div class="adds">' + SLOTS.map(function (x) { return '<button data-quick="' + x[0] + '">＋ ' + x[0] + '<small>' + x[1] + '–' + x[2] + '</small></button>'; }).join('') +
@@ -3444,7 +3889,8 @@ function schedView() {
 
 function sessCard(s) {
   var es = enrOf(s.id, true), act = enrOf(s.id), n = heads(act), cx = s.status !== '開放', gone = (s.end_date || s.date) < today();
-  var h = '<div class="ss' + (cx ? ' cx' : '') + '"><div class="ss-h"><div><b>' + CNAME[s.course] + '　' + sTime(s) + '</b>' +
+  // 2026-12-19 老大：紙感版一班一個頁籤，初階班綠、進階班紅
+  var h = '<div class="ss' + (cx ? ' cx' : '') + (PP ? ' k-' + s.course : '') + '">' + (PP ? '<i class="sstab">' + CNAME[s.course] + '</i>' : '') + '<div class="ss-h"><div><b>' + CNAME[s.course] + '　' + sTime(s) + '</b>' +
     (cx ? '　<span class="tag o">已取消</span>' : '') + '<div class="muted">' + esc(s.mode === '線上' ? '線上課' : s.location + '教室') + '・' + sDate(s) + (noteText(s) ? '・' + esc(noteText(s)) : '') + '</div></div>' +
     (cx ? '<div class="muted">還要處理 <b style="color:var(--warn);font-size:15px">' + act.filter(function (e) { return e.status === '待處理'; }).length + '</b> 位</div></div>' : (gone ? '<div class="muted">參加 <b style="color:var(--olive);font-size:15px">' + n + '</b> 人</div></div>' : '<div class="muted">報名 <b style="color:var(--olive);font-size:15px">' + n + '</b> 人' + '／滿 ' + needOf(s) + ' 人開班</div></div>') +
     (cx || gone ? '' : (function () { var o = openState(s); return '<div class="opl">' + openPill(s) + '<span class="muted">' + (o.manual ? '妳手動設定的' : '照人數自動判斷') + '</span><span class="seg sm">' +
@@ -3587,6 +4033,7 @@ function done(msg, eids) {
 
 function bindSched() {
   var root = app;
+  root.querySelectorAll('[data-qk]').forEach(function (b) { b.onclick = function () { A.qkDay = b.dataset.qk === '1' ? A.day : ''; render(); if (A.qkDay) { var d = document.querySelector('.pqk'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }; });
   // 月曆左右滑：往左滑＝下個月，往右滑＝上個月
   var cg = document.getElementById('calGrid');
   if (cg) {

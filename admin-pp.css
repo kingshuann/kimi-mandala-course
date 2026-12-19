@@ -1,0 +1,439 @@
+/* 2026-12-19 新樣子（紙紋）：只有 <html class="pp"> 才會套用（網址加 ?paper=1）。原本的樣子不受影響 */
+html.pp{--bg:#E7E1D8;--olive:#3D4936;--ink:#2E2C27;--muted:#8C857A;--soft:#A9A193;--line:#CEC5B7;--box:#BFB5A5;--cream:#F6F2EB;--wait:#B08A7A}
+html.pp,html.pp body,html.pp:has(.wrap.in) body{background-color:#E7E1D8!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .27  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")!important;
+ background-attachment:fixed!important;color:var(--ink)}
+html.pp body{font-family:'Noto Sans TC','PingFang TC',-apple-system,sans-serif}
+html.pp *{text-shadow:none!important}
+/* 頁名、區塊標題：明體 */
+html.pp .ptl,html.pp .dhd h2,html.pp .drw h2{font-family:'Noto Serif TC',serif!important;font-weight:600!important;letter-spacing:.12em!important;color:var(--ink)!important}
+html.pp .sec{font-family:'Noto Serif TC',serif;font-weight:600;color:var(--ink)!important;letter-spacing:.12em!important}
+/* 頂欄、底欄、側欄：中性細線 */
+html.pp .top{background:none!important;border-bottom:1px solid var(--line)!important}
+html.pp .top .apt{font-family:'Noto Serif TC',serif!important;letter-spacing:.14em!important;color:var(--ink)!important;font-weight:600!important}
+html.pp .bnav{background:rgba(231,225,216,.94)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;transform:none!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important}
+html.pp .bnav button{color:var(--soft)!important;background:none!important}
+html.pp .bnav button.on{color:var(--olive)!important;background:none!important}
+html.pp .drw{background:#EDE8DF!important;box-shadow:none!important;border-right:1px solid var(--line)}
+html.pp .drw button.on{background:transparent!important;color:var(--olive)!important;font-weight:600}
+@media (min-width:820px){
+ html.pp .wrap.in{background:transparent!important;border:0!important;box-shadow:none!important}
+ html.pp .side{background:transparent!important;border:0!important;border-right:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+ html.pp .side .sn button.on{background:transparent!important;color:var(--olive)!important;font-weight:600}
+}
+/* 連結字不加底線 */
+html.pp .lk,html.pp .lnk{text-decoration:none!important;border-bottom:0!important;color:var(--olive)!important}
+/* 代辦列（首頁今天要處理也用）：一個細框 */
+html.pp .todo{background:transparent!important;border:1px solid var(--box)!important;border-radius:12px!important;box-shadow:none!important}
+html.pp .tdr{border-color:var(--line)!important}
+html.pp .tdone{color:var(--muted)!important;font-size:12.5px!important}
+
+/* ── 新樣子的頁（.kp 開頭） ── */
+html.pp .kp{max-width:560px;margin:0 auto;padding:4px 4px 24px}
+html.pp .kp button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+html.pp .ktop{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.3em;color:var(--ink);margin-top:6px}
+html.pp .khd{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px}
+html.pp .ken{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+html.pp .khd h1{font-family:'Noto Serif TC',serif;font-weight:600;font-size:22px;letter-spacing:.12em;line-height:1.35;margin:4px 0 0}
+html.pp .khd h1 em{font-style:normal;color:var(--olive)}
+html.pp .klnk{font-size:11px!important;letter-spacing:.1em;color:var(--olive)!important;white-space:nowrap}
+html.pp .klab{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 8px}
+html.pp .klab b{font-family:'Noto Serif TC',serif;font-weight:600;font-size:14px;letter-spacing:.12em}
+html.pp .klab span{font-size:9px;letter-spacing:.3em;color:var(--soft)}
+html.pp .kw{color:var(--wait)!important}
+/* 營業額深綠卡 */
+html.pp .kcard{background:var(--olive);color:var(--cream);border-radius:14px;padding:15px 16px 14px;margin-top:16px}
+html.pp .kcard .klab{margin:0 0 4px}html.pp .kcard .klab b{color:var(--cream)}html.pp .kcard .klab span{color:rgba(246,242,235,.5)}
+html.pp .kseg{display:flex;gap:16px;font-size:12px;letter-spacing:.08em}
+html.pp .kseg button{display:inline-flex;align-items:center;gap:6px;color:rgba(246,242,235,.6)!important}
+html.pp .kseg button:before{content:'';width:9px;height:9px;border-radius:3px;border:1px solid rgba(246,242,235,.45);flex:none}
+html.pp .kseg button.on{color:var(--cream)!important;font-weight:500}html.pp .kseg button.on:before{background:var(--cream);border-color:var(--cream)}
+html.pp .krv{display:flex;align-items:baseline;justify-content:space-between;margin-top:14px}
+html.pp .krv .knum{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+html.pp .krv .knum small{font-size:13px;color:rgba(246,242,235,.6);margin-right:4px}
+html.pp .krv .ksm{text-align:right;font-size:10px;color:rgba(246,242,235,.6);line-height:1.5}html.pp .krv .ksm b{font-size:13px;color:var(--cream);font-weight:400}
+html.pp .kbar{height:3px;background:rgba(246,242,235,.2);border-radius:3px;overflow:hidden;margin-top:10px}html.pp .kbar i{display:block;height:100%;background:#D9CDB2}
+/* 三格（直細線隔開） */
+html.pp .ksplit{display:flex;align-items:stretch;margin-top:14px}
+html.pp .ksplit>button,html.pp .ksplit>div{flex:1;text-align:center!important}
+html.pp .ksplit>i{width:1px;background:var(--line)}
+html.pp .ksplit small{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted);margin-bottom:4px}
+html.pp .ksplit span{font-size:19px;font-variant-numeric:tabular-nums}
+html.pp .ksplit em{font-style:normal;font-size:10px;color:var(--muted)}
+html.pp .kcard .ksplit>i{background:rgba(246,242,235,.18)}html.pp .kcard .ksplit small,html.pp .kcard .ksplit em{color:rgba(246,242,235,.6)}html.pp .kcard .ksplit span{font-size:16px;color:var(--cream)}
+html.pp .kshop{border:1px solid var(--box);border-radius:12px;padding:12px 4px 10px;margin-top:0}
+html.pp .kshop span{font-size:22px}
+/* 一行一件（課表等） */
+html.pp .krow{display:flex!important;align-items:center;gap:12px;width:100%;padding:9px 0!important;border-top:1px solid var(--line)!important}
+html.pp .krow:last-of-type{border-bottom:1px solid var(--line)!important}
+html.pp .krow .kt{font-size:12px;width:42px;color:var(--olive);font-variant-numeric:tabular-nums;font-weight:500}
+html.pp .krow .km{flex:1;min-width:0}html.pp .krow .km b{display:block;font-weight:400;font-size:13px;letter-spacing:.02em}html.pp .krow .km small{font-size:10.5px;color:var(--muted)}
+html.pp .krow .kr{flex:none;font-size:10.5px;color:var(--muted)}
+html.pp .kmore{display:block;margin-top:10px}
+html.pp .kempty{font-size:12px;color:var(--muted);padding:10px 0}
+html.pp .bzw:has(.kp){padding-top:0}
+
+/* ===== 共用元件：數字格、搜尋、篩選、訂單（2026-12-19） ===== */
+html.pp .pgst{display:flex;gap:0;border:1px solid var(--box);border-radius:12px;padding:12px 4px 10px;margin:4px 0 16px}
+html.pp .pgst div{flex:1;background:none;border:0;border-radius:0;padding:0 6px;text-align:center}
+html.pp .pgst div+div{border-left:1px solid var(--line)}
+html.pp .pgst small{font-size:10px;letter-spacing:.12em;color:var(--muted);margin-bottom:4px}
+html.pp .pgst b{font-size:19px;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .pgst b.ow{color:var(--wait)}
+html.pp .pgst em{display:block;font-size:10px;color:var(--soft);margin-top:2px}
+html.pp .bar input,html.pp .bar select{height:40px!important;border:1px solid var(--box)!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;font-size:13px}
+html.pp .bar input::placeholder{color:var(--soft)}
+html.pp .btn.gh{background:transparent!important;border:1px solid var(--box)!important;color:var(--ink)!important;border-radius:99px;box-shadow:none!important;font-size:12px}
+html.pp .mfb{color:var(--muted)}html.pp .mfb.on{color:var(--olive)}
+html.pp .mfp{background:var(--cream)!important;border:1px solid var(--box)!important;border-radius:12px!important;box-shadow:0 6px 18px rgba(46,44,39,.08)!important}
+html.pp table.cards tbody{gap:0}
+html.pp table.cards tr{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 0}
+html.pp table.cards tr:last-child{border-bottom:1px solid var(--line)}
+html.pp .ocard .c-who{font-size:14px;font-weight:500}
+html.pp .ocard .c-who small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+html.pp .ocard .c-amt{font-size:15px;font-weight:400;font-variant-numeric:tabular-nums}
+html.pp .ocard .c-amt small{display:block;font-size:10.5px;color:var(--muted)}
+html.pp .ocard .c-items{border:0;padding:2px 0;font-size:12.5px;color:var(--ink)}
+html.pp .ocard .c-items small{display:block;color:var(--muted)}
+html.pp table.cards td[data-l]::before{font-size:9.5px;letter-spacing:.12em;color:var(--soft)}
+html.pp .ocard .c-time,html.pp .ocard .c-no,html.pp .ocard .c-pay{font-size:12px;color:var(--muted)}
+html.pp .ocard .c-time small{display:inline-block;margin-left:6px;font-size:10px;padding:0 6px;border:1px solid var(--box);border-radius:99px;color:var(--olive)}
+html.pp .ocard .c-st select{background-color:transparent!important;border:1px solid var(--box)!important;color:var(--ink)!important;font-weight:400!important}
+html.pp .ocard .c-st select.st-待對帳{border-color:var(--wait)!important;color:var(--wait)!important}
+html.pp .ocard .c-note input{height:34px;border:0!important;border-bottom:0!important;background:rgba(191,181,165,.14)!important;border-radius:8px!important;font-size:12px}
+html.pp .tag{background:none!important;border:1px solid var(--box);color:var(--muted)!important;border-radius:99px;font-size:10px;padding:0 6px}
+html.pp .mhd h3{font-family:'Noto Serif TC',serif;font-weight:600;font-size:14px;letter-spacing:.12em}
+html.pp .mrow{border-color:var(--line)!important;background:none!important}
+html.pp .mpill{background:none!important;border:1px solid var(--box);color:var(--olive)!important}
+html.pp .mpill.no{color:var(--soft)!important}
+/* 分頁切換（曼陀羅／浪人等）：小方格，選到的填滿 */
+html.pp .seg{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex!important;justify-content:center;gap:22px!important;margin:6px 0 14px!important}
+html.pp .seg button{flex:none!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;font-size:13px!important;letter-spacing:.1em;padding:4px 0!important;display:inline-flex!important;align-items:center;gap:7px;border-radius:0!important;min-height:0!important;height:auto!important;width:auto!important}
+html.pp .seg button:before{content:'';width:9px;height:9px;border-radius:3px;border:1px solid var(--soft);flex:none}
+html.pp .seg button.on{color:var(--olive)!important;font-weight:600!important}
+html.pp .seg button.on:before{background:var(--olive);border-color:var(--olive)}
+/* 上面的搜尋 */
+html.pp .gs{background:transparent!important;border:1px solid var(--box)!important;box-shadow:none!important}
+html.pp .gs input{background:transparent!important}
+html.pp .seg button:not(.on),html.pp .wrap.in .seg button:not(.on),html.pp .wrap.in .seg button.on{background:none!important;border-color:transparent!important}
+/* 白色浮起來的卡片 → 細框；訂單一筆一行，用細線分 */
+html.pp .ceoCard{background:transparent!important;box-shadow:none!important;border:1px solid var(--box)!important;border-radius:12px!important}
+html.pp .co.ceoCard{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;margin:0!important}
+html.pp .co.ceoCard:last-of-type{border-bottom:1px solid var(--line)!important}
+html.pp .coh{padding:11px 2px!important}
+html.pp .coh b{font-weight:500;font-size:14px}
+html.pp .coh small{color:var(--muted)!important;font-size:11.5px!important}
+html.pp .cos{font-size:11px!important;color:var(--muted)}
+html.pp .co.ceoCard{padding:0!important}
+html.pp .cos:not(.ok){color:var(--wait)!important}
+html.pp .cos.ok{color:var(--soft)!important}
+/* 點開的訂單：左邊欄名、右邊內容，一行一項 */
+html.pp .co.ceoCard{display:grid;grid-template-columns:auto 1fr;column-gap:16px}
+html.pp .co .coh{grid-column:1/-1}
+html.pp .co .cot{margin:0!important;padding:8px 0 8px 2px!important;border-top:1px solid var(--line);font-size:11px!important;letter-spacing:.08em;color:var(--muted)!important;white-space:nowrap}
+html.pp .co .cop{margin:0!important;padding:8px 2px 8px 0!important;border-top:1px solid var(--line);text-align:right;font-size:12.5px!important;color:var(--ink);border-bottom:0!important}
+html.pp .co>:not(.coh):not(.cot):not(.cop){grid-column:1/-1}
+html.pp .co.ceoCard{column-gap:0}
+html.pp .co .cot{padding-right:16px!important;line-height:20px!important;padding-top:9px!important;padding-bottom:9px!important}
+html.pp .co .cop{line-height:20px!important;padding-top:9px!important;padding-bottom:9px!important}
+/* 排課月曆：拿掉一格一格的白框，只留橫線 */
+html.pp .sg-cal{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html.pp .cal{gap:0!important;border-top:1px solid var(--line)}
+html.pp .cal .d{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;min-height:64px!important;padding:5px 2px!important;align-items:center}
+html.pp .cal .d.past{background:transparent!important;color:var(--soft)}
+html.pp .cal .d.out{opacity:.35}
+html.pp .cal .d .n{font-size:12px;font-weight:500;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%}
+html.pp .cal .d.today .n{background:none!important;color:var(--olive)!important;border:1px solid var(--olive)}
+html.pp .cal .d.sel{background:rgba(61,73,54,.07)!important;box-shadow:none!important}
+html.pp .legend{color:var(--muted)}
+/* 排課點開那天：地區太多時從左邊開始排；拿掉底線；刪除鈕用淡紅褐 */
+html.pp .seg{justify-content:safe center!important;overflow-x:auto}
+html.pp .seg.sm{justify-content:flex-start!important;gap:16px!important}
+html.pp .qk .more{text-decoration:none!important;color:var(--olive)!important;font-size:12px}
+html.pp .ss-a .btn.sm{color:var(--ink)}
+html.pp .ss-a .btn.sm:last-child{color:var(--wait)!important;border-color:var(--wait)!important}
+html.pp .op{background:none!important;border:1px solid var(--box)!important;color:var(--muted)!important}
+/* 商品庫存：一行一個商品，細線分開；原本會超出右邊，這裡修掉 */
+html.pp .pl{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+html.pp .pr.ceoCard{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:10px 2px!important;min-width:0}
+html.pp .pr.ceoCard:last-child{border-bottom:1px solid var(--line)!important}
+html.pp .pr .pi{min-width:0;flex:1}
+html.pp .pr img{border-radius:8px}
+html.pp .pr .pi b{font-weight:500;font-size:14px}
+html.pp .pr .pi small{color:var(--muted)}
+/* 店舖總覽的數字：六張小卡併成一個框，裡面用細線分格 */
+html.pp .hsg{border:1px solid var(--box);border-radius:12px;gap:0!important;overflow:hidden}
+html.pp .hsg>.ceoCard{border:0!important;border-radius:0!important;background:none!important}
+html.pp .hsg>.ceoCard:nth-child(2n){border-left:1px solid var(--line)!important}
+html.pp .hsg>.ceoCard:nth-child(n+3){border-top:1px solid var(--line)!important}
+html.pp .hsg small{color:var(--muted)!important;font-size:10.5px!important;letter-spacing:.08em}
+html.pp .hsg .ceoNum{font-weight:400!important}
+/* 頁首：照設計稿，置中的明體大標＋上面一排小英文＋斜體英文 */
+html.pp .pph{position:relative;text-align:center;margin:4px 0 18px}
+html.pp .ppt{display:flex;justify-content:space-between;font-family:'Marcellus',serif;font-size:11px;letter-spacing:.32em;color:var(--ink);margin:2px 2px 0}
+html.pp .pph h2{font-family:'Noto Serif TC',serif;font-weight:600;font-size:24px;letter-spacing:.12em;color:var(--ink);margin:22px 0 0;line-height:1.3}
+html.pp .ppi{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--muted);margin:2px 0 0}
+html.pp .ppc{font-size:11.5px;color:var(--muted);letter-spacing:.06em;margin:6px 0 0}
+html.pp .ppx{position:absolute;right:0;top:48px}
+/* 排課點開那天：照設計稿，日期一行、課一行一行，開課只是一行字，點了才出現選項，沒有框 */
+html.pp .pday{border:0!important;background:none!important;padding:0!important;margin-top:18px}
+html.pp .pdl{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:0 2px 8px;margin-bottom:6px}
+html.pp .pdl b{font-weight:500;font-size:14px;letter-spacing:.06em;color:var(--ink)}
+html.pp .pdl span{font-family:'Marcellus',serif;font-size:10px;letter-spacing:.28em;color:var(--muted)}
+html.pp .pdn{font-size:13px;color:var(--muted);padding:14px 2px;margin:0}
+html.pp .pqo{display:block;margin:14px auto 4px;background:none;border:0;padding:6px 10px;font-size:13px;letter-spacing:.12em;color:var(--olive)}
+html.pp .pqk{margin:16px 0 4px;text-align:center}
+html.pp .pqc{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;font-size:13px;color:var(--muted);padding:0 8px}
+html.pp .pqc button{white-space:nowrap;background:none;border:0;padding:4px 2px;font-size:13px;letter-spacing:.08em;color:var(--muted)}
+html.pp .pqc button.on{color:var(--olive);font-weight:500}
+html.pp .pqs{display:flex;justify-content:center;margin:14px 0 0}
+html.pp .pqs button{flex:1;background:none;border:0;border-left:1px solid var(--line);padding:4px 0;font-size:14px;letter-spacing:.1em;color:var(--olive)}
+html.pp .pqs button:first-child{border-left:0}
+html.pp .pqs small{display:block;font-size:11px;letter-spacing:0;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+html.pp .pqf{display:flex;justify-content:center;gap:22px;margin-top:16px}
+html.pp .pqf button{background:none;border:0;padding:2px 0;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+/* 那天的每堂課：不要一張一張卡片，用細線一堂一堂分開 */
+html.pp .pday .ss{position:relative;background:none!important;border:1px solid var(--box)!important;border-radius:0!important;padding:12px 12px 12px 36px!important;margin:0 0 10px!important}
+/* 一班一個頁籤（老大 12/19）：左邊直角、右邊圓角，初階班綠、進階班紅 */
+html.pp .sstab{position:absolute;left:-1px;top:-1px;bottom:-1px;width:22px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:10.5px;letter-spacing:2px;line-height:1;color:#fff;border-radius:0 8px 8px 0;background:#A6B29D}
+html.pp .ss.k-teacher .sstab{background:#BF8A7E}
+html.pp .ss.cx .sstab{background:#AAA39A}
+/* 代辦：老大 12/19 要左邊直角、色條右邊帶弧度，像頁籤 */
+html.pp .todo{border-radius:0!important}
+html.pp .tdtab{border-radius:0 8px 8px 0!important}
+/* 排課開課那塊：老大 12/19 要整塊框起來（直角，跟代辦一樣） */
+html.pp .pqk{border:1px solid var(--box);border-radius:12px;padding:14px 8px 12px;margin:16px 0 4px}
+/* 圖例跟頁籤同色：初階綠、進階紅、取消灰，小頁籤形狀 */
+html.pp .legend i{width:10px!important;height:10px!important;border-radius:3px!important}
+html.pp .legend i[style*="sage"]{background:#A6B29D!important}html.pp .legend i[style="background:var(--olive)"]{background:#BF8A7E!important}html.pp .legend i[style*="e3ddd2"]{background:#CFC8BD!important}
+
+/* 月曆早午晚（老大 12/19）：圓角方形寫「早 09:00」；還沒開成只有框線、確定開班填底色；初階綠、進階紅（寫「進」）、取消灰 */
+html.pp .cal .chip{display:block!important;width:fit-content!important;margin:3px 0 0;padding:1px 3px!important;background:none!important;border:1px solid #A6B29D!important;border-radius:5px!important;color:#6F7F62!important;overflow:visible!important;text-decoration:none!important;line-height:1.3}
+html.pp .cal .chip .cm{display:flex;align-items:center;gap:2px;white-space:nowrap}
+html.pp .cal .chip b{font-size:9.5px!important;font-weight:500!important;color:inherit}
+html.pp .cal .chip small.ctm{font-size:9.5px!important;color:inherit;font-variant-numeric:tabular-nums;letter-spacing:0}
+html.pp .cal .chip i.ok,html.pp .cal .chip em,html.pp .cal .chip.t i.cn{display:none!important}
+html.pp .cal .chip.t{border-color:#BF8A7E!important;color:#A0675B!important}html.pp .cal .chip.t b::after{content:'進'}
+html.pp .cal .chip:has(i.ok){background:#A6B29D!important;color:#fff!important}
+html.pp .cal .chip.t:has(i.ok){background:#BF8A7E!important}
+html.pp .cal .chip.x{border-color:#CFC8BD!important;color:#A9A193!important;background:none!important}
+html.pp .cal .d{align-items:flex-start!important}
+html.pp .legend span:nth-child(4){font-size:0}html.pp .legend span:nth-child(4)::after{content:'實心＝確定開班　框線＝還沒開成';font-size:11.5px}
+html.pp .legend span:last-child{display:none}
+/* 身心健康「今日」（老大看過的設計稿 12/19）：半圓熱量、三大營養素一個框、清單細線、體重體脂兩格、今天感覺一個框 */
+html.pp .hbtabs{display:flex!important;grid-template-columns:none!important}
+html.pp .phd{display:flex;align-items:center;justify-content:center;gap:14px;font-size:12px;color:var(--muted);letter-spacing:.06em;margin:12px 0 0}
+html.pp .phd>button{background:none;border:0;padding:2px 8px;font-size:16px;color:var(--muted);line-height:1}
+html.pp .phd>button:disabled{opacity:.3}
+html.pp .phk{background:none;border:1px solid var(--olive);border-radius:6px;padding:0 7px;font-size:12px;color:var(--olive);line-height:20px}
+html.pp .pkc{position:relative;display:block;width:220px;margin:16px auto 4px;background:none;border:0;padding:0;text-align:center;color:inherit;font:inherit;cursor:pointer}
+html.pp .pkc svg{width:220px;display:block}
+html.pp .pkc path{fill:none;stroke-width:7;stroke-linecap:round}
+html.pp .pkc .t{stroke:var(--line)}html.pp .pkc .f{stroke:var(--olive)}html.pp .pkc .f.ov{stroke:var(--wait)}
+html.pp .pkn{position:absolute;left:0;right:0;top:44px}
+html.pp .pkn b{display:block;font-size:32px;font-weight:400;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .pkn small{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+html.pp .pkl{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+html.pp .pkl b{font-weight:400;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .pkh{display:block;font-size:11px;color:var(--soft);margin-top:4px;letter-spacing:.05em}
+html.pp .pme{border:1px solid var(--box);border-radius:12px;padding:4px 12px 12px;margin:12px 0 0}
+html.pp .pme .hbta,html.pp .pfn .hbta{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:10px 2px!important;font-size:13.5px}
+html.pp .pmf{display:flex;justify-content:flex-end;align-items:center;gap:18px;margin-top:12px}
+html.pp .pmf button{background:none;border:0;padding:4px 0;font-size:12.5px;color:var(--muted);letter-spacing:.08em}
+html.pp .pmf .pmb{border:1px solid var(--olive);border-radius:99px;padding:5px 20px;color:var(--olive)}
+html.pp .hbpf input{background:transparent!important;border:1px solid var(--box)!important;border-radius:8px!important}
+html.pp .pbx{border:1px solid var(--box);border-radius:12px;padding:12px 14px 6px;margin-top:16px}
+html.pp .plb{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 6px}
+html.pp .pbx .plb{margin:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+html.pp .plb b{font-size:13px;font-weight:500;letter-spacing:.12em;color:var(--ink)}
+html.pp .plb span{font-family:'Marcellus',serif;font-size:9px;letter-spacing:.3em;color:var(--soft)}
+html.pp .pmr{padding:9px 0}
+html.pp .pmr b{display:block;font-size:13px;font-weight:400;letter-spacing:.02em}
+html.pp .pmr small{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+html.pp .pmr.ov small{color:var(--wait)}
+html.pp .pbar{display:block;height:2px;background:var(--line);margin-top:7px}
+html.pp .pbar u{display:block;height:100%;background:var(--olive);text-decoration:none}
+html.pp .pmr.ov .pbar u{background:var(--wait)}
+html.pp .prw{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+html.pp .prl .prw:last-child{border-bottom:1px solid var(--line)}
+html.pp .prw .m{flex:1;min-width:0}
+html.pp .prw .m b{display:block;font-size:13px;font-weight:400;letter-spacing:.02em}
+html.pp .prw .m small{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+html.pp .prw .r{flex:none;font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .px{flex:none;background:none;border:0;padding:0 2px;font-size:14px;color:var(--soft);line-height:1}
+html.pp .pem{font-size:12px;color:var(--soft);padding:10px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0}
+html.pp .pad{display:block;margin:10px auto 0;background:none;border:0;padding:4px 10px;font-size:12px;letter-spacing:.1em;color:var(--olive)}
+html.pp .psp{display:flex;align-items:stretch;border:1px solid var(--box);border-radius:12px;padding:12px 4px 10px;margin-top:8px}
+html.pp .psp>div{flex:1;text-align:center}
+html.pp .psp>i{width:1px;background:var(--line)}
+html.pp .psp small{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted);margin-bottom:4px}
+html.pp .psp span{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .psp span.old{color:var(--soft)}
+html.pp .pcap{font-size:10.5px;color:var(--muted);text-align:center;margin:8px 0 0;letter-spacing:.04em}
+html.pp .pft{margin-top:22px;color:var(--soft)}
+html.pp .pfe{border:1px solid var(--box);border-radius:12px;padding:2px 14px;margin-top:8px}
+html.pp .pfr{display:flex;align-items:center;gap:12px;padding:10px 0}
+html.pp .pfr+.pfr{border-top:1px solid var(--line)}
+html.pp .pfr>small{width:30px;flex:none;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+html.pp .pfr .hbmood{display:flex!important;flex:1;justify-content:flex-start!important;gap:18px!important;margin:0!important}
+html.pp .pfn{flex-direction:column;align-items:stretch}
+html.pp .pfn>button{align-self:flex-end;background:none;border:1px solid var(--olive);border-radius:99px;padding:4px 16px;font-size:12px;color:var(--olive)}
+
+/* 身心健康「本週」（照設計稿）：總覽一個框、飲食運動一天一列點開、肌群一個框 */
+html.pp .pwt{border:1px solid var(--box);border-radius:12px;padding:4px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+html.pp .pwh,html.pp .pwr{display:grid;grid-template-columns:1.1fr 1fr .9fr .9fr .9fr 1fr;text-align:center;align-items:center}
+html.pp .pwh{color:var(--muted);font-size:11px;padding:8px 0;border-bottom:1px solid var(--line)}
+html.pp .pwr{padding:9px 0;color:var(--ink)}
+html.pp .pwr+.pwr{border-top:1px dashed var(--line)}
+html.pp .pwr.fu{color:var(--line)}
+html.pp .pwr.td span:first-child{color:var(--olive)}
+html.pp .pwr span:last-child{color:var(--muted)}
+html.pp .pwr span.ow,html.pp .pwm .v.ow{color:var(--wait)}
+html.pp .pwm{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--box);margin-top:2px;padding:10px 2px 8px}
+html.pp .pwm span{font-size:12.5px;color:var(--ink)}
+html.pp .pwm small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+html.pp .pwm .r{text-align:right}
+html.pp .pwm .v{font-size:13.5px;font-weight:500;color:var(--olive)}
+html.pp button.prw{width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer;margin:0}
+html.pp .prl .pwg:last-child>.prw{border-bottom:1px solid var(--line)}
+html.pp .pwd{align-items:flex-start}
+html.pp .pwl{width:44px;flex:none;text-align:center;font-variant-numeric:tabular-nums}
+html.pp .pwl small{display:block;font-size:10.5px;color:var(--muted)}
+html.pp .pwl span{font-size:12px;color:var(--ink)}
+html.pp .pwd.td .pwl small,html.pp .pwd.td .pwl span{color:var(--olive)}
+html.pp .pwd.fu .pwl small,html.pp .pwd.fu .pwl span,html.pp .pwd.fu .m small{color:var(--line)}
+html.pp .pwd .m b.mu{color:var(--soft)}
+html.pp .chv{flex:none;font-style:normal;color:var(--soft);font-size:14px;align-self:center;transition:transform .2s}
+html.pp .pwg.pwo .chv{transform:rotate(90deg)}
+html.pp .pwx{padding:0 0 8px 54px}
+html.pp .pwx .prw{border-top:1px dashed var(--line);padding:7px 0}
+html.pp .pwx .prw .m b{font-size:12.5px}
+html.pp .pwx .pem{border:0;border-top:1px dashed var(--line);padding:8px 0}
+html.pp .pwx .pad{margin:4px 0 0;padding:6px 0 0;width:100%;text-align:left;border-top:1px dashed var(--line)}
+html.pp .pbu{font-style:normal;font-size:10px;font-weight:400;color:var(--olive);border:1px solid var(--olive);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:1px;cursor:pointer}
+html.pp .pmr b .r{float:right;color:var(--muted);font-size:12px}
+html.pp .pwe{font-size:12px;color:var(--muted);border:1px solid var(--box);border-radius:12px;padding:12px 14px;line-height:1.6;margin:8px 0 0}
+
+/* 店舖總覽（照設計稿）：要處理一個框、文字連結、數字一條、清單細線 */
+html.pp .ptg{border:1px solid var(--box);border-radius:12px;padding:4px 14px 6px;margin-top:14px}
+html.pp .ptg .plb{margin:12px 0 4px}
+html.pp .ptgg{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+html.pp .ptc{display:flex;align-items:center;gap:10px;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
+html.pp .ptgg .ptc:nth-child(-n+2){border-top:0}
+html.pp .ptc .n{font-size:17px;min-width:30px;white-space:nowrap;flex:none;color:var(--soft);font-variant-numeric:tabular-nums}
+html.pp .ptc .n.w{color:var(--wait)}
+html.pp .ptc b{display:block;font-size:12.5px;font-weight:400;color:var(--ink)}
+html.pp .ptc small{display:block;font-size:10px;color:var(--muted)}
+html.pp .plk2{display:flex;justify-content:center;gap:22px;margin-top:12px}
+html.pp .plk2 button,html.pp .plm{background:none;border:0;padding:2px 0;font-size:12px;letter-spacing:.14em;color:var(--olive);cursor:pointer}
+html.pp .plb .plm{font-size:11px;letter-spacing:.1em}
+html.pp .pq4{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-top:8px}
+html.pp .pq4>div+div{border-left:1px solid var(--line)}
+html.pp .pq4 small{display:block;font-size:9.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:3px}
+html.pp .pq4 span{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .prw .r small{display:block;text-align:right;font-size:10px;color:var(--muted);margin-top:2px}
+html.pp .prw .r small.w,html.pp .prw .r.w{color:var(--wait)}
+html.pp .prw .r small.ok{color:var(--olive)}
+html.pp .prw .r.mu{color:var(--soft);font-size:11.5px}
+html.pp .pcap .plm{font-size:11px;letter-spacing:.06em}
+html.pp .pwd.pwc{align-items:center}
+
+/* 發文、耗材與進貨、記帳（照設計稿） */
+html.pp .pzs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:10px 0}
+html.pp .pzs>div+div{border-left:1px solid var(--line)}
+html.pp .pzs small{display:block;font-size:10.5px;color:var(--muted);font-family:'Marcellus',serif;letter-spacing:.04em}
+html.pp .pzs b{display:block;font-size:14px;font-weight:400;margin:3px 0 5px;font-variant-numeric:tabular-nums}
+html.pp .pzd{display:inline-flex;gap:6px}
+html.pp .pzd i{width:9px;height:9px;border-radius:50%;border:1px solid var(--soft)}
+html.pp .pzd i.on{background:var(--olive);border-color:var(--olive)}
+html.pp .pzp{font-size:10px;color:var(--olive);border:1px solid var(--box);border-radius:6px;padding:0 5px;margin-right:6px}
+html.pp .prw .r.mu,html.pp .prw .m b .mu,html.pp .prw .m .mu{color:var(--muted)}
+html.pp .prw .r small{display:block;font-size:10px;color:var(--muted);text-align:right}
+html.pp .prw .r.ow,html.pp .psp span.ow,html.pp small.ow{color:var(--wait)}
+html.pp .psn{display:block;font-style:normal;font-size:10px;color:var(--muted);margin-top:3px;padding:0 6px}
+html.pp .pwx0{padding-left:12px}
+html.pp .pwho{flex:none;width:18px;font-family:'Marcellus',serif;font-size:11px;color:var(--muted);text-align:center}
+html.pp .prw .m b small{font-size:10.5px;color:var(--muted)}
+
+html.pp .prw .pth{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none;background:#E6DED2;display:block}
+html.pp .prw .pth.st{width:36px;height:64px}
+html.pp .prw .pth.gone{background:#E6DED2;border:1px solid #BFB5A5}
+
+html.pp .pigr{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+html.pp .prl .pigr:last-child{border-bottom:1px solid var(--line)}
+html.pp .pigr .pwl{flex:none;width:44px;text-align:center}
+html.pp .pigs{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.pp .pigs::-webkit-scrollbar{display:none}
+html.pp .pig{flex:none;display:block;width:60px;height:76px;border-radius:6px;overflow:hidden;background:#E6DED2}
+html.pp .pig.st{width:43px}
+html.pp .pig img{width:100%;height:100%;object-fit:cover;display:block}
+html.pp .pig.gone{border:1px solid var(--box)}html.pp .pig.gone img{display:none}
+html.pp .pign{font-size:12px;color:var(--muted)}
+html.pp .pigr.td .pwl small,html.pp .pigr.td .pwl span{color:var(--olive)}
+
+html.pp .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px;margin:4px 0 6px}
+html.pp .pgi small{display:block;font-size:10px;color:var(--muted);margin-top:4px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.pp .pgt{display:block;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:#E6DED2}
+html.pp .pgt img{width:100%;height:100%;object-fit:cover;display:block}
+html.pp .pgt.gone{border:1px solid var(--box)}html.pp .pgt.gone img{display:none}
+html.pp .pstd{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);padding:2px 0 8px}
+
+html.pp .pok{color:var(--olive)!important}
+html.pp .pw{color:var(--wait)!important}
+html.pp .prss{display:flex;gap:10px;margin:2px 0 4px}
+html.pp .prs{width:92px;text-align:center}
+html.pp .prs small{display:block;font-size:10.5px;color:var(--muted);margin-top:5px}
+html.pp .prt{display:block;width:92px;height:150px;border-radius:6px;overflow:hidden;background:#E6DED2}
+html.pp .prt img{width:100%;height:100%;object-fit:cover;display:block}
+html.pp .prt.gone{background:transparent;border:1px solid var(--box)}html.pp .prt.gone img{display:none}
+html.pp .pigr .pzd{flex:1}
+html.pp .pigr .r{flex:none;font-size:12px}
+html.pp .pzd.off i{opacity:.4}
+html.pp .pigr .r.mu{color:var(--muted)}
+
+html.pp .pwk{display:flex;border:1px solid var(--box);border-radius:12px;padding:10px 4px 8px}
+html.pp .pwkd{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+html.pp .pwkd small{font-size:10.5px;color:var(--muted)}
+html.pp .pwkd.td small{color:var(--olive);font-weight:600}
+html.pp .pwkt{display:flex;flex-direction:column;gap:4px}
+html.pp .pwkt i{width:8px;height:8px;border-radius:50%;border:1px solid var(--soft)}
+html.pp .pwkt i.on{background:var(--olive);border-color:var(--olive)}
+html.pp .pwkd b{font-size:10.5px;font-weight:400;color:var(--muted);min-height:13px;font-variant-numeric:tabular-nums}
+html.pp .pwkd.ok b{color:var(--olive)}html.pp .pwkd.miss b{color:var(--wait)}
+html.pp .pwkd.off .pwkt i{opacity:.35}
+
+html.pp .pdn{position:relative;width:200px;margin:8px auto 10px}
+html.pp .pdn svg{width:200px;height:200px;display:block;transform:rotate(-90deg)}
+html.pp .pdn circle{fill:none;stroke-width:7}
+html.pp .pdc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+html.pp .pdc small{font-size:10px;letter-spacing:.12em;color:var(--muted)}
+html.pp .pdc b{font-family:'Noto Serif TC',serif;font-weight:600;font-size:17px;letter-spacing:.1em;margin:3px 0 1px}
+html.pp .pdc span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+html.pp .pdt{width:8px;height:8px;border-radius:50%;flex:none}
+
+html.pp .pdn{width:100%;max-width:350px;margin:6px auto 4px;position:static}
+html.pp .pdn svg{width:100%;height:auto;transform:none}
+html.pp .pdn .rg path{fill:none;stroke-width:7}
+html.pp .pdn .ld{fill:none;stroke-width:1}
+html.pp .pdn .ln{font-size:12.5px;fill:var(--ink)}
+html.pp .pdn .lv{font-size:10.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
+html.pp .pdn .cs{font-size:10px;letter-spacing:.12em;fill:var(--muted)}
+html.pp .pdn .cv{font-size:19px;fill:var(--ink);font-variant-numeric:tabular-nums}
+html.pp .pdn .ln tspan{font-size:8px}
+html.pp .pdn line.ld{stroke:var(--box);stroke-width:.8}
+html.pp .pdn polyline.ld{fill:none;stroke:var(--box);stroke-width:.8}
+html.pp .pat{display:inline-flex;gap:6px;flex:none}
+html.pp .pat button{background:none;border:1px solid var(--box);border-radius:8px;padding:4px 12px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+html.pp .pat button.on{background:var(--olive);border-color:var(--olive);color:#F6F2EB}
+html.pp .pat button.no.on{background:var(--wait);border-color:var(--wait)}
+html.pp .pwd .m small{display:block;font-size:10.5px;color:var(--muted)}
+html.pp .pabs{display:flex;flex-direction:column;gap:10px}
+html.pp .pab{border:1px solid var(--box);border-radius:12px;padding:2px 12px}
+html.pp .pab>.prw{border:0!important;padding:11px 0}
+html.pp .pab .pwx{padding:0 0 8px 54px}
+html.pp .pab .pwx .prw:last-child{border-bottom:0}
+html.pp .pcb>.prw{border:0!important;padding:11px 0 8px}
+html.pp .pcc{letter-spacing:.08em;font-size:14px!important}
+html.pp .pcb .prw .m small{display:block;margin-top:2px}
+html.pp .pcb .r{text-align:right}
+html.pp .pcn{font-size:11px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding:7px 0 9px;margin:0}

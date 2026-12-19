@@ -932,7 +932,7 @@ function load(keep) {
     rsLoad(0, []);
     hbLoad(); // 2026-12-17 身心紀錄
     rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
-    sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre') render(); else chrome(); });
+    sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre' || A.tab === 'soon:rsvc') render(); else chrome(); });
     sb.from('ig_posts').select('*').order('ts', { ascending: false }).limit(600).then(function (b) { A.igOff = !!b.error; A.ig = b.error ? null : (b.data || []); if (A.tab === 'soon:post') render(); }); // 2026-12-19 發文接 IG
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
     sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab) || A.tab === 'home') render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本；首頁美業也用公司會計帳
@@ -1080,6 +1080,8 @@ function render() {
     body = hbView();
   } else if (A.tab === 'soon:rorders' && A.ro) {
     body = pgView('rorders', roPg());
+  } else if (A.tab === 'soon:rsvc' && A.ro) {
+    body = pgView('rsvc', rsvcPg());
   } else if (A.tab === 'soon:rstock' && A.rs) {
     body = pgView('rstock', rsPg());
   } else if (A.tab === 'soon:rmembers' && A.rm) {
@@ -1248,7 +1250,8 @@ var IC3 = {
 function navLive(k) {
   if (k === 'soon:news') return !!(A.br && !A.brOff);
   if (k === 'soon:body') return !!A.hb;
-  if (k === 'soon:pre' || k === 'soon:rpre') return !!(A.pre || A.ro); // 2026-12-20 浪人預購接上真訂單
+  if (k === 'soon:pre' || k === 'soon:rpre') return !!(A.pre || A.ro);
+  if (k === 'soon:rsvc') return !!A.ro; // 2026-12-20 浪人預購接上真訂單
   if (!PP) return false;
   if (k === 'soon:post') return !!A.ig;
   if (k === 'soon:supply' || k === 'soon:rsupply' || k === 'soon:books') return !!A.sc;
@@ -1386,7 +1389,7 @@ function gsFind(q) {
     .map(function (o) { return ['訂單', (o.order_no || '') + '　' + (o.name || ''), o.status + '・' + money(o.total), 'orders', o.order_no || o.name]; }));
   // 2026-12-20 Kimi：浪人訂單也搜得到，訂單編號打數字就可以（例如 1623）
   out = out.concat((A.ro || []).filter(function (o) { return has([o.number, String(o.number || '').replace('#', ''), o.customer, o.phone, (o.items || []).map(function (x) { return x.name; }).join(' ')]); }).slice(0, 5)
-    .map(function (o) { return ['浪人訂單', (o.number || '') + '　' + (roName(o.customer) || ''), roSt(o)[0] + '・' + money(+o.total || 0), 'soon:rorders', '']; }));
+    .map(function (o) { var k = roKind(o); return [k === 'svc' ? '浪人現場服務' : k === 'pre' ? '浪人預購' : '浪人訂單', (o.number || '') + '　' + (roName(o.customer) || ''), roSt(o)[0] + '・' + money(+o.total || 0), k === 'svc' ? 'soon:rsvc' : k === 'pre' ? 'soon:rpre' : 'soon:rorders', '']; }));
   out = out.concat(A.members.filter(function (m) { return has([m.name, m.phone, m.email]); }).slice(0, 5).map(function (m) { return ['會員', m.name, m.phone || m.email || '', m.id, '']; }));
   out = out.concat((A.stu || []).filter(function (x) { return has([x.name, x.phone, x.line_name, x.note]); }).slice(0, 5).map(function (x) { return ['學生', x.name, x.line_name || x.note || '', 'stu:' + x.id, '']; }));
   out = out.concat((A.bm || []).filter(function (x) { return has([x.title, x.summary, x.source, x.category, x.note, x.url]); }).slice(0, 5).map(function (x) { return ['收藏', x.title, (x.category || '未分類') + (x.source ? '・' + x.source : ''), 'bm', '']; }));
@@ -1694,32 +1697,42 @@ function roSt(o) {
   if (o.cancelled) return ['已取消', 'mu'];
   if (f === 'refunded') return ['已退款', 'mu'];
   if (['paid', 'partially_refunded', 'partially_paid'].indexOf(f) < 0) return ['待付款', ''];
-  if (u !== 'fulfilled') return roWaitItems(o).length ? ['預購等貨', 'mu'] : ['待出貨', '']; // 2026-12-20 預購還在等貨的不算待出貨
+  if (u !== 'fulfilled') return ['待出貨', ''];
   return ['已完成', 'ok'];
 }
 function roAmt(o) { return Math.max(0, (+o.total || 0) - (+o.shipping || 0) - (+o.refund || 0)); }
-function roAlert() { if (!A.ro) return; A.rAlert = A.rAlert || {}; A.rAlert.ship = A.ro.filter(roReady).length; } // 2026-12-20 Kimi：待出貨只算有貨的，預購等貨不算
+function roAlert() { if (!A.ro) return; A.rAlert = A.rAlert || {}; A.rAlert.ship = A.ro.filter(function (o) { return roKind(o) === 'order' && roSt(o)[0] === '待出貨'; }).length; A.rAlert.unpaid = A.ro.filter(function (o) { return roKind(o) === 'order' && roSt(o)[0] === '待付款'; }).length; } // 2026-12-20 Kimi：待出貨只算有貨的，預購等貨不算
 function roName(n) { n = String(n || '').trim(); var m = n.match(/^([\u3400-\u9fff]+)\s+([\u3400-\u9fff]+)$/); return m ? m[2] + m[1] : n; }
 function roMD(x) { if (!x) return ''; var d = new Date(x); return (d.getMonth() + 1) + '/' + d.getDate(); }
+// 2026-12-20 Kimi：浪人分三種。現場服務＝POS 結帳（穿洞費、當場買的飾品，做完就結束）；訂單＝網路訂、後台代寄的現貨單（看還有哪些沒完成）；預購追蹤＝還不能出貨的預購
+function roKind(o) { return o.channel === 'pos' ? 'svc' : roIsPre(o) ? 'pre' : 'order'; }
+function roRow(o) {
+  var st = roSt(o), its = (o.items || []).map(function (i) { return i.name + (i.variant ? '（' + i.variant + '）' : '') + (i.qty > 1 ? ' ×' + i.qty : ''); });
+  var more = [['在哪裡買', ROCH[o.channel] || o.channel || ''],
+    ['金額', money(+o.total || 0) + ((+o.shipping) ? '（含運費 ' + money(+o.shipping) + '）' : '') + ((+o.refund) ? '，退 ' + money(+o.refund) : '')],
+    ['付款', o.paid_at ? dt(o.paid_at, 1) + ' 付款' : '還沒付款'], ['電話', o.phone || ''], ['備註', o.note || '']].filter(function (m) { return m[1]; });
+  return { t: (o.number ? o.number + '　' : '') + (roName(o.customer) || '沒有留名字'), tg: roLineOf(o), s: roMD(o.created_at) + (o.channel === 'pos' ? '' : ' 下單') + '・' + money(+o.total || 0), items: its.length ? its : ['（沒有品項）'], r: o.channel === 'pos' && st[0] === '已完成' ? '' : st[0], rt: st[1], more: more };
+}
+function roMonthAmt(L) { var mon = today().slice(0, 7); return L.filter(function (o) { var f = String(o.financial_status || '').toLowerCase(); return !o.cancelled && o.paid_at && ymd(new Date(o.paid_at)).slice(0, 7) === mon && ['paid', 'partially_refunded', 'refunded'].indexOf(f) >= 0; }).reduce(function (a, o) { return a + roAmt(o); }, 0); }
+function roLast() { return (A.ro || []).reduce(function (a, o) { return o.synced_at > a ? o.synced_at : a; }, ''); }
 function roPg() {
-  var L = A.ro || [], mon = today().slice(0, 7);
+  var L = (A.ro || []).filter(function (o) { return roKind(o) === 'order'; }), mon = today().slice(0, 7);
   var by = function (st) { return L.filter(function (o) { return roSt(o)[0] === st; }); };
-  var ship = by('待出貨'), unpaid = by('待付款');
-  var mt = L.filter(function (o) { var f = String(o.financial_status || '').toLowerCase(); return !o.cancelled && o.paid_at && ymd(new Date(o.paid_at)).slice(0, 7) === mon && ['paid', 'partially_refunded', 'refunded'].indexOf(f) >= 0; }).reduce(function (a, o) { return a + roAmt(o); }, 0);
-  var row = function (o) {
-    var st = roSt(o), its = (o.items || []).map(function (i) { return i.name + (i.variant ? '（' + i.variant + '）' : '') + (i.qty > 1 ? ' ×' + i.qty : ''); });
-    var more = [['編號', o.number ? String(o.number) : ''], ['在哪裡買', ROCH[o.channel] || o.channel || ''], ['內容', its.join('、')],
-      ['金額', money(+o.total || 0) + ((+o.shipping) ? '（含運費 ' + money(+o.shipping) + '）' : '') + ((+o.refund) ? '，退 ' + money(+o.refund) : '')],
-      ['付款', o.paid_at ? dt(o.paid_at, 1) + ' 付款' : '還沒付款'], ['電話', o.phone || ''], ['備註', o.note || '']].filter(function (m) { return m[1]; });
-    return { t: (o.number ? o.number + '　' : '') + (roName(o.customer) || '沒有留名字'), tg: roLineOf(o), s: roMD(o.created_at) + ' 下單・' + money(+o.total || 0), items: its.length ? its : ['（沒有品項）'], r: st[0], rt: st[1], more: more };
-  };
-  var last = L.reduce(function (a, o) { return o.synced_at > a ? o.synced_at : a; }, '');
-  var P = [{ stats: [['待出貨', ship.length + ' 筆', '', ship.length ? 'w' : ''], ['待付款', unpaid.length + ' 筆', '', unpaid.length ? 'w' : ''], [(+mon.slice(5)) + ' 月營業額', money(Math.round(mt)), '1 號到今天，不含運費']] },
+  var ship = by('待出貨'), unpaid = by('待付款'), last = roLast();
+  var P = [{ stats: [['待出貨', ship.length + ' 筆', '', ship.length ? 'w' : ''], ['待付款', unpaid.length + ' 筆', '', unpaid.length ? 'w' : ''], [(+mon.slice(5)) + ' 月訂單金額', money(Math.round(roMonthAmt(L))), '網路和代寄，不含現場']] },
     { seg: ['全部', '待出貨', '待付款', '已完成'] }];
   [['全部', L], ['待出貨', ship], ['待付款', unpaid], ['已完成', by('已完成')]].forEach(function (g) {
-    P.push(g[1].length ? { in: g[0], rows: g[1].map(row) } : { in: g[0], note: '沒有' + (g[0] === '全部' ? '訂單' : g[0] + '的訂單') + '。' });
+    P.push(g[1].length ? { in: g[0], rows: g[1].map(roRow) } : { in: g[0], note: '沒有' + (g[0] === '全部' ? '訂單' : g[0] + '的訂單') + '。' });
   });
-  P.push({ note: 'EasyStore 每小時更新一次，這裡收最近 60 天（店裡結帳、網路、後台建的單都在）。' + (last ? '上次更新 ' + dt(last, 1) + '。' : '') });
+  P.push({ note: '只放網路訂和後台代寄的單；店裡 POS 結帳的在「現場服務」，預購在「預購追蹤」。EasyStore 每小時更新一次。' + (last ? '上次更新 ' + dt(last, 1) + '。' : '') });
+  return P;
+}
+function rsvcPg() {
+  var L = (A.ro || []).filter(function (o) { return roKind(o) === 'svc' && !o.cancelled; }), t = today(), mon = t.slice(0, 7), last = roLast();
+  var td = L.filter(function (o) { return ymd(new Date(o.created_at)) === t; }), mo = L.filter(function (o) { return ymd(new Date(o.created_at)).slice(0, 7) === mon; });
+  var P = [{ stats: [['今天', td.length + ' 位'], ['本月', mo.length + ' 位'], [(+mon.slice(5)) + ' 月現場金額', money(Math.round(roMonthAmt(L)))]] }];
+  P.push(L.length ? { rows: L.map(roRow) } : { note: '還沒有現場服務的紀錄。' });
+  P.push({ note: '店裡 POS 結帳的都在這裡：穿洞費、當場買的飾品。EasyStore 每小時更新一次。' + (last ? '上次更新 ' + dt(last, 1) + '。' : '') });
   return P;
 }
 function pgStats(a) { // 跟測試頁的數字格一樣：[說明, 數字, 小字, 'w' 標橘色]
@@ -2982,7 +2995,7 @@ document.addEventListener('click', function (e) { // 貨到了：選要寄出或
 });
 document.addEventListener('keydown', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-ron') && e.key === 'Enter') e.target.blur(); });
 function ppRshop() {
-  var ra = A.rAlert || {}, ro = A.ro || [], un = ro.filter(function (o) { return roSt(o)[0] === '待付款'; }).length, wait = !A.lm.off && lmReady('ronin') ? lmWait('ronin') : null;
+  var ra = A.rAlert || {}, ro = A.ro || [], un = ra.unpaid || 0, wait = !A.lm.off && lmReady('ronin') ? lmWait('ronin') : null;
   // 2026-12-20 Kimi：客人等回覆是客服的事，放首頁就好，店舖總覽只留三格；預購明細只在預購追蹤（預購常等 1–3 個月，放總覽一直掛著會煩）
   var x = ppTodoRow([['待付款', un, 'data-tab="soon:rorders"'], ['待出貨', ra.ship || 0, 'data-tab="soon:rorders"'], ['須補貨', ra.low || 0, 'data-tab="soon:rstock"']]);
   x += '<div class="plk2"><button data-tab="soon:rorders">去出貨</button><button data-tab="soon:rstock">看庫存</button></div>';

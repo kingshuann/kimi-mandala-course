@@ -263,6 +263,7 @@ div.tdr{position:relative;padding-right:12px}div.tdr:has(>.tdtab){padding-left:1
 .tdr .tdm>b{font-size:14px;color:var(--ink);font-weight:500;min-width:0;text-align:left}.tdr.dn .tdm>b{color:var(--muted);font-weight:400}
 div.tdr{align-items:flex-start}
 /* 2026-12-20 Kimi：標題盡量一行寫完，不要被右邊的日期擠斷行：圓圈固定右上角，日期改放到標題下面的右邊 */
+.hbpgw{overflow:hidden}.hbpg{position:relative;display:flow-root}.hbnb{position:absolute;top:0;width:100%}.hbnb.l{right:calc(100% + 24px)}.hbnb.r{left:calc(100% + 24px)}
 .tdact{position:absolute;top:0;bottom:0;right:-112px;width:112px;display:flex}.tdact button{flex:1;border:0;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}.tdact button[data-tded]{background:#3D4936}.tdact button[data-tddel]{background:#A0675A}
 .tdun{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#2F3328;color:#F6F2EB;border-radius:22px;padding:10px 8px 10px 18px;font-size:13.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}.tdun button{background:none;border:0;color:#E7D9B8;font-size:13.5px;padding:2px 10px}
 .tded input,.tded textarea{width:100%;border:0;background:rgba(191,181,165,.14);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);margin-bottom:10px}.tded textarea{min-height:110px;resize:vertical}.tded label{display:block;font-size:12px;color:var(--muted);margin:2px 2px 4px}.tded .rw{display:flex;gap:10px;margin-top:6px}.tded .rw button{flex:1}
@@ -1002,8 +1003,17 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
     lab.className = 'swl ' + (dir < 0 ? 'l' : 'r'); lab.style.opacity = Math.min(1, Math.abs(dx) / 70);
   }
   function can(dir) { return day ? (dir < 0 || (A.hbd || today()) < today()) : navCan(dir); }
-  function set(x, tr) { if (!el) return; el.style.transition = tr || 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; hint(x); }
-  function clear() { if (el) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; } hint(0); }
+  // 2026-12-20 Kimi：身心健康換天要整塊（日期＋下面的資料）一起跟著手指滑，旁邊同時看得到前一天／後一天的內容
+  function nbMake(dir) {
+    if (!day || !el || el.querySelector(':scope>.hbnb.' + (dir < 0 ? 'l' : 'r')) || !can(dir)) return;
+    var nd = addDays(A.hbd || today(), dir), keep = { hbd: A.hbd, hbWo: A.hbWo, hbNote: A.hbNote, hbMo: A.hbMo, hbParsed: A.hbParsed }, h = '';
+    A.hbd = nd; A.hbWo = A.hbNote = A.hbMo = false; A.hbParsed = null;
+    try { h = ppHbToday(); } catch (e) { h = ''; }
+    Object.keys(keep).forEach(function (k) { A[k] = keep[k]; });
+    var nb = document.createElement('div'); nb.className = 'hbnb ' + (dir < 0 ? 'l' : 'r'); nb.innerHTML = h; el.appendChild(nb);
+  }
+  function set(x, tr) { if (!el) return; el.style.transition = tr || 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; if (day) { if (x) nbMake(x < 0 ? 1 : -1); hint(0); } else hint(x); }
+  function clear() { if (el) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.querySelectorAll(':scope>.hbnb').forEach(function (n) { n.remove(); }); } hint(0); }
   function done() {
     if (!ok) return; ok = false;
     if (rmode) { rmode = false; var rx = rbase + (lx - sx); rowSet(row, rx < -TDW / 2 ? -TDW : 0, 'transform .2s ease-out'); return; }
@@ -1015,24 +1025,26 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
       return;
     }
     busy = true; var w = window.innerWidth, isDay = day;
+    if (isDay) {
+      // 換天：整塊滑過去，旁邊那天剛好停在原位，再換成真的那一天（看起來是同一個畫面接著）
+      nbMake(dir); el.style.transition = 'transform .2s ease-out'; el.style.transform = 'translateX(' + (-dir * (el.offsetWidth + 24)) + 'px)'; hint(0);
+      setTimeout(function () { var b = document.querySelector('[data-hb="d:' + dir + '"]'); if (b) b.click(); else clear(); busy = false; }, 200);
+      return;
+    }
     el.style.transition = 'transform .17s ease-in, opacity .17s ease-in'; el.style.transform = 'translateX(' + (-dir * w) + 'px)'; el.style.opacity = '.3'; hint(0);
-    setTimeout(function () {
-      clear();
-      if (isDay) { var b = document.querySelector('[data-hb="d:' + dir + '"]'); if (b) b.click(); navSlide(dir); }
-      else navGo(dir);
-      busy = false;
-    }, 170);
+    setTimeout(function () { clear(); navGo(dir); busy = false; }, 170);
   }
   document.addEventListener('touchstart', function (e) {
     if (busy) { ok = false; return; }
     var t = e.touches[0]; ok = e.touches.length === 1 && !DESK_MQ.matches && !e.target.closest('input,textarea,select,.tw,.seg,.noswipe,.drw,#mdl,.bnav') && !document.body.classList.contains('dopen');
     // 最邊邊留給瀏覽器自己的返回手勢；加到主畫面的 App 沒有那個手勢，就從最邊邊也能滑
     if (!navigator.standalone && (t.clientX < 16 || t.clientX > window.innerWidth - 16)) ok = false;
-    day = !!e.target.closest('.phd,.pkc') && !!document.querySelector('[data-hb="d:-1"]');
+    // 身心健康「今日」：中間那塊（日期、熱量、營養素…）左右滑是換天；最邊邊 40px 還是上一頁／下一頁
+    day = !!e.target.closest('.hbpg') && !!document.querySelector('[data-hb="d:-1"]') && t.clientX > 40 && t.clientX < window.innerWidth - 40;
     row = e.target.closest('div.tdr:not(.tdk)'); if (row && !row.querySelector(':scope>.tdact')) row = null;
     rmode = false; rbase = row && row.classList.contains('sw') ? -TDW : 0;
     if (!e.target.closest('.tdact')) rowCloseAll(row);
-    sx = lx = t.clientX; sy = t.clientY; st = Date.now(); lock = 0; el = document.getElementById('app');
+    sx = lx = t.clientX; sy = t.clientY; st = Date.now(); lock = 0; el = day ? document.querySelector('.hbpg') : document.getElementById('app');
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!ok) return; var t = e.touches[0]; if (!t) return; lx = t.clientX;
@@ -3011,7 +3023,7 @@ function hbDate(d) { var p = d.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]
 function hbView() {
   var v = A.hbv || 'day';
   return '<div class="seg pgsg hbtabs">' + (PP ? [['day', '今日'], ['week', '本週']] : [['day', '每日總覽'], ['week', '一週總覽']]).map(function (z) { return '<button data-hb="v:' + z[0] + '" class="' + (v === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
-    (v === 'week' ? (PP ? ppHbWeek() : hbWeek()) : PP ? ppHbToday() : hbToday()) + (A.hb.demo ? '<p class="muted pgn">測試版：這些是假資料。正式上線時，舊監控台的飲食、運動、心情、體重紀錄會一起搬過來。</p>' : '');
+    (v === 'week' ? (PP ? ppHbWeek() : hbWeek()) : PP ? '<div class="hbpgw"><div class="hbpg">' + ppHbToday() + '</div></div>' : hbToday()) + (A.hb.demo ? '<p class="muted pgn">測試版：這些是假資料。正式上線時，舊監控台的飲食、運動、心情、體重紀錄會一起搬過來。</p>' : '');
 }
 function hbToday() {
   var d = A.hbd || today(), t = today(), x = hbDay(d), dd = hbDate(d), G = HB_GOAL;

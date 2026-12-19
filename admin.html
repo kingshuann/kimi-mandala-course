@@ -2625,7 +2625,8 @@ function todoView() {
   var grp = [['過期', function (x) { return x.due && x.due < t; }], ['今天', function (x) { return x.due === t; }], ['7 天內', function (x) { return x.due && x.due > t && x.due <= wk; }], ['之後', function (x) { return x.due && x.due > wk; }], ['沒有日期', function (x) { return !x.due; }]];
   // Kimi 不在這裡新增代辦（都是跟 AI 講），所以上面不放新增框
   var x = '';
-  x += '<div class="seg tseg"><button data-tkind="" class="' + (A.tkind ? '' : 'on') + '">全部 ' + todoOpen().length + '</button>' + KINDS.map(function (k) { var c = todoOpen().filter(function (y) { return kindOf(y) === k[0]; }).length; return c ? '<button data-tkind="' + k[0] + '" class="' + (A.tkind === k[0] ? 'on' : '') + '">' + k[1] + ' ' + c + '</button>' : ''; }).join('') + '</div>';
+  // 2026-12-20 Kimi：上面的分類做成跟其他頁一樣的數字卡片（點一格就只看那一類，選到的那格變深）
+  x += '<div class="pgst tdst"><button data-tkind="" class="' + (A.tkind ? '' : 'on') + '"><small>全部</small><b>' + todoOpen().length + '</b></button>' + KINDS.map(function (k) { var c = todoOpen().filter(function (y) { return kindOf(y) === k[0]; }).length; return c ? '<button data-tkind="' + k[0] + '" class="' + (A.tkind === k[0] ? 'on' : '') + '"><small>' + k[1] + '</small><b>' + c + '</b></button>' : ''; }).join('') + '</div>';
   x += '<div class="seg sm tby"><button data-tby="p" class="' + (A.tby ? 'on' : '') + '">按專案</button><button data-tby="" class="' + (A.tby ? '' : 'on') + '">按日期</button></div>';
   var any = 0;
   if (A.tby) {

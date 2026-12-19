@@ -147,6 +147,13 @@ body.dopen .drw{transform:none;visibility:visible}
 .mb-cp.used{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
 .mb-lb{display:flex;align-items:center;gap:10px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card2);font-size:14px;color:var(--muted)}
 .mb-lb input{flex:1;border:0 !important;background:none !important;height:40px !important;padding:0 !important;font:inherit;font-size:15px;color:var(--ink)}
+/* 2026-12-20 Kimi：註冊每一欄都像生日那樣；標籤固定寬度讓字對齊，填完不要 iPhone 自動填入的藍底 */
+.mb-lb span{flex:0 0 4.6em;white-space:nowrap}
+.mb-lb input{min-width:0;text-align:left;-webkit-appearance:none;appearance:none}
+.mb-lb input::-webkit-date-and-time-value{text-align:left}
+.mb-lb input::placeholder{color:var(--muted);opacity:.55;font-size:13.5px}
+.mb-lb:has(input:-webkit-autofill){background:var(--card2)}
+.fm input:-webkit-autofill,.fm input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 60px var(--card2) inset !important;box-shadow:0 0 0 60px var(--card2) inset !important;-webkit-text-fill-color:var(--ink) !important;caret-color:var(--ink)}
 .mb-agree{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.6;color:var(--muted);margin:12px 0 14px}
 .mb-agree input{margin-top:3px;accent-color:var(--olive)}
 .mb-link{display:block;margin:12px auto 0;font-size:12.5px;color:var(--olive2);text-decoration:underline;text-underline-offset:3px}

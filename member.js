@@ -209,9 +209,10 @@ function memRender() {
     if (memJoinTok()) msg = '<p class="mb-msg">' + (MEM.joinName ? memEsc(MEM.joinName) + '，' : '') + 'Kimi 老師幫妳保留了上課的作品照片。加入會員就看得到；已經是會員的話，直接登入就好 🌿</p>' + msg;
     var tabs = '<div class="mb-tabs"><button data-mm="login" class="' + (m === 'login' ? 'on' : '') + '">登入</button><button data-mm="signup" class="' + (m === 'signup' ? 'on' : '') + '">加入會員</button></div>';
     if (m === 'signup') box.innerHTML = tabs + msg +
-      '<div class="fm"><input id="mbName" placeholder="姓名" autocomplete="name"><input id="mbPhone" type="tel" inputmode="numeric" placeholder="手機號碼" autocomplete="tel">' +
-      '<label class="mb-lb">生日<input id="mbBday" type="date" max="' + new Date().toISOString().slice(0, 10) + '"></label>' +
-      '<input id="mbEmail" type="email" placeholder="Email（登入帳號，也會收到電子報）" autocomplete="email"><input id="mbPw" type="password" placeholder="設定密碼（至少 8 碼）" autocomplete="new-password"><input id="mbPw2" type="password" placeholder="再輸入一次密碼" autocomplete="new-password"></div>' +
+      // 2026-12-20 Kimi：每一欄都跟生日一樣，左邊標籤、右邊填的字，填完也不要變藍底
+      '<div class="fm mb-fm"><label class="mb-lb"><span>姓名</span><input id="mbName" autocomplete="name"></label><label class="mb-lb"><span>手機</span><input id="mbPhone" type="tel" inputmode="numeric" placeholder="09xx xxx xxx" autocomplete="tel"></label>' +
+      '<label class="mb-lb"><span>生日</span><input id="mbBday" type="date" max="' + new Date().toISOString().slice(0, 10) + '"></label>' +
+      '<label class="mb-lb"><span>Email</span><input id="mbEmail" type="email" placeholder="登入帳號，也會收到電子報" autocomplete="email"></label><label class="mb-lb"><span>密碼</span><input id="mbPw" type="password" placeholder="至少 8 碼" autocomplete="new-password"></label><label class="mb-lb"><span>確認密碼</span><input id="mbPw2" type="password" placeholder="再輸入一次" autocomplete="new-password"></label></div>' +
       '<label class="mb-agree"><input type="checkbox" id="mbAgree"><span>我已閱讀<a data-go="privacy" style="text-decoration:underline">隱私權政策</a>，並同意 imikdots 保存以上資料，用於會員服務、課程通知與電子報（電子報可隨時取消訂閱）。</span></label>' +
       '<button class="btn full" data-mact="signup">加入會員</button>';
     else if (m === 'forgot') box.innerHTML = tabs + msg +

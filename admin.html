@@ -849,6 +849,8 @@ function start(user) {
   // 2026-12-08 兩步驟驗證：先確認是管理員帳號，再要手機驗證碼（資料庫那邊也會檢查，沒輸入驗證碼就讀不到資料）
   sb.rpc('admin_account').then(function (r) { return r.error ? sb.rpc('is_admin') : r; }).then(function (r) {
     if (!r.data) { sb.auth.signOut(); return loginView('這個帳號沒有後台權限'); }
+    // 2026-12-20 Kimi：Lucas 有自己的帳號，問候要叫他的名字（名字存在後台管理者名單，之後也放「哪些頁不給看」）
+    sb.rpc('admin_me').then(function (q) { if (q && q.data) { A.nick = q.data.nick || ''; A.hide = q.data.hide || []; } }, function () {});
     mfaGate();
   });
 }
@@ -2657,7 +2659,7 @@ function homeMe(os, monthOrders) {
   var t = today(), wd = (new Date().getDay() + 6) % 7, wk0 = addDays(t, -wd), wkL = rOn ? rIn(wk0, addDays(wk0, 7)) : [];
   var tot = mand + ron, pct = Math.round(tot / GOAL * 100);
   var tdo = os.filter(function (o) { return ymd(new Date(o.created_at)) === t && o.status !== '已取消' && !o.backfill; });
-  var x = isDesk() ? '' : '<p class="hi">' + hi + '，Kimi 老大 ✨</p>';
+  var x = isDesk() ? '' : '<p class="hi">' + hi + '，' + esc(A.nick || 'Kimi 老大') + ' ✨</p>';
   x += '<div class="me2"><div>';
   x += '<p class="sec">營業額</p><div class="seg rvp">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '" class="' + (p === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div>' +
     '<div class="rv"><div class="rvt"><b>' + money(tot) + '</b><span>' + (p === 'y' ? '曼陀羅＋浪人' : '／' + money(GOAL) + '・' + pct + '%') + '</span></div>' +
@@ -2712,7 +2714,7 @@ function ppHome(os, monthOrders) {
   var ron = rOn ? (A.rd || []).filter(function (z) { return z.date >= ymd(rg[0]) && z.date < ymd(rg[1]); }).reduce(function (a, z) { return a + (+z.total || 0); }, 0) : 0;
   var bk = beautyKept(p), tot = mand + ron + (bk || 0), pct = Math.round(tot / GOAL * 100), n0 = function (v) { return (v || 0).toLocaleString('en-US'); };
   var x = '<div class="kp"><div class="ktop"><span>IMIKDOTS</span><span>' + WD[d.getDay()] + ' · ' + MO[d.getMonth()] + ' ' + d.getDate() + '</span></div>';
-  x += '<div class="khd"><div><p class="ken">' + en + '</p><h1>' + hi + '，<em>Kimi 老大</em></h1></div><button class="klnk" data-tab="meal">＋ 記一餐</button></div>';
+  x += '<div class="khd"><div><p class="ken">' + en + '</p><h1>' + hi + '，<em>' + esc(A.nick || 'Kimi 老大') + '</em></h1></div><button class="klnk" data-tab="meal">＋ 記一餐</button></div>';
   // 營業額：深綠卡
   x += '<div class="kcard"><div class="klab"><b>營業額</b><span>REVENUE</span></div><div class="kseg">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '"' + (p === z[0] ? ' class="on"' : '') + '>' + z[1] + '</button>'; }).join('') + '</div>' +
     '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人＋美業</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<br><b>' + pct + '%</b></p>') + '</div>' +
@@ -3561,7 +3563,7 @@ function deskHead(cur, noHd) {
   var hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
   var title, sub, acts = '';
   if (A.tab === 'home') {
-    title = hi + '，Kimi 老大 ✨'; sub = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日（' + WEEK[now.getDay()] + '）';
+    title = hi + '，' + (A.nick || 'Kimi 老大') + ' ✨'; sub = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日（' + WEEK[now.getDay()] + '）';
     acts = '<button class="btn" data-tab="meal">＋ 記一餐</button>';
   } else if (A.tab === 'rshop') {
     title = '浪人店舖'; sub = '營業額、來店人次和要注意的事';

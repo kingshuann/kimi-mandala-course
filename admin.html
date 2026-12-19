@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220d">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220e">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -3584,7 +3584,29 @@ function backfillEditor(mid) {
   };
 }
 
+// 2026-12-20 Kimi：曼陀羅訂單太亂，改成跟浪人一樣：編號＋名字、日期・金額・付款、品項一行一樣，電話、LINE、運送、改狀態、備註點開才看
+function ppOrderList(list) {
+  if (!list.length) return '<p class="pem">沒有符合的訂單</p>';
+  A.moOpen = A.moOpen || {};
+  return list.map(function (o) {
+    var op = A.moOpen[o.id], d = new Date(o.created_at), stc = o.status === '待對帳' ? '' : o.status === '已取消' ? 'mu' : 'ok';
+    var its = (o.items || []).map(function (x) { return esc(x.name) + (x.detail ? '<em>' + esc(x.detail) + '</em>' : ''); });
+    var pay = (o.pay_method || '') + (o.last5 ? ' 後五碼 ' + o.last5 : '');
+    var y = '<div class="co mo"><button class="coh" data-moo="' + o.id + '"><span><b>' + esc(o.order_no || '') + '　' + esc(o.name || '') + (o.member_id ? ' <i class="lnk">會員</i>' : '') + (o.backfill ? ' <i class="lnk">補登</i>' : '') + '</b>' +
+      '<small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + money(o.total) + (pay ? '・' + esc(pay) : '') + '</small>' + its.map(function (z) { return '<small class="coi">' + z + '</small>'; }).join('') + '</span><span class="cos ' + stc + '">' + esc(o.status || '') + '</span></button>';
+    if (op) {
+      var L = [['電話', o.phone], ['LINE', o.line_name], ['原價', o.discount ? money(o.amount) + '・會員折 ' + o.discount : ''], ['運費', o.ship_fee ? money(o.ship_fee) : ''],
+        ['寄給', o.kind === 'product' && o.ship_name ? [o.ship_name, o.ship_phone, o.ship_method, o.ship_address].filter(Boolean).join('　') : ''], ['下單時間', dt(o.created_at, 1)]].filter(function (m) { return m[1]; });
+      y += L.map(function (m) { return '<p class="cot">' + m[0] + '</p><p class="cop">' + esc(String(m[1])) + '</p>'; }).join('');
+      y += '<div class="moa">' + (o.backfill ? '<button class="btn sm gh" data-bfdel="' + o.id + '">刪除補登</button>' : '<select data-oid="' + o.id + '" class="st-' + esc(o.status) + '">' + STATUS.map(function (s) { return '<option' + (o.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>') +
+        '<input class="note pnt" data-nid="' + o.id + '" value="' + esc(o.admin_note || '') + '" placeholder="寫備註"></div>';
+    } else if (o.admin_note) y += '<p class="mon">備註：' + esc(o.admin_note) + '</p>';
+    return y + '</div>';
+  }).join('');
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-moo]'); if (!b) return; A.moOpen = A.moOpen || {}; var k = b.getAttribute('data-moo'); A.moOpen[k] = !A.moOpen[k]; render(); });
 function orderTable(list) {
+  if (PP) return ppOrderList(list);
   return '<div class="tw"><table class="cards ocard"><thead><tr><th>編號</th><th>時間</th><th>客人</th><th>內容</th><th>金額</th><th>付款</th><th>狀態</th><th>備註</th></tr></thead><tbody>' +
     (list.length ? list.map(function (o) {
       return '<tr><td class="c-no" data-l="編號">' + esc(o.order_no) + '</td><td class="c-time" data-l="時間">' + dt(o.created_at, 1) + '<small>' + (o.kind === 'course' ? '課程' : '商品') + '</small></td>' + // 2026-12-20 Kimi：訂單編號是索引，一律放最前面

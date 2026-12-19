@@ -1677,7 +1677,7 @@ function rs14k(p) { return /14\s*K/i.test(p.name || ''); }
 // 2026-12-20 Kimi：已完售先看 2 個月內有賣掉的；最近一次賣出用浪人訂單（EasyStore 送最近 60 天）的商品名稱對
 function rsLastSold() {
   var m = {};
-  (A.ro || []).forEach(function (o) { if (o.cancelled) return; var t = o.paid_at || o.created_at; (o.items || []).forEach(function (it) { var k = String(it.name || '').trim(); if (k && (!m[k] || t > m[k])) m[k] = t; }); });
+  (A.ro || []).forEach(function (o) { if (o.cancelled) return; var t = o.paid_at || o.created_at; (o.items || []).forEach(function (it) { var k = String(it.name || '').trim(), kv = k + '|' + String(it.variant || '').trim(); if (k && (!m[k] || t > m[k])) m[k] = t; if (k && (!m[kv] || t > m[kv])) m[kv] = t; }); });
   return m;
 }
 function rsAlert() {
@@ -1703,7 +1703,13 @@ function rsPg() {
   var lowRows = [];
   low.forEach(function (p) { p.vars.forEach(function (v) { if ((+v.qty || 0) > 0) lowRows.push({ img: v.image || pimg(p), t: p.name, s: vn(v), r: '剩 ' + v.qty }); }); });
   // 已完售：一個商品一行，下面寫賣完的規格和 SKU。2 個月內有賣掉的放上面（最近賣的先），其他收進下面
-  var oRow = function (p) { var t = ls[String(p.name).trim()]; return { img: pimg(p), t: p.name, s: (t ? ['上次賣出 ' + roMD(t)] : []).concat(p.vars.length ? p.vars.map(vn) : ['單一款式']), r: '0', no: 1, at: t || '' }; };
+  // 2026-12-20 Kimi：每個商品只列 2 個月內有賣掉的規格（最近賣的先），沒賣的規格不列＝不進了；整個商品 2 個月都沒賣就收進下面，只寫名字
+  var oRow = function (p) {
+    var nm = String(p.name).trim(), t = ls[nm] || '';
+    var rv = p.vars.map(function (v) { return { v: v, t: ls[nm + '|' + String(v.variant || '').trim()] || '' }; }).filter(function (z) { return z.t >= cut; }).sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : 0; });
+    var s2 = rv.length ? rv.map(function (z) { return vn(z.v) + '・' + roMD(z.t) + ' 賣出'; }) : (t >= cut ? ['上次賣出 ' + roMD(t)] : [p.vars.length > 1 ? p.vars.length + ' 個規格' : vn(p.vars[0] || {})]);
+    return { img: pimg(p), t: p.name, s: s2, r: '0', no: 1, at: rv.length ? rv[0].t : t };
+  };
   var outAll = out.map(oRow), outRows = outAll.filter(function (x) { return x.at >= cut; }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), outOld = outAll.filter(function (x) { return !(x.at >= cut); });
   var last = (A.rs || []).reduce(function (a, v) { return v.synced_at > a ? v.synced_at : a; }, '');
   var P = [{ stats: [['快賣完', low.length + ' 樣', (RS_LOW === 1 ? '全部款式加起來只剩 1 個' : '全部款式加起來剩 ' + RS_LOW + ' 個以下'), low.length ? 'w' : ''], ['已完售', out.length + ' 樣', '每個款式都是 0'], ['有在算庫存的商品', L.length + ' 樣']] },

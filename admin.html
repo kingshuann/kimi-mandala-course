@@ -1235,6 +1235,16 @@ var IC3 = {
   grid: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg>',
   down: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>'
 };
+// 2026-12-19 已經接上真資料的頁，側邊選單不再標「還在做」
+function navLive(k) {
+  if (k === 'soon:news') return !!(A.br && !A.brOff);
+  if (k === 'soon:body') return !!A.hb;
+  if (k === 'soon:pre' || k === 'soon:rpre') return !!A.pre;
+  if (!PP) return false;
+  if (k === 'soon:post') return !!A.ig;
+  if (k === 'soon:supply' || k === 'soon:rsupply' || k === 'soon:books') return !!A.sc;
+  return false;
+}
 function isSoon(k) { return String(k).indexOf('soon:') === 0; }
 IC3.pre = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4"/><path d="m9.5 14.5 1.8 1.8 3.4-3.4"/></svg>'; IC3.rpre = IC3.pre; IC3.rticket = IC3.ticket; IC3.rphoto = IC3.photo; IC3.supply = '<svg viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/><path d="M16 6v4"/></svg>'; IC3.rsupply = IC3.supply; IC3.rshop = IC3.shop; IC3.rorders = IC.orders; IC3.rmembers = IC.members;
 IC3.rsvc = '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M9 14.5l2 2 4-4"/></svg>';
@@ -1717,7 +1727,7 @@ function chrome() {
   if (!A.gopen) A.gopen = { 1: 1, 2: 1, 3: 1 };
   cur = RBIZ[cur] || cur; // 浪人那頁也亮在同一個選單項目
   var cg = groupOf(cur); if (A.lastCur !== cur) { A.gopen[cg] = 1; A.lastCur = cur; }
-  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) && !(n[0] === 'soon:msg' && !A.lm.off) && !(n[0] === 'soon:rorders' && A.ro) && !(n[0] === 'soon:rstock' && A.rs) && !(n[0] === 'soon:rmembers' && A.rm) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
+  function it(n) { return '<button data-tab="' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + navIc(n[0]) + '<span>' + n[1] + '</span>' + (navUnread(n[0]) ? bdg(navUnread(n[0])) : isSoon(n[0]) && !(A.feeds[n[0].slice(5)] || []).length && !(n[0] === 'soon:collab' && !A.coOff) && !(n[0] === 'soon:msg' && !A.lm.off) && !(n[0] === 'soon:rorders' && A.ro) && !(n[0] === 'soon:rstock' && A.rs) && !(n[0] === 'soon:rmembers' && A.rm) && !navLive(n[0]) ? '<i class="tg">還在做</i>' : '') + '</button>'; }
   // 2026-12-15 Kimi：手機的側邊選單不放代辦、身心健康（底欄已經有）；電腦版沒有底欄，側欄照放
   function mk(drawer) { return NAV_GROUPS.map(function (g, i) {
     if (!g[0]) return '<p class="ngh">常用</p>' + g[1].filter(function (n) { return !drawer || ['todo', 'soon:msg', 'soon:body'].indexOf(n[0]) < 0; }).map(it).join('');

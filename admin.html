@@ -210,6 +210,8 @@ a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(
 .mrow .rsi.e{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
 .mrow.rsr small.rsv{white-space:normal;line-height:1.45}.mrow.rsr small.rsk{display:grid;grid-template-columns:auto 1fr auto;align-items:start;column-gap:8px;margin-top:4px}.rsk i{font-style:normal;font-size:11px;line-height:18px;color:var(--soft);white-space:nowrap;letter-spacing:.02em}.rsk i.e{opacity:.7}.rsk span{line-height:18px;min-width:0;color:var(--ink)}.rsk em{font-style:normal;color:var(--soft);white-space:nowrap;line-height:18px}.mrow.rsr{cursor:default}.mrow.rsr small.rsv:first-of-type{margin-top:2px}
 .rsfold{margin-top:14px}.rsfold summary{list-style:none;cursor:pointer;font-size:12.5px;color:var(--muted);padding:10px 2px;border-top:1px solid var(--line)}.rsfold summary::-webkit-details-marker{display:none}.rsfold summary::after{content:' ›'}.rsfold[open] summary::after{content:' ▾'}
+/* 2026-12-20 Kimi：商品照的白底改成灰白牆的顏色（白底太刺眼）：照片疊在灰白底上用 multiply，白的地方就變成牆色 */
+.mrow .rsw{flex:none;width:48px;height:48px;border-radius:8px;overflow:hidden;background:#E3DFD9;isolation:isolate;display:block}.mrow .rsw .rsi{background:transparent;border-radius:0;mix-blend-mode:multiply}
 .mrow.rsr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rsr .mpill{flex:none;padding:3px 10px}
 .mhd{position:relative;display:flex;align-items:center;justify-content:space-between;margin:16px 0 6px}.mhd h3{font-size:15px;font-weight:500;color:var(--ink)}
 .mfb{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;color:#4A4743;background:none;border:0;padding:6px 2px;cursor:pointer}.mfb svg{width:17px;height:17px}.mfb.on{color:var(--olive)}
@@ -261,6 +263,9 @@ div.tdr{position:relative;padding-right:12px}div.tdr:has(>.tdtab){padding-left:1
 .tdr .tdm>b{font-size:14px;color:var(--ink);font-weight:500;min-width:0;text-align:left}.tdr.dn .tdm>b{color:var(--muted);font-weight:400}
 div.tdr{align-items:flex-start}
 /* 2026-12-20 Kimi：標題盡量一行寫完，不要被右邊的日期擠斷行：圓圈固定右上角，日期改放到標題下面的右邊 */
+.tdact{position:absolute;top:0;bottom:0;right:-112px;width:112px;display:flex}.tdact button{flex:1;border:0;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}.tdact button[data-tded]{background:#3D4936}.tdact button[data-tddel]{background:#A0675A}
+.tdun{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#2F3328;color:#F6F2EB;border-radius:22px;padding:10px 8px 10px 18px;font-size:13.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}.tdun button{background:none;border:0;color:#E7D9B8;font-size:13.5px;padding:2px 10px}
+.tded input,.tded textarea{width:100%;border:0;background:rgba(191,181,165,.14);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);margin-bottom:10px}.tded textarea{min-height:110px;resize:vertical}.tded label{display:block;font-size:12px;color:var(--muted);margin:2px 2px 4px}.tded .rw{display:flex;gap:10px;margin-top:6px}.tded .rw button{flex:1}
 div.tdr>.tdrc{position:absolute;top:11px;right:12px}div.tdr:has(>.tdrc)>.tdm>b{padding-right:28px}.kp div.tdr>.tdm>b{padding-right:0}.tdm>.tdfl{float:right;margin:3px 0 2px 10px}.tdm>.tdfl:empty{display:none}
 /* 2026-12-16 Kimi：點上面的「光之村後台」回首頁 */
 button.apt{border:0;background:none;padding:0;cursor:pointer;font-family:inherit}
@@ -982,6 +987,11 @@ function navGo(dir) {
 function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
 (function () {
   var sx = 0, sy = 0, lx = 0, st = 0, ok = false, lock = 0, el = null, busy = false, day = false;
+  // 2026-12-20 Kimi：代辦框框往左滑，右邊露出編輯（鉛筆）和刪除（垃圾桶）
+  var row = null, rmode = false, rbase = 0, TDW = 112;
+  function rowSet(r, x, tr) { r.style.transition = tr || 'none'; r.style.transform = x ? 'translateX(' + x + 'px)' : ''; r.classList.toggle('sw', !!x); }
+  function rowCloseAll(but) { document.querySelectorAll('div.tdr.sw').forEach(function (r) { if (r !== but) rowSet(r, 0, 'transform .2s ease-out'); }); }
+  window.tdRowClose = function () { rowCloseAll(null); };
   // 2026-12-20 Kimi：滑的時候旁邊露出字（上一頁／下一頁；在身心健康的日期、熱量那塊滑是前一天／後一天）
   var lab = null;
   function hint(dx) {
@@ -996,6 +1006,7 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
   function clear() { if (el) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; } hint(0); }
   function done() {
     if (!ok) return; ok = false;
+    if (rmode) { rmode = false; var rx = rbase + (lx - sx); rowSet(row, rx < -TDW / 2 ? -TDW : 0, 'transform .2s ease-out'); return; }
     if (lock !== 1) { clear(); return; }
     var dx = lx - sx, dir = dx < 0 ? 1 : -1, fast = Date.now() - st < 300 && Math.abs(dx) > 30;
     if ((Math.abs(dx) < 70 && !fast) || !can(dir)) {
@@ -1018,6 +1029,9 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
     // 最邊邊留給瀏覽器自己的返回手勢；加到主畫面的 App 沒有那個手勢，就從最邊邊也能滑
     if (!navigator.standalone && (t.clientX < 16 || t.clientX > window.innerWidth - 16)) ok = false;
     day = !!e.target.closest('.phd,.pkc') && !!document.querySelector('[data-hb="d:-1"]');
+    row = e.target.closest('div.tdr:not(.tdk)'); if (row && !row.querySelector(':scope>.tdact')) row = null;
+    rmode = false; rbase = row && row.classList.contains('sw') ? -TDW : 0;
+    if (!e.target.closest('.tdact')) rowCloseAll(row);
     sx = lx = t.clientX; sy = t.clientY; st = Date.now(); lock = 0; el = document.getElementById('app');
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
@@ -1026,10 +1040,11 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
     if (!lock) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 1 : 2; }
     if (lock !== 1) return;
     if (e.cancelable) e.preventDefault();
-    var dir = dx < 0 ? 1 : -1; set(navCan(dir) ? dx : dx * 0.25); // 到底了就只動一點點
+    if (row && (rmode || dx < 0 || rbase)) { rmode = true; rowSet(row, Math.max(-TDW - 30, Math.min(0, rbase + dx))); return; }
+    var dir = dx < 0 ? 1 : -1; set(can(dir) ? dx : dx * 0.25); // 到底了就只動一點點
   }, { passive: false });
   document.addEventListener('touchend', function (e) { var t = e.changedTouches[0]; if (t) lx = t.clientX; done(); }, { passive: true });
-  document.addEventListener('touchcancel', function () { ok = false; clear(); }, { passive: true });
+  document.addEventListener('touchcancel', function () { ok = false; if (rmode) { rmode = false; rowSet(row, rbase, 'transform .2s ease-out'); } clear(); }, { passive: true });
 })();
 
 function render() {
@@ -1251,6 +1266,8 @@ var SOON = {
   digest: [2, '點進來再選要看：展演空間、旅遊美食、電影戲劇、健康新知、情報。']
 };
 var IC3 = {
+  pen: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>',
   msg: '<svg viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></svg>',
   books: '<svg viewBox="0 0 24 24"><path d="M6 18V6a2 2 0 0 1 2-2h10v12H8a2 2 0 0 0-2 2 2 2 0 0 0 2 2h10"/><path d="M10 8h5M10 11h4"/></svg>',
   att: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8.5 10 1.6 1.6 3.2-3.2M8.5 15.5h7"/></svg>',
@@ -1718,6 +1735,8 @@ function rsRow(x) { // 庫存一行：商品照｜商品名＋規格｜剩幾個
   var ln = function (z) { return typeof z === 'string' ? '<small class="rsv">' + esc(z) + '</small>' : '<small class="rsv rsk"><i' + (z.k ? '' : ' class="e"') + '>' + esc(z.k || '沒有編號') + '</i><span>' + esc(z.t) + '</span>' + (z.d ? '<em>' + esc(z.d) + '</em>' : '') + '</small>'; };
   var sm = Array.isArray(x.s) ? x.s.map(ln).join('') : '<small>' + esc(x.s) + '</small>';
   return '<div class="mrow rsr">' + im + '<span class="mnm"><b>' + esc(x.t) + '</b>' + sm + '</span>' + (x.r ? '<span class="mpill' + (x.no ? ' no' : '') + '">' + esc(x.r) + '</span>' : '') + '</div>';
+  var im = /^https:\/\//.test(x.img || '') ? '<span class="rsw"><img class="rsi" src="' + esc(x.img) + '" alt="" loading="lazy" onerror="this.removeAttribute(\'src\')"></span>' : '<span class="rsi e">沒照片</span>';
+  return '<div class="mrow rsr">' + im + '<span class="mnm"><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></span><span class="mpill' + (x.no ? ' no' : '') + '">' + esc(x.r) + '</span></div>';
 }
 function rsPg() {
   var L = rsProducts(), byName = function (a, b) { return a.name.localeCompare(b.name, 'zh-Hant'); };
@@ -2627,8 +2646,56 @@ function tdRow(x, noProj, kid) {
   var ckb = '<button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button>';
   var h = '<div id="td' + x.id + '" class="tdr' + (x.area && AREA_T[x.area] === 'md' ? ' bz-md' : x.area && AREA_T[x.area] === 'rn' ? ' bz-rn' : '') + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '">' + (kid ? ckb : '<i class="tdtab' + (x.area ? ' t-' + (AREA_T[x.area] || 'z') : ' t-none') + '">' + (x.area ? esc(String(x.area).replace(/\s+/g, '')) : '') + '</i>') + '<span class="tdm"><b>' + esc(x.title) + '</b>' + (kid ? '' : '<span class="tdfl">' + tdDate(x) + '</span>') +
     (ch.length ? '<span class="tdc">' + ch.join('') + '</span>' : '') + (x.note ? '<small class="tdn">' + esc(x.note) + '</small>' : '') + qa +
-    (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + (kid ? tdDate(x) : '<span class="tdrc">' + ckb + '</span>') + '</div>';
+    (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + (kid ? tdDate(x) : '<span class="tdrc">' + ckb + '</span><span class="tdact"><button data-tded="' + x.id + '" aria-label="編輯">' + IC3.pen + '</button><button data-tddel="' + x.id + '" aria-label="刪除">' + IC3.trash + '</button></span>') + '</div>';
   return h;
+}
+// 2026-12-20 Kimi：代辦往左滑出現的編輯、刪除
+document.addEventListener('click', function (e) {
+  var open = e.target.closest && e.target.closest('div.tdr.sw');
+  if (open && !e.target.closest('.tdact')) { e.preventDefault(); e.stopPropagation(); if (window.tdRowClose) tdRowClose(); return; }
+  var b = e.target.closest && e.target.closest('[data-tded],[data-tddel]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var id = b.getAttribute('data-tded') || b.getAttribute('data-tddel');
+  var x = (A.todos || []).filter(function (y) { return String(y.id) === String(id); })[0]; if (!x) return;
+  if (b.hasAttribute('data-tded')) tdEdit(x); else tdDel(x);
+}, true);
+function tdEdit(x) {
+  if (window.tdRowClose) tdRowClose();
+  mdl.innerHTML = '<div class="mdl mc" id="mBg"><div class="mdl-b tded"><h3>改代辦</h3>' +
+    '<label>標題</label><input id="tdeT" value="' + esc(x.title || '') + '">' +
+    '<label>備註</label><textarea id="tdeN">' + esc(x.note || '') + '</textarea>' +
+    '<label>到期日（不填就是沒有期限）</label><input id="tdeD" type="date" value="' + esc(x.due || '') + '">' +
+    '<div class="rw"><button class="btn gh" data-tdeX>取消</button><button class="btn" data-tdeS>存檔</button></div></div></div>';
+  mdl.onclick = function (ev) {
+    if (ev.target.id === 'mBg' || ev.target.closest('[data-tdeX]')) { closeM(); return; }
+    if (!ev.target.closest('[data-tdeS]')) return;
+    var t = document.getElementById('tdeT').value.trim(), n = document.getElementById('tdeN').value.trim(), d = document.getElementById('tdeD').value || null;
+    if (!t) { toast('標題不能空白'); return; }
+    var old = { title: x.title, note: x.note, due: x.due };
+    x.title = t; x.note = n; x.due = d; closeM(); render();
+    sb.from('todos').update({ title: t, note: n, due: d }).eq('id', x.id).then(function (r) {
+      if (r.error) { x.title = old.title; x.note = old.note; x.due = old.due; render(); toast('沒存到，再改一次'); } else toast('改好了');
+    });
+  };
+}
+// 刪除先藏起來，6 秒內可以按復原；6 秒後才真的刪（連細項一起）
+function tdDel(x) {
+  if (window.tdRowClose) tdRowClose();
+  var gone = (A.todos || []).filter(function (y) { return y === x || (y.parent_id && String(y.parent_id) === String(x.id)); });
+  A.todos = (A.todos || []).filter(function (y) { return gone.indexOf(y) < 0; }); render();
+  var old = document.querySelector('.tdun'); if (old) old.remove();
+  var bar = document.createElement('div'); bar.className = 'tdun';
+  bar.innerHTML = '<span>刪掉「' + esc(x.title.length > 12 ? x.title.slice(0, 12) + '…' : x.title) + '」</span><button>復原</button>';
+  document.body.appendChild(bar);
+  var undone = false;
+  bar.querySelector('button').onclick = function () { undone = true; bar.remove(); A.todos = A.todos.concat(gone); render(); };
+  setTimeout(function () {
+    if (bar.parentNode) bar.remove();
+    if (undone) return;
+    sb.from('todos').delete().or('id.eq.' + x.id + ',parent_id.eq.' + x.id).then(function (r) {
+      if (r.error) { A.todos = A.todos.concat(gone); render(); toast('沒刪掉，再試一次'); }
+    });
+  }, 6000);
 }
 // 從搜尋點進某一個代辦：打開它的上層、清掉篩選，捲過去並亮一下
 function tdGo(id) {

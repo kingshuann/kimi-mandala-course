@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220g">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220h">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -937,6 +937,7 @@ function load(keep) {
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
     sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab) || A.tab === 'home') render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本；首頁美業也用公司會計帳
     sb.from('promo_codes').select('*').then(function (b) { A.pcOff = !!b.error; A.pc = b.data || []; if (A.tab === 'soon:ticket') render(); }); // 2026-12-19 優惠券（只看）
+    sb.from('mandala_custom').select('*').order('created_at').then(function (b) { A.mcOff = !!b.error; A.mc = b.error ? null : (b.data || []); if (A.tab === 'soon:pre') render(); else chrome(); }); // 2026-12-20 曼陀羅客製畫預購
     sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = { note: z.note || '', how: z.how || null }; }); roAlert(); if (['rshop', 'soon:rpre', 'soon:rorders', 'home'].indexOf(A.tab) >= 0) render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
@@ -1072,6 +1073,8 @@ function render() {
     body = newsView();
   } else if (A.tab === 'soon:rpre' && A.ro) { // 2026-12-20 Kimi：浪人預購追蹤只放預購的訂單（等貨中、到貨了）
     body = '<p class="pcap">貨到了選「要寄出」會轉到訂單的待出貨；選「通知來拿」留在這裡，客人拿走、EasyStore 標出貨後就不見</p>' + roOpenList();
+  } else if (A.tab === 'soon:pre' && A.mc) { // 2026-12-20 Kimi：曼陀羅預購＝客製畫，訂金一半、畫好收尾款
+    body = mcView();
   } else if ((A.tab === 'soon:pre' || A.tab === 'soon:rpre') && A.pre) {
     body = preView(A.tab === 'soon:rpre');
   } else if (A.tab === 'soon:msg' && !A.lm.off) {
@@ -1252,7 +1255,8 @@ var IC3 = {
 function navLive(k) {
   if (k === 'soon:news') return !!(A.br && !A.brOff);
   if (k === 'soon:body') return !!A.hb;
-  if (k === 'soon:pre' || k === 'soon:rpre') return !!(A.pre || A.ro);
+  if (k === 'soon:pre') return !!(A.mc || A.pre);
+  if (k === 'soon:rpre') return !!(A.pre || A.ro);
   if (k === 'soon:rsvc') return !!A.ro; // 2026-12-20 浪人預購接上真訂單
   if (!PP) return false;
   if (k === 'soon:post') return !!A.ig;
@@ -1712,6 +1716,92 @@ function roKind(o) { // 預購到貨、選了「要寄出」就轉到訂單的�
   if (!roIsPre(o)) return 'order';
   return !roWaitItems(o).length && ((A.ron || {})[o.id] || {}).how === '寄出' ? 'order' : 'pre';
 }
+// ================= 曼陀羅客製畫預購（mandala_custom） =================
+// 2026-12-20 Kimi：30cm 5,000（含框含運，一般約 4 週）、40cm 7,500（無框、含隱藏式掛勾、含運，一般約 6 週）
+// 急件：30cm 兩週內 +1,000、一週內 +1,500；40cm 兩週內 +1,500、一週內 +2,000（都含寄送時間）。訂金收總價一半，畫好收尾款
+var MC_BASE = { '30': 5000, '40': 7500 }, MC_RUSH = { '30': { '一般': 0, '兩週': 1000, '一週': 1500 }, '40': { '一般': 0, '兩週': 1500, '一週': 2000 } };
+var MC_DAYS = { '一週': 7, '兩週': 14 }, MC_NORM = { '30': 28, '40': 42 };
+function mcPrice(s, r) { return MC_BASE[s] + MC_RUSH[s][r]; }
+function mcDue(s, r, from) { var d = from ? new Date(from + 'T00:00:00') : new Date(); d.setDate(d.getDate() + (MC_DAYS[r] || MC_NORM[s])); return ymd(d); }
+function mcMD(d) { if (!d) return ''; var p = d.split('-'); return (+p[1]) + '/' + (+p[2]); }
+function mcStage(o) { // 等訂金 → 排隊中 → 畫畫中 → 畫好了（等尾款／要寄出）→ 已寄出
+  if (o.status === '已寄出') return 'done';
+  if (!o.deposit_at) return 'dep';
+  if (o.status === '畫好了') return o.balance_at ? 'ship' : 'bal';
+  return 'draw';
+}
+function mcForm(o) {
+  var f = A.mcF; var p = mcPrice(f.size, f.rush), dep = Math.round(p / 2);
+  var pill = function (k, v, t) { return '<button data-mcp="' + k + ':' + v + '"' + (f[k] === v ? ' class="on"' : '') + '>' + t + '</button>'; };
+  var inp = function (k, ph, ty) { return '<input class="pnt" data-mcf="' + k + '" type="' + (ty || 'text') + '" value="' + esc(f[k] || '') + '" placeholder="' + ph + '">'; };
+  return '<div class="pab pon mcf"><div class="m"><div class="pot"><b>' + (o ? '改這幅客製畫' : '新的客製畫') + '</b><span class="r">總價 ' + ppNum(p) + '・訂金 ' + ppNum(dep) + '</span></div>' +
+    inp('customer', '客人名字') + inp('contact', '聯絡方式，例如 LINE 名字或電話') + inp('what', '畫什麼，例如刻字、指定顏色') +
+    '<small class="mcl">尺寸</small><div class="phw">' + pill('size', '30', '30cm 含框') + pill('size', '40', '40cm 無框') + '</div>' +
+    '<small class="mcl">什麼時候要收到</small><div class="phw">' + pill('rush', '一般', MC_NORM[f.size] / 7 + ' 週') + pill('rush', '兩週', '兩週內 +' + ppNum(MC_RUSH[f.size]['兩週'])) + pill('rush', '一週', '一週內 +' + ppNum(MC_RUSH[f.size]['一週'])) + '</div>' +
+    '<small class="mcl">要寄到的日子</small>' + inp('due', '', 'date') + inp('note', '備註') +
+    '<div class="phw"><button class="on" data-mca="save">' + (o ? '存好' : '新增') + '</button><button data-mca="cancel">取消</button>' + (o ? '<button data-mca="del" class="mcd">刪掉這幅</button>' : '') + '</div></div></div>';
+}
+function mcCard(o) {
+  if (A.mcEdit === o.id) return mcForm(o);
+  var st = mcStage(o), dep = o.deposit || Math.round(o.price / 2), bal = o.price - dep, late = o.due && o.due < today() && st !== 'done';
+  var R = { dep: '<span class="pw">等訂金</span>', draw: o.status === '畫畫中' ? '畫畫中' : '排隊中', bal: '<span class="pw">等尾款</span>', ship: '要寄出', done: '寄出了' }[st];
+  var y = '<div class="pab pon"><div class="m"><div class="pot"><b>' + esc(o.customer || '客人') + '　<small>' + o.size + 'cm' + (o.rush !== '一般' ? '・' + o.rush + '內急件' : '') + '</small></b><span class="r">' + R + '</span></div>';
+  if (o.what) y += '<small class="coi">' + esc(o.what) + '</small>';
+  y += '<small>總價 ' + ppNum(o.price) + '・訂金 ' + ppNum(dep) + (o.deposit_at ? ' 已收' : ' 還沒收') + '・尾款 ' + ppNum(bal) + (o.balance_at ? ' 已收' : ' 還沒收') + '</small>';
+  y += st === 'done' ? '<small>' + (o.shipped_at ? mcMD(o.shipped_at) + ' 寄出' : '已寄出') + '</small>' : (o.due ? '<small' + (late ? ' class="pwi"' : '') + '>' + (late ? '已經過了 ' : '') + mcMD(o.due) + ' 前要寄到</small>' : '');
+  if (o.contact) y += '<small>' + esc(o.contact) + '</small>';
+  var act = { dep: [['dep', '收到訂金']], draw: o.status === '畫畫中' ? [['done', '畫好了']] : [['go', '開始畫']], bal: [['bal', '收到尾款']], ship: [['ship', '寄出了']], done: [] }[st];
+  y += '<div class="phw">' + act.map(function (a) { return '<button class="on" data-mcs="' + o.id + ':' + a[0] + '">' + a[1] + '</button>'; }).join('') + '<button data-mce="' + o.id + '">改</button></div>';
+  y += '<input class="pnt" data-mcn="' + o.id + '" value="' + esc(o.note || '') + '" placeholder="寫備註，例如客人想要的顏色">';
+  return y + '</div></div>';
+}
+function mcView() {
+  var L = (A.mc || []).slice().sort(function (a, b) { return (a.due || '9') < (b.due || '9') ? -1 : 1; });
+  var by = function (s) { return L.filter(function (o) { return mcStage(o) === s; }); };
+  var dep = by('dep'), draw = by('draw'), bal = by('bal'), ship = by('ship'), done = by('done').reverse();
+  var x = ppTodoRow([['等訂金', dep.length, ''], ['製作中', draw.length, ''], ['等尾款', bal.length, '']]);
+  x += A.mcEdit === 'new' ? mcForm(null) : '<button class="prb" data-mca="new">＋ 新增客製畫</button>';
+  function sec(t, en, l, empty) { return '<p class="plb"><b>' + t + ' ' + l.length + '</b><span>' + en + '</span></p>' + (l.length ? '<div class="pabs">' + l.map(mcCard).join('') + '</div>' : '<p class="pem">' + empty + '</p>'); }
+  x += sec('等訂金', 'DEPOSIT', dep, '沒有在等訂金的') + sec('製作中', 'PAINTING', draw, '現在沒有在畫的') + sec('畫好了，等尾款', 'BALANCE', bal, '沒有在等尾款的');
+  if (ship.length) x += sec('收齊了，要寄出', 'SHIP', ship, '');
+  if (done.length) x += '<p class="plb"><b>寄出了 ' + done.length + '</b><span>DONE</span></p><div class="pabs">' + done.slice(0, A.mcAll ? 999 : 5).map(mcCard).join('') + '</div>' + (done.length > 5 && !A.mcAll ? '<button class="prb" data-mca="all">看全部寄出的 ›</button>' : '');
+  x += '<p class="pcap">30cm 5,000 含框含運，一般約 4 週；40cm 7,500 無框、含隱藏式掛勾、含運，一般約 6 週。急件另外加價，訂金收一半。</p>';
+  return x;
+}
+function mcSave(id, row) { row.updated_at = new Date().toISOString(); return id ? sb.from('mandala_custom').update(row).eq('id', id).select().single() : sb.from('mandala_custom').insert(row).select().single(); }
+function mcPut(r) { if (!r) return; A.mc = (A.mc || []).filter(function (z) { return z.id !== r.id; }).concat([r]); }
+function mcOpen(o) { A.mcF = o ? { customer: o.customer, contact: o.contact, what: o.what, size: o.size, rush: o.rush, due: o.due || '', note: o.note, auto: false } : { customer: '', contact: '', what: '', size: '30', rush: '一般', due: mcDue('30', '一般'), note: '', auto: true }; }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-mca],[data-mcp],[data-mcs],[data-mce]'); if (!b) return;
+  var a = b.getAttribute('data-mca'), p = b.getAttribute('data-mcp'), s = b.getAttribute('data-mcs'), ed = b.getAttribute('data-mce');
+  if (ed) { var o0 = (A.mc || []).filter(function (z) { return String(z.id) === ed; })[0]; mcOpen(o0); A.mcEdit = o0.id; return render(); }
+  if (p) { var k = p.split(':'); A.mcF[k[0]] = k[1]; if (A.mcF.auto || A.mcEdit === 'new') { A.mcF.due = mcDue(A.mcF.size, A.mcF.rush); } return render(); }
+  if (s) {
+    var q = s.split(':'), o = (A.mc || []).filter(function (z) { return String(z.id) === q[0]; })[0]; if (!o) return;
+    var row = q[1] === 'dep' ? { deposit_at: today() } : q[1] === 'go' ? { status: '畫畫中' } : q[1] === 'done' ? { status: '畫好了' } : q[1] === 'bal' ? { balance_at: today() } : { status: '已寄出', shipped_at: today() };
+    return mcSave(o.id, row).then(function (r) { if (r.error) return toast('沒存到：' + r.error.message); mcPut(r.data); render(); toast({ dep: '訂金記好了', go: '開始畫了', done: '畫好了，等尾款', bal: '尾款記好了', ship: '寄出了' }[q[1]]); });
+  }
+  if (a === 'new') { mcOpen(null); A.mcEdit = 'new'; return render(); }
+  if (a === 'cancel') { A.mcEdit = null; return render(); }
+  if (a === 'all') { A.mcAll = true; return render(); }
+  if (a === 'del') {
+    var id = A.mcEdit; if (!confirm('確定要刪掉這幅客製畫嗎？刪掉就找不回來了。')) return;
+    return sb.from('mandala_custom').delete().eq('id', id).then(function (r) { if (r.error) return toast('沒刪到：' + r.error.message); A.mc = A.mc.filter(function (z) { return z.id !== id; }); A.mcEdit = null; render(); toast('刪掉了'); });
+  }
+  if (a === 'save') {
+    var f = A.mcF; if (!f.customer.trim()) return toast('先寫客人名字');
+    var price = mcPrice(f.size, f.rush), rw = { customer: f.customer.trim(), contact: (f.contact || '').trim(), what: (f.what || '').trim(), size: f.size, rush: f.rush, due: f.due || null, note: (f.note || '').trim() };
+    var cur = A.mcEdit !== 'new' ? (A.mc || []).filter(function (z) { return z.id === A.mcEdit; })[0] : null;
+    if (!cur || cur.size !== f.size || cur.rush !== f.rush) { rw.price = price; rw.deposit = Math.round(price / 2); }
+    return mcSave(cur ? cur.id : null, rw).then(function (r) { if (r.error) return toast('沒存到：' + r.error.message); mcPut(r.data); A.mcEdit = null; render(); toast(cur ? '改好了' : '新增好了'); });
+  }
+});
+document.addEventListener('input', function (e) { var t = e.target, k = t && t.getAttribute && t.getAttribute('data-mcf'); if (!k || !A.mcF) return; A.mcF[k] = t.value; if (k === 'due') A.mcF.auto = false; });
+document.addEventListener('change', function (e) {
+  var t = e.target, id = t && t.getAttribute && t.getAttribute('data-mcn'); if (!id) return;
+  mcSave(+id, { note: t.value.trim() }).then(function (r) { if (r.error) return toast('備註沒存到：' + r.error.message); mcPut(r.data); toast('備註存好了'); });
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.getAttribute && e.target.getAttribute('data-mcn')) e.target.blur(); });
 function roRow(o) {
   var st = roSt(o), its = (o.items || []).map(function (i) { return i.name + (i.variant ? '（' + i.variant + '）' : '') + (i.qty > 1 ? ' ×' + i.qty : ''); });
   var more = [['在哪裡買', ROCH[o.channel] || o.channel || ''],

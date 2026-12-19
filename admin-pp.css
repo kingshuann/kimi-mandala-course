@@ -481,3 +481,10 @@ html.pp .mo .moa input.pnt{background:rgba(61,73,54,.07)!important;border:0!impo
 html.pp .qin input{border:0!important;border-radius:8px!important;background:rgba(61,73,54,.07)!important;box-shadow:none!important;padding:7px 10px!important;color:var(--ink);outline:none}
 html.pp .qin input::placeholder{color:var(--soft)}
 html.pp .qin input:focus{background:rgba(61,73,54,.12)!important}
+
+/* 2026-12-20 曼陀羅客製畫預購 */
+html.pp .pab.mcf{margin-top:12px}
+html.pp .mcf .pnt{margin-top:8px}
+html.pp small.mcl{display:block;font-size:10.5px;color:var(--muted);margin-top:11px}
+html.pp .mcf .phw{flex-wrap:wrap}
+html.pp .phw button.mcd{margin-left:auto;color:#B08A7A;border-color:#B08A7A}

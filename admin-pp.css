@@ -377,3 +377,16 @@ html.pp .pgt{display:block;aspect-ratio:4/5;border-radius:4px;overflow:hidden;ba
 html.pp .pgt img{width:100%;height:100%;object-fit:cover;display:block}
 html.pp .pgt.gone{border:1px solid var(--box)}html.pp .pgt.gone img{display:none}
 html.pp .pstd{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);padding:2px 0 8px}
+
+html.pp .pok{color:var(--olive)!important}
+html.pp .pw{color:var(--wait)!important}
+html.pp .prss{display:flex;gap:10px;margin:2px 0 4px}
+html.pp .prs{width:92px;text-align:center}
+html.pp .prs small{display:block;font-size:10.5px;color:var(--muted);margin-top:5px}
+html.pp .prt{display:block;width:92px;height:150px;border-radius:6px;overflow:hidden;background:#E6DED2}
+html.pp .prt img{width:100%;height:100%;object-fit:cover;display:block}
+html.pp .prt.gone{background:transparent;border:1px solid var(--box)}html.pp .prt.gone img{display:none}
+html.pp .pigr .pzd{flex:1}
+html.pp .pigr .r{flex:none;font-size:12px}
+html.pp .pzd.off i{opacity:.4}
+html.pp .pigr .r.mu{color:var(--muted)}

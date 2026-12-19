@@ -96,7 +96,8 @@ html.pp .ocard .c-amt small{display:block;font-size:10.5px;color:var(--muted)}
 html.pp .ocard .c-items{border:0;padding:2px 0;font-size:12.5px;color:var(--ink)}
 html.pp .ocard .c-items small{display:block;color:var(--muted)}
 html.pp table.cards td[data-l]::before{font-size:9.5px;letter-spacing:.12em;color:var(--soft)}
-html.pp .ocard .c-time,html.pp .ocard .c-no,html.pp .ocard .c-pay{font-size:12px;color:var(--muted)}
+html.pp .ocard .c-time,html.pp .ocard .c-pay{font-size:12px;color:var(--muted)}
+html.pp .ocard .c-no{font-size:12.5px;color:var(--ink);letter-spacing:.03em;font-variant-numeric:tabular-nums}
 html.pp .ocard .c-time small{display:inline-block;margin-left:6px;font-size:10px;padding:0 6px;border:1px solid var(--box);border-radius:99px;color:var(--olive)}
 html.pp .ocard .c-st select{background-color:transparent!important;border:1px solid var(--box)!important;color:var(--ink)!important;font-weight:400!important}
 html.pp .ocard .c-st select.st-待對帳{border-color:var(--wait)!important;color:var(--wait)!important}

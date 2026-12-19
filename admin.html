@@ -206,7 +206,7 @@ a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(
 /* 2026-12-16 Kimi：庫存一行一個，商品照放最前面 */
 .mrow.rsr{padding:10px 2px;cursor:default}.mrow .rsi{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#EEE9E0;display:block}
 .mrow .rsi.e{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
-.mrow.rsr small.rsv{white-space:normal;line-height:1.45}.mrow.rsr small.rsk{display:flex;align-items:flex-start;gap:8px;margin-top:5px}.rsk i{flex:none;width:118px;box-sizing:border-box;font-style:normal;font-size:10.5px;line-height:18px;text-align:center;border:1px solid #BFB5A5;border-radius:99px;padding:0 6px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}.rsk i.e{color:var(--soft);border-style:dashed}.rsk span{flex:1;min-width:0;line-height:18px}.rsk em{font-style:normal;color:var(--soft);margin-left:6px;white-space:nowrap}.rsvd summary{list-style:none;cursor:pointer;font-size:11.5px;color:var(--muted);margin-top:2px}.rsvd summary::-webkit-details-marker{display:none}.rsvd summary::after{content:' ›'}.rsvd[open] summary::after{content:' ▾'}.mrow.rsr{cursor:default}.mrow.rsr small.rsv:first-of-type{margin-top:2px}
+.mrow.rsr small.rsv{white-space:normal;line-height:1.45}.mrow.rsr small.rsk{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;row-gap:2px;margin-top:7px}.rsk i{max-width:100%;box-sizing:border-box;font-style:normal;font-size:10.5px;line-height:18px;border:1px solid #BFB5A5;border-radius:99px;padding:0 8px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.03em}.rsk i.e{color:var(--soft);border-style:dashed}.rsk em{font-style:normal;color:var(--soft);justify-self:end;white-space:nowrap}.rsk span{grid-column:1/-1;line-height:1.45;padding-left:2px}.mrow.rsr{cursor:default}.mrow.rsr small.rsv:first-of-type{margin-top:2px}
 .rsfold{margin-top:14px}.rsfold summary{list-style:none;cursor:pointer;font-size:12.5px;color:var(--muted);padding:10px 2px;border-top:1px solid var(--line)}.rsfold summary::-webkit-details-marker{display:none}.rsfold summary::after{content:' ›'}.rsfold[open] summary::after{content:' ▾'}
 .mrow.rsr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rsr .mpill{flex:none;padding:3px 10px}
 .mhd{position:relative;display:flex;align-items:center;justify-content:space-between;margin:16px 0 6px}.mhd h3{font-size:15px;font-weight:500;color:var(--ink)}
@@ -1688,9 +1688,8 @@ function rsAlert() {
 }
 function rsRow(x) { // 庫存一行：商品照｜商品名＋規格｜剩幾個
   var im = /^https:\/\//.test(x.img || '') ? '<img class="rsi" src="' + esc(x.img) + '" alt="" loading="lazy" onerror="this.removeAttribute(\'src\')">' : '<span class="rsi e">沒照片</span>';
-  var ln = function (z) { return typeof z === 'string' ? '<small class="rsv">' + esc(z) + '</small>' : '<small class="rsv rsk"><i' + (z.k ? '' : ' class="e"') + '>' + esc(z.k || '沒有編號') + '</i><span>' + esc(z.t) + (z.d ? '<em>' + esc(z.d) + '</em>' : '') + '</span></small>'; };
+  var ln = function (z) { return typeof z === 'string' ? '<small class="rsv">' + esc(z) + '</small>' : '<small class="rsv rsk"><i' + (z.k ? '' : ' class="e"') + '>' + esc(z.k || '沒有編號') + '</i>' + (z.d ? '<em>' + esc(z.d) + '</em>' : '') + '<span>' + esc(z.t) + '</span></small>'; };
   var sm = Array.isArray(x.s) ? x.s.map(ln).join('') : '<small>' + esc(x.s) + '</small>';
-  if (x.more) sm = '<details class="rsvd"><summary>' + esc(x.more.length + ' 個規格 2 個月內有賣出') + '</summary>' + x.more.map(ln).join('') + '</details>';
   return '<div class="mrow rsr">' + im + '<span class="mnm"><b>' + esc(x.t) + '</b>' + sm + '</span>' + (x.r ? '<span class="mpill' + (x.no ? ' no' : '') + '">' + esc(x.r) + '</span>' : '') + '</div>';
 }
 function rsPg() {
@@ -1710,8 +1709,7 @@ function rsPg() {
     var nm = String(p.name).trim(), t = ls[nm] || '';
     var rv = p.vars.map(function (v) { return { v: v, t: ls[nm + '|' + String(v.variant || '').trim()] || '' }; }).filter(function (z) { return z.t >= cut; }).sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : 0; });
     var s2 = rv.length ? rv.map(function (z) { return vn(z.v, roMD(z.t) + ' 賣出'); }) : (t >= cut ? ['上次賣出 ' + roMD(t)] : [p.vars.length > 1 ? p.vars.length + ' 個規格' : vn(p.vars[0] || {})]);
-    // 2026-12-20 Kimi：同一個商品有 2 個以上規格都在 2 個月內賣掉，才收起來（點開看）；只有一個就直接寫那一個
-    return { img: pimg(p), t: p.name, s: rv.length > 1 ? '' : s2, more: rv.length > 1 ? s2 : null, r: '', no: 1, at: rv.length ? rv[0].t : t };
+    return { img: pimg(p), t: p.name, s: s2, r: '', no: 1, at: rv.length ? rv[0].t : t };
   };
   var outAll = out.map(oRow), outRows = outAll.filter(function (x) { return x.at >= cut; }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), outOld = outAll.filter(function (x) { return !(x.at >= cut); });
   var last = (A.rs || []).reduce(function (a, v) { return v.synced_at > a ? v.synced_at : a; }, '');

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220i">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220j">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -670,7 +670,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .nzs h4{font-size:12.5px;font-weight:400;color:var(--muted);letter-spacing:.1em;margin:12px 0 2px;padding-bottom:5px;border-bottom:1px solid var(--line)}.nzs h4.u{font-size:14px;font-weight:500;color:var(--olive);letter-spacing:.04em;margin-top:16px}.nzs h2+h4.u{margin-top:8px}
 .nzi{padding:9px 0;border-bottom:1px dashed var(--line)}.nzi:last-child{border-bottom:0}.nzi b{display:block;font-size:14.5px;color:var(--ink);line-height:1.5}.nzi p{margin:2px 0 0;font-size:13.5px;line-height:1.65;color:#4a463f}.nzi .ac{display:inline-block;font-size:11.5px;border-radius:99px;padding:0 8px;margin-left:4px;background:var(--sage);color:var(--olive);vertical-align:1px}.nzi .ac.no{background:#EEE9E0;color:var(--muted)}.nzi a{font-size:12.5px;color:var(--olive2)}
 .nzn{padding:12px 0 14px;border-top:1px solid var(--line)}.nzs>h2+.nzn{border-top:0}.nzn .kk{display:block;font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:2px}.nzn h3{font-size:16px;line-height:1.4;margin:0;color:var(--ink)}.nzn .sb{margin:5px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
-.nzn details{margin-top:6px}.nzn summary{font-size:12.5px;color:var(--olive2);cursor:pointer;list-style:none}.nzn summary::-webkit-details-marker{display:none}.nzn details[open] summary{display:none}.nzn .bd p{margin:8px 0 0;font-size:14px;line-height:1.8}.nzn .bd a{font-size:12.5px;color:var(--olive2)}
+.nzn details{margin-top:6px}.nzn summary{font-size:12.5px;color:var(--olive2);cursor:pointer;list-style:none}.nzn summary::-webkit-details-marker{display:none}.nzn details[open] summary{display:none}.nzn .nzbd p{margin:8px 0 0;font-size:14px;line-height:1.8;color:var(--ink);text-align:left}.nzn .nzbd a{font-size:12.5px;color:var(--olive2)}
 .nzn .hu{margin-top:9px;background:var(--sage);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.6;color:var(--olive)}.nzn .hu b{display:block;font-size:11.5px;font-weight:500;letter-spacing:.08em}
 .ngh{margin:4px 12px 4px;font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
 .prs{font-size:13px;color:var(--muted);margin:2px 2px 12px}.prs b{color:var(--ink);font-size:15px}.cos.ok{color:var(--olive)}.cos.mu{color:var(--muted)}.ow{color:var(--warn)}.prb{display:block;width:100%;margin-top:10px;padding:9px 12px;border-radius:99px;border:0;background:var(--olive);color:#fff;font-size:13.5px;font-weight:500;text-align:center}.pri2{padding:6px 0;border-top:1px dashed var(--line);margin-top:6px}.pri{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}.pri .con{margin-top:6px}.prp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 0}.prp i{height:4px;border-radius:2px;background:var(--line)}.prp i.on{background:var(--olive2)}
@@ -1508,7 +1508,7 @@ function newsView() {
     x += '<div class="nzs"><h2><b>' + esc(sc.zh) + '</b>' + esc(sc.en || '') + '</h2>' + sc.items.map(function (n) {
       var bd = n.body || [];
       return '<div class="nzn">' + (n.kk ? '<span class="kk">' + esc(n.kk) + '</span>' : '') + '<h3>' + esc(n.title) + '</h3>' + (n.sub ? '<p class="sb">' + esc(n.sub) + '</p>' : '') +
-        (bd.length ? '<details><summary>展開看完整 ›</summary><div class="bd">' + bd.map(function (z, k) { return '<p>' + esc(z) + (k === bd.length - 1 ? lk(n.url) : '') + '</p>'; }).join('') + '</div></details>' : n.url ? '<p class="sb">' + lk(n.url) + '</p>' : '') +
+        (bd.length ? '<details><summary>展開看完整 ›</summary><div class="nzbd">' + bd.map(function (z, k) { return '<p>' + esc(z) + (k === bd.length - 1 ? lk(n.url) : '') + '</p>'; }).join('') + '</div></details>' : n.url ? '<p class="sb">' + lk(n.url) + '</p>' : '') +
         (n.howto ? '<div class="hu"><b>可以怎麼用</b>' + esc(n.howto) + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   });

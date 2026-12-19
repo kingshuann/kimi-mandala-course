@@ -260,6 +260,8 @@ div.tdr{position:relative;padding-right:12px}div.tdr:has(>.tdtab){padding-left:1
 .tdd.late b,.tdd.late small{color:#B5683F}
 .tdr .tdm>b{font-size:14px;color:var(--ink);font-weight:500;min-width:0;text-align:left}.tdr.dn .tdm>b{color:var(--muted);font-weight:400}
 div.tdr{align-items:flex-start}
+/* 2026-12-20 Kimi：標題盡量一行寫完，不要被右邊的日期擠斷行：圓圈固定右上角，日期改放到標題下面的右邊 */
+div.tdr>.tdrc{position:absolute;top:11px;right:12px}div.tdr:has(>.tdrc)>.tdm>b{padding-right:28px}.tdm>.tdfl{float:right;margin:3px 0 2px 10px}.tdm>.tdfl:empty{display:none}
 /* 2026-12-16 Kimi：點上面的「光之村後台」回首頁 */
 button.apt{border:0;background:none;padding:0;cursor:pointer;font-family:inherit}
 /* 2026-12-16 Kimi：補登改成休息日右邊的小膠囊 */
@@ -2623,9 +2625,9 @@ function tdRow(x, noProj, kid) {
   var qa = x.answer ? '<small class="qa">' + (kindOf(x) === 'lucas' || (kid && kindOf(x) === 'answer' && tdLucasParent(x)) ? '回答' : '妳的回答') + '：' + esc(x.answer) + '</small>' : '';
   // 2026-12-17 Kimi：品牌直條放卡片左邊；打勾圓圈放右上角，到期日在圓圈下面；展開的細項圓圈留在左邊
   var ckb = '<button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button>';
-  var h = '<div id="td' + x.id + '" class="tdr' + (x.area && AREA_T[x.area] === 'md' ? ' bz-md' : x.area && AREA_T[x.area] === 'rn' ? ' bz-rn' : '') + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '">' + (kid ? ckb : '<i class="tdtab' + (x.area ? ' t-' + (AREA_T[x.area] || 'z') : ' t-none') + '">' + (x.area ? esc(String(x.area).replace(/\s+/g, '')) : '') + '</i>') + '<span class="tdm"><b>' + esc(x.title) + '</b>' +
+  var h = '<div id="td' + x.id + '" class="tdr' + (x.area && AREA_T[x.area] === 'md' ? ' bz-md' : x.area && AREA_T[x.area] === 'rn' ? ' bz-rn' : '') + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '">' + (kid ? ckb : '<i class="tdtab' + (x.area ? ' t-' + (AREA_T[x.area] || 'z') : ' t-none') + '">' + (x.area ? esc(String(x.area).replace(/\s+/g, '')) : '') + '</i>') + '<span class="tdm"><b>' + esc(x.title) + '</b>' + (kid ? '' : '<span class="tdfl">' + tdDate(x) + '</span>') +
     (ch.length ? '<span class="tdc">' + ch.join('') + '</span>' : '') + (x.note ? '<small class="tdn">' + esc(x.note) + '</small>' : '') + qa +
-    (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + (kid ? tdDate(x) : '<span class="tdrc">' + ckb + tdDate(x) + '</span>') + '</div>';
+    (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + (kid ? tdDate(x) : '<span class="tdrc">' + ckb + '</span>') + '</div>';
   return h;
 }
 // 從搜尋點進某一個代辦：打開它的上層、清掉篩選，捲過去並亮一下

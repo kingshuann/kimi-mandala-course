@@ -96,7 +96,8 @@ html.pp .ocard .c-amt small{display:block;font-size:10.5px;color:var(--muted)}
 html.pp .ocard .c-items{border:0;padding:2px 0;font-size:12.5px;color:var(--ink)}
 html.pp .ocard .c-items small{display:block;color:var(--muted)}
 html.pp table.cards td[data-l]::before{font-size:9.5px;letter-spacing:.12em;color:var(--soft)}
-html.pp .ocard .c-time,html.pp .ocard .c-no,html.pp .ocard .c-pay{font-size:12px;color:var(--muted)}
+html.pp .ocard .c-time,html.pp .ocard .c-pay{font-size:12px;color:var(--muted)}
+html.pp .ocard .c-no{font-size:12.5px;color:var(--ink);letter-spacing:.03em;font-variant-numeric:tabular-nums}
 html.pp .ocard .c-time small{display:inline-block;margin-left:6px;font-size:10px;padding:0 6px;border:1px solid var(--box);border-radius:99px;color:var(--olive)}
 html.pp .ocard .c-st select{background-color:transparent!important;border:1px solid var(--box)!important;color:var(--ink)!important;font-weight:400!important}
 html.pp .ocard .c-st select.st-待對帳{border-color:var(--wait)!important;color:var(--wait)!important}
@@ -444,3 +445,35 @@ html.pp .seg.lmf button:before{display:none!important}
 html.pp .seg.lmf.lmf.lmf button.on{background:#3D4936!important;border-color:#3D4936!important;color:#F6F2EB!important}
 /* 2026-12-19 Kimi：選單分類（電商管理、會員系統、課程與服務…）拿掉外框，跟「常用」一樣只是小標 */
 html.pp .drw button.all,html.pp .side button.all,html.pp .drw button.all.op,html.pp .side button.all.op{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--muted)!important;font-size:11.5px!important;font-weight:400!important;letter-spacing:.14em!important;padding-top:14px!important}
+
+html.pp .pab.pon{padding:11px 12px 12px}
+html.pp .pon .m b{display:block;font-size:13px;font-weight:400;letter-spacing:.02em}
+html.pp .pon .m>small{display:block;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+html.pp .pon .m b small{font-size:10.5px;color:var(--muted)}
+html.pp .pot{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+html.pp .pon .r{flex:none;font-size:11.5px;color:var(--muted)}
+html.pp .pnt{display:block;width:100%;box-sizing:border-box;margin-top:9px;border:0;border-radius:8px;background:rgba(61,73,54,.07);padding:7px 10px;font-size:12px;color:var(--ink);font-family:inherit;outline:none;-webkit-appearance:none}
+html.pp .pnt::placeholder{color:var(--soft);font-size:12px}
+@media (max-width:760px){html.pp .pnt{font-size:16px;padding:6px 10px}}
+html.pp .pnt:focus{background:rgba(61,73,54,.12)}
+html.pp .ptrh{margin-top:16px}
+html.pp .ptr>button{flex:1;text-align:center;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+html.pp .ptr>i{width:1px;background:var(--line)}
+html.pp .ptr span.pw{color:var(--wait)!important}
+html.pp .pon .m>small.pwi{color:var(--wait)}
+html.pp .phw{display:flex;gap:8px;margin-top:9px}
+html.pp .phw button{border:1px solid var(--box);border-radius:99px;background:none;padding:4px 14px;font-size:12px;color:var(--muted);font-family:inherit;cursor:pointer}
+html.pp .phw button.on{background:#3D4936;border-color:#3D4936;color:#F6F2EB}
+html.pp .lnk{font-style:normal;font-size:10px;font-weight:400;letter-spacing:.04em;border:1px solid var(--box);border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--olive);vertical-align:2px}
+html.pp .lnk.no{color:#B08A7A!important;border-color:#B08A7A!important}
+html.pp small.coi{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);opacity:.75;margin-top:2px}
+html.pp .coi:before{content:"・";color:var(--soft)}
+html.pp .coh small.coi{color:var(--ink)!important;opacity:.75;font-size:12px!important}
+html.pp .coh>span:first-child{min-width:0;flex:1}
+html.pp .mo .coi em{display:block;font-style:normal;color:var(--muted);font-size:11px;padding-left:1.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.pp .mo small.coi{white-space:normal}
+html.pp .mo .moa{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:10px 0 12px;border-top:1px solid var(--line)}
+html.pp .mo .moa select{flex:none;height:34px;border:1px solid var(--box);border-radius:99px;background:none;padding:0 12px;font:inherit;font-size:12.5px;color:var(--ink)}
+html.pp .mo .moa .pnt{margin:0;flex:1}
+html.pp .mo .mon{grid-column:1/-1;margin:-4px 0 10px 2px;font-size:11.5px;color:var(--muted)}
+html.pp .mo .moa input.pnt{background:rgba(61,73,54,.07)!important;border:0!important;border-radius:8px!important;height:34px;box-shadow:none!important}

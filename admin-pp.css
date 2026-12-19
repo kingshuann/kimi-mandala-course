@@ -421,3 +421,4 @@ html.pp .pdn .cs{font-size:10px;letter-spacing:.12em;fill:var(--muted)}
 html.pp .pdn .cv{font-size:19px;fill:var(--ink);font-variant-numeric:tabular-nums}
 html.pp .pdn .ln tspan{font-size:8px}
 html.pp .pdn line.ld{stroke:var(--box);stroke-width:.8}
+html.pp .pdn polyline.ld{fill:none;stroke:var(--box);stroke-width:.8}

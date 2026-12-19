@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219y">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219z">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -2923,13 +2923,13 @@ function roOpenList() {
   }).sort(function (a, b) { return (a.created_at || '') < (b.created_at || '') ? -1 : 1; });
   var x = '<p class="plb"><b>還沒完成的訂單</b><span>OPEN ORDERS</span></p>';
   if (!L.length) return x + '<p class="pem">付款和出貨都完成了，沒有在等的訂單</p>';
-  return x + '<div class="prl">' + L.map(function (o) {
+  return x + '<div class="pabs">' + L.map(function (o) {
     var f = String(o.financial_status || '').toLowerCase(), u = String(o.fulfillment_status || '').toLowerCase();
     var pd = ['paid', 'partially_refunded'].indexOf(f) >= 0, sh = u === 'fulfilled';
     var st = pd ? '已付款・<span class="pw">還沒出貨</span>' : sh ? '已出貨・<span class="pw">還沒付款</span>' : '<span class="pw">還沒付款・還沒出貨</span>';
     var d = new Date(o.created_at), it = (o.items || []).map(function (i) { return esc(i.name) + (i.variant ? ' ' + esc(i.variant) : '') + (i.qty > 1 ? ' × ' + i.qty : ''); }).join('、');
     var nt = (A.ron || {})[o.id] || '';
-    return '<div class="prw pon"><div class="m"><div class="pot"><b>' + esc(o.customer || '客人') + '<small>　' + esc(o.number || '') + '</small></b><span class="r">' + st + '</span></div><small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + it + '・' + ppNum(o.total) + '</small>' +
+    return '<div class="pab pon"><div class="m"><div class="pot"><b>' + esc(o.customer || '客人') + '<small>　' + esc(o.number || '') + '</small></b><span class="r">' + st + '</span></div><small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + it + '・' + ppNum(o.total) + '</small>' +
       (A.ronOff ? '' : '<input class="pnt" data-ron="' + esc(o.id) + '" value="' + esc(nt) + '" placeholder="寫備註，例如客人還沒來拿">') + '</div></div>';
   }).join('') + '</div>';
 }

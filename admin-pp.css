@@ -445,11 +445,13 @@ html.pp .seg.lmf.lmf.lmf button.on{background:#3D4936!important;border-color:#3D
 /* 2026-12-19 Kimi：選單分類（電商管理、會員系統、課程與服務…）拿掉外框，跟「常用」一樣只是小標 */
 html.pp .drw button.all,html.pp .side button.all,html.pp .drw button.all.op,html.pp .side button.all.op{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--muted)!important;font-size:11.5px!important;font-weight:400!important;letter-spacing:.14em!important;padding-top:14px!important}
 
-html.pp .pon{align-items:flex-start}
+html.pp .pab.pon{padding:11px 12px 12px}
+html.pp .pon .m b{display:block;font-size:13px;font-weight:400;letter-spacing:.02em}
+html.pp .pon .m>small{display:block;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
 html.pp .pon .m b small{font-size:10.5px;color:var(--muted)}
 html.pp .pot{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 html.pp .pon .r{flex:none;font-size:11.5px;color:var(--muted)}
-html.pp .pnt{display:block;width:100%;box-sizing:border-box;margin-top:6px;border:1px solid var(--box);border-radius:8px;background:none;padding:6px 9px;font-size:12px;color:var(--ink);font-family:inherit;outline:none}
+html.pp .pnt{display:block;width:100%;box-sizing:border-box;margin-top:9px;border:0;border-radius:8px;background:rgba(61,73,54,.07);padding:7px 10px;font-size:12px;color:var(--ink);font-family:inherit;outline:none;-webkit-appearance:none}
 html.pp .pnt::placeholder{color:var(--soft);font-size:12px}
-@media (max-width:760px){html.pp .pnt{font-size:16px;padding:5px 9px}}
-html.pp .pnt:focus{border-color:#3D4936}
+@media (max-width:760px){html.pp .pnt{font-size:16px;padding:6px 10px}}
+html.pp .pnt:focus{background:rgba(61,73,54,.12)}

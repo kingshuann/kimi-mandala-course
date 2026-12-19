@@ -2626,7 +2626,7 @@ function todoView() {
   // Kimi 不在這裡新增代辦（都是跟 AI 講），所以上面不放新增框
   var x = '';
   x += '<div class="seg tseg"><button data-tkind="" class="' + (A.tkind ? '' : 'on') + '">全部 ' + todoOpen().length + '</button>' + KINDS.map(function (k) { var c = todoOpen().filter(function (y) { return kindOf(y) === k[0]; }).length; return c ? '<button data-tkind="' + k[0] + '" class="' + (A.tkind === k[0] ? 'on' : '') + '">' + k[1] + ' ' + c + '</button>' : ''; }).join('') + '</div>';
-  x += '<div class="seg sm tby"><button data-tby="" class="' + (A.tby ? '' : 'on') + '">按日期</button><button data-tby="p" class="' + (A.tby ? 'on' : '') + '">按專案</button></div>';
+  x += '<div class="seg sm tby"><button data-tby="p" class="' + (A.tby ? 'on' : '') + '">按專案</button><button data-tby="" class="' + (A.tby ? '' : 'on') + '">按日期</button></div>';
   var any = 0;
   if (A.tby) {
     var pm = {}, po = [];

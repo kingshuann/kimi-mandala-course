@@ -932,12 +932,12 @@ function load(keep) {
     rsLoad(0, []);
     hbLoad(); // 2026-12-17 身心紀錄
     rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
-    sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop') render(); else chrome(); });
+    sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre') render(); else chrome(); });
     sb.from('ig_posts').select('*').order('ts', { ascending: false }).limit(600).then(function (b) { A.igOff = !!b.error; A.ig = b.error ? null : (b.data || []); if (A.tab === 'soon:post') render(); }); // 2026-12-19 發文接 IG
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
     sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab) || A.tab === 'home') render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本；首頁美業也用公司會計帳
     sb.from('promo_codes').select('*').then(function (b) { A.pcOff = !!b.error; A.pc = b.data || []; if (A.tab === 'soon:ticket') render(); }); // 2026-12-19 優惠券（只看）
-    sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = z.note || ''; }); if (A.tab === 'rshop') render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
+    sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = z.note || ''; }); if (A.tab === 'rshop' || A.tab === 'soon:rpre') render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
@@ -1070,6 +1070,8 @@ function render() {
     body = collabView();
   } else if (A.tab === 'soon:news' && !A.brOff && A.br) {
     body = newsView();
+  } else if (A.tab === 'soon:rpre' && A.ro) { // 2026-12-20 Kimi：浪人預購＝已付款還沒出貨（等預購到貨或客人還沒來拿）、已出貨還沒付款（賣貨便取貨付款），跟店舖總覽同一份、備註也同一份
+    body = '<p class="pcap">付款或出貨其中一個還沒完成的訂單，每筆可以寫備註</p>' + roOpenList();
   } else if ((A.tab === 'soon:pre' || A.tab === 'soon:rpre') && A.pre) {
     body = preView(A.tab === 'soon:rpre');
   } else if (A.tab === 'soon:msg' && !A.lm.off) {
@@ -1246,7 +1248,7 @@ var IC3 = {
 function navLive(k) {
   if (k === 'soon:news') return !!(A.br && !A.brOff);
   if (k === 'soon:body') return !!A.hb;
-  if (k === 'soon:pre' || k === 'soon:rpre') return !!A.pre;
+  if (k === 'soon:pre' || k === 'soon:rpre') return !!(A.pre || A.ro); // 2026-12-20 浪人預購接上真訂單
   if (!PP) return false;
   if (k === 'soon:post') return !!A.ig;
   if (k === 'soon:supply' || k === 'soon:rsupply' || k === 'soon:books') return !!A.sc;
@@ -2900,8 +2902,8 @@ function ppShop(ms, os) {
   var todo = A.enr.filter(function (e) { return e.status === '待處理' || e.status === '延期中'; }).length;
   var toShip = os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length;
   var low = (A.prods || []).filter(lowStock), weak = weakSess(), mw = A.lm.off ? 0 : lmWait('mandala');
-  var x = ppTodo([['客人等回覆', mw, 'LINE', 'data-tab="soon:msg"'], ['待對帳', unpaid, '訂單', 'data-home="unpaid"'], ['待出貨', toShip, '商品訂單', 'data-home="ship"'],
-    ['學生要處理', todo, '取消／延期', 'data-tab="sched"'], ['人數不足的課', weak.length, '7 天內', weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"'], ['須補貨', low.length, '剩 2 個以下', 'data-home="stock"']]);
+  // 2026-12-20 Kimi：曼陀羅也跟浪人一樣三格一排：待付款（轉帳還沒對帳）、待出貨、須補貨；客人等回覆放首頁就好
+  var x = ppTodoRow([['待付款', unpaid, 'data-home="unpaid"'], ['待出貨', toShip, 'data-home="ship"'], ['須補貨', low.length, 'data-home="stock"']]);
   x += '<div class="plk2"><button data-home="unpaid">去對帳</button><button data-home="today">＋ 開課</button></div>';
   var m = mStats(os);
   x += '<p class="plb"><b>數字</b><span>NUMBERS</span></p>' + ppQ4([['昨天營業額', ppNum(m.tt)], ['本月營業額', ppNum(m.mt)], ['本月學生', m.n + m.o], ['客單價', m.mo.length ? ppNum(m.mt / m.mo.length) : '—']]) +

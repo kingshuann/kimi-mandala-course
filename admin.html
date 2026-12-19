@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219u">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219v">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -936,6 +936,7 @@ function load(keep) {
     sb.from('ig_posts').select('*').order('ts', { ascending: false }).limit(600).then(function (b) { A.igOff = !!b.error; A.ig = b.error ? null : (b.data || []); if (A.tab === 'soon:post') render(); }); // 2026-12-19 發文接 IG
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
     sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab)) render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本
+    sb.from('promo_codes').select('*').then(function (b) { A.pcOff = !!b.error; A.pc = b.data || []; if (A.tab === 'soon:ticket') render(); }); // 2026-12-19 優惠券（只看）
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
@@ -1084,6 +1085,8 @@ function render() {
     body = ppPost();
   } else if (PP && (A.tab === 'soon:supply' || A.tab === 'soon:rsupply') && A.sc) {
     bseg = ''; body = ppSupply();
+  } else if (PP && A.tab === 'soon:ticket' && A.pc && !A.pcOff) {
+    body = ppTicket();
   } else if (PP && A.tab === 'soon:att' && A.att) {
     body = ppAtt();
   } else if (PP && A.tab === 'soon:books' && A.sc) {
@@ -1247,6 +1250,7 @@ function navLive(k) {
   if (k === 'soon:post') return !!A.ig;
   if (k === 'soon:supply' || k === 'soon:rsupply' || k === 'soon:books') return !!A.sc;
   if (k === 'soon:att') return !!A.att && !A.attOff;
+  if (k === 'soon:ticket') return !!A.pc && !A.pcOff;
   return false;
 }
 function isSoon(k) { return String(k).indexOf('soon:') === 0; }
@@ -3082,6 +3086,21 @@ document.addEventListener('click', function (e) {
   else if (k === 'at') { attMark(v); return; }
   render();
 });
+// 2026-12-19 優惠券：曼陀羅的優惠碼，跟結帳時的判斷一樣（過了結束日＝已停用；沒設開始日＝還沒開放）。這頁只看不改
+function pcState(c) { var t = today(); if (c.ends_at && t > c.ends_at) return ['已停用', 'mu']; if (!c.starts_at) return ['還沒開放', 'mu']; if (t < c.starts_at) return ['還沒開始', 'mu']; return ['使用中', 'pok']; }
+function ppTicket() {
+  var L = (A.pc || []).slice(), x = '', used = function (c) { var k = '優惠碼 ' + String(c.code).toLowerCase(); return (A.orders || []).filter(function (o) { return o.status !== '已取消' && JSON.stringify(o.items || '').toLowerCase().indexOf(k) >= 0; }).length; };
+  var rk = { '使用中': 0, '還沒開始': 1, '還沒開放': 2, '已停用': 3 };
+  L.sort(function (a, b) { return rk[pcState(a)[0]] - rk[pcState(b)[0]]; });
+  var md = function (d) { return d ? hbDate(d).s : ''; };
+  x += '<p class="pcap">結帳時輸入的優惠碼・這頁只看，要改跟我說</p>';
+  x += '<p class="plb"><b>優惠碼</b><span>CODES</span></p>';
+  x += L.length ? '<div class="pabs">' + L.map(function (c) {
+    var st = pcState(c), per = c.starts_at ? md(c.starts_at) + '～' + (c.ends_at ? md(c.ends_at) : '不限') : c.ends_at ? md(c.ends_at) + ' 停用' : '還沒設日期', n = used(c);
+    return '<div class="pab pcb"><div class="prw"><div class="m"><b class="pcc">' + esc(c.code) + '</b><small>' + (CNAME[c.course] || c.course || '全部課程') + '・折 ' + ppNum(c.amount) + '・' + per + '</small></div><span class="r"><span class="' + st[1] + '">' + st[0] + '</span><small>用過 ' + n + ' 次</small></span></div>' + '</div>';
+  }).join('') + '</div>' : '<p class="pem">還沒有優惠碼</p>';
+  return x;
+}
 // 2026-12-19 上課點名：前 7 天到後 45 天確定開班的課（老大：只要看確定有開的課跟那天誰來），一堂課一個框，點開看誰報名，一位一列，點「到了／沒到」就記好（再點一次取消）
 function ppAtt() {
   var t = today(), from = addDays(t, -7), to = addDays(t, 45), AT = {}, x = '';

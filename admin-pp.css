@@ -432,3 +432,8 @@ html.pp .pab{border:1px solid var(--box);border-radius:12px;padding:2px 12px}
 html.pp .pab>.prw{border:0!important;padding:11px 0}
 html.pp .pab .pwx{padding:0 0 8px 54px}
 html.pp .pab .pwx .prw:last-child{border-bottom:0}
+html.pp .pcb>.prw{border:0!important;padding:11px 0 8px}
+html.pp .pcc{letter-spacing:.08em;font-size:14px!important}
+html.pp .pcb .prw .m small{display:block;margin-top:2px}
+html.pp .pcb .r{text-align:right}
+html.pp .pcn{font-size:11px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding:7px 0 9px;margin:0}

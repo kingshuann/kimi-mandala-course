@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220l">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220n">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -1731,12 +1731,10 @@ function rsAlert() {
   A.rAlert.lowItems = low.slice(0, 30).map(function (p) { return { name: p.name, stock: p.total }; });
 }
 function rsRow(x) { // 庫存一行：商品照｜商品名＋規格｜剩幾個
-  var im = /^https:\/\//.test(x.img || '') ? '<img class="rsi" src="' + esc(x.img) + '" alt="" loading="lazy" onerror="this.removeAttribute(\'src\')">' : '<span class="rsi e">沒照片</span>';
+  var im = /^https:\/\//.test(x.img || '') ? '<span class="rsw"><img class="rsi" src="' + esc(x.img) + '" alt="" loading="lazy" onerror="this.removeAttribute(\'src\')"></span>' : '<span class="rsi e">沒照片</span>';
   var ln = function (z) { return typeof z === 'string' ? '<small class="rsv">' + esc(z) + '</small>' : '<small class="rsv rsk"><i' + (z.k ? '' : ' class="e"') + '>' + esc(z.k || '沒有編號') + '</i><span>' + esc(z.t) + '</span>' + (z.d ? '<em>' + esc(z.d) + '</em>' : '') + '</small>'; };
   var sm = Array.isArray(x.s) ? x.s.map(ln).join('') : '<small>' + esc(x.s) + '</small>';
   return '<div class="mrow rsr">' + im + '<span class="mnm"><b>' + esc(x.t) + '</b>' + sm + '</span>' + (x.r ? '<span class="mpill' + (x.no ? ' no' : '') + '">' + esc(x.r) + '</span>' : '') + '</div>';
-  var im = /^https:\/\//.test(x.img || '') ? '<span class="rsw"><img class="rsi" src="' + esc(x.img) + '" alt="" loading="lazy" onerror="this.removeAttribute(\'src\')"></span>' : '<span class="rsi e">沒照片</span>';
-  return '<div class="mrow rsr">' + im + '<span class="mnm"><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></span><span class="mpill' + (x.no ? ' no' : '') + '">' + esc(x.r) + '</span></div>';
 }
 function rsPg() {
   var L = rsProducts(), byName = function (a, b) { return a.name.localeCompare(b.name, 'zh-Hant'); };

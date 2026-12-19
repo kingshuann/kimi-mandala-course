@@ -1698,7 +1698,8 @@ function rsPg() {
   var low = L2.filter(function (p) { return p.total > 0 && p.total <= RS_LOW; }).sort(function (a, b) { return a.total - b.total || byName(a, b); });
   var out = L2.filter(function (p) { return p.total === 0; }).sort(byName);
   // 2026-12-20 Kimi：SKU 放前面、用膠囊框框起來對齊，後面才是規格，不用直線隔開
-  var vn = function (v, d) { return { k: v.sku || '', t: v.variant || '單一款式', d: d || '' }; };
+  // 2026-12-20 Kimi：規格裡「16GA (1.2mm)」「14GA (1.6mm)」只留 16GA、14GA
+  var vn = function (v, d) { return { k: v.sku || '', t: String(v.variant || '單一款式').replace(/(\d+\s*GA)\s*[（(]\s*[\d.]+\s*mm\s*[)）]/gi, '$1'), d: d || '' }; };
   var ls = rsLastSold(), cut = new Date(Date.now() - 61 * 864e5).toISOString();
   var pimg = function (p) { var w = p.vars.filter(function (v) { return v.image; })[0]; return w ? w.image : ''; };
   // 快賣完：一個規格一行（只列還有貨的規格），看得出是哪一個

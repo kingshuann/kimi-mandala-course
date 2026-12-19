@@ -2926,7 +2926,8 @@ function roOpenList() {
   return x + '<div class="pabs">' + L.map(function (o) {
     var f = String(o.financial_status || '').toLowerCase(), u = String(o.fulfillment_status || '').toLowerCase();
     var pd = ['paid', 'partially_refunded'].indexOf(f) >= 0, sh = u === 'fulfilled';
-    var st = pd ? '已付款・<span class="pw">還沒出貨</span>' : sh ? '已出貨・<span class="pw">還沒付款</span>' : '<span class="pw">還沒付款・還沒出貨</span>';
+    // 2026-12-20 Kimi：位置固定，左邊是付款、右邊是出貨
+    var st = (pd ? '已付款' : '<span class="pw">還沒付款</span>') + '・' + (sh ? '已出貨' : '<span class="pw">還沒出貨</span>');
     var d = new Date(o.created_at), it = (o.items || []).map(function (i) { return esc(i.name) + (i.variant ? ' ' + esc(i.variant) : '') + (i.qty > 1 ? ' × ' + i.qty : ''); }).join('、');
     var nt = (A.ron || {})[o.id] || '';
     return '<div class="pab pon"><div class="m"><div class="pot"><b>' + esc(o.customer || '客人') + '<small>　' + esc(o.number || '') + '</small></b><span class="r">' + st + '</span></div><small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + it + '・' + ppNum(o.total) + '</small>' +

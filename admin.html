@@ -206,6 +206,7 @@ a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(
 /* 2026-12-16 Kimi：庫存一行一個，商品照放最前面 */
 .mrow.rsr{padding:10px 2px;cursor:default}.mrow .rsi{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#EEE9E0;display:block}
 .mrow .rsi.e{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
+.rsfold{margin-top:14px}.rsfold summary{list-style:none;cursor:pointer;font-size:12.5px;color:var(--muted);padding:10px 2px;border-top:1px solid var(--line)}.rsfold summary::-webkit-details-marker{display:none}.rsfold summary::after{content:' ›'}.rsfold[open] summary::after{content:' ▾'}
 .mrow.rsr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rsr .mpill{flex:none;padding:3px 10px}
 .mhd{position:relative;display:flex;align-items:center;justify-content:space-between;margin:16px 0 6px}.mhd h3{font-size:15px;font-weight:500;color:var(--ink)}
 .mfb{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;color:#4A4743;background:none;border:0;padding:6px 2px;cursor:pointer}.mfb svg{width:17px;height:17px}.mfb.on{color:var(--olive)}
@@ -934,7 +935,7 @@ function load(keep) {
     rsLoad(0, []);
     hbLoad(); // 2026-12-17 身心紀錄
     rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
-    sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre' || A.tab === 'soon:rsvc') render(); else chrome(); });
+    sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre' || A.tab === 'soon:rsvc' || A.tab === 'soon:rstock') render(); else chrome(); });
     sb.from('ig_posts').select('*').order('ts', { ascending: false }).limit(600).then(function (b) { A.igOff = !!b.error; A.ig = b.error ? null : (b.data || []); if (A.tab === 'soon:post') render(); }); // 2026-12-19 發文接 IG
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
     sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab) || A.tab === 'home') render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本；首頁美業也用公司會計帳
@@ -1575,6 +1576,7 @@ function pgView(k, P0) {
     if (b.chk) { var ck = (A.pgChk = A.pgChk || {});
       return '<div class="co">' + (b.title ? '<p class="pgct">' + esc(b.title) + '</p>' : '') + b.chk.map(function (x, i) { var key = id + '|' + i, on = key in ck ? ck[key] : x[1];
         return '<button class="pgk' + (on ? ' on' : '') + '" data-pgk="' + key + '" data-v="' + (on ? 1 : 0) + '"><i>' + (on ? IC3.ok : '') + '</i><span>' + esc(x[0]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span></button>'; }).join('') + '</div>'; }
+    if (b.rsfold) return '<details class="rsfold"><summary>' + esc(b.rsfold) + '</summary><div class="mlist">' + b.rsrows.map(rsRow).join('') + '</div></details>';
     if (b.rsrows) return '<div class="mlist">' + b.rsrows.map(rsRow).join('') + '</div>';
     if (b.mrows) return '<div class="mlist">' + b.mrows.map(function (x) { return mRow(x.t, x.s, x.b, x.r); }).join('') + '</div>';
     if (b.rows) return b.rows.map(function (x, i) {
@@ -1651,7 +1653,7 @@ document.addEventListener('click', function (e) { var t = e.target.closest('[dat
 // 2026-12-16 Kimi：商品庫存只看「快賣完」「已完售」。以商品算：全部款式加起來剩 RS_LOW 個以下＝快賣完，每個款式都是 0＝已完售
 var RS_LOW = 1;
 function rsLoad(from, acc) {
-  sb.from('ronin_stock').select('variant_id,product_id,name,variant,qty,tracked,active,price,synced_at,image').order('variant_id').range(from, from + 999).then(function (b) {
+  sb.from('ronin_stock').select('variant_id,product_id,name,variant,sku,qty,tracked,active,price,synced_at,image').order('variant_id').range(from, from + 999).then(function (b) {
     if (b.error) { A.rsOff = true; return; }
     var d = b.data || []; acc = acc.concat(d);
     if (d.length === 1000) return rsLoad(from + 1000, acc);
@@ -1669,9 +1671,17 @@ function rsProducts() {
   L.forEach(function (p) { p.vars.sort(function (a, b) { return (+a.qty || 0) - (+b.qty || 0) || String(a.variant).localeCompare(String(b.variant)); }); });
   return L;
 }
+// 2026-12-20 Kimi：14K 金每款本來就只有 1 個，快賣完、已完售都不列（數字也不算）
+function rs14k(p) { return /14\s*K/i.test(p.name || ''); }
+// 2026-12-20 Kimi：已完售先看 2 個月內有賣掉的；最近一次賣出用浪人訂單（EasyStore 送最近 60 天）的商品名稱對
+function rsLastSold() {
+  var m = {};
+  (A.ro || []).forEach(function (o) { if (o.cancelled) return; var t = o.paid_at || o.created_at; (o.items || []).forEach(function (it) { var k = String(it.name || '').trim(); if (k && (!m[k] || t > m[k])) m[k] = t; }); });
+  return m;
+}
 function rsAlert() {
   if (!A.rs) return; A.rAlert = A.rAlert || {};
-  var low = rsProducts().filter(function (p) { return p.total > 0 && p.total <= RS_LOW; }).sort(function (a, b) { return a.total - b.total || a.name.localeCompare(b.name); });
+  var low = rsProducts().filter(function (p) { return !rs14k(p) && p.total > 0 && p.total <= RS_LOW; }).sort(function (a, b) { return a.total - b.total || a.name.localeCompare(b.name); });
   A.rAlert.low = low.length;
   A.rAlert.lowItems = low.slice(0, 30).map(function (p) { return { name: p.name, stock: p.total }; });
 }
@@ -1681,20 +1691,24 @@ function rsRow(x) { // 庫存一行：商品照｜商品名＋規格｜剩幾個
 }
 function rsPg() {
   var L = rsProducts(), byName = function (a, b) { return a.name.localeCompare(b.name, 'zh-Hant'); };
-  var low = L.filter(function (p) { return p.total > 0 && p.total <= RS_LOW; }).sort(function (a, b) { return a.total - b.total || byName(a, b); });
-  var out = L.filter(function (p) { return p.total === 0; }).sort(byName);
-  var vn = function (v) { return v.variant || '單一款式'; };
+  var L2 = L.filter(function (p) { return !rs14k(p); });
+  var low = L2.filter(function (p) { return p.total > 0 && p.total <= RS_LOW; }).sort(function (a, b) { return a.total - b.total || byName(a, b); });
+  var out = L2.filter(function (p) { return p.total === 0; }).sort(byName);
+  var vn = function (v) { return (v.variant || '單一款式') + (v.sku ? '｜' + v.sku : ''); };
+  var ls = rsLastSold(), cut = new Date(Date.now() - 61 * 864e5).toISOString();
   var pimg = function (p) { var w = p.vars.filter(function (v) { return v.image; })[0]; return w ? w.image : ''; };
   // 快賣完：一個規格一行（只列還有貨的規格），看得出是哪一個
   var lowRows = [];
   low.forEach(function (p) { p.vars.forEach(function (v) { if ((+v.qty || 0) > 0) lowRows.push({ img: v.image || pimg(p), t: p.name, s: vn(v), r: '剩 ' + v.qty }); }); });
-  // 已完售：一個商品一行，下面寫賣完的規格
-  var outRows = out.map(function (p) { return { img: pimg(p), t: p.name, s: p.vars.length > 1 ? p.vars.map(vn).join('、') : vn(p.vars[0] || {}), r: '0', no: 1 }; });
+  // 已完售：一個商品一行，下面寫賣完的規格和 SKU。2 個月內有賣掉的放上面（最近賣的先），其他收進下面
+  var oRow = function (p) { var t = ls[String(p.name).trim()]; return { img: pimg(p), t: p.name, s: (t ? '上次賣出 ' + roMD(t) + '・' : '') + (p.vars.length > 1 ? p.vars.map(vn).join('、') : vn(p.vars[0] || {})), r: '0', no: 1, at: t || '' }; };
+  var outAll = out.map(oRow), outRows = outAll.filter(function (x) { return x.at >= cut; }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), outOld = outAll.filter(function (x) { return !(x.at >= cut); });
   var last = (A.rs || []).reduce(function (a, v) { return v.synced_at > a ? v.synced_at : a; }, '');
   var P = [{ stats: [['快賣完', low.length + ' 樣', (RS_LOW === 1 ? '全部款式加起來只剩 1 個' : '全部款式加起來剩 ' + RS_LOW + ' 個以下'), low.length ? 'w' : ''], ['已完售', out.length + ' 樣', '每個款式都是 0'], ['有在算庫存的商品', L.length + ' 樣']] },
     { seg: ['快賣完', '已完售'] }];
   P.push(lowRows.length ? { in: '快賣完', rsrows: lowRows } : { in: '快賣完', note: '沒有快賣完的商品。' });
-  P.push(outRows.length ? { in: '已完售', rsrows: outRows } : { in: '已完售', note: '沒有賣完的商品。' });
+  P.push(outRows.length ? { in: '已完售', rsrows: outRows } : { in: '已完售', note: outAll.length ? '這 2 個月賣完的商品都補好了。' : '沒有賣完的商品。' });
+  if (outOld.length) P.push({ in: '已完售', rsfold: '超過 2 個月沒賣、一直是 0（' + outOld.length + ' 樣）', rsrows: outOld });
   P.push({ note: 'EasyStore 每小時更新一次。' + (last ? '上次更新 ' + dt(last, 1) + '。' : '') });
   return P;
 }

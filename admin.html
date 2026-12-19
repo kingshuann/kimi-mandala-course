@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219t">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219u">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -3082,7 +3082,7 @@ document.addEventListener('click', function (e) {
   else if (k === 'at') { attMark(v); return; }
   render();
 });
-// 2026-12-19 上課點名：前 7 天到後 45 天有人報名的課，一位一列，點「到了／沒到」就記好（再點一次取消）
+// 2026-12-19 上課點名：前 7 天到後 45 天有人報名的課，一堂課一個框，點開看誰報名，一位一列，點「到了／沒到」就記好（再點一次取消）
 function ppAtt() {
   var t = today(), from = addDays(t, -7), to = addDays(t, 45), AT = {}, x = '';
   (A.att || []).forEach(function (a) { AT[a.enrollment_id + ':' + a.seat] = a.status; });
@@ -3095,15 +3095,15 @@ function ppAtt() {
   var rows = withP.map(function (s, si) {
     var hd = hbDate(s.date), sl = slotOf(s), el = enrOf(s.id).filter(function (e) { return e.status === '正常'; }), ppl = [];
     el.forEach(function (e) { var o = orderOf(e), q = e.qty || 1; for (var i = 1; i <= q; i++) ppl.push({ e: e, seat: i, nm: (o.name || '沒填名字') + (i > 1 ? ' 的同行 ' + (i - 1) : ''), st: AT[e.id + ':' + i] }); });
-    var done = ppl.filter(function (p) { return p.st; }).length, k = 'a' + s.id, open = A.pqOpen[k] == null ? (s.date >= addDays(t, -1) && s.date <= addDays(t, 1)) || si === 0 : A.pqOpen[k];
+    var done = ppl.filter(function (p) { return p.st; }).length, k = 'a' + s.id, open = !!A.pqOpen[k];
     var inner = ppl.map(function (p) {
       var v = p.e.id + '|' + p.seat;
       return '<div class="prw"><div class="m"><b>' + esc(p.nm) + '</b></div><span class="pat"><button data-pq="at:' + v + '|到了" class="' + (p.st === '到了' ? 'on' : '') + '">到了</button><button data-pq="at:' + v + '|沒到" class="no' + (p.st === '沒到' ? ' on' : '') + '">沒到</button></span></div>';
     }).join('');
     var right = s.date > t ? ppl.length + ' 位' : (done < ppl.length ? '<span class="pw">點了 ' + done + ' / ' + ppl.length + '</span>' : '<span class="pok">點完了</span>');
-    return '<div class="pwg' + (open ? ' pwo' : '') + '"><button class="prw pwd' + (s.date === t ? ' td' : '') + '" data-pq="op:' + k + '"><div class="pwl"><small>週' + hd.w + '</small><span>' + hd.s + '</span></div><div class="m"><b>' + (CNAME[s.course] || s.course) + '</b><small>' + (sl ? sl + ' ' : '') + esc(s.time_start || '') + '・' + esc(s.location || s.mode || '') + '</small></div><span class="r">' + right + '</span><i class="chv">›</i></button>' + (open ? '<div class="pwx">' + inner + '</div>' : '') + '</div>';
+    return '<div class="pwg pab' + (open ? ' pwo' : '') + '"><button class="prw pwd' + (s.date === t ? ' td' : '') + '" data-pq="op:' + k + '"><div class="pwl"><small>週' + hd.w + '</small><span>' + hd.s + '</span></div><div class="m"><b>' + (CNAME[s.course] || s.course) + '</b><small>' + (sl ? sl + ' ' : '') + esc(s.time_start || '') + '・' + esc(s.location || s.mode || '') + '</small></div><span class="r">' + right + '</span><i class="chv">›</i></button>' + (open ? '<div class="pwx">' + inner + '</div>' : '') + '</div>';
   }).join('');
-  x += '<p class="plb"><b>有人報名的課</b><span>CLASSES</span></p>' + (rows ? '<div class="prl">' + rows + '</div>' : '<p class="pem">接下來 45 天還沒有人報名</p>');
+  x += '<p class="plb"><b>有人報名的課</b><span>CLASSES</span></p>' + (rows ? '<div class="pabs">' + rows + '</div>' : '<p class="pem">接下來 45 天還沒有人報名</p>');
   var empty = up.length - withP.filter(function (s) { return s.date >= t; }).length;
   if (empty > 0) x += '<p class="pcap">還沒人報名的 ' + empty + ' 堂課先收起來，有人報名就會出現在這裡</p>';
   return x;

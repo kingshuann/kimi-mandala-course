@@ -427,3 +427,8 @@ html.pp .pat button{background:none;border:1px solid var(--box);border-radius:8p
 html.pp .pat button.on{background:var(--olive);border-color:var(--olive);color:#F6F2EB}
 html.pp .pat button.no.on{background:var(--wait);border-color:var(--wait)}
 html.pp .pwd .m small{display:block;font-size:10.5px;color:var(--muted)}
+html.pp .pabs{display:flex;flex-direction:column;gap:10px}
+html.pp .pab{border:1px solid var(--box);border-radius:12px;padding:2px 12px}
+html.pp .pab>.prw{border:0!important;padding:11px 0}
+html.pp .pab .pwx{padding:0 0 8px 54px}
+html.pp .pab .pwx .prw:last-child{border-bottom:0}

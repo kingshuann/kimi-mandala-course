@@ -3035,7 +3035,7 @@ function ppBooks() {
       for (var k = g.length - 1; k >= 0; k--) { var lim = k === g.length - 1 ? bot : g[k + 1].ly - step; if (g[k].ly > lim) g[k].ly = lim; }
     });
     var lines = labs.map(function (l) {
-      var pc = tot ? Math.round(C[l.c] / tot * 100) : 0, x1 = l.pt[0], y1 = l.pt[1], dot = '<circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="1.8" fill="' + l.col + '"/>', nm = '<tspan fill="' + l.col + '">●</tspan> ' + esc(l.c), vl = ppNum(C[l.c]) + '・' + pc + '%';
+      var pc = tot ? Math.round(C[l.c] / tot * 100) : 0, x1 = l.pt[0], y1 = l.pt[1], dot = '', nm = '<tspan fill="' + l.col + '">●</tspan> ' + esc(l.c), vl = ppNum(C[l.c]) + '・' + pc + '%';
       if (l.pos === 'T' || l.pos === 'B') {
         var up = l.pos === 'T', y2 = up ? y1 - 12 : y1 + 12, tx = Math.min(Math.max(x1, 46), W - 46);
         return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + y2.toFixed(1) + '" class="ld"/>' + dot +

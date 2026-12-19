@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220j">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220k">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -2718,7 +2718,7 @@ function ppHome(os, monthOrders) {
   x += '<div class="khd"><div><p class="ken">' + en + '</p><h1>' + hi + '，<em>' + esc(A.nick || 'Kimi 老大') + '</em></h1></div><button class="klnk" data-tab="meal">＋ 記一餐</button></div>';
   // 營業額：深綠卡
   x += '<div class="kcard"><div class="klab"><b>營業額</b><span>REVENUE</span></div><div class="kseg">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '"' + (p === z[0] ? ' class="on"' : '') + '>' + z[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人＋美業</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<br><b>' + pct + '%</b></p>') + '</div>' +
+    '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人＋美業</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<b>' + pct + '%</b></p>') + '</div>' +
     (p === 'y' ? '' : '<div class="kbar"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
     '<div class="ksplit"><button data-tab="rshop"><small>浪人</small><span>' + (rOn ? n0(ron) : '—') + '</span></button><i></i><button data-tab="shop"><small>曼陀羅</small><span>' + n0(mand) + '</span></button><i></i><div><small>美業</small>' + (bk ? '<span>' + n0(bk) + '</span>' : '<em>' + (p === 'm' ? '月底結帳後' : '—') + '</em>') + '</div></div></div>';
   // 今天要處理

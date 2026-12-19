@@ -1939,6 +1939,12 @@ var PRODUCTS = [
   { id: 'bi-bm-rel', brief: '關係覺察書籤卡，陪你看見關係裡的自己。免運。', cat: 'collab', tag: '', name: '關係中的你｜關係覺察書籤卡 x 他現在，有想我嗎？', en: 'Relationship Bookmark', price: 588, ext: true, url: 'https://www.malldj.com/ichiichi/Blogshop.aspx?m=imikdots&e=add3e9ca7bf3c36334969039ab5594fb',
     imgs: ['img_collab/malldj-bm-rel.jpg'], desc: '與「在裡面 beinside」聯名，點選後到團購頁下單。原價 $720，團購價 $588，免運。' }
 ];
+// 2026-12-20 Kimi：原創畫作分頁先只放「客製曼陀羅畫」，三件原創作品照片整理好再放回來；客製畫按鈕連曼陀羅官方 LINE，對話框先打好一句
+var ART_HIDE = ['art-quiet', 'art-ripple', 'art-dawn'];
+var CUSTOM_LINE = 'https://line.me/R/oaMessage/@150lopgz/?' + encodeURIComponent('你好，我想詢問客製曼陀羅畫');
+PRODUCTS = PRODUCTS.filter(function (p) { return ART_HIDE.indexOf(p.id) < 0; });
+PRODUCTS.push({ id: 'art-custom', cat: 'art', ask: true, tag: '', name: '客製曼陀羅畫', en: 'Custom Mandala', price: 0, stock: 99, imgs: ['img/work3.jpg'], opts: [],
+  brief: '想要一幅為你畫的曼陀羅？先來跟 Kimi 聊聊。', desc: '', spec: [['尺寸', '30cm／40cm'], ['製作時間', '約 4～6 週']] });
 function PI(src) { return src.indexOf('img/') === 0 ? IMG + src : src; }
 function pAdj(o) { var m = (o || '').match(/([+−-])NT\$(\d+)/); return m ? (m[1] === '+' ? 1 : -1) * (+m[2]) : 0; }
 var PD = { id: null, sel: [], qty: 1, pic: 0 };
@@ -1946,7 +1952,7 @@ var SP_CATS = [['art', 'Original Art', '原創畫作'], ['energy', 'Healing', '�
 // 2026-12-04 Kimi：聯名合作要特別標註不適用折價券
 var SP_NOTE = { collab: '此區不適用會員折價券' };
 // 2026-12-05 Kimi：除了聯名合作，其他分類先顯示 Coming Soon（要開賣時把那一類從這裡拿掉）
-var SP_SOON = { art: '原創畫作整理中，即將上架', energy: '療癒小物準備中，即將登場' };
+var SP_SOON = { energy: '療癒小物準備中，即將登場' };
 function spSoon(c) { return '<div class="sp-soon"><b>Coming Soon</b><p>' + SP_SOON[c] + '</p></div>'; }
 // 2026-12-09 多口味／款式：每個口味是一筆自己的商品（自己的價格、庫存），用規格裡隱藏的「#口味」綁成一組
 function vInfo(p) { var r = (p.spec || []).filter(function (x) { return x && x[0] && x[0].charAt(0) === '#' && String(x[1]).indexOf('|') > 0; })[0]; if (!r) return null; var i = String(r[1]).indexOf('|'); return i < 0 ? null : { t: r[0].slice(1) || '口味', g: r[1].slice(0, i), l: r[1].slice(i + 1) }; }
@@ -2000,14 +2006,14 @@ function renderPD() {
     '<div class="pd-g' + (p.imgs.length > 1 ? ' pd-gt' : '') + '">' + (p.imgs.length > 1 ? '<div class="pd-th"><div id="pdTh">' + p.imgs.map(function (s, k) { return '<button class="' + (k === PD.pic ? 'on' : '') + '" data-pdt="' + k + '" aria-label="第' + (k + 1) + '張"><img src="' + PI(s) + '" alt=""></button>'; }).join('') + '</div></div>' : '') + '<div class="carw"><div class="pd-imgs" id="pdImgs">' + p.imgs.map(function (s) { return '<img src="' + PI(s) + '" alt="">'; }).join('') + '</div>' +
       (p.imgs.length > 1 ? '<button class="carr prev" data-pdp="-1" aria-label="上一張"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="carr next" data-pdp="1" aria-label="下一張"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</div>' +
     '</div>' + /* 2026-12-05 Kimi：小圓點改成左邊縮圖列 */
-    '<div class="pd-b"><small>' + p.en + '</small><h1>' + vBase(p) + '</h1>' + (p.ask ? '<p class="pd-ask">這是 Kimi 的單件原創作品。<br>若有意願收藏，歡迎私訊詢價 🤍</p>' : '<p class="pd-p">' + pMoney(p) + (pOrig(p) ? '<span class="sale">特價</span>' : '') + (p.stock === 0 ? '<span class="oos">缺貨</span>' : '') + '</p>' +
+    '<div class="pd-b"><small>' + p.en + '</small><h1>' + vBase(p) + '</h1>' + (p.ask ? (p.id === 'art-custom' ? '<p class="pd-ask">每一幅客製畫都從聊天開始。私訊告訴 Kimi 你的想法，我們一起討論怎麼畫，聊完再報價 🤍</p>' : '<p class="pd-ask">這是 Kimi 的單件原創作品。<br>若有意願收藏，歡迎私訊詢價 🤍</p>') : '<p class="pd-p">' + pMoney(p) + (pOrig(p) ? '<span class="sale">特價</span>' : '') + (p.stock === 0 ? '<span class="oos">缺貨</span>' : '') + '</p>' +
     opts + '<p class="pd-l">數量</p><div class="pd-q"><button data-pq="-1">−</button><span>' + PD.qty + '</span><button data-pq="1">+</button></div>') +
     '<p class="pd-d">' + p.desc + '</p><dl class="pd-s">' + (p.spec || []).filter(function (r) { return !(r && r[0] && r[0].charAt(0) === '#'); }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
-    '<details class="pd-x"><summary>運送與退換貨</summary><p>滿 NT$1,500 免運，未滿酌收 NT$80。下單後 3–5 個工作天出貨。手作商品如有瑕疵，收到 7 天內聯繫官方 LINE 協助換貨。原創畫作為單件作品，恕不退換。</p></details>' +
+    (p.id === 'art-custom' ? '' : '<details class="pd-x"><summary>運送與退換貨</summary><p>滿 NT$1,500 免運，未滿酌收 NT$80。下單後 3–5 個工作天出貨。手作商品如有瑕疵，收到 7 天內聯繫官方 LINE 協助換貨。原創畫作為單件作品，恕不退換。</p></details>') +
     '<p class="pd-l" style="margin-top:26px">你可能也喜歡</p><div class="pd-r">' + vOne(PRODUCTS.filter(function (x) { return vs.indexOf(x) < 0 && !x.ext && !SP_SOON[x.cat]; })).slice(0, 3).map(function (x) {
       return '<button data-pid="' + x.id + '"><img src="' + PI(x.imgs[0]) + '" alt=""><b>' + vBase(x) + '</b><span>' + (x.ask ? '' : money(x.price)) + '</span></button>'; }).join('') + '</div></div>';
   var u = unitPrice(p); document.getElementById('pdSum').textContent = money(u * PD.qty);
-  var oos = p.stock === 0; ['pdAdd', 'pdBuy'].forEach(function (id) { var b = document.getElementById(id); b.disabled = oos; b.classList.toggle('off', oos); }); document.getElementById('pdBuy').textContent = p.ask ? '私訊詢價' : oos ? '缺貨中' : '立即購買';
+  var oos = p.stock === 0; ['pdAdd', 'pdBuy'].forEach(function (id) { var b = document.getElementById(id); b.disabled = oos; b.classList.toggle('off', oos); }); document.getElementById('pdBuy').textContent = p.ask ? (p.id === 'art-custom' ? '私訊詢問' : '私訊詢價') : oos ? '缺貨中' : '立即購買';
   document.querySelector('.pd-bar').classList.toggle('ask', !!p.ask);
   var im = document.getElementById('pdImgs');
   im.addEventListener('scroll', function () { var k = Math.round(im.scrollLeft / im.clientWidth); if (k !== PD.pic) { PD.pic = k; document.querySelectorAll('#pdTh button').forEach(function (d, j) { d.classList.toggle('on', j === k); if (j === k) { var th = d.parentNode; if (d.offsetTop < th.scrollTop || d.offsetTop + d.offsetHeight > th.scrollTop + th.clientHeight) th.scrollTo({ top: d.offsetTop - 4, behavior: 'smooth' }); } }); } }, { passive: true });
@@ -2021,7 +2027,7 @@ function openPD(id) {
   PD = { id: id, sel: (p.opts || []).map(function () { return 0; }), qty: 1, pic: 0 }; go('product'); renderPD();
 }
 function addProduct(buy) {
-  var _a = PRODUCTS.filter(function (x) { return x.id === PD.id; })[0]; if (_a && _a.ask) { window.open('https://lin.ee/5rqtuQw', '_blank', 'noopener'); return; }
+  var _a = PRODUCTS.filter(function (x) { return x.id === PD.id; })[0]; if (_a && _a.ask) { window.open(_a.id === 'art-custom' ? CUSTOM_LINE : 'https://lin.ee/5rqtuQw', '_blank', 'noopener'); return; }
   var _p = PRODUCTS.filter(function (x) { return x.id === PD.id; })[0]; if (_p && _p.stock === 0) { toast('這件商品目前缺貨'); return; }
   var p = PRODUCTS.filter(function (x) { return x.id === PD.id; })[0];
   var optText = (p.opts || []).map(function (o, oi) { return o.list[PD.sel[oi]].replace(/\s*[+−-]NT\$\d+/, ''); }).join('・');
@@ -2261,7 +2267,7 @@ document.addEventListener('DOMContentLoaded', renderUpcoming);
 (function () { var r = window.renderCart; if (!r) return; window.renderCart = function () { r.apply(this, arguments); var f = document.querySelector('[data-signform]'); if (f) f.style.display = S.cart.some(function (x) { return !x.prod; }) ? '' : 'none'; }; })();
 </script>
 <script src="album.js?v=1209c"></script>
-<script src="shop-live.js?v=1208u"></script>
+<script src="shop-live.js?v=1220a"></script>
 <script>
 // 點點月刊：go('issue:1') 顯示第 1 期（之後新增一期就多一個 data-issue）
 (function () { var g0 = go; go = function (p, f) { g0(p, f); if (S.page !== 'issue') return; var n = (String(p).split('#')[0].split(':')[1]) || '1'; document.querySelectorAll('[data-issue]').forEach(function (z) { z.hidden = z.dataset.issue !== n; }); }; })();

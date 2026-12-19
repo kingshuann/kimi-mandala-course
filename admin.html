@@ -924,6 +924,7 @@ function load(keep) {
     var rd = r[r.length - 1]; A.rdOff = !!rd.error; A.rd = rd.data || []; // 浪人每日營業額（EasyStore，每天早上 6 點更新到前一天）
     var sr = r[r.length - 4]; if (!sr.error) { A.seenDb = true; var ds = (sr.data && sr.data.seen) || {}; Object.keys(ds).forEach(function (k) { if (!A.seen[k] || ds[k] > A.seen[k]) A.seen[k] = ds[k]; }); }
     A.prodOff = !!r[4].error; A.prods = r[4].data || [];
+    A.loaded = true; // 2026-12-20：資料讀完才讓 30 秒一次的客服更新動畫面（之前還沒輸入手機驗證碼就把驗證碼畫面蓋掉，變成空的後台）
     A.members = r[0].data || []; A.orders = r[1].data || [];
     A.schedOff = !!r[2].error; A.sess = r[2].data || []; A.enr = r[3].data || [];
     render();
@@ -2484,7 +2485,7 @@ document.addEventListener('click', function (e) {
   else if (d.lmcopy) { (navigator.clipboard ? navigator.clipboard.writeText(d.lmcopy) : Promise.reject()).then(function () { toast('網址複製好了'); }, function () { toast('沒複製成功，請長按網址自己複製'); }); }
 });
 // 開著後台時每 30 秒看一次有沒有新訊息（只更新名單和對話，不會吃掉妳正在打的字）
-setInterval(function () { if (document.hidden || !A.who || !window.sb) return; lmLoad().then(function () { if (A.tab === 'soon:msg') lmPaint(); else chrome(); if (A.tab === 'home') render(); }); }, 30000);
+setInterval(function () { if (document.hidden || !A.who || !A.loaded || !window.sb) return; lmLoad().then(function () { if (A.tab === 'soon:msg') lmPaint(); else chrome(); if (A.tab === 'home') render(); }); }, 30000);
 // ── 收藏夾（2026-12-15）：妳私訊光之村小精靈的網址，小精靈存進試算表「收藏夾（小精靈自動存）」並自動分類，這裡跟著顯示 ──
 function bmRow(b) {
   var d = new Date(b.saved_at), when = (d.getMonth() + 1) + '/' + d.getDate();

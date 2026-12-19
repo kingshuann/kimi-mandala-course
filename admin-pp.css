@@ -390,3 +390,14 @@ html.pp .pigr .pzd{flex:1}
 html.pp .pigr .r{flex:none;font-size:12px}
 html.pp .pzd.off i{opacity:.4}
 html.pp .pigr .r.mu{color:var(--muted)}
+
+html.pp .pwk{display:flex;border:1px solid var(--box);border-radius:12px;padding:10px 4px 8px}
+html.pp .pwkd{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+html.pp .pwkd small{font-size:10.5px;color:var(--muted)}
+html.pp .pwkd.td small{color:var(--olive);font-weight:600}
+html.pp .pwkt{display:flex;flex-direction:column;gap:4px}
+html.pp .pwkt i{width:8px;height:8px;border-radius:50%;border:1px solid var(--soft)}
+html.pp .pwkt i.on{background:var(--olive);border-color:var(--olive)}
+html.pp .pwkd b{font-size:10.5px;font-weight:400;color:var(--muted);min-height:13px;font-variant-numeric:tabular-nums}
+html.pp .pwkd.ok b{color:var(--olive)}html.pp .pwkd.miss b{color:var(--wait)}
+html.pp .pwkd.off .pwkt i{opacity:.35}

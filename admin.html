@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219m">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219n">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -2916,26 +2916,25 @@ function ppPost() {
   var ALL = A.ig || [], L = ALL.filter(function (p) { return p.account === AC; });
   var st0 = ALL.filter(function (p) { return p.type === 'story'; }).map(igDay).sort()[0] || t; // 限動從這天開始有紀錄
   var wk = L.filter(function (p) { var d = igDay(p); return d >= w0 && d <= t; });
-  var reels = wk.filter(function (p) { return p.type === 'reels'; }).sort(function (a, b) { return igDay(a) > igDay(b) ? 1 : -1; });
+  var reels = wk.filter(function (p) { return p.type !== 'story'; }).sort(function (a, b) { return igDay(a) > igDay(b) ? 1 : -1; });
   var sDay = function (d) { return wk.filter(function (p) { return p.type === 'story' && igDay(p) === d; }); };
   var days = []; for (var d = w0; d <= t; d = addDays(d, 1)) days.push(d);
   var tracked = days.filter(function (d) { return d >= st0; }), okDays = tracked.filter(function (d) { return d < t ? sDay(d).length >= GS : false; }).length + (sDay(t).length >= GS ? 1 : 0);
   var tn = sDay(t).length;
   x += ppSeg([['imikdots', '@imikdots'], ['ronin.piercing', '@ronin.piercing']], AC, 'iga');
-  x += '<p class="pcap">每週 ' + GR + ' 則 Reels・每天 ' + GS + ' 則限動・每小時更新</p>';
-  x += '<div class="psp"><div><small>這週 Reels</small><span' + (reels.length >= GR ? ' class="pok"' : '') + '>' + reels.length + ' / ' + GR + '</span></div><i></i><div><small>今天限動</small><span' + (tn >= GS ? ' class="pok"' : '') + '>' + tn + ' / ' + GS + '</span></div><i></i><div><small>限動達標</small><span>' + okDays + ' / ' + tracked.length + ' 天</span></div></div>';
-  // Reels：每週 2 格，發了放縮圖，沒發留空框
+  x += '<p class="pcap">每週 ' + GR + ' 則貼文・每天 ' + GS + ' 則限動・每小時更新</p>';
+  x += '<div class="psp"><div><small>這週貼文</small><span' + (reels.length >= GR ? ' class="pok"' : '') + '>' + reels.length + ' / ' + GR + '</span></div><i></i><div><small>今天限動</small><span' + (tn >= GS ? ' class="pok"' : '') + '>' + tn + ' / ' + GS + '</span></div><i></i><div><small>限動達標</small><span>' + okDays + ' / ' + tracked.length + ' 天</span></div></div>';
+  // 貼文（Reels、輪播都算）：每週 2 格，發了放縮圖，沒發留空框
   var slots = reels.map(function (p) { return '<div class="prs">' + igThumb(p, 'prt') + '<small>週' + hbDate(igDay(p)).w + '</small></div>'; });
   for (var i = reels.length; i < GR; i++) slots.push('<div class="prs"><span class="prt gone"></span><small class="pw">還沒發</small></div>');
-  x += '<p class="plb"><b>Reels</b><span>' + (reels.length >= GR ? '這週完成' : '還差 ' + (GR - reels.length) + ' 則') + '</span></p><div class="prss">' + slots.join('') + '</div>';
-  // 限動：這週每天一列，三顆圓點，右邊寫完成或差幾則
-  x += '<p class="plb"><b>限動</b><span>每天 ' + GS + ' 則</span></p><div class="prl">' + days.slice().reverse().map(function (d) {
-    var n = sDay(d).length, hd = hbDate(d), dots = '', st;
-    for (var j = 0; j < Math.max(GS, n); j++) dots += '<i' + (j < n ? ' class="on"' : '') + '></i>';
-    if (d < st0) st = '<span class="r mu">還沒開始記錄</span>';
-    else if (n >= GS) st = '<span class="r pok">完成</span>';
-    else st = '<span class="r ' + (d === t ? 'mu' : 'pw') + '">' + (d === t ? '還差 ' : '差 ') + (GS - n) + ' 則</span>';
-    return '<div class="pigr' + (d === t ? ' td' : '') + '"><div class="pwl"><small>週' + hd.w + '</small><span>' + hd.s + '</span></div><span class="pzd' + (d < st0 ? ' off' : '') + '">' + dots + '</span>' + st + '</div>';
+  x += '<p class="plb"><b>貼文</b><span>' + (reels.length >= GR ? '這週完成' : '還差 ' + (GR - reels.length) + ' 則') + '</span></p><div class="prss">' + slots.join('') + '</div>';
+  // 限動：一週七天排成一排，每天三顆點
+  var wd = []; for (var k = 0; k < 7; k++) wd.push(addDays(w0, k));
+  x += '<p class="plb"><b>限動</b><span>' + (tn >= GS ? '今天完成' : '今天還差 ' + (GS - tn) + ' 則') + '</span></p><div class="pwk">' + wd.map(function (d) {
+    var n = sDay(d).length, fut = d > t, off = d < st0, dots = '', c = '';
+    for (var j = 0; j < GS; j++) dots += '<i' + (!fut && !off && j < n ? ' class="on"' : '') + '></i>';
+    if (fut || off) c = ' off'; else if (n >= GS) c = ' ok'; else if (d < t) c = ' miss';
+    return '<div class="pwkd' + c + (d === t ? ' td' : '') + '"><small>' + hbDate(d).w + '</small><span class="pwkt">' + dots + '</span><b>' + (fut || off ? '' : n >= GS ? '✓' : n + '/' + GS) + '</b></div>';
   }).join('') + '</div>';
   if (st0 > w0) x += '<p class="pcap">限動只在發出後 24 小時內抓得到，' + hbDate(st0).s + ' 以前的沒有紀錄</p>';
   var f = (A.igf || []).filter(function (z) { return z.account === AC; }).sort(function (p, q) { return p.day < q.day ? -1 : 1; }), last = f[f.length - 1], wb = f.filter(function (z) { return z.day <= addDays(t, -7); }).pop();

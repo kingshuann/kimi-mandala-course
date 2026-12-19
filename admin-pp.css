@@ -459,3 +459,7 @@ html.pp .ptrh{margin-top:16px}
 html.pp .ptr>button{flex:1;text-align:center;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 html.pp .ptr>i{width:1px;background:var(--line)}
 html.pp .ptr span.pw{color:var(--wait)!important}
+html.pp .pon .pwt{display:block;font-size:10.5px;color:var(--wait);margin-top:2px}
+html.pp .phw{display:flex;gap:8px;margin-top:9px}
+html.pp .phw button{border:1px solid var(--box);border-radius:99px;background:none;padding:4px 14px;font-size:12px;color:var(--muted);font-family:inherit;cursor:pointer}
+html.pp .phw button.on{background:#3D4936;border-color:#3D4936;color:#F6F2EB}

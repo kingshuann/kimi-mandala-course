@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220a">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220b">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -937,7 +937,7 @@ function load(keep) {
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
     sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab) || A.tab === 'home') render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本；首頁美業也用公司會計帳
     sb.from('promo_codes').select('*').then(function (b) { A.pcOff = !!b.error; A.pc = b.data || []; if (A.tab === 'soon:ticket') render(); }); // 2026-12-19 優惠券（只看）
-    sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = z.note || ''; }); if (A.tab === 'rshop' || A.tab === 'soon:rpre') render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
+    sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = { note: z.note || '', how: z.how || null }; }); if (A.tab === 'rshop' || A.tab === 'soon:rpre') render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
@@ -1071,7 +1071,7 @@ function render() {
   } else if (A.tab === 'soon:news' && !A.brOff && A.br) {
     body = newsView();
   } else if (A.tab === 'soon:rpre' && A.ro) { // 2026-12-20 Kimi：浪人預購＝已付款還沒出貨（等預購到貨或客人還沒來拿）、已出貨還沒付款（賣貨便取貨付款），跟店舖總覽同一份、備註也同一份
-    body = '<p class="pcap">付款或出貨其中一個還沒完成的訂單，每筆可以寫備註</p>' + roOpenList();
+    body = '<p class="pcap">庫存是負的就是預購還在等貨，進貨匯入後會自動移到「有貨，要出貨」</p>' + roOpenList();
   } else if ((A.tab === 'soon:pre' || A.tab === 'soon:rpre') && A.pre) {
     body = preView(A.tab === 'soon:rpre');
   } else if (A.tab === 'soon:msg' && !A.lm.off) {
@@ -1632,8 +1632,8 @@ function rsLoad(from, acc) {
     if (b.error) { A.rsOff = true; return; }
     var d = b.data || []; acc = acc.concat(d);
     if (d.length === 1000) return rsLoad(from + 1000, acc);
-    A.rs = acc.length ? acc : null; rsAlert();
-    if (A.tab === 'soon:rstock' || A.tab === 'home' || A.tab === 'rshop') render(); else chrome();
+    A.rs = acc.length ? acc : null; rsAlert(); roAlert();
+    if (A.tab === 'soon:rstock' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre') render(); else chrome();
   });
 }
 function rsProducts() {
@@ -1686,7 +1686,7 @@ function roSt(o) {
   return ['已完成', 'ok'];
 }
 function roAmt(o) { return Math.max(0, (+o.total || 0) - (+o.shipping || 0) - (+o.refund || 0)); }
-function roAlert() { if (!A.ro) return; A.rAlert = A.rAlert || {}; A.rAlert.ship = A.ro.filter(function (o) { return roSt(o)[0] === '待出貨'; }).length; }
+function roAlert() { if (!A.ro) return; A.rAlert = A.rAlert || {}; A.rAlert.ship = A.ro.filter(roReady).length; } // 2026-12-20 Kimi：待出貨只算有貨的，預購等貨不算
 function roName(n) { n = String(n || '').trim(); var m = n.match(/^([\u3400-\u9fff]+)\s+([\u3400-\u9fff]+)$/); return m ? m[2] + m[1] : n; }
 function roMD(x) { if (!x) return ''; var d = new Date(x); return (d.getMonth() + 1) + '/' + d.getDate(); }
 function roPg() {
@@ -2920,32 +2920,46 @@ function ppShop(ms, os) {
   }).join('') + '</div>' : '<p class="pem">接下來兩週還沒有排課</p>');
   return x;
 }
-// 2026-12-19 Kimi：付款、出貨其中一個還沒完成的浪人訂單都列在店舖總覽（已付款未出貨＝多半是預購或客人還沒來拿；未付款已出貨＝賣貨便寄出、取貨時付款），每筆可以寫備註
+// 2026-12-19／20 Kimi：浪人付款、出貨其中一個還沒完成的訂單。已付款還沒出貨又分兩種：
+// 有貨（後台庫存 0 以上）＝現貨或預購已到貨，要寄出或通知客人來拿；庫存是負的＝預購還在等貨。進貨匯入、庫存變回 0 以上就自動移到「貨到了」
+function roPaid(o) { return ['paid', 'partially_refunded'].indexOf(String(o.financial_status || '').toLowerCase()) >= 0; }
+function roShipped(o) { return String(o.fulfillment_status || '').toLowerCase() === 'fulfilled'; }
+function roOpen(o) { var f = String(o.financial_status || '').toLowerCase(); return !o.cancelled && f !== 'refunded' && f !== 'voided' && (!roPaid(o) || !roShipped(o)); }
+function roWaitItems(o) { // 還在等貨的品項（庫存是負的）
+  if (!A.rs) return [];
+  return (o.items || []).filter(function (i) {
+    var v = A.rs.filter(function (z) { return z.name === i.name && String(z.variant || '') === String(i.variant || ''); })[0];
+    return v && v.tracked !== false && (+v.qty || 0) < 0;
+  });
+}
+function roReady(o) { return roOpen(o) && roPaid(o) && !roShipped(o) && !roWaitItems(o).length; } // 有貨、要出貨
 function roOpenList() {
   if (!A.ro) return '';
-  var L = A.ro.filter(function (o) {
-    if (o.cancelled) return false;
-    var f = String(o.financial_status || '').toLowerCase(), u = String(o.fulfillment_status || '').toLowerCase();
-    if (f === 'refunded' || f === 'voided') return false;
-    return ['paid', 'partially_refunded'].indexOf(f) < 0 || u !== 'fulfilled';
-  }).sort(function (a, b) { return (a.created_at || '') < (b.created_at || '') ? -1 : 1; });
-  var x = '<p class="plb"><b>還沒完成的訂單</b><span>OPEN ORDERS</span></p>';
-  if (!L.length) return x + '<p class="pem">付款和出貨都完成了，沒有在等的訂單</p>';
-  return x + '<div class="pabs">' + L.map(function (o) {
-    var f = String(o.financial_status || '').toLowerCase(), u = String(o.fulfillment_status || '').toLowerCase();
-    var pd = ['paid', 'partially_refunded'].indexOf(f) >= 0, sh = u === 'fulfilled';
-    // 2026-12-20 Kimi：位置固定，左邊是付款、右邊是出貨
-    var st = (pd ? '已付款' : '<span class="pw">還沒付款</span>') + '・' + (sh ? '已出貨' : '<span class="pw">還沒出貨</span>');
+  var L = A.ro.filter(roOpen).sort(function (a, b) { return (a.created_at || '') < (b.created_at || '') ? -1 : 1; });
+  var ready = L.filter(roReady), unpaid = L.filter(function (o) { return !roPaid(o); }), wait = L.filter(function (o) { return roPaid(o) && !roShipped(o) && roWaitItems(o).length; });
+  function card(o, kind) {
+    var st = (roPaid(o) ? '已付款' : '<span class="pw">還沒付款</span>') + '・' + (roShipped(o) ? '已出貨' : '<span class="pw">還沒出貨</span>');
     var d = new Date(o.created_at), it = (o.items || []).map(function (i) { return esc(i.name) + (i.variant ? ' ' + esc(i.variant) : '') + (i.qty > 1 ? ' × ' + i.qty : ''); }).join('、');
-    var nt = (A.ron || {})[o.id] || '';
-    return '<div class="pab pon"><div class="m"><div class="pot"><b>' + esc(o.customer || '客人') + '<small>　' + esc(o.number || '') + '</small></b><span class="r">' + st + '</span></div><small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + it + '・' + ppNum(o.total) + '</small>' +
-      (A.ronOff ? '' : '<input class="pnt" data-ron="' + esc(o.id) + '" value="' + esc(nt) + '" placeholder="寫備註，例如客人還沒來拿">') + '</div></div>';
-  }).join('') + '</div>';
+    var n = (A.ron || {})[o.id] || {}, y = '<div class="pab pon"><div class="m"><div class="pot"><b>' + esc(o.customer || '客人') + '<small>　' + esc(o.number || '') + '</small></b><span class="r">' + st + '</span></div><small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + it + '・' + ppNum(o.total) + '</small>';
+    if (kind === 'wait') y += '<small class="pwt">等貨：' + roWaitItems(o).map(function (i) { return esc(i.name) + (i.variant ? ' ' + esc(i.variant) : ''); }).join('、') + '</small>';
+    if (kind === 'ready') y += '<div class="phw">' + ['寄出', '來拿'].map(function (h) { return '<button data-roh="' + esc(o.id) + ':' + h + '"' + (n.how === h ? ' class="on"' : '') + '>' + (h === '寄出' ? '要寄出' : '通知來拿') + '</button>'; }).join('') + '</div>';
+    if (!A.ronOff) y += '<input class="pnt" data-ron="' + esc(o.id) + '" value="' + esc(n.note || '') + '" placeholder="寫備註，例如客人還沒來拿">';
+    return y + '</div></div>';
+  }
+  function sec(t, en, l, kind, empty) { return '<p class="plb"><b>' + t + ' ' + l.length + '</b><span>' + en + '</span></p>' + (l.length ? '<div class="pabs">' + l.map(function (o) { return card(o, kind); }).join('') + '</div>' : '<p class="pem">' + empty + '</p>'); }
+  return sec('有貨，要出貨', 'READY', ready, 'ready', '沒有要出貨的') + sec('還沒付款', 'UNPAID', unpaid, 'unpaid', '沒有在等付款的') + sec('預購等貨中', 'WAITING', wait, 'wait', '沒有在等貨的');
 }
+function ronSave(id) { var n = A.ron[id] || {}; return (n.note || n.how) ? sb.from('ronin_order_notes').upsert({ order_id: id, note: n.note || '', how: n.how || null, updated_at: new Date().toISOString() }) : sb.from('ronin_order_notes').delete().eq('order_id', id); }
 document.addEventListener('change', function (e) {
   var t = e.target; if (!t || !t.getAttribute || !t.getAttribute('data-ron')) return;
-  var id = t.getAttribute('data-ron'), v = t.value.trim(); A.ron = A.ron || {}; A.ron[id] = v;
-  (v ? sb.from('ronin_order_notes').upsert({ order_id: id, note: v, updated_at: new Date().toISOString() }) : sb.from('ronin_order_notes').delete().eq('order_id', id)).then(function (r) { toast(r.error ? '備註沒存到：' + r.error.message : '備註存好了'); });
+  var id = t.getAttribute('data-ron'); A.ron = A.ron || {}; A.ron[id] = A.ron[id] || {}; A.ron[id].note = t.value.trim();
+  ronSave(id).then(function (r) { toast(r.error ? '備註沒存到：' + r.error.message : '備註存好了'); });
+});
+document.addEventListener('click', function (e) { // 貨到了：選要寄出或通知來拿，再點一次取消
+  var b = e.target.closest && e.target.closest('[data-roh]'); if (!b) return;
+  var a = b.getAttribute('data-roh'), k = a.lastIndexOf(':'), id = a.slice(0, k), h = a.slice(k + 1); A.ron = A.ron || {}; A.ron[id] = A.ron[id] || {};
+  A.ron[id].how = A.ron[id].how === h ? null : h; render();
+  ronSave(id).then(function (r) { if (r.error) toast('沒存到：' + r.error.message); });
 });
 document.addEventListener('keydown', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-ron') && e.key === 'Enter') e.target.blur(); });
 function ppRshop() {

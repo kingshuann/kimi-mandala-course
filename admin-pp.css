@@ -11,9 +11,10 @@ html.pp .sec{font-family:'Noto Serif TC',serif;font-weight:600;color:var(--ink)!
 /* 頂欄、底欄、側欄：中性細線 */
 html.pp .top{background:none!important;border-bottom:1px solid var(--line)!important}
 html.pp .top .apt{font-family:'Noto Serif TC',serif!important;letter-spacing:.14em!important;color:var(--ink)!important;font-weight:600!important}
-html.pp .bnav{background:rgba(231,225,216,.94)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;transform:none!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important}
+/* 2026-12-20 Kimi：底部選單照舊監控台：浮在下面的膠囊、往下滑縮小只剩圖示、往上滑放大（.mini 動畫在 admin.html）。紙感只換顏色 */
+html.pp .bnav{background:rgba(241,236,228,.9)!important;border:1px solid rgba(255,255,255,.75)!important}
 html.pp .bnav button{color:var(--soft)!important;background:none!important}
-html.pp .bnav button.on{color:var(--olive)!important;background:none!important}
+html.pp .bnav button.on{color:var(--olive)!important;background:rgba(61,73,54,.08)!important}
 html.pp .drw{background:#EDE8DF!important;box-shadow:none!important;border-right:1px solid var(--line)}
 html.pp .drw button.on{background:transparent!important;color:var(--olive)!important;font-weight:600}
 @media (min-width:820px){

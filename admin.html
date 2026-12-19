@@ -2941,7 +2941,7 @@ function roOpenList() {
     var st = (roPaid(o) ? '已付款' : '<span class="pw">還沒付款</span>') + '・' + (roShipped(o) ? '已出貨' : '<span class="pw">還沒出貨</span>');
     var d = new Date(o.created_at), it = (o.items || []).map(function (i) { return esc(i.name) + (i.variant ? ' ' + esc(i.variant) : '') + (i.qty > 1 ? ' × ' + i.qty : ''); }).join('、');
     var n = (A.ron || {})[o.id] || {}, y = '<div class="pab pon"><div class="m"><div class="pot"><b>' + esc(o.customer || '客人') + '<small>　' + esc(o.number || '') + '</small></b><span class="r">' + st + '</span></div><small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + it + '・' + ppNum(o.total) + '</small>';
-    if (kind === 'wait') y += '<small class="pwt">等貨：' + roWaitItems(o).map(function (i) { return esc(i.name) + (i.variant ? ' ' + esc(i.variant) : ''); }).join('、') + '</small>';
+    if (kind === 'wait') y += '<small class="pwi">等貨：' + roWaitItems(o).map(function (i) { return esc(i.name) + (i.variant ? ' ' + esc(i.variant) : ''); }).join('、') + '</small>';
     if (kind === 'ready') y += '<div class="phw">' + ['寄出', '來拿'].map(function (h) { return '<button data-roh="' + esc(o.id) + ':' + h + '"' + (n.how === h ? ' class="on"' : '') + '>' + (h === '寄出' ? '要寄出' : '通知來拿') + '</button>'; }).join('') + '</div>';
     if (!A.ronOff) y += '<input class="pnt" data-ron="' + esc(o.id) + '" value="' + esc(n.note || '') + '" placeholder="寫備註，例如客人還沒來拿">';
     return y + '</div></div>';

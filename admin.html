@@ -1702,7 +1702,6 @@ function rsPg() {
   // 快賣完：一個規格一行（只列還有貨的規格），看得出是哪一個
   var lowRows = [];
   low.forEach(function (p) { p.vars.forEach(function (v) { if ((+v.qty || 0) > 0) lowRows.push({ img: v.image || pimg(p), t: p.name, s: vn(v), r: '剩 ' + v.qty }); }); });
-  // 已完售：一個商品一行，下面寫賣完的規格和 SKU。2 個月內有賣掉的放上面（最近賣的先），其他收進下面
   // 2026-12-20 Kimi：每個商品只列 2 個月內有賣掉的規格（最近賣的先），沒賣的規格不列＝不進了；整個商品 2 個月都沒賣就收進下面，只寫名字
   var oRow = function (p) {
     var nm = String(p.name).trim(), t = ls[nm] || '';

@@ -2929,8 +2929,8 @@ function roOpenList() {
     var st = pd ? '已付款・<span class="pw">還沒出貨</span>' : sh ? '已出貨・<span class="pw">還沒付款</span>' : '<span class="pw">還沒付款・還沒出貨</span>';
     var d = new Date(o.created_at), it = (o.items || []).map(function (i) { return esc(i.name) + (i.variant ? ' ' + esc(i.variant) : '') + (i.qty > 1 ? ' × ' + i.qty : ''); }).join('、');
     var nt = (A.ron || {})[o.id] || '';
-    return '<div class="prw pon"><div class="m"><b>' + esc(o.customer || '客人') + '<small>　' + esc(o.number || '') + '</small></b><small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + it + '・' + ppNum(o.total) + '</small>' +
-      (A.ronOff ? '' : '<input class="pnt" data-ron="' + esc(o.id) + '" value="' + esc(nt) + '" placeholder="寫備註，例如客人還沒來拿">') + '</div><span class="r">' + st + '</span></div>';
+    return '<div class="prw pon"><div class="m"><div class="pot"><b>' + esc(o.customer || '客人') + '<small>　' + esc(o.number || '') + '</small></b><span class="r">' + st + '</span></div><small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + it + '・' + ppNum(o.total) + '</small>' +
+      (A.ronOff ? '' : '<input class="pnt" data-ron="' + esc(o.id) + '" value="' + esc(nt) + '" placeholder="寫備註，例如客人還沒來拿">') + '</div></div>';
   }).join('') + '</div>';
 }
 document.addEventListener('change', function (e) {

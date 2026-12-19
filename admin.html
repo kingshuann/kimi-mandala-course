@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219z">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220a">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -2887,6 +2887,12 @@ function ppTodo(L) {
     return '<button class="ptc" ' + z[3] + '><span class="n' + (z[1] ? ' w' : '') + '">' + ppNum(z[1]) + '</span><span><b>' + z[0] + '</b><small>' + z[2] + '</small></span></button>';
   }).join('') + '</div></div>';
 }
+// 2026-12-20 Kimi：店舖總覽的要處理跟其他頁一樣，一個框、一排、直線分隔
+function ppTodoRow(L) {
+  return '<p class="plb ptrh"><b>要處理</b><span>TO DO</span></p><div class="psp ptr">' + L.map(function (z) {
+    return '<button ' + z[2] + '><small>' + z[0] + '</small><span' + (z[1] ? ' class="pw"' : '') + '>' + ppNum(z[1]) + '</span></button>';
+  }).join('<i></i>') + '</div>';
+}
 function ppQ4(L) { return '<div class="pq4">' + L.map(function (z) { return '<div><small>' + z[0] + '</small><span>' + z[1] + '</span></div>'; }).join('') + '</div>'; }
 function ppShop(ms, os) {
   var t = today(), end = addDays(t, 13);
@@ -2942,8 +2948,8 @@ document.addEventListener('change', function (e) {
 document.addEventListener('keydown', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-ron') && e.key === 'Enter') e.target.blur(); });
 function ppRshop() {
   var ra = A.rAlert || {}, ro = A.ro || [], un = ro.filter(function (o) { return roSt(o)[0] === '待付款'; }).length, wait = !A.lm.off && lmReady('ronin') ? lmWait('ronin') : null;
-  var x = ppTodo([['待出貨', ra.ship || 0, 'EasyStore', 'data-tab="soon:rorders"'], ['待付款', un, 'EasyStore', 'data-tab="soon:rorders"'],
-    ['客人等回覆', wait || ra.wait || 0, wait == null ? 'LINE 還沒接' : 'LINE', 'data-tab="soon:msg"'], ['快沒貨', ra.low || 0, RS_LOW === 1 ? '只剩 1 個' : '剩 ' + RS_LOW + ' 個以下', 'data-tab="soon:rstock"']]);
+  // 2026-12-20 Kimi：客人等回覆是客服的事，放首頁就好，店舖總覽只留三格
+  var x = ppTodoRow([['待付款', un, 'data-tab="soon:rorders"'], ['待出貨', ra.ship || 0, 'data-tab="soon:rorders"'], ['快沒貨', ra.low || 0, 'data-tab="soon:rstock"']]);
   x += '<div class="plk2"><button data-tab="soon:rorders">去出貨</button><button data-tab="soon:rstock">看庫存</button></div>';
   var prR = ((A.pre && A.pre.r) || []).filter(function (z) { return !z.notified && z.items.every(function (i) { return i.arrived; }); }).length;
   if (prR) x += '<p class="pcap"><button class="plm" data-tab="soon:rpre">預購到齊 ' + prR + ' 位，點進去通知客人 ›</button></p>';

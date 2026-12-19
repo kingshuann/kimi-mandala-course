@@ -455,3 +455,7 @@ html.pp .pnt{display:block;width:100%;box-sizing:border-box;margin-top:9px;borde
 html.pp .pnt::placeholder{color:var(--soft);font-size:12px}
 @media (max-width:760px){html.pp .pnt{font-size:16px;padding:6px 10px}}
 html.pp .pnt:focus{background:rgba(61,73,54,.12)}
+html.pp .ptrh{margin-top:16px}
+html.pp .ptr>button{flex:1;text-align:center;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+html.pp .ptr>i{width:1px;background:var(--line)}
+html.pp .ptr span.pw{color:var(--wait)!important}

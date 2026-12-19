@@ -1115,7 +1115,9 @@ function render() {
   var tot = unreadAll();
   if (tot) head = head.replace('aria-label="選單">' + IC.menu, 'aria-label="選單">' + IC.menu + '<i class="bd">' + (tot > 99 ? '99+' : tot) + '</i>');
   var bzc = A.tab === 'soon:msg' ? (A.lm.acct === 'ronin' ? 'bz-rn' : A.lm.acct === 'mandala' ? 'bz-md' : '') : BIZ[A.tab] ? 'bz-md' : RBIZ[A.tab] ? 'bz-rn' : ''; // 2026-12-17 Kimi：曼陀羅、浪人的地方用各自代表色
-  app.innerHTML = head + deskHead(cur) + '<div class="bzw ' + bzc + '">' + bseg + body + '</div>';
+  // 2026-12-20 Kimi：電腦版問候、頁名出現兩次。紙感版每頁自己有置中的大標，電腦版就不再放上面那排標題，搜尋列放最上面
+  var ownHd = PP && isDesk() && /class="(pph|khd)"/.test(head + body); // 頁面自己有大標的才拿掉；會員資料這種沒有的照舊
+  app.innerHTML = ownHd ? deskHead(cur, true) + head + '<div class="bzw ' + bzc + '">' + bseg + body + '</div>' : head + deskHead(cur) + '<div class="bzw ' + bzc + '">' + bseg + body + '</div>';
   app.classList.add('in');
   chrome();
   bind();
@@ -3459,7 +3461,7 @@ var IC2 = {
   chev: '<svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg>'
 };
 var TABSUB = { sched: '點日期開課、看報名、改時間', orders: '對帳、改狀態、寫備註，都在這裡', products: '上架、下架、改價格和庫存', members: '會員資料，也可以匯出電子報名單' };
-function deskHead(cur) {
+function deskHead(cur, noHd) {
   var now = new Date(), h = now.getHours(), name = '';
   var hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
   var title, sub, acts = '';
@@ -3492,7 +3494,7 @@ function deskHead(cur) {
     '<div class="dtr"><button class="ib" data-act="reload" title="重新整理資料">' + IC.reload + '</button>' +
     '<button class="ib" data-home="unpaid" title="待對帳">' + IC2.bell + (A.orders.some(function (o) { return o.status === '待對帳' && byBrand(o); }) ? '<i class="dot"></i>' : '') + '</button>' +
     '<div class="me"><span class="av">' + esc(whoName().slice(0, 1)) + '</span><span><b>' + esc(whoName()) + '</b><small>' + esc(em) + '</small></span></div></div></div>' +
-    '<div class="dhd"><div><h2>' + title + '</h2><p>' + sub + '</p></div><div class="dact">' + acts + '</div></div>';
+    (noHd ? '' : '<div class="dhd"><div><h2>' + title + '</h2><p>' + sub + '</p></div><div class="dact">' + acts + '</div></div>');
 }
 // 現在登入的人：目前只有 Kimi；之後幫 Lucas 開帳號時，從管理員資料表帶名字
 function whoName() { return (A.who && A.who.user_metadata && A.who.user_metadata.name) || 'Kimi'; }

@@ -937,7 +937,7 @@ function load(keep) {
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
     sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab) || A.tab === 'home') render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本；首頁美業也用公司會計帳
     sb.from('promo_codes').select('*').then(function (b) { A.pcOff = !!b.error; A.pc = b.data || []; if (A.tab === 'soon:ticket') render(); }); // 2026-12-19 優惠券（只看）
-    sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = { note: z.note || '', how: z.how || null }; }); if (A.tab === 'rshop' || A.tab === 'soon:rpre') render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
+    sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = { note: z.note || '', how: z.how || null }; }); roAlert(); if (['rshop', 'soon:rpre', 'soon:rorders', 'home'].indexOf(A.tab) >= 0) render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
@@ -1071,7 +1071,7 @@ function render() {
   } else if (A.tab === 'soon:news' && !A.brOff && A.br) {
     body = newsView();
   } else if (A.tab === 'soon:rpre' && A.ro) { // 2026-12-20 Kimi：浪人預購追蹤只放預購的訂單（等貨中、到貨了）
-    body = '<p class="pcap">只放預購的訂單。進貨匯入、庫存變回 0 以上，就會自動移到「到貨了」</p>' + roOpenList();
+    body = '<p class="pcap">貨到了選「要寄出」會轉到訂單的待出貨；選「通知來拿」留在這裡，客人拿走、EasyStore 標出貨後就不見</p>' + roOpenList();
   } else if ((A.tab === 'soon:pre' || A.tab === 'soon:rpre') && A.pre) {
     body = preView(A.tab === 'soon:rpre');
   } else if (A.tab === 'soon:msg' && !A.lm.off) {
@@ -1705,7 +1705,11 @@ function roAlert() { if (!A.ro) return; A.rAlert = A.rAlert || {}; A.rAlert.ship
 function roName(n) { n = String(n || '').trim(); var m = n.match(/^([\u3400-\u9fff]+)\s+([\u3400-\u9fff]+)$/); return m ? m[2] + m[1] : n; }
 function roMD(x) { if (!x) return ''; var d = new Date(x); return (d.getMonth() + 1) + '/' + d.getDate(); }
 // 2026-12-20 Kimi：浪人分三種。現場服務＝POS 結帳（穿洞費、當場買的飾品，做完就結束）；訂單＝網路訂、後台代寄的現貨單（看還有哪些沒完成）；預購追蹤＝還不能出貨的預購
-function roKind(o) { return o.channel === 'pos' ? 'svc' : roIsPre(o) ? 'pre' : 'order'; }
+function roKind(o) { // 預購到貨、選了「要寄出」就轉到訂單的待出貨；選「通知來拿」留在預購追蹤，客人來拿、EasyStore 標出貨後就結束
+  if (o.channel === 'pos') return 'svc';
+  if (!roIsPre(o)) return 'order';
+  return !roWaitItems(o).length && ((A.ron || {})[o.id] || {}).how === '寄出' ? 'order' : 'pre';
+}
 function roRow(o) {
   var st = roSt(o), its = (o.items || []).map(function (i) { return i.name + (i.variant ? '（' + i.variant + '）' : '') + (i.qty > 1 ? ' ×' + i.qty : ''); });
   var more = [['在哪裡買', ROCH[o.channel] || o.channel || ''],
@@ -2967,8 +2971,9 @@ function roIsPre(o) { // 庫存是負的（還在等貨），或整筆是 9 折�
 }
 function roOpenList() {
   if (!A.ro) return '';
-  var L = A.ro.filter(roIsPre).sort(function (a, b) { return (a.created_at || '') < (b.created_at || '') ? -1 : 1; });
-  var here = L.filter(function (o) { return !roWaitItems(o).length; }), wait = L.filter(function (o) { return roWaitItems(o).length; });
+  var L = A.ro.filter(function (o) { return roKind(o) === 'pre'; }).sort(function (a, b) { return (a.created_at || '') < (b.created_at || '') ? -1 : 1; });
+  var hw = function (o) { return ((A.ron || {})[o.id] || {}).how; };
+  var here = L.filter(function (o) { return !roWaitItems(o).length && hw(o) !== '來拿'; }), pick = L.filter(function (o) { return !roWaitItems(o).length && hw(o) === '來拿'; }), wait = L.filter(function (o) { return roWaitItems(o).length; });
   function card(o, kind) {
     var d = new Date(o.created_at), its = (o.items || []).map(function (i) { return esc(i.name) + (i.variant ? '（' + esc(i.variant) + '）' : '') + (i.qty > 1 ? ' × ' + i.qty : ''); });
     var n = (A.ron || {})[o.id] || {}, st = kind === 'wait' ? '<span class="pw">等貨中</span>' : n.how ? (n.how === '寄出' ? '要寄出' : '通知來拿') : '<span class="pw">到貨了</span>';
@@ -2979,7 +2984,7 @@ function roOpenList() {
     return y + '</div></div>';
   }
   function sec(t, en, l, kind, empty) { return '<p class="plb"><b>' + t + ' ' + l.length + '</b><span>' + en + '</span></p>' + (l.length ? '<div class="pabs">' + l.map(function (o) { return card(o, kind); }).join('') + '</div>' : '<p class="pem">' + empty + '</p>'); }
-  return sec('到貨了', 'ARRIVED', here, 'here', '還沒有到貨的預購') + sec('等貨中', 'WAITING', wait, 'wait', '沒有在等貨的預購');
+  return sec('到貨了，要通知客人', 'ARRIVED', here, 'here', '沒有剛到貨的預購') + sec('等客人來拿', 'PICK UP', pick, 'here', '沒有在等客人來拿的') + sec('等貨中', 'WAITING', wait, 'wait', '沒有在等貨的預購');
 }
 function ronSave(id) { var n = A.ron[id] || {}; return (n.note || n.how) ? sb.from('ronin_order_notes').upsert({ order_id: id, note: n.note || '', how: n.how || null, updated_at: new Date().toISOString() }) : sb.from('ronin_order_notes').delete().eq('order_id', id); }
 document.addEventListener('change', function (e) {
@@ -2990,7 +2995,7 @@ document.addEventListener('change', function (e) {
 document.addEventListener('click', function (e) { // 貨到了：選要寄出或通知來拿，再點一次取消
   var b = e.target.closest && e.target.closest('[data-roh]'); if (!b) return;
   var a = b.getAttribute('data-roh'), k = a.lastIndexOf(':'), id = a.slice(0, k), h = a.slice(k + 1); A.ron = A.ron || {}; A.ron[id] = A.ron[id] || {};
-  A.ron[id].how = A.ron[id].how === h ? null : h; render();
+  A.ron[id].how = A.ron[id].how === h ? null : h; roAlert(); render();
   ronSave(id).then(function (r) { if (r.error) toast('沒存到：' + r.error.message); });
 });
 document.addEventListener('keydown', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-ron') && e.key === 'Enter') e.target.blur(); });

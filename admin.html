@@ -939,7 +939,7 @@ function load(keep) {
     rsLoad(0, []);
     hbLoad(); // 2026-12-17 身心紀錄
     rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
-    sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre' || A.tab === 'soon:rsvc' || A.tab === 'soon:rstock') render(); else chrome(); });
+    sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); (A.ro || []).forEach(function (o) { o.customer = roName(o.customer); }); /* 2026-12-20 Kimi：姓氏都放前面 */ roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre' || A.tab === 'soon:rsvc' || A.tab === 'soon:rstock') render(); else chrome(); });
     sb.from('ig_posts').select('*').order('ts', { ascending: false }).limit(600).then(function (b) { A.igOff = !!b.error; A.ig = b.error ? null : (b.data || []); if (A.tab === 'soon:post') render(); }); // 2026-12-19 發文接 IG
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
     sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab) || A.tab === 'home') render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本；首頁美業也用公司會計帳
@@ -1603,6 +1603,7 @@ function rmLoad(from, acc) {
     if (b.error) { A.rmOff = true; return; }
     var d = b.data || []; acc = acc.concat(d);
     if (d.length === 1000) return rmLoad(from + 1000, acc);
+    acc.forEach(function (c) { c.name = roName(c.name); }); // 2026-12-20 Kimi：姓氏都放前面（EasyStore 是名在前、姓在後）
     A.rm = acc.length ? acc : null; rmDup(); A.roLine = null;
     if (A.tab === 'soon:rmembers' || A.tab === 'soon:rorders' || A.tab === 'soon:rpre') render(); else chrome();
   });

@@ -206,6 +206,7 @@ a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(
 /* 2026-12-16 Kimi：庫存一行一個，商品照放最前面 */
 .mrow.rsr{padding:10px 2px;cursor:default}.mrow .rsi{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#EEE9E0;display:block}
 .mrow .rsi.e{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
+.mrow.rsr small.rsv{white-space:normal;line-height:1.45}.mrow.rsr small.rsv:first-of-type{margin-top:2px}
 .rsfold{margin-top:14px}.rsfold summary{list-style:none;cursor:pointer;font-size:12.5px;color:var(--muted);padding:10px 2px;border-top:1px solid var(--line)}.rsfold summary::-webkit-details-marker{display:none}.rsfold summary::after{content:' ›'}.rsfold[open] summary::after{content:' ▾'}
 .mrow.rsr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rsr .mpill{flex:none;padding:3px 10px}
 .mhd{position:relative;display:flex;align-items:center;justify-content:space-between;margin:16px 0 6px}.mhd h3{font-size:15px;font-weight:500;color:var(--ink)}
@@ -1687,7 +1688,8 @@ function rsAlert() {
 }
 function rsRow(x) { // 庫存一行：商品照｜商品名＋規格｜剩幾個
   var im = /^https:\/\//.test(x.img || '') ? '<img class="rsi" src="' + esc(x.img) + '" alt="" loading="lazy" onerror="this.removeAttribute(\'src\')">' : '<span class="rsi e">沒照片</span>';
-  return '<div class="mrow rsr">' + im + '<span class="mnm"><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></span><span class="mpill' + (x.no ? ' no' : '') + '">' + esc(x.r) + '</span></div>';
+  var sm = Array.isArray(x.s) ? x.s.map(function (z) { return '<small class="rsv">' + esc(z) + '</small>'; }).join('') : '<small>' + esc(x.s) + '</small>';
+  return '<div class="mrow rsr">' + im + '<span class="mnm"><b>' + esc(x.t) + '</b>' + sm + '</span><span class="mpill' + (x.no ? ' no' : '') + '">' + esc(x.r) + '</span></div>';
 }
 function rsPg() {
   var L = rsProducts(), byName = function (a, b) { return a.name.localeCompare(b.name, 'zh-Hant'); };
@@ -1701,7 +1703,7 @@ function rsPg() {
   var lowRows = [];
   low.forEach(function (p) { p.vars.forEach(function (v) { if ((+v.qty || 0) > 0) lowRows.push({ img: v.image || pimg(p), t: p.name, s: vn(v), r: '剩 ' + v.qty }); }); });
   // 已完售：一個商品一行，下面寫賣完的規格和 SKU。2 個月內有賣掉的放上面（最近賣的先），其他收進下面
-  var oRow = function (p) { var t = ls[String(p.name).trim()]; return { img: pimg(p), t: p.name, s: (t ? '上次賣出 ' + roMD(t) + '・' : '') + (p.vars.length > 1 ? p.vars.map(vn).join('、') : vn(p.vars[0] || {})), r: '0', no: 1, at: t || '' }; };
+  var oRow = function (p) { var t = ls[String(p.name).trim()]; return { img: pimg(p), t: p.name, s: (t ? ['上次賣出 ' + roMD(t)] : []).concat(p.vars.length ? p.vars.map(vn) : ['單一款式']), r: '0', no: 1, at: t || '' }; };
   var outAll = out.map(oRow), outRows = outAll.filter(function (x) { return x.at >= cut; }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), outOld = outAll.filter(function (x) { return !(x.at >= cut); });
   var last = (A.rs || []).reduce(function (a, v) { return v.synced_at > a ? v.synced_at : a; }, '');
   var P = [{ stats: [['快賣完', low.length + ' 樣', (RS_LOW === 1 ? '全部款式加起來只剩 1 個' : '全部款式加起來剩 ' + RS_LOW + ' 個以下'), low.length ? 'w' : ''], ['已完售', out.length + ' 樣', '每個款式都是 0'], ['有在算庫存的商品', L.length + ' 樣']] },

@@ -1690,7 +1690,7 @@ function rsRow(x) { // 庫存一行：商品照｜商品名＋規格｜剩幾個
   var im = /^https:\/\//.test(x.img || '') ? '<img class="rsi" src="' + esc(x.img) + '" alt="" loading="lazy" onerror="this.removeAttribute(\'src\')">' : '<span class="rsi e">沒照片</span>';
   var sm = Array.isArray(x.s) ? x.s.map(function (z) { return '<small class="rsv">' + esc(z) + '</small>'; }).join('') : '<small>' + esc(x.s) + '</small>';
   if (x.more) sm = '<details class="rsvd"><summary>' + esc(x.more.length + ' 個規格 2 個月內有賣出') + '</summary>' + x.more.map(function (z) { return '<small class="rsv">' + esc(z) + '</small>'; }).join('') + '</details>';
-  return '<div class="mrow rsr">' + im + '<span class="mnm"><b>' + esc(x.t) + '</b>' + sm + '</span><span class="mpill' + (x.no ? ' no' : '') + '">' + esc(x.r) + '</span></div>';
+  return '<div class="mrow rsr">' + im + '<span class="mnm"><b>' + esc(x.t) + '</b>' + sm + '</span>' + (x.r ? '<span class="mpill' + (x.no ? ' no' : '') + '">' + esc(x.r) + '</span>' : '') + '</div>';
 }
 function rsPg() {
   var L = rsProducts(), byName = function (a, b) { return a.name.localeCompare(b.name, 'zh-Hant'); };
@@ -1709,7 +1709,7 @@ function rsPg() {
     var rv = p.vars.map(function (v) { return { v: v, t: ls[nm + '|' + String(v.variant || '').trim()] || '' }; }).filter(function (z) { return z.t >= cut; }).sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : 0; });
     var s2 = rv.length ? rv.map(function (z) { return vn(z.v) + '・' + roMD(z.t) + ' 賣出'; }) : (t >= cut ? ['上次賣出 ' + roMD(t)] : [p.vars.length > 1 ? p.vars.length + ' 個規格' : vn(p.vars[0] || {})]);
     // 2026-12-20 Kimi：同一個商品有 2 個以上規格都在 2 個月內賣掉，才收起來（點開看）；只有一個就直接寫那一個
-    return { img: pimg(p), t: p.name, s: rv.length > 1 ? '' : s2, more: rv.length > 1 ? s2 : null, r: '0', no: 1, at: rv.length ? rv[0].t : t };
+    return { img: pimg(p), t: p.name, s: rv.length > 1 ? '' : s2, more: rv.length > 1 ? s2 : null, r: '', no: 1, at: rv.length ? rv[0].t : t };
   };
   var outAll = out.map(oRow), outRows = outAll.filter(function (x) { return x.at >= cut; }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), outOld = outAll.filter(function (x) { return !(x.at >= cut); });
   var last = (A.rs || []).reduce(function (a, v) { return v.synced_at > a ? v.synced_at : a; }, '');

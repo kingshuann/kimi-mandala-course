@@ -935,7 +935,7 @@ function load(keep) {
     sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop') render(); else chrome(); });
     sb.from('ig_posts').select('*').order('ts', { ascending: false }).limit(600).then(function (b) { A.igOff = !!b.error; A.ig = b.error ? null : (b.data || []); if (A.tab === 'soon:post') render(); }); // 2026-12-19 發文接 IG
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
-    sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab)) render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本
+    sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab) || A.tab === 'home') render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本；首頁美業也用公司會計帳
     sb.from('promo_codes').select('*').then(function (b) { A.pcOff = !!b.error; A.pc = b.data || []; if (A.tab === 'soon:ticket') render(); }); // 2026-12-19 優惠券（只看）
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
@@ -2564,6 +2564,20 @@ function homeMe(os, monthOrders) {
   return x;
 }
 // ── 2026-12-19 新樣子（紙紋）首頁：照 Kimi 看過的樣子（營業額深綠卡、今天要處理、店舖提醒三格、接下來兩週的課） ──
+// 2026-12-19 Kimi：首頁美業只算「我實際留下來的錢」。美甲師業績是代收，我留 4 成抽成；扣掉達標獎金（業績 16,000 以上給 1,000）；再加美業其他收入（例如借床）
+function bnum(v) { return +String(v == null ? '' : v).replace(/[^0-9.\-]/g, '') || 0; }
+function beautyKept(p) {
+  var R = scRows('vault', '公司會計帳'); if (!R) return null;
+  var rg = rvRange(p), a = ymd(rg[0]), b = ymd(rg[1]), t = 0;
+  R.forEach(function (r) {
+    if (r['事業'] !== '美業' || r['狀態'] === '估') return;
+    var d = String(r['日期'] || '').replace(/\//g, '-'); if (d < a || d >= b) return;
+    var inc = bnum(r['收入']); if (!inc) return;
+    if (/代收/.test(r['科目'] || '')) t += Math.round(inc * 0.4) - (inc >= 16000 ? 1000 : 0);
+    else t += inc;
+  });
+  return t;
+}
 function ppHome(os, monthOrders) {
   var d = new Date(), h = d.getHours(), hi = h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
   var en = h < 5 ? 'Late night' : h < 11 ? 'Good morning' : h < 18 && h >= 5 ? 'Good afternoon' : 'Good evening';
@@ -2572,14 +2586,14 @@ function ppHome(os, monthOrders) {
   var mand = po.reduce(function (a, o) { return a + o.total; }, 0);
   var rg = rvRange(p), rOn = !A.rdOff && (A.rd || []).length;
   var ron = rOn ? (A.rd || []).filter(function (z) { return z.date >= ymd(rg[0]) && z.date < ymd(rg[1]); }).reduce(function (a, z) { return a + (+z.total || 0); }, 0) : 0;
-  var tot = mand + ron, pct = Math.round(tot / GOAL * 100), n0 = function (v) { return (v || 0).toLocaleString('en-US'); };
+  var bk = beautyKept(p), tot = mand + ron + (bk || 0), pct = Math.round(tot / GOAL * 100), n0 = function (v) { return (v || 0).toLocaleString('en-US'); };
   var x = '<div class="kp"><div class="ktop"><span>IMIKDOTS</span><span>' + WD[d.getDay()] + ' · ' + MO[d.getMonth()] + ' ' + d.getDate() + '</span></div>';
   x += '<div class="khd"><div><p class="ken">' + en + '</p><h1>' + hi + '，<em>Kimi 老大</em></h1></div><button class="klnk" data-tab="meal">＋ 記一餐</button></div>';
   // 營業額：深綠卡
   x += '<div class="kcard"><div class="klab"><b>營業額</b><span>REVENUE</span></div><div class="kseg">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '"' + (p === z[0] ? ' class="on"' : '') + '>' + z[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<br><b>' + pct + '%</b></p>') + '</div>' +
+    '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人＋美業</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<br><b>' + pct + '%</b></p>') + '</div>' +
     (p === 'y' ? '' : '<div class="kbar"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
-    '<div class="ksplit"><button data-tab="rshop"><small>浪人</small><span>' + (rOn ? n0(ron) : '—') + '</span></button><i></i><button data-tab="shop"><small>曼陀羅</small><span>' + n0(mand) + '</span></button><i></i><div><small>美業</small><em>' + (p === 'm' ? '月底結帳後' : '—') + '</em></div></div></div>';
+    '<div class="ksplit"><button data-tab="rshop"><small>浪人</small><span>' + (rOn ? n0(ron) : '—') + '</span></button><i></i><button data-tab="shop"><small>曼陀羅</small><span>' + n0(mand) + '</span></button><i></i><div><small>美業</small>' + (bk ? '<span>' + n0(bk) + '</span>' : '<em>' + (p === 'm' ? '月底結帳後' : '—') + '</em>') + '</div></div></div>';
   // 今天要處理
   x += '<div class="klab"><b>今天要處理</b><button class="klnk" data-tab="todo">全部代辦 ' + todoOpen().length + ' ›</button></div>' + myTodoBox();
   // 店舖提醒：三格（訂單待處理、庫存不足、客人等回覆），點了跟原本一樣跳小視窗

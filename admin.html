@@ -139,6 +139,8 @@ td input.note{height:32px;min-width:120px}
 .pick{display:grid;gap:6px}
 .pick button{text-align:left;border:1px solid var(--line);border-radius:99px;padding:9px 12px;background:#fff}
 .pick button small{color:var(--muted)}
+.rask{position:fixed;inset:0;z-index:320;background:rgba(46,44,39,.28);display:flex;align-items:center;justify-content:center;padding:24px}.raskb{background:#F6F2EB;border-radius:14px;padding:20px 18px 14px;max-width:320px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.18)}.raskb p{margin:0 0 16px;font-size:14.5px;line-height:1.6;color:var(--ink)}.raskb div{display:flex;gap:10px;justify-content:flex-end}.raskb button{padding:8px 16px;border-radius:99px;border:1px solid #BFB5A5;font-size:13.5px;color:var(--ink);background:none}.raskb button.on{background:var(--olive);border-color:var(--olive);color:#F6F2EB}
+.rund{display:flex;align-items:center;gap:14px;pointer-events:auto}.rund button{color:#F6F2EB;font-size:13.5px;font-weight:500;background:none;border:0;border-left:1px solid rgba(246,242,235,.35);padding:0 0 0 12px}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--olive);color:var(--cream);padding:10px 16px;border-radius:99px;font-size:13px;z-index:60;max-width:90vw;text-align:center;box-shadow:0 4px 16px #0003}
 .wrap.in{padding-bottom:96px}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -1586,6 +1588,7 @@ function pgView(k, P0) {
       var hd = '<span><b>' + esc(x.t) + (x.tg ? ' <i class="lnk' + (x.tg === '未綁定' ? ' no' : '') + '">' + esc(x.tg) + '</i>' : '') + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + (x.items ? x.items.map(function (z) { return '<small class="coi">' + esc(z) + '</small>'; }).join('') : '') + '</span>' + (x.r ? '<span class="cos ' + (x.rt || '') + '">' + esc(x.r) + '</span>' : '');
       var y = '<div class="co">' + (more ? '<button class="coh" data-pgo="' + key + '">' + hd + '</button>' : '<div class="coh">' + hd + '</div>');
       if (x.lines) y += x.lines.map(function (l) { return '<p class="cor"><span>' + esc(l[0]) + '</span><span' + tn(l[2]) + '>' + esc(l[1] || '') + '</span></p>'; }).join('');
+      if (op && x.back) y += '<p style="margin-top:10px"><button class="btn sm gh" data-roback="' + esc(x.back) + '">放回預購追蹤</button></p>';
       if (op) y += x.more.map(function (m) { return typeof m === 'string' ? '<p class="cop" style="margin-top:8px">' + esc(m) + '</p>' : '<p class="cot">' + esc(m[0]) + '</p><p class="cop">' + esc(m[1]) + '</p>'; }).join('');
       return y + '</div>';
     }).join('');
@@ -1834,8 +1837,14 @@ function roRow(o) {
   var more = [['在哪裡買', ROCH[o.channel] || o.channel || ''],
     ['金額', money(+o.total || 0) + ((+o.shipping) ? '（含運費 ' + money(+o.shipping) + '）' : '') + ((+o.refund) ? '，退 ' + money(+o.refund) : '')],
     ['付款', o.paid_at ? dt(o.paid_at, 1) + ' 付款' : '還沒付款'], ['電話', o.phone || ''], ['備註', o.note || '']].filter(function (m) { return m[1]; });
-  return { t: (o.number ? o.number + '　' : '') + (roName(o.customer) || '沒有留名字'), tg: roLineOf(o), s: roMD(o.created_at) + (o.channel === 'pos' ? '' : ' 下單') + '・' + money(+o.total || 0), items: its.length ? its : ['（沒有品項）'], r: o.channel === 'pos' && st[0] === '已完成' ? '' : st[0], rt: st[1], more: more };
+  return { t: (o.number ? o.number + '　' : '') + (roName(o.customer) || '沒有留名字'), tg: roLineOf(o), s: roMD(o.created_at) + (o.channel === 'pos' ? '' : ' 下單') + '・' + money(+o.total || 0), items: its.length ? its : ['（沒有品項）'], r: o.channel === 'pos' && st[0] === '已完成' ? '' : st[0], rt: st[1], more: more, back: roIsPre(o) && ((A.ron || {})[o.id] || {}).how === '寄出' && st[0] === '待出貨' ? String(o.id) : '' };
 }
+document.addEventListener('click', function (e) { // 2026-12-20 Kimi：從預購移到待出貨的單，點開可以放回預購追蹤
+  var b = e.target.closest && e.target.closest('[data-roback]'); if (!b) return; e.stopPropagation();
+  var id = b.getAttribute('data-roback'), o = (A.ro || []).filter(function (x) { return String(x.id) === id; })[0] || {}, who = (o.number ? o.number + ' ' : '') + (o.customer || '');
+  A.ron = A.ron || {}; A.ron[id] = A.ron[id] || {};
+  roAsk('要把 ' + who + ' 放回預購追蹤的「到貨了」嗎？', function () { roHow(id, null, '寄出', who); });
+}, true);
 function roMonthAmt(L) { var mon = today().slice(0, 7); return L.filter(function (o) { var f = String(o.financial_status || '').toLowerCase(); return !o.cancelled && o.paid_at && ymd(new Date(o.paid_at)).slice(0, 7) === mon && ['paid', 'partially_refunded', 'refunded'].indexOf(f) >= 0; }).reduce(function (a, o) { return a + roAmt(o); }, 0); }
 function roLast() { return (A.ro || []).reduce(function (a, o) { return o.synced_at > a ? o.synced_at : a; }, ''); }
 function roPg() {
@@ -3114,9 +3123,30 @@ document.addEventListener('change', function (e) {
 document.addEventListener('click', function (e) { // 貨到了：選要寄出或通知來拿，再點一次取消
   var b = e.target.closest && e.target.closest('[data-roh]'); if (!b) return;
   var a = b.getAttribute('data-roh'), k = a.lastIndexOf(':'), id = a.slice(0, k), h = a.slice(k + 1); A.ron = A.ron || {}; A.ron[id] = A.ron[id] || {};
-  A.ron[id].how = A.ron[id].how === h ? null : h; roAlert(); render();
-  ronSave(id).then(function (r) { if (r.error) toast('沒存到：' + r.error.message); });
+  var was = A.ron[id].how || null, nw = was === h ? null : h;
+  var o = (A.ro || []).filter(function (x) { return String(x.id) === id; })[0] || {}, who = (o.number ? o.number + ' ' : '') + (o.customer || '');
+  // 2026-12-20 Kimi：按下去先問一次（避免試按就跑掉），移過去後 6 秒內可以按「復原」
+  var msg = nw === '寄出' ? '要把 ' + who + ' 移到訂單的「待出貨」嗎？' : nw === '來拿' ? '要把 ' + who + ' 移到「等客人來拿」嗎？' : '要把 ' + who + ' 放回「到貨了」嗎？';
+  roAsk(msg, function () { roHow(id, nw, was, who); });
 });
+function roHow(id, nw, was, who, quiet) {
+  A.ron[id].how = nw; roAlert(); render();
+  ronSave(id).then(function (r) { if (r.error) return toast('沒存到：' + r.error.message);
+    if (quiet) return toast('復原了');
+    roUndo((nw === '寄出' ? '移到待出貨了' : nw === '來拿' ? '移到等客人來拿了' : '放回到貨了'), function () { roHow(id, was, nw, who, 1); });
+  });
+}
+function roAsk(msg, ok) {
+  var w = document.createElement('div'); w.className = 'rask';
+  w.innerHTML = '<div class="raskb"><p>' + esc(msg) + '</p><div><button data-rk="0">取消</button><button data-rk="1" class="on">確定</button></div></div>';
+  w.onclick = function (e) { var t = e.target.closest('[data-rk]'); if (!t && e.target !== w) return; w.remove(); if (t && t.getAttribute('data-rk') === '1') ok(); };
+  document.body.appendChild(w);
+}
+function roUndo(t, fn) {
+  var e = document.createElement('div'); e.className = 'toast rund'; e.innerHTML = '<span>' + esc(t) + '</span><button>復原</button>';
+  e.querySelector('button').onclick = function () { e.remove(); fn(); };
+  document.body.appendChild(e); setTimeout(function () { e.remove(); }, 6000);
+}
 document.addEventListener('keydown', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-ron') && e.key === 'Enter') e.target.blur(); });
 function ppRshop() {
   var ra = A.rAlert || {}, ro = A.ro || [], un = ra.unpaid || 0, wait = !A.lm.off && lmReady('ronin') ? lmWait('ronin') : null;

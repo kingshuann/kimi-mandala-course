@@ -410,3 +410,12 @@ html.pp .pdc small{font-size:10px;letter-spacing:.12em;color:var(--muted)}
 html.pp .pdc b{font-family:'Noto Serif TC',serif;font-weight:600;font-size:17px;letter-spacing:.1em;margin:3px 0 1px}
 html.pp .pdc span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 html.pp .pdt{width:8px;height:8px;border-radius:50%;flex:none}
+
+html.pp .pdn{width:100%;max-width:350px;margin:6px auto 4px;position:static}
+html.pp .pdn svg{width:100%;height:auto;transform:none}
+html.pp .pdn .rg path{fill:none;stroke-width:7}
+html.pp .pdn .ld{fill:none;stroke-width:1}
+html.pp .pdn .ln{font-size:12.5px;fill:var(--ink)}
+html.pp .pdn .lv{font-size:10.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
+html.pp .pdn .cs{font-size:10px;letter-spacing:.12em;fill:var(--muted)}
+html.pp .pdn .cv{font-size:19px;fill:var(--ink);font-variant-numeric:tabular-nums}

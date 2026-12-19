@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219o">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')==='1';}catch(e){return false;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1219p">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -3012,13 +3012,30 @@ function ppBooks() {
   x += '<div class="psp"><div><small>本月合計</small><span>' + ppNum(tot) + '</span></div><i></i><div><small>Kimi</small><span>' + ppNum(who('Kimi')) + '</span></div><i></i><div><small>Lucas</small><span>' + ppNum(who('Lucas')) + '</span></div></div>';
   var C = {}; M.forEach(function (z) { C[z.c] = (C[z.c] || 0) + z.a; });
   var cs = Object.keys(C).sort(function (a, b) { return C[b] - C[a]; });
-  // 花在哪：一條細線繞一整圈，每個類別一段
-  var PAL = ['#3D4936', '#B08A7A', '#7E8B6E', '#C4A48A', '#8C857A', '#BFB5A5', '#D9CFC0'], CR = 2 * Math.PI * 80, GAP = cs.length > 1 ? 3 : 0, acc = 0;
-  var segs = cs.map(function (c, i) {
-    var len = tot ? C[c] / tot * CR : 0, d = Math.max(len - GAP, 0.5), s = '<circle cx="100" cy="100" r="80" stroke="' + PAL[Math.min(i, PAL.length - 1)] + '" style="stroke-dasharray:' + d.toFixed(1) + ' ' + CR.toFixed(1) + ';stroke-dashoffset:' + (-acc).toFixed(1) + '"/>';
-    acc += len; return s;
-  }).join('');
-  x += '<p class="plb"><b>花在哪</b><span>CATEGORY</span></p>' + (cs.length ? '<div class="pdn"><svg viewBox="0 0 200 200">' + segs + '</svg><div class="pdc"><small>最多</small><b>' + esc(cs[0]) + '</b><span>' + (tot ? Math.round(C[cs[0]] / tot * 100) : 0) + '%</span></div></div><div class="prl">' + cs.map(function (c, i) { var pc = tot ? Math.round(C[c] / tot * 100) : 0; return '<div class="prw"><i class="pdt" style="background:' + PAL[Math.min(i, PAL.length - 1)] + '"></i><div class="m"><b>' + esc(c) + '</b></div><span class="r">' + ppNum(C[c]) + '<small>' + pc + '%</small></span></div>'; }).join('') + '</div>' : '<p class="pem">這個月還沒有記</p>');
+  // 花在哪：一條細線繞一整圈，每個類別一段，旁邊拉線寫類別和金額
+  var PAL = ['#3D4936', '#B08A7A', '#7E8B6E', '#C4A48A', '#8C857A', '#BFB5A5', '#D9CFC0'];
+  var ring = function () {
+    var W = 350, cx = 175, cy = 132, r = 66, gap = cs.length > 1 ? 0.035 : 0, a0 = 0, segs = '', labs = [], P = function (ang, rr) { return [cx + rr * Math.sin(ang), cy - rr * Math.cos(ang)]; };
+    cs.forEach(function (c, i) {
+      var sw = tot ? C[c] / tot * 2 * Math.PI : 0, s = a0 + gap / 2, e = a0 + sw - gap / 2, col = PAL[Math.min(i, PAL.length - 1)];
+      if (e > s) { var p = P(s, r), q = P(e, r); segs += '<path d="M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'A' + r + ' ' + r + ' 0 ' + (e - s > Math.PI ? 1 : 0) + ' 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + '" stroke="' + col + '"/>'; }
+      var m = a0 + sw / 2; labs.push({ c: c, m: m, col: col, right: Math.sin(m) >= 0, y: P(m, r + 14)[1] });
+      a0 += sw;
+    });
+    // 左右兩邊各自排開，避免字疊在一起
+    [true, false].forEach(function (side) {
+      var g = labs.filter(function (l) { return l.right === side; }).sort(function (a, b) { return a.y - b.y; }), minY = 18, maxY = 2 * cy - 14, step = 32;
+      g.forEach(function (l, k) { l.ly = Math.max(l.y, k ? g[k - 1].ly + step : minY); });
+      for (var k = g.length - 1; k >= 0; k--) { var lim = k === g.length - 1 ? maxY : g[k + 1].ly - step; if (g[k].ly > lim) g[k].ly = lim; }
+    });
+    var lines = labs.map(function (l) {
+      var p1 = P(l.m, r + 5), p2 = P(l.m, r + 16), ex = l.right ? cx + r + 40 : cx - r - 40, tx = l.right ? ex + 4 : ex - 4, an = l.right ? 'start' : 'end', pc = tot ? Math.round(C[l.c] / tot * 100) : 0;
+      return '<polyline points="' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1) + ' ' + (l.right ? ex - 10 : ex + 10) + ',' + l.ly.toFixed(1) + ' ' + ex + ',' + l.ly.toFixed(1) + '" stroke="' + l.col + '" class="ld"/><circle cx="' + p1[0].toFixed(1) + '" cy="' + p1[1].toFixed(1) + '" r="1.6" fill="' + l.col + '"/>' +
+        '<text x="' + tx + '" y="' + (l.ly - 2).toFixed(1) + '" text-anchor="' + an + '" class="ln">' + esc(l.c) + '</text><text x="' + tx + '" y="' + (l.ly + 12).toFixed(1) + '" text-anchor="' + an + '" class="lv">' + ppNum(C[l.c]) + '・' + pc + '%</text>';
+    }).join('');
+    return '<div class="pdn"><svg viewBox="0 0 ' + W + ' ' + (2 * cy) + '"><g class="rg">' + segs + '</g>' + lines + '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" class="cs">本月</text><text x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle" class="cv">' + ppNum(tot) + '</text></svg></div>';
+  };
+  x += '<p class="plb"><b>花在哪</b><span>CATEGORY</span></p>' + (cs.length ? ring() : '<p class="pem">這個月還沒有記</p>');
   var ds = []; M.forEach(function (z) { if (ds.indexOf(z.d) < 0) ds.push(z.d); }); ds.sort().reverse();
   A.pqOpen = A.pqOpen || {};
   x += '<p class="plb"><b>每天</b><span>DAILY</span></p>' + (ds.length ? '<div class="prl">' + ds.map(function (d, i) {

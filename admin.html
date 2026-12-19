@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220j">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220k">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -2742,7 +2742,7 @@ function ppHome(os, monthOrders) {
   x += '<div class="khd"><div><p class="ken">' + en + '</p><h1>' + hi + '，<em>' + esc(A.nick || 'Kimi 老大') + '</em></h1></div><button class="klnk" data-tab="meal">＋ 記一餐</button></div>';
   // 營業額：深綠卡
   x += '<div class="kcard"><div class="klab"><b>營業額</b><span>REVENUE</span></div><div class="kseg">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '"' + (p === z[0] ? ' class="on"' : '') + '>' + z[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人＋美業</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<br><b>' + pct + '%</b></p>') + '</div>' +
+    '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人＋美業</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<b>' + pct + '%</b></p>') + '</div>' +
     (p === 'y' ? '' : '<div class="kbar"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
     '<div class="ksplit"><button data-tab="rshop"><small>浪人</small><span>' + (rOn ? n0(ron) : '—') + '</span></button><i></i><button data-tab="shop"><small>曼陀羅</small><span>' + n0(mand) + '</span></button><i></i><div><small>美業</small>' + (bk ? '<span>' + n0(bk) + '</span>' : '<em>' + (p === 'm' ? '月底結帳後' : '—') + '</em>') + '</div></div></div>';
   // 今天要處理
@@ -4470,6 +4470,42 @@ function csv(rows, name) {
   document.addEventListener('input', function (e) { if (e.target && e.target.tagName === 'TEXTAREA') fit(e.target); });
   var q = 0; new MutationObserver(function () { if (q) return; q = 1; (window.requestAnimationFrame || setTimeout)(function () { q = 0; [].forEach.call(document.querySelectorAll('textarea'), function (t) { if (t.value && !t.dataset.fit) { t.dataset.fit = 1; fit(t); } }); }); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
+</script>
+<script>
+// 2026-12-20 Kimi：整頁往下拉、放開就重新整理（手機主畫面 App 沒有瀏覽器的重新整理鍵）
+(function () {
+  var y0 = null, d = 0, el = document.createElement('div');
+  el.id = 'ptr'; el.innerHTML = '<span>↓ 往下拉重新整理</span>';
+  el.style.cssText = 'position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);display:flex;justify-content:center;pointer-events:none;z-index:90;opacity:0;transform:translateY(-30px);transition:opacity .15s';
+  el.firstChild.style.cssText = 'font-size:12px;color:#8C857A;background:rgba(246,242,235,.95);border:1px solid #BFB5A5;border-radius:99px;padding:4px 12px';
+  document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(el); });
+  function scrolledInside(t) { for (var n = t; n && n !== document.body; n = n.parentElement) { if (n.scrollTop > 0) return true; } return false; }
+  document.addEventListener('touchstart', function (e) {
+    if (window.scrollY > 0 || e.touches.length !== 1 || scrolledInside(e.target) || document.body.classList.contains('dopen')) { y0 = null; return; }
+    y0 = e.touches[0].clientY; d = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (y0 === null) return;
+    d = e.touches[0].clientY - y0;
+    if (d <= 0 || window.scrollY > 0) { el.style.opacity = 0; return; }
+    var p = Math.min(d, 110);
+    el.style.opacity = Math.min(1, p / 60); el.style.transform = 'translateY(' + (p / 3 - 30) + 'px)';
+    el.firstChild.textContent = p >= 90 ? '↻ 放開重新整理' : '↓ 往下拉重新整理';
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (y0 === null) return;
+    var go = d >= 90 && window.scrollY <= 0; y0 = null;
+    if (go) { el.firstChild.textContent = '重新整理中…'; setTimeout(function () { location.reload(); }, 150); }
+    else { el.style.opacity = 0; el.style.transform = 'translateY(-30px)'; }
+  }, { passive: true });
+})();
+// 2026-12-20 Kimi：點畫面最上面（頁首空白處、頁面標題）就滑回頂端；iPhone 點狀態列本來也會滑回去
+document.addEventListener('click', function (e) {
+  var t = e.target; if (!t.closest) return;
+  var hd = t.closest('.top,.ptl,.pph,.khd'); if (!hd || t.closest('button,a,input,select,textarea,[data-tab],[data-menu],[data-act]')) return;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  var L = document.getElementById('lmL'); if (L) L.scrollTo({ top: 0, behavior: 'smooth' });
+});
 </script>
 </body>
 </html>

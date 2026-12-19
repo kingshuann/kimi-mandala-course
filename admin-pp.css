@@ -492,3 +492,6 @@ html.pp .phw button.mcd{margin-left:auto;color:#B08A7A;border-color:#B08A7A}
 
 /* 2026-12-20 Kimi：晨報「可以怎麼用」底色跟訂單備註一樣 */
 html.pp .nzn .hu{background:rgba(191,181,165,.14)!important;border:0!important}
+
+/* 2026-12-20 Kimi：營業額「目標」和百分比放同一行，少一行 */
+html.pp .krv .ksm{white-space:nowrap}html.pp .krv .ksm b{margin-left:8px}

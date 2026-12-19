@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220k">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1220l">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -204,7 +204,7 @@ body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
 .mrow.m1{display:grid;grid-template-columns:64px 76px minmax(0,1fr) auto;column-gap:8px;padding:13px 2px}.mrow.m1>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mph,.mrow.m1 .mbd{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mpill{padding:3px 9px}
-a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,1fr) repeat(4,minmax(0,1fr));column-gap:4px;padding:12px 2px;text-align:center}.mrow.rmr>b{font-size:14px}.mrow.rmr>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rmr>span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.mrow.rmt{cursor:default;padding:4px 2px 8px}.rmsb{border:0;background:none;padding:0;margin:0;font:inherit;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;text-align:center}.rmsb.on{color:var(--ink);font-weight:600}.mrow.rmt>*,.mrow.rmt>b{font-size:12px;font-weight:500;color:var(--muted)}.rmg{font-size:12px;color:var(--muted);margin:14px 2px 2px}.rmh{font-size:12px;margin:2px 2px 6px;line-height:1.6}
+a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,1.15fr) minmax(0,.55fr) repeat(2,minmax(0,1fr)) 34px;align-items:center;column-gap:4px;padding:12px 2px;text-align:center}.mrow.rmr>b{font-size:14px}.mrow.rmr>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rmr>span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.mrow.rmt{cursor:default;padding:4px 2px 8px}.rmsb{border:0;background:none;padding:0;margin:0;font:inherit;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;text-align:center}.rmsb.on{color:var(--ink);font-weight:600}.mrow.rmt>*,.mrow.rmt>b{font-size:12px;font-weight:500;color:var(--muted)}.rmck{display:flex;justify-content:center}.rmck i{width:20px;height:20px;border-radius:50%;background:#D9D2C6;display:flex;align-items:center;justify-content:center}.rmck i svg{width:12px;height:12px;fill:none;stroke:#F6F2EB;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.rmck.on i{background:#6F8068}.rmg{font-size:12px;color:var(--muted);margin:14px 2px 2px}.rmh{font-size:12px;margin:2px 2px 6px;line-height:1.6}
 /* 2026-12-16 Kimi：庫存一行一個，商品照放最前面 */
 .mrow.rsr{padding:10px 2px;cursor:default}.mrow .rsi{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#EEE9E0;display:block}
 .mrow .rsi.e{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
@@ -792,7 +792,7 @@ body{background:#F1ECE4}
 // imikdots 後台：排課、看會員、訂單，改對帳狀態，匯出電子報名單
 // 排課（2026-11-23）：場次存在 Supabase，官網直接讀；每次改完會請 Google 試算表跟著同步
 var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwBrx3RqcjnG-TIbsNJlAx_rC7WWA3s8NONsc-Fm_FZ_QUwrJo0A_H5UOTe7S3D_YD-NA/exec';
-var A = { city: (function () { try { return localStorage.getItem('imk_city') || '台中'; } catch (e) { return '台中'; } })(), tab: 'home', brand: 'mandala', q: '', st: 'all', members: [], orders: [], sess: [], enr: [], ym: '', day: '', who: null, schedOff: false, stu: [], media: [], stuOff: true, surl: {} };
+var A = { city: (function () { try { return localStorage.getItem('imk_city') || '台中'; } catch (e) { return '台中'; } })(), tab: 'home', brand: 'mandala', q: '', st: 'all', members: [], orders: [], sess: [], enr: [], ym: '', day: '', who: null, schedOff: false, stu: [], media: [], stuOff: true, surl: {} , tby: 'p' /* 2026-12-20 Kimi：代辦預設按專案分 */ };
 var app = document.getElementById('app'), mdl = document.getElementById('mdl');
 var STATUS = ['待對帳', '已對帳', '已出貨', '已完成', '已取消'];
 var BR = { mandala: '曼陀羅', ronin: '浪人' };
@@ -1626,18 +1626,18 @@ function roLineOf(o) {
 }
 function rmMiss(c) { var s = rmState(c); return s === 'none' || s === 'dup'; }
 function rmD(t) { if (!t) return '—'; var d = ymd(new Date(t)); return d.slice(2, 4) + '/' + (+d.slice(5, 7)) + '/' + (+d.slice(8)); }
-function rmRow(c) { // 2026-12-17 Kimi：一行寫 姓名、電話、生日（沒有就 -）、消費次數、最近消費（最後一次消費的日期）、總金額
+function rmRow(c) { // 2026-12-17 Kimi：一行寫 姓名、電話、消費次數、最近消費、總金額；2026-12-20 拿掉生日，最右邊綁定（綠勾＝已綁定、灰勾＝未綁定）
   var d = String(c.phone || '').replace(/\D/g, ''), n = +c.orders_count || 0, open = c.oa_chat_id ? 'a href="' + esc(RM_OA + c.oa_chat_id) + '" target="_blank" rel="noopener" title="打開官方 LINE 的聊天室"' : 'div';
-  return '<' + open + ' class="mrow rmr"><b>' + esc(roName(c.name) || c.oa_name || '沒有名字') + '</b><span>' + esc(d || '-') + '</span><span>' + (c.birthday ? esc(c.birthday) : '-') + '</span><span class="rn">' + (n || '-') + '</span><span>' + (n ? rmD(c.last_order_at) : '-') + '</span><span class="rn">' + (n ? (+c.total_spent || 0).toLocaleString('en-US') : '-') + '</span></' + (c.oa_chat_id ? 'a' : 'div') + '>';
+  return '<' + open + ' class="mrow rmr"><b>' + esc(roName(c.name) || c.oa_name || '沒有名字') + '</b><span>' + esc(d || '-') + '</span><span class="rn">' + (n || '-') + '</span><span>' + (n ? rmD(c.last_order_at) : '-') + '</span><span class="rn">' + (n ? (+c.total_spent || 0).toLocaleString('en-US') : '-') + '</span>' + (function () { var on = ['bound', 'ok'].indexOf(rmState(c)) >= 0; return '<span class="rmck' + (on ? ' on' : '') + '" title="' + (on ? '已綁定' : '未綁定') + '"><i>' + IC3.ok + '</i></span>'; })() + '</' + (c.oa_chat_id ? 'a' : 'div') + '>';
 }
 // 2026-12-17 Kimi：點「次數、最近、總金額」就排序，再點一次反過來，第三次回到原本；不用右上方的篩選
 function rmSortBtn(k, t, cl) { var s = A.rms || {}, on = s.k === k; return '<button data-rms="' + k + '" class="rmsb' + (cl ? ' ' + cl : '') + (on ? ' on' : '') + '">' + t + (on ? (s.d < 0 ? ' ↓' : ' ↑') : '') + '</button>'; }
-function rmHeadRow() { return '<div class="mrow rmr rmt"><b>姓名</b><span>電話</span><span>生日</span>' + rmSortBtn('cnt', '次數', 'rn') + rmSortBtn('last', '最近') + rmSortBtn('amt', '總金額', 'rn') + '</div>'; }
+function rmHeadRow() { return '<div class="mrow rmr rmt"><b>姓名</b><span>電話</span>' + rmSortBtn('cnt', '次數', 'rn') + rmSortBtn('last', '最近') + rmSortBtn('amt', '總金額', 'rn') + '<span>綁定</span></div>'; }
 document.addEventListener('click', function (e) { var t = e.target.closest('[data-rms]'); if (!t) return; var k = t.dataset.rms, s = A.rms || {}; A.rms = s.k !== k ? { k: k, d: -1 } : s.d < 0 ? { k: k, d: 1 } : null; render(); }); // 點第三次回到原本（最近加入的在最上面）
 function rmView() {
-  var L = A.rm || [], q = (A.q || '').trim().toLowerCase(), f = 'all', so = A.rms || { k: 'join', d: -1 }, m0 = today().slice(0, 7);
+  var L = A.rm || [], q = (A.q || '').trim().toLowerCase(), f = A.rmf2 || 'all', so = A.rms || { k: 'join', d: -1 }, m0 = today().slice(0, 7);
   var miss = L.filter(rmMiss), nw = L.filter(function (c) { return c.first_order_at && ymd(new Date(c.first_order_at)).slice(0, 7) === m0; });
-  var l = L.filter(function (c) { return (f !== 'miss' || rmMiss(c)) && (f !== 'line' || c.source === 'line') && (f !== 'tt' || c.source === 'timetree') && (!q || [c.name, roName(c.name), c.phone, c.email, c.oa_name, c.note, c.bg_note].join(' ').toLowerCase().indexOf(q) >= 0); });
+  var l = L.filter(function (c) { return (f !== 'nobind' || ['bound', 'ok'].indexOf(rmState(c)) < 0) && (f !== 'miss' || rmMiss(c)) && (f !== 'line' || c.source === 'line') && (f !== 'tt' || c.source === 'timetree') && (!q || [c.name, roName(c.name), c.phone, c.email, c.oa_name, c.note, c.bg_note].join(' ').toLowerCase().indexOf(q) >= 0); });
   var t = function (c) { return c.last_order_at || ''; };
   var tl = function (a, b) { return t(a) < t(b) ? -1 : t(a) > t(b) ? 1 : 0; };
   l = l.slice().sort(function (a, b) { // 沒消費過的一律排最後
@@ -1650,10 +1650,12 @@ function rmView() {
   var rows = f !== 'miss' ? l.map(rmRow).join('') : [['none', '沒對上'], ['dup', '名字重複']].map(function (g) { var x = l.filter(function (c) { return rmState(c) === g[0]; }); return x.length ? '<p class="rmg">' + g[1] + '・' + x.length + ' 位</p>' + x.map(rmRow).join('') : ''; }).join('');
   return pgStats([['會員', L.length + ' 位'], ['本月新客', nw.length + ' 位', '這個月第一次下單'], ['沒對上 LINE', miss.length + ' 位', '', miss.length ? 'w' : '']]) +
     '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email、LINE 名字" value="' + esc(A.q) + '"></div>' +
-    '<div class="mhd"><h3>會員資料</h3></div>' + hint +
+    // 2026-12-20 Kimi：右上角也放篩選鈕，看得出可以排序（點欄位名稱一樣可以排）
+    mHead('會員資料', [['最近加入', 'data-rmo="join"', so.k === 'join' && f === 'all'], ['消費次數多', 'data-rmo="cnt"', so.k === 'cnt' && f === 'all'], ['最近消費', 'data-rmo="last"', so.k === 'last' && f === 'all'], ['總金額高', 'data-rmo="amt"', so.k === 'amt' && f === 'all'], ['只看未綁定', 'data-rmo="nobind"', f === 'nobind']]) + hint +
     '<div class="mlist">' + (l.length ? rmHeadRow() + rows : '<p class="muted" style="padding:14px 2px">' + (q ? '找不到「' + esc(A.q) + '」' : '沒有') + '</p>') + '</div>' +
     '<p class="muted" style="font-size:12px;margin:10px 2px">有對上 LINE 的，點一下會打開官方 LINE 的聊天室。</p>';
 }
+document.addEventListener('click', function (e) { var t = e.target.closest('[data-rmo]'); if (!t) return; var v = t.dataset.rmo; A.mfOpen = false; if (v === 'nobind') { A.rmf2 = A.rmf2 === 'nobind' ? 'all' : 'nobind'; } else { A.rmf2 = 'all'; A.rms = { k: v, d: -1 }; } render(); });
 document.addEventListener('click', function (e) { var t = e.target.closest('[data-rmf]'); if (!t) return; A.rmf = t.dataset.rmf; A.mfOpen = false; render(); });
 // ================= 浪人庫存（EasyStore） =================
 // 2026-12-16 Kimi：商品庫存只看「快賣完」「已完售」。以商品算：全部款式加起來剩 RS_LOW 個以下＝快賣完，每個款式都是 0＝已完售
@@ -2623,8 +2625,9 @@ function todoView() {
   var grp = [['過期', function (x) { return x.due && x.due < t; }], ['今天', function (x) { return x.due === t; }], ['7 天內', function (x) { return x.due && x.due > t && x.due <= wk; }], ['之後', function (x) { return x.due && x.due > wk; }], ['沒有日期', function (x) { return !x.due; }]];
   // Kimi 不在這裡新增代辦（都是跟 AI 講），所以上面不放新增框
   var x = '';
-  x += '<div class="seg tseg"><button data-tkind="" class="' + (A.tkind ? '' : 'on') + '">全部 ' + todoOpen().length + '</button>' + KINDS.map(function (k) { var c = todoOpen().filter(function (y) { return kindOf(y) === k[0]; }).length; return c ? '<button data-tkind="' + k[0] + '" class="' + (A.tkind === k[0] ? 'on' : '') + '">' + k[1] + ' ' + c + '</button>' : ''; }).join('') + '</div>';
-  x += '<div class="seg sm tby"><button data-tby="" class="' + (A.tby ? '' : 'on') + '">按日期</button><button data-tby="p" class="' + (A.tby ? 'on' : '') + '">按專案</button></div>';
+  // 2026-12-20 Kimi：上面的分類做成跟其他頁一樣的數字卡片（點一格就只看那一類，選到的那格變深）
+  x += '<div class="pgst tdst"><button data-tkind="" class="' + (A.tkind ? '' : 'on') + '"><small>全部</small><b>' + todoOpen().length + '</b></button>' + KINDS.map(function (k) { var c = todoOpen().filter(function (y) { return kindOf(y) === k[0]; }).length; return c ? '<button data-tkind="' + k[0] + '" class="' + (A.tkind === k[0] ? 'on' : '') + '"><small>' + k[1] + '</small><b>' + c + '</b></button>' : ''; }).join('') + '</div>';
+  x += '<div class="seg sm tby"><button data-tby="p" class="' + (A.tby ? 'on' : '') + '">按專案</button><button data-tby="" class="' + (A.tby ? '' : 'on') + '">按日期</button></div>';
   var any = 0;
   if (A.tby) {
     var pm = {}, po = [];

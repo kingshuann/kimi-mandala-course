@@ -495,3 +495,9 @@ html.pp .nzn .hu{background:rgba(191,181,165,.14)!important;border:0!important}
 
 /* 2026-12-20 Kimi：營業額「目標」和百分比放同一行，少一行 */
 html.pp .krv .ksm{white-space:nowrap}html.pp .krv .ksm b{margin-left:8px}
+/* 2026-12-20 Kimi：代辦分類數字卡片，可以點 */
+html.pp .tdst button{flex:1;min-width:0;background:none;border:0;padding:0 4px;text-align:center;cursor:pointer}
+html.pp .tdst button+button{border-left:1px solid var(--line)}
+html.pp .tdst button small{display:block;font-size:10px;letter-spacing:.08em;color:var(--soft);margin-bottom:4px;white-space:nowrap}
+html.pp .tdst button b{display:block;font-size:19px;font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+html.pp .tdst button.on small{color:var(--ink);font-weight:500}html.pp .tdst button.on b{color:var(--olive);font-weight:500}

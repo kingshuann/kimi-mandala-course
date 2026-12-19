@@ -4447,5 +4447,34 @@ function csv(rows, name) {
   var q = 0; new MutationObserver(function () { if (q) return; q = 1; (window.requestAnimationFrame || setTimeout)(function () { q = 0; [].forEach.call(document.querySelectorAll('textarea'), function (t) { if (t.value && !t.dataset.fit) { t.dataset.fit = 1; fit(t); } }); }); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+<script>
+// 2026-12-20 Kimi：整頁往下拉、放開就重新整理（手機主畫面 App 沒有瀏覽器的重新整理鍵）
+(function () {
+  var y0 = null, d = 0, el = document.createElement('div');
+  el.id = 'ptr'; el.innerHTML = '<span>↓ 往下拉重新整理</span>';
+  el.style.cssText = 'position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);display:flex;justify-content:center;pointer-events:none;z-index:90;opacity:0;transform:translateY(-30px);transition:opacity .15s';
+  el.firstChild.style.cssText = 'font-size:12px;color:#8C857A;background:rgba(246,242,235,.95);border:1px solid #BFB5A5;border-radius:99px;padding:4px 12px';
+  document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(el); });
+  function scrolledInside(t) { for (var n = t; n && n !== document.body; n = n.parentElement) { if (n.scrollTop > 0) return true; } return false; }
+  document.addEventListener('touchstart', function (e) {
+    if (window.scrollY > 0 || e.touches.length !== 1 || scrolledInside(e.target) || document.body.classList.contains('dopen')) { y0 = null; return; }
+    y0 = e.touches[0].clientY; d = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (y0 === null) return;
+    d = e.touches[0].clientY - y0;
+    if (d <= 0 || window.scrollY > 0) { el.style.opacity = 0; return; }
+    var p = Math.min(d, 110);
+    el.style.opacity = Math.min(1, p / 60); el.style.transform = 'translateY(' + (p / 3 - 30) + 'px)';
+    el.firstChild.textContent = p >= 90 ? '↻ 放開重新整理' : '↓ 往下拉重新整理';
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (y0 === null) return;
+    var go = d >= 90 && window.scrollY <= 0; y0 = null;
+    if (go) { el.firstChild.textContent = '重新整理中…'; setTimeout(function () { location.reload(); }, 150); }
+    else { el.style.opacity = 0; el.style.transform = 'translateY(-30px)'; }
+  }, { passive: true });
+})();
+</script>
 </body>
 </html>

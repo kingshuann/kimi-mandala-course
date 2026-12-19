@@ -4475,6 +4475,13 @@ function csv(rows, name) {
     else { el.style.opacity = 0; el.style.transform = 'translateY(-30px)'; }
   }, { passive: true });
 })();
+// 2026-12-20 Kimi：點畫面最上面（頁首空白處、頁面標題）就滑回頂端；iPhone 點狀態列本來也會滑回去
+document.addEventListener('click', function (e) {
+  var t = e.target; if (!t.closest) return;
+  var hd = t.closest('.top,.ptl,.pph,.khd'); if (!hd || t.closest('button,a,input,select,textarea,[data-tab],[data-menu],[data-act]')) return;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  var L = document.getElementById('lmL'); if (L) L.scrollTo({ top: 0, behavior: 'smooth' });
+});
 </script>
 </body>
 </html>

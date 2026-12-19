@@ -1070,8 +1070,8 @@ function render() {
     body = collabView();
   } else if (A.tab === 'soon:news' && !A.brOff && A.br) {
     body = newsView();
-  } else if (A.tab === 'soon:rpre' && A.ro) { // 2026-12-20 Kimi：浪人預購＝已付款還沒出貨（等預購到貨或客人還沒來拿）、已出貨還沒付款（賣貨便取貨付款），跟店舖總覽同一份、備註也同一份
-    body = '<p class="pcap">庫存是負的就是預購還在等貨，進貨匯入後會自動移到「有貨，要出貨」</p>' + roOpenList();
+  } else if (A.tab === 'soon:rpre' && A.ro) { // 2026-12-20 Kimi：浪人預購追蹤只放預購的訂單（等貨中、到貨了）
+    body = '<p class="pcap">只放預購的訂單。進貨匯入、庫存變回 0 以上，就會自動移到「到貨了」</p>' + roOpenList();
   } else if ((A.tab === 'soon:pre' || A.tab === 'soon:rpre') && A.pre) {
     body = preView(A.tab === 'soon:rpre');
   } else if (A.tab === 'soon:msg' && !A.lm.off) {
@@ -1682,7 +1682,7 @@ function roSt(o) {
   if (o.cancelled) return ['已取消', 'mu'];
   if (f === 'refunded') return ['已退款', 'mu'];
   if (['paid', 'partially_refunded', 'partially_paid'].indexOf(f) < 0) return ['待付款', ''];
-  if (u !== 'fulfilled') return ['待出貨', ''];
+  if (u !== 'fulfilled') return roWaitItems(o).length ? ['預購等貨', 'mu'] : ['待出貨', '']; // 2026-12-20 預購還在等貨的不算待出貨
   return ['已完成', 'ok'];
 }
 function roAmt(o) { return Math.max(0, (+o.total || 0) - (+o.shipping || 0) - (+o.refund || 0)); }
@@ -2933,21 +2933,28 @@ function roWaitItems(o) { // 還在等貨的品項（庫存是負的）
   });
 }
 function roReady(o) { return roOpen(o) && roPaid(o) && !roShipped(o) && !roWaitItems(o).length; } // 有貨、要出貨
+// 2026-12-20 Kimi：預購追蹤只放預購的訂單（預購 9 折、一次付清）。有現貨還沒出貨、還沒付款的是一般訂單，在訂單頁處理
+function roIsPre(o) { // 庫存是負的（還在等貨），或整筆是 9 折（預購價）
+  if (!roOpen(o) || !roPaid(o) || roShipped(o)) return false;
+  if (roWaitItems(o).length) return true;
+  var sub = (o.items || []).reduce(function (a, i) { return a + (+i.qty || 0) * (+i.price || 0); }, 0), paid = (+o.total || 0) - (+o.shipping || 0);
+  return sub > 0 && paid / sub >= 0.88 && paid / sub <= 0.92;
+}
 function roOpenList() {
   if (!A.ro) return '';
-  var L = A.ro.filter(roOpen).sort(function (a, b) { return (a.created_at || '') < (b.created_at || '') ? -1 : 1; });
-  var ready = L.filter(roReady), unpaid = L.filter(function (o) { return !roPaid(o); }), wait = L.filter(function (o) { return roPaid(o) && !roShipped(o) && roWaitItems(o).length; });
+  var L = A.ro.filter(roIsPre).sort(function (a, b) { return (a.created_at || '') < (b.created_at || '') ? -1 : 1; });
+  var here = L.filter(function (o) { return !roWaitItems(o).length; }), wait = L.filter(function (o) { return roWaitItems(o).length; });
   function card(o, kind) {
-    var st = (roPaid(o) ? '已付款' : '<span class="pw">還沒付款</span>') + '・' + (roShipped(o) ? '已出貨' : '<span class="pw">還沒出貨</span>');
     var d = new Date(o.created_at), it = (o.items || []).map(function (i) { return esc(i.name) + (i.variant ? ' ' + esc(i.variant) : '') + (i.qty > 1 ? ' × ' + i.qty : ''); }).join('、');
-    var n = (A.ron || {})[o.id] || {}, y = '<div class="pab pon"><div class="m"><div class="pot"><b>' + esc(o.customer || '客人') + '<small>　' + esc(o.number || '') + '</small></b><span class="r">' + st + '</span></div><small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + it + '・' + ppNum(o.total) + '</small>';
+    var n = (A.ron || {})[o.id] || {}, st = kind === 'wait' ? '<span class="pw">等貨中</span>' : n.how ? (n.how === '寄出' ? '要寄出' : '通知來拿') : '<span class="pw">到貨了</span>';
+    var y = '<div class="pab pon"><div class="m"><div class="pot"><b>' + esc(o.customer || '客人') + '<small>　' + esc(o.number || '') + '</small></b><span class="r">' + st + '</span></div><small>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 下單・' + it + '・已付 ' + ppNum(o.total) + '</small>';
     if (kind === 'wait') y += '<small class="pwi">等貨：' + roWaitItems(o).map(function (i) { return esc(i.name) + (i.variant ? ' ' + esc(i.variant) : ''); }).join('、') + '</small>';
-    if (kind === 'ready') y += '<div class="phw">' + ['寄出', '來拿'].map(function (h) { return '<button data-roh="' + esc(o.id) + ':' + h + '"' + (n.how === h ? ' class="on"' : '') + '>' + (h === '寄出' ? '要寄出' : '通知來拿') + '</button>'; }).join('') + '</div>';
-    if (!A.ronOff) y += '<input class="pnt" data-ron="' + esc(o.id) + '" value="' + esc(n.note || '') + '" placeholder="寫備註，例如客人還沒來拿">';
+    else y += '<div class="phw">' + ['寄出', '來拿'].map(function (h) { return '<button data-roh="' + esc(o.id) + ':' + h + '"' + (n.how === h ? ' class="on"' : '') + '>' + (h === '寄出' ? '要寄出' : '通知來拿') + '</button>'; }).join('') + '</div>';
+    if (!A.ronOff) y += '<input class="pnt" data-ron="' + esc(o.id) + '" value="' + esc(n.note || '') + '" placeholder="寫備註，例如已通知、客人週末來拿">';
     return y + '</div></div>';
   }
   function sec(t, en, l, kind, empty) { return '<p class="plb"><b>' + t + ' ' + l.length + '</b><span>' + en + '</span></p>' + (l.length ? '<div class="pabs">' + l.map(function (o) { return card(o, kind); }).join('') + '</div>' : '<p class="pem">' + empty + '</p>'); }
-  return sec('有貨，要出貨', 'READY', ready, 'ready', '沒有要出貨的') + sec('還沒付款', 'UNPAID', unpaid, 'unpaid', '沒有在等付款的') + sec('預購等貨中', 'WAITING', wait, 'wait', '沒有在等貨的');
+  return sec('到貨了', 'ARRIVED', here, 'here', '還沒有到貨的預購') + sec('等貨中', 'WAITING', wait, 'wait', '沒有在等貨的預購');
 }
 function ronSave(id) { var n = A.ron[id] || {}; return (n.note || n.how) ? sb.from('ronin_order_notes').upsert({ order_id: id, note: n.note || '', how: n.how || null, updated_at: new Date().toISOString() }) : sb.from('ronin_order_notes').delete().eq('order_id', id); }
 document.addEventListener('change', function (e) {
@@ -2964,8 +2971,8 @@ document.addEventListener('click', function (e) { // 貨到了：選要寄出或
 document.addEventListener('keydown', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-ron') && e.key === 'Enter') e.target.blur(); });
 function ppRshop() {
   var ra = A.rAlert || {}, ro = A.ro || [], un = ro.filter(function (o) { return roSt(o)[0] === '待付款'; }).length, wait = !A.lm.off && lmReady('ronin') ? lmWait('ronin') : null;
-  // 2026-12-20 Kimi：客人等回覆是客服的事，放首頁就好，店舖總覽只留三格；還沒完成的訂單明細只放預購追蹤（預購常等 1–3 個月，放總覽一直掛著會煩），點待付款、待出貨就進去
-  var x = ppTodoRow([['待付款', un, 'data-tab="soon:rpre"'], ['待出貨', ra.ship || 0, 'data-tab="soon:rpre"'], ['須補貨', ra.low || 0, 'data-tab="soon:rstock"']]);
+  // 2026-12-20 Kimi：客人等回覆是客服的事，放首頁就好，店舖總覽只留三格；預購明細只在預購追蹤（預購常等 1–3 個月，放總覽一直掛著會煩）
+  var x = ppTodoRow([['待付款', un, 'data-tab="soon:rorders"'], ['待出貨', ra.ship || 0, 'data-tab="soon:rorders"'], ['須補貨', ra.low || 0, 'data-tab="soon:rstock"']]);
   x += '<div class="plk2"><button data-tab="soon:rorders">去出貨</button><button data-tab="soon:rstock">看庫存</button></div>';
   var prR = ((A.pre && A.pre.r) || []).filter(function (z) { return !z.notified && z.items.every(function (i) { return i.arrived; }); }).length;
   if (prR) x += '<p class="pcap"><button class="plm" data-tab="soon:rpre">預購到齊 ' + prR + ' 位，點進去通知客人 ›</button></p>';

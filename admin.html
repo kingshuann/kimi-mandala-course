@@ -792,7 +792,7 @@ body{background:#F1ECE4}
 // imikdots 後台：排課、看會員、訂單，改對帳狀態，匯出電子報名單
 // 排課（2026-11-23）：場次存在 Supabase，官網直接讀；每次改完會請 Google 試算表跟著同步
 var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwBrx3RqcjnG-TIbsNJlAx_rC7WWA3s8NONsc-Fm_FZ_QUwrJo0A_H5UOTe7S3D_YD-NA/exec';
-var A = { city: (function () { try { return localStorage.getItem('imk_city') || '台中'; } catch (e) { return '台中'; } })(), tab: 'home', brand: 'mandala', q: '', st: 'all', members: [], orders: [], sess: [], enr: [], ym: '', day: '', who: null, schedOff: false, stu: [], media: [], stuOff: true, surl: {} };
+var A = { city: (function () { try { return localStorage.getItem('imk_city') || '台中'; } catch (e) { return '台中'; } })(), tab: 'home', brand: 'mandala', q: '', st: 'all', members: [], orders: [], sess: [], enr: [], ym: '', day: '', who: null, schedOff: false, stu: [], media: [], stuOff: true, surl: {} , tby: 'p' /* 2026-12-20 Kimi：代辦預設按專案分 */ };
 var app = document.getElementById('app'), mdl = document.getElementById('mdl');
 var STATUS = ['待對帳', '已對帳', '已出貨', '已完成', '已取消'];
 var BR = { mandala: '曼陀羅', ronin: '浪人' };

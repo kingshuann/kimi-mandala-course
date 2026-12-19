@@ -304,7 +304,6 @@ body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
 .qa button.gh{background:var(--card);color:var(--olive);border:1px solid var(--line)}
 .qa button small{display:block;font-size:11.5px;opacity:.75;margin-top:2px}
 .sec{font-size:13px;color:var(--muted);letter-spacing:.08em;margin:16px 2px 8px}
-.tdcap{font-size:12.5px;color:var(--muted);letter-spacing:.08em;margin:14px 2px 6px}
 .swl{position:fixed;top:50%;z-index:60;transform:translateY(-50%);font-size:14px;letter-spacing:.08em;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .12s}.swl.l{left:14px}.swl.r{right:14px}
 .up{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .up>button,.up>.upr{display:flex;width:100%;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);text-align:left}
@@ -2035,19 +2034,12 @@ function homeView(ms, os, monthOrders) {
 // ================= 首頁（2026-12-15 合併後台）：營業額、今天要處理、店舖提醒 =================
 var GOAL = 250000;
 // 2026-12-15 Kimi：妳的代辦（有圓圈、可打勾）和網站自己算的店舖提醒（沒圓圈、點進去處理）分開放
-// 2026-12-20 Kimi：今天到期的一定列；另外挑幾件重要的（rank 小的先）和 30 分鐘內能順手做完的（mins）
+// 2026-12-20 Kimi：首頁最多 3 則，先放過期和今天到期的，再放一週內到期的；沒有期限的不放，點「全部代辦」進去看
 function myTodoBox() {
-  var mine = todosNow(), seen = {};
-  mine.forEach(function (y) { seen[y.id] = 1; });
-  var op = todoOpen().filter(function (y) { return !seen[y.id] && y.who !== 'Claude'; });
-  var imp = op.filter(function (y) { return y.rank; }).sort(function (a, b) { return a.rank - b.rank; }).slice(0, 3);
-  imp.forEach(function (y) { seen[y.id] = 1; });
-  var qk = op.filter(function (y) { return !seen[y.id] && y.mins && y.mins <= 30; }).sort(function (a, b) { return a.mins - b.mins; }).slice(0, 3);
-  var box = function (l) { return '<div class="todo">' + l.map(function (y) { return tdRow(y); }).join('') + '</div>'; };
-  var x = mine.length ? box(mine) : '<div class="todo"><p class="tdone">今天沒有到期的代辦 👍</p></div>';
-  if (imp.length) x += '<p class="tdcap">比較重要的</p>' + box(imp);
-  if (qk.length) x += '<p class="tdcap">順手就能做完・30 分鐘內</p>' + box(qk);
-  return x;
+  var t = today(), wk = addDays(t, 7);
+  var mine = todoOpen().filter(function (x) { return x.due && x.due <= wk; }).sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; }).slice(0, 3);
+  if (!mine.length) return '<div class="todo"><p class="tdone">這一週沒有到期的代辦 👍</p></div>';
+  return '<div class="todo">' + mine.map(function (y) { return tdRow(y); }).join('') + '</div>';
 }
 function shopBox(os, home, br) { // br：只看某一邊（店舖總覽用）；不給就是首頁兩邊合併
   var unpaid = os.filter(function (o) { return o.status === '待對帳'; }).length;
@@ -2991,7 +2983,7 @@ function ppHbToday() {
   var d = A.hbd || today(), t = today(), x = hbDay(d), dd = hbDate(d), G = HB_GOAL, left = x.goal - x.eat, h = '', L = 270.2;
   var g1 = function (n) { return n == null ? '—' : Math.round(n * 10) / 10; };
   var hm = function (iso) { if (!iso) return ''; var z = new Date(iso); return isNaN(z) ? '' : ('0' + z.getHours()).slice(-2) + ':' + ('0' + z.getMinutes()).slice(-2); };
-  h += '<div class="phd"><button data-hb="d:-1" aria-label="前一天">‹</button><span>' + dd.s + ' 週' + dd.w + (d === t ? '・今天' : '') + '・<button class="phk" data-hbkp="' + d + '">' + HB_KIND[x.kind] + '</button></span><button data-hb="d:1" aria-label="後一天"' + (d >= t ? ' disabled' : '') + '>›</button></div>';
+  h += '<div class="phd"><button data-hb="d:-1" aria-label="前一天">‹</button><span>' + (d === t ? '今天' : dd.s + ' 週' + dd.w) + '・<button class="phk" data-hbkp="' + d + '">' + HB_KIND[x.kind] + '</button></span><button data-hb="d:1" aria-label="後一天"' + (d >= t ? ' disabled' : '') + '>›</button></div>';
   // 半圓熱量：點一下記錄吃的
   var pct = x.goal ? Math.min(1, x.eat / x.goal) : 0;
   h += '<button class="pkc" data-hb="mopen"><svg viewBox="0 0 200 112"><path d="M14 100A86 86 0 0 1 186 100" class="t"/>' + (pct ? '<path d="M14 100A86 86 0 0 1 186 100" class="f' + (left < 0 ? ' ov' : '') + '" style="stroke-dasharray:' + (pct * L).toFixed(1) + ' ' + L + '"/>' : '') + '</svg>' +

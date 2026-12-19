@@ -151,9 +151,9 @@ td input.note{height:32px;min-width:120px}
 .bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--muted);padding:4px 6px;border-radius:99px;min-width:58px}
 .bnav button.on{color:var(--olive);font-weight:500;background:#3e47331a}
 .bnav button.on svg{stroke-width:2}
-.dbg{position:fixed;inset:0;background:rgba(30,32,26,.4);z-index:55;opacity:0;pointer-events:none;transition:.2s}
+.dbg{position:fixed;inset:0;background:transparent;z-index:55;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,background .2s,visibility 0s .2s}
 .drw{position:fixed;top:0;left:0;bottom:0;width:260px;max-width:80vw;background:var(--cream);z-index:56;transform:translateX(-102%);transition:transform .22s;padding:22px 14px;display:flex;flex-direction:column;gap:1px;box-shadow:4px 0 24px #0002;overflow-y:auto;overscroll-behavior:contain}
-body.dopen .dbg{opacity:1;pointer-events:auto}body.dopen .drw{transform:none}
+body.dopen .dbg{opacity:1;visibility:visible;background:rgba(30,32,26,.4);pointer-events:auto;transition:opacity .2s,background .2s}body.dopen .drw{transform:none}
 .drw h2{font-size:15.5px;color:var(--olive);letter-spacing:.12em;margin:0 8px 14px}
 .drw button,.drw a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:99px;font-size:14.5px;text-decoration:none;color:var(--ink);text-align:left;flex:0 0 auto}
 .drw .dg,.side .dg{font-size:11.5px;color:var(--muted);letter-spacing:.12em;margin:10px 10px 3px}
@@ -304,6 +304,8 @@ body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
 .qa button.gh{background:var(--card);color:var(--olive);border:1px solid var(--line)}
 .qa button small{display:block;font-size:11.5px;opacity:.75;margin-top:2px}
 .sec{font-size:13px;color:var(--muted);letter-spacing:.08em;margin:16px 2px 8px}
+.tdcap{font-size:12.5px;color:var(--muted);letter-spacing:.08em;margin:14px 2px 6px}
+.swl{position:fixed;top:50%;z-index:60;transform:translateY(-50%);font-size:14px;letter-spacing:.08em;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .12s}.swl.l{left:14px}.swl.r{right:14px}
 .up{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .up>button,.up>.upr{display:flex;width:100%;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);text-align:left}
 .up>button:last-child,.up>.upr:last-child{border-bottom:0}
@@ -978,26 +980,43 @@ function navGo(dir) {
 // 左右滑時頁面跟著手指移動，放開後整頁滑出去、上一頁從另一邊滑進來
 function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
 (function () {
-  var sx = 0, sy = 0, lx = 0, st = 0, ok = false, lock = 0, el = null, busy = false;
-  function set(x, tr) { if (!el) return; el.style.transition = tr || 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; }
-  function clear() { if (el) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; } }
+  var sx = 0, sy = 0, lx = 0, st = 0, ok = false, lock = 0, el = null, busy = false, day = false;
+  // 2026-12-20 Kimi：滑的時候旁邊露出字（上一頁／下一頁；在身心健康的日期、熱量那塊滑是前一天／後一天）
+  var lab = null;
+  function hint(dx) {
+    if (!lab) { lab = document.createElement('div'); lab.className = 'swl'; document.body.appendChild(lab); }
+    var dir = dx < 0 ? 1 : -1;
+    if (!dx || !can(dir)) { lab.style.opacity = 0; return; }
+    lab.textContent = dir < 0 ? '‹ ' + (day ? '前一天' : '上一頁') : (day ? '後一天' : '下一頁') + ' ›';
+    lab.className = 'swl ' + (dir < 0 ? 'l' : 'r'); lab.style.opacity = Math.min(1, Math.abs(dx) / 70);
+  }
+  function can(dir) { return day ? (dir < 0 || (A.hbd || today()) < today()) : navCan(dir); }
+  function set(x, tr) { if (!el) return; el.style.transition = tr || 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; hint(x); }
+  function clear() { if (el) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; } hint(0); }
   function done() {
     if (!ok) return; ok = false;
     if (lock !== 1) { clear(); return; }
     var dx = lx - sx, dir = dx < 0 ? 1 : -1, fast = Date.now() - st < 300 && Math.abs(dx) > 30;
-    if ((Math.abs(dx) < 70 && !fast) || !navCan(dir)) {
+    if ((Math.abs(dx) < 70 && !fast) || !can(dir)) {
       set(0, 'transform .22s ease-out'); setTimeout(clear, 240);
-      if (Math.abs(dx) >= 70 && !navCan(dir)) toast(dir < 0 ? '沒有上一頁' : '沒有下一頁');
+      if (Math.abs(dx) >= 70 && !can(dir)) toast(day ? '還沒到那一天' : dir < 0 ? '沒有上一頁' : '沒有下一頁');
       return;
     }
-    busy = true; var w = window.innerWidth;
-    el.style.transition = 'transform .17s ease-in, opacity .17s ease-in'; el.style.transform = 'translateX(' + (-dir * w) + 'px)'; el.style.opacity = '.3';
-    setTimeout(function () { clear(); navGo(dir); busy = false; }, 170);
+    busy = true; var w = window.innerWidth, isDay = day;
+    el.style.transition = 'transform .17s ease-in, opacity .17s ease-in'; el.style.transform = 'translateX(' + (-dir * w) + 'px)'; el.style.opacity = '.3'; hint(0);
+    setTimeout(function () {
+      clear();
+      if (isDay) { var b = document.querySelector('[data-hb="d:' + dir + '"]'); if (b) b.click(); navSlide(dir); }
+      else navGo(dir);
+      busy = false;
+    }, 170);
   }
   document.addEventListener('touchstart', function (e) {
     if (busy) { ok = false; return; }
     var t = e.touches[0]; ok = e.touches.length === 1 && !DESK_MQ.matches && !e.target.closest('input,textarea,select,.tw,.seg,.noswipe,.drw,#mdl,.bnav') && !document.body.classList.contains('dopen');
-    if (t.clientX < 16 || t.clientX > window.innerWidth - 16) ok = false; // 最邊邊留給手機自己的返回手勢
+    // 最邊邊留給瀏覽器自己的返回手勢；加到主畫面的 App 沒有那個手勢，就從最邊邊也能滑
+    if (!navigator.standalone && (t.clientX < 16 || t.clientX > window.innerWidth - 16)) ok = false;
+    day = !!e.target.closest('.phd,.pkc') && !!document.querySelector('[data-hb="d:-1"]');
     sx = lx = t.clientX; sy = t.clientY; st = Date.now(); lock = 0; el = document.getElementById('app');
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
@@ -2016,10 +2035,19 @@ function homeView(ms, os, monthOrders) {
 // ================= 首頁（2026-12-15 合併後台）：營業額、今天要處理、店舖提醒 =================
 var GOAL = 250000;
 // 2026-12-15 Kimi：妳的代辦（有圓圈、可打勾）和網站自己算的店舖提醒（沒圓圈、點進去處理）分開放
+// 2026-12-20 Kimi：今天到期的一定列；另外挑幾件重要的（rank 小的先）和 30 分鐘內能順手做完的（mins）
 function myTodoBox() {
-  var mine = todosNow();
-  if (!mine.length) return '<div class="todo"><p class="tdone">今天沒有到期的代辦 👍</p></div>';
-  return '<div class="todo">' + mine.map(function (y) { return tdRow(y); }).join('') + '</div>';
+  var mine = todosNow(), seen = {};
+  mine.forEach(function (y) { seen[y.id] = 1; });
+  var op = todoOpen().filter(function (y) { return !seen[y.id] && y.who !== 'Claude'; });
+  var imp = op.filter(function (y) { return y.rank; }).sort(function (a, b) { return a.rank - b.rank; }).slice(0, 3);
+  imp.forEach(function (y) { seen[y.id] = 1; });
+  var qk = op.filter(function (y) { return !seen[y.id] && y.mins && y.mins <= 30; }).sort(function (a, b) { return a.mins - b.mins; }).slice(0, 3);
+  var box = function (l) { return '<div class="todo">' + l.map(function (y) { return tdRow(y); }).join('') + '</div>'; };
+  var x = mine.length ? box(mine) : '<div class="todo"><p class="tdone">今天沒有到期的代辦 👍</p></div>';
+  if (imp.length) x += '<p class="tdcap">比較重要的</p>' + box(imp);
+  if (qk.length) x += '<p class="tdcap">順手就能做完・30 分鐘內</p>' + box(qk);
+  return x;
 }
 function shopBox(os, home, br) { // br：只看某一邊（店舖總覽用）；不給就是首頁兩邊合併
   var unpaid = os.filter(function (o) { return o.status === '待對帳'; }).length;
@@ -2043,7 +2071,7 @@ function shopBox(os, home, br) { // br：只看某一邊（店舖總覽用）；
   A.stg = on;
   if (!on.length) return '<p class="stok">店舖都處理好了 👍</p>';
   return '<div class="stl stg" style="grid-template-columns:repeat(' + Math.max(on.length, 2) + ',1fr)">' + on.map(function (g, i) {
-    return '<button ' + ((g.l.length === 1 && !g.it) || g.t === '客人等回覆' ? g.l[0][3] : 'data-stg="' + i + '"')  /* 2026-12-16 Kimi：等回覆直接進客服，不分事業 */ + '><b>' + g.n + '</b><span>' + g.t + '</span></button>';
+    return '<button ' + ((g.l.length === 1 && !g.it) || g.t === '客人等回覆' || g.t === '庫存不足' ? g.l[0][3] : 'data-stg="' + i + '"')  /* 2026-12-16 Kimi：等回覆直接進客服，不分事業；2026-12-20：庫存不足也不跳小視窗，直接到缺貨那頁（浪人先） */ + '><b>' + g.n + '</b><span>' + g.t + '</span></button>';
   }).join('') + '</div>' + (on.length < G.length ? '<p class="stok">其他 ' + (G.length - on.length) + ' 類都處理好了</p>' : '');
 }
 // 店舖提醒的小視窗：列出這一類裡浪人、曼陀羅各有什麼，點一行就到原本處理的地方
@@ -2599,6 +2627,7 @@ function tdRow(x, noProj, kid) {
   if (!kid) { var kt = tdKindTag(x); if (kt) ch.push(kt); }
   if (pj && !noProj && !kid) ch.push(pj.tab ? '<a data-gtab="' + esc(pj.tab) + '" class="tpj">' + esc(pj.t) + ' ›</a>' : '<i class="tpj">' + esc(pj.t) + '</i>');
   if (x.who && x.who !== 'Kimi') ch.push('<i class="tpj">' + esc(x.who) + ' 負責</i>');
+  if (x.mins && !kid && !x.done) ch.push('<i class="tpj">約 ' + x.mins + ' 分鐘</i>');
   var qa = x.answer ? '<small class="qa">' + (kindOf(x) === 'lucas' || (kid && kindOf(x) === 'answer' && tdLucasParent(x)) ? '回答' : '妳的回答') + '：' + esc(x.answer) + '</small>' : '';
   // 2026-12-17 Kimi：品牌直條放卡片左邊；打勾圓圈放右上角，到期日在圓圈下面；展開的細項圓圈留在左邊
   var ckb = '<button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button>';

@@ -3595,7 +3595,7 @@ function deskHead(cur, noHd) {
     (noHd ? '' : '<div class="dhd"><div><h2>' + title + '</h2><p>' + sub + '</p></div><div class="dact">' + acts + '</div></div>');
 }
 // 現在登入的人：目前只有 Kimi；之後幫 Lucas 開帳號時，從管理員資料表帶名字
-function whoName() { return (A.who && A.who.user_metadata && A.who.user_metadata.name) || 'Kimi'; }
+function whoName() { return (A.nick ? A.nick.replace(/\s*老大$/, '') : '') || (A.who && A.who.user_metadata && A.who.user_metadata.name) || 'Kimi'; } // 2026-12-20 Kimi：客服回覆署名、帳號選單都認登入的帳號：Kimi 的帳號寫 Kimi、Lucas 的帳號寫 Lucas
 function pill(s) { return '<span class="pill p-' + esc(s) + '">' + esc(s) + '</span>'; }
 function homeDesk(ms, os, monthOrders) {
   var t = today(), end = addDays(t, 13), mon = t.slice(0, 7);

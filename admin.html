@@ -271,11 +271,15 @@ div.tdr{align-items:flex-start}
 .spr .r{flex:none;font-size:13px;font-variant-numeric:tabular-nums}.spr .r.w{color:#B08A7A}.spr .r.mu{color:var(--soft)}
 .spx{padding:2px 0 10px;display:flex;flex-wrap:wrap;gap:8px 10px}.spx label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);flex:1;min-width:120px}.spx label.w{flex-basis:100%}.spx input,.spx textarea{border:0;border-radius:8px;background:rgba(191,181,165,.14);padding:8px 10px;font:inherit;font-size:14px;color:var(--ink)}.spxb{flex-basis:100%;display:flex;justify-content:flex-end}.spl{flex-basis:100%;font-size:11px;color:var(--soft);margin:0}
 .skgo{display:block;width:100%;margin:12px 0 2px;padding:11px;font-size:14px}
+.skm{position:fixed;inset:0;z-index:300;background:rgba(46,44,39,.32);display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}body.skon{overflow:hidden}
+.skmw{background:#EEE9E1;border-radius:18px;width:100%;max-width:560px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(46,44,39,.18)}
+.skmh{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 10px}.skmh>div{flex:1;min-width:0}.skmh b{display:block;font-family:'Noto Serif TC',serif;font-weight:600;font-size:16px;letter-spacing:.08em}.skmh small{display:block;font-size:12px;color:var(--muted);margin-top:3px}.skmx{flex:none;width:32px;height:32px;border:0;background:none;font-size:24px;line-height:1;color:var(--muted);padding:0}
+.skmb{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 8px;overscroll-behavior:contain}
+.skmf{display:flex;gap:10px;padding:10px 16px 14px}.skmf .btn{flex:1;padding:11px;font-size:14px}
 .skh{text-align:center;margin:6px 0 4px}.skh b{display:block;font-family:'Noto Serif TC',serif;font-weight:600;font-size:16px;letter-spacing:.1em}.skh small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
 .sks{display:flex;align-items:center;gap:8px;padding:10px 0}.sks.dn .skf input{color:var(--ink)}
 .skf{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}.skf small{font-size:10px;color:var(--soft)}.skf input{width:52px;height:32px;border:0;border-radius:8px;background:rgba(191,181,165,.14);text-align:center;font:inherit;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;-moz-appearance:textfield}.skf input::-webkit-outer-spin-button,.skf input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.skf input::placeholder{color:var(--soft)}.skf input.lo{color:#B08A7A;background:rgba(176,138,122,.14)}
 .skl{flex:none;display:flex;gap:6px}.skl button{border:1px solid #BFB5A5;background:none;border-radius:99px;padding:5px 11px;font-size:12.5px;color:var(--muted)}.skl button.on{background:#3D4936;border-color:#3D4936;color:#F6F2EB}.skl button.on.w{background:#B08A7A;border-color:#B08A7A}
-.skbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;gap:10px;margin:16px 0 0;padding:10px 0;background:linear-gradient(rgba(231,225,216,0),#E7E1D8 30%)}.skbar .btn{flex:1;padding:11px;font-size:14px}
 .tdact{position:absolute;top:0;bottom:0;right:-112px;width:112px;display:flex}.tdact button{flex:1;border:0;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}.tdact button[data-tded]{background:#3D4936}.tdact button[data-tddel]{background:#A0675A}
 .tdun{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#2F3328;color:#F6F2EB;border-radius:22px;padding:10px 8px 10px 18px;font-size:13.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}.tdun button{background:none;border:0;color:#E7D9B8;font-size:13.5px;padding:2px 10px}
 .tded input,.tded textarea{width:100%;border:0;background:rgba(191,181,165,.14);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);margin-bottom:10px}.tded textarea{min-height:110px;resize:vertical}.tded label{display:block;font-size:12px;color:var(--muted);margin:2px 2px 4px}.tded .rw{display:flex;gap:10px;margin-top:6px}.tded .rw button{flex:1}
@@ -1050,7 +1054,7 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
   }
   document.addEventListener('touchstart', function (e) {
     if (busy) { ok = false; return; }
-    var t = e.touches[0]; ok = e.touches.length === 1 && !DESK_MQ.matches && !e.target.closest('input,textarea,select,.tw,.seg,.noswipe,.drw,#mdl,.bnav') && !document.body.classList.contains('dopen');
+    var t = e.touches[0]; ok = e.touches.length === 1 && !DESK_MQ.matches && !e.target.closest('input,textarea,select,.tw,.seg,.noswipe,.drw,#mdl,.bnav,.skm,.rask') && !document.body.classList.contains('dopen');
     // 最邊邊留給瀏覽器自己的返回手勢；加到主畫面的 App 沒有那個手勢，就從最邊邊也能滑
     if (!navigator.standalone && (t.clientX < 16 || t.clientX > window.innerWidth - 16)) ok = false;
     // 身心健康「今日」：中間那塊（日期、熱量、營養素…）左右滑是換天；最邊邊 40px 還是上一頁／下一頁
@@ -3403,28 +3407,10 @@ function supGroups(L, fn) { var G = {}, go = [], x = ''; L.forEach(function (z) 
 function ppSupply2() {
   var B = A.supB || (A.tab === 'soon:rsupply' ? '浪人' : '曼陀羅'), L = (A.sup || []).filter(function (z) { return z.brand === B; });
   var x = ppSeg([['曼陀羅', '曼陀羅'], ['浪人', '浪人'], ['美業', '美業']], B, 'sup');
-  // 盤點中
-  if (A.stk && A.stk.b === B) {
-    var dn = L.filter(function (z) { var d = A.stk.d[z.id] || {}; return z.mode === 'look' ? d.touch : d.end !== undefined && d.end !== ''; }).length;
-    x += '<div class="skh"><b>' + A.stk.label + '期末盤點</b><small>已點 ' + dn + ' / ' + L.length + ' 項・沒點的照上期數量</small></div>';
-    x += '<p class="pcap">有進貨的填「進貨」，再填現在剩多少；目測的選還夠或要補。點到一半離開也會留著。</p>';
-    x += supGroups(L, stkRow);
-    return x + '<div class="skbar"><button class="btn gh" data-skx>先不盤</button><button class="btn" data-skok>確認盤點</button></div>';
-  }
-  // 剛盤完：下單清單
-  if (A.stkDone && A.stkDone.b === B) {
-    var buy = L.filter(supIsLow);
-    x += '<div class="skh"><b>' + A.stkDone.label + '盤點好了</b><small>這期的存貨已經存起來，下面是這次要買的</small></div>';
-    x += '<p class="plb"><b>下單清單</b><span>' + buy.length + ' 項</span></p>' + (buy.length ? '<div class="spg">' + buy.map(function (z) {
-      var sug = z.mode === 'count' && z.min_qty != null ? Math.max(0, Math.ceil(+z.min_qty * 2 - (+z.qty || 0))) : null;
-      return '<div class="spr lo"><span class="spm"><b>' + esc(z.name) + '</b><small>' + (z.mode === 'look' ? esc(z.min_note || '目測要補') : '剩 ' + supN(z.qty) + (z.unit ? ' ' + esc(z.unit) : '') + '・補貨線 ' + supN(z.min_qty)) + (z.cost ? '・每' + esc(z.unit || '個') + ' ' + ppNum(z.cost) + ' 元' : '') + '</small></span>' + (sug ? '<span class="r">建議買 ' + sug + '</span>' : '') + '</div>';
-    }).join('') + '</div>' : '<p class="pem">這期都夠，不用買</p>');
-    return x + '<div class="skbar"><button class="btn" data-skend>回到存貨</button></div>';
-  }
   var lo = L.filter(supIsLow), last = L.reduce(function (a, z) { return z.counted_at && (!a || z.counted_at > a) ? z.counted_at : a; }, '');
   var amt = L.reduce(function (a, z) { return a + (z.qty != null && z.cost != null ? +z.qty * +z.cost : 0); }, 0);
   x += '<div class="psp"><div><small>品項</small><span>' + L.length + '</span></div><i></i><div><small>要補</small><span' + (lo.length ? ' class="ow"' : '') + '>' + lo.length + '</span></div><i></i><div><small>上次盤點</small><span>' + (last ? supMd(last) : '—') + '</span></div>' + (amt ? '<i></i><div><small>存貨金額</small><span>' + ppNum(Math.round(amt)) + '</span></div>' : '') + '</div>';
-  x += '<button class="btn skgo" data-skgo>期末盤點</button>';
+  x += '<button class="btn skgo" data-skgo>' + (A.stk && A.stk.b === B ? '繼續盤點（還沒儲存）' : '期末盤點') + '</button>';
   // 下一班還夠幾位：照 Google 表的「課程用量表」，數量用後台的
   var U = scRows('stock', '課程用量表') || [], cls = {};
   U.forEach(function (u) { var c = SUP_CLS[u['課程']]; if (!c || c[0] !== B) return; (cls[c[1]] = cls[c[1]] || []).push(u); });
@@ -3438,6 +3424,34 @@ function ppSupply2() {
   x += supGroups(L, supRow);
   return x;
 }
+// 2026-12-20 Kimi：盤點跳出一個獨立的視窗來點，主頁面維持原樣；沒按儲存就關，會先問一次
+function stkDraw() {
+  var m = document.getElementById('skm');
+  if (!A.stk && !A.stkDone) { if (m) m.remove(); document.body.classList.remove('skon'); return; }
+  if (!m) { m = document.createElement('div'); m.id = 'skm'; m.className = 'skm'; document.body.appendChild(m); }
+  document.body.classList.add('skon');
+  var bd = m.querySelector('.skmb'), top = bd ? bd.scrollTop : 0, x;
+  if (A.stk) {
+    var B = A.stk.b, L = (A.sup || []).filter(function (z) { return z.brand === B; });
+    var dn = L.filter(function (z) { var d = A.stk.d[z.id] || {}; return z.mode === 'look' ? d.touch : d.end !== undefined && d.end !== ''; }).length;
+    x = '<div class="skmw"><div class="skmh"><div><b>' + esc(B) + '・' + A.stk.label + '期末盤點</b><small>已點 ' + dn + ' / ' + L.length + ' 項・沒點的照上期數量</small></div><button class="skmx" data-skx aria-label="關閉">×</button></div>' +
+      '<div class="skmb"><p class="pcap">有進貨的填「進貨」，再填現在剩多少；目測的選還夠或要補。</p>' + supGroups(L, stkRow) + '</div>' +
+      '<div class="skmf"><button class="btn gh" data-skx>取消</button><button class="btn" data-skok>儲存盤點</button></div></div>';
+  } else {
+    var B2 = A.stkDone.b, buy = (A.sup || []).filter(function (z) { return z.brand === B2 && supIsLow(z); });
+    x = '<div class="skmw"><div class="skmh"><div><b>' + esc(B2) + '・' + A.stkDone.label + '盤點好了</b><small>這期的存貨已經存起來，下面是這次要買的</small></div><button class="skmx" data-skend aria-label="關閉">×</button></div><div class="skmb">' +
+      '<p class="plb"><b>下單清單</b><span>' + buy.length + ' 項</span></p>' + (buy.length ? '<div class="spg">' + buy.map(function (z) {
+        var sug = z.mode === 'count' && z.min_qty != null ? Math.max(0, Math.ceil(+z.min_qty * 2 - (+z.qty || 0))) : null;
+        return '<div class="spr lo"><span class="spm"><b>' + esc(z.name) + '</b><small>' + (z.mode === 'look' ? esc(z.min_note || '目測要補') : '剩 ' + supN(z.qty) + (z.unit ? ' ' + esc(z.unit) : '') + '・補貨線 ' + supN(z.min_qty)) + (z.cost ? '・每' + esc(z.unit || '個') + ' ' + ppNum(z.cost) + ' 元' : '') + '</small></span>' + (sug ? '<span class="r">建議買 ' + sug + '</span>' : '') + '</div>';
+      }).join('') + '</div>' : '<p class="pem">這期都夠，不用買</p>') + '</div><div class="skmf"><button class="btn" data-skend>關閉</button></div></div>';
+  }
+  m.innerHTML = x; var nb = m.querySelector('.skmb'); if (nb) nb.scrollTop = top;
+}
+function stkClose() {
+  if (A.stk && A.stk.dirty) { roAsk('還沒按儲存，確定要關掉嗎？剛剛點的會不見。', function () { A.stk = null; stkKeep(); stkDraw(); }); return; }
+  A.stk = null; stkKeep(); stkDraw();
+}
+document.addEventListener('click', function (e) { var m = document.getElementById('skm'); if (m && e.target === m) { if (A.stk) stkClose(); else { A.stkDone = null; stkDraw(); } } });
 function stkLabel() { var d = new Date(); return (d.getMonth() + 1) + ' 月'; }
 function stkKeep() { try { localStorage.setItem('imk_stk', JSON.stringify(A.stk || null)); } catch (e) { } }
 try { A.stk = JSON.parse(localStorage.getItem('imk_stk') || 'null'); } catch (e) { }
@@ -3456,7 +3470,7 @@ function stkConfirm(B) {
     return Promise.all(ups.map(function (u) { return sb.from('supplies').update(u[1]).eq('id', u[0].id); })).then(function (rs) {
       var bad = rs.filter(function (q) { return q.error; }).length;
       ups.forEach(function (u) { Object.assign(u[0], u[1]); u[0].counted_at = new Date().toISOString(); });
-      A.stkDone = { b: B, label: A.stk.label }; A.stk = null; stkKeep(); A.supHist = {}; render(); window.scrollTo(0, 0);
+      A.stkDone = { b: B, label: A.stk.label }; A.stk = null; stkKeep(); A.supHist = {}; render(); stkDraw();
       toast(bad ? bad + ' 項沒存到，晚點再盤一次那幾項' : '盤點好了');
     });
   });
@@ -3466,12 +3480,12 @@ document.addEventListener('click', function (e) {
 }, true);
 document.addEventListener('click', function (e) {
   var t = e.target.closest && e.target.closest('[data-supo],[data-sups],[data-skgo],[data-skx],[data-skok],[data-skend],[data-skn]'); if (!t) return;
-  var B = A.supB || (A.tab === 'soon:rsupply' ? '浪人' : '曼陀羅');
-  if (t.hasAttribute('data-skgo')) { A.stk = { b: B, label: stkLabel(), d: {} }; A.stkDone = null; A.supOpen = null; stkKeep(); render(); window.scrollTo(0, 0); }
-  else if (t.hasAttribute('data-skx')) roAsk('先不盤了嗎？點到一半的會清掉。', function () { A.stk = null; stkKeep(); render(); });
+  var B = A.stk ? A.stk.b : A.supB || (A.tab === 'soon:rsupply' ? '浪人' : '曼陀羅');
+  if (t.hasAttribute('data-skgo')) { if (!A.stk || A.stk.b !== B) A.stk = { b: B, label: stkLabel(), d: {} }; A.stkDone = null; stkKeep(); stkDraw(); }
+  else if (t.hasAttribute('data-skx')) stkClose();
   else if (t.hasAttribute('data-skok')) { var L = (A.sup || []).filter(function (z) { return z.brand === B; }), miss = L.filter(function (z) { var d = A.stk.d[z.id] || {}; return z.mode === 'look' ? !d.touch : d.end === undefined || d.end === ''; }).length; roAsk(miss ? '還有 ' + miss + ' 項沒點，會照上期的數量存。確定盤點好了嗎？' : '確定盤點好了嗎？會存成新的一期。', function () { stkConfirm(B); }); }
-  else if (t.hasAttribute('data-skend')) { A.stkDone = null; render(); window.scrollTo(0, 0); }
-  else if (t.hasAttribute('data-skn')) { var q = t.getAttribute('data-skn').split(':'); A.stk.d[q[0]] = { touch: true, need: q[1] === '1' }; stkKeep(); render(); }
+  else if (t.hasAttribute('data-skend')) { A.stkDone = null; stkDraw(); }
+  else if (t.hasAttribute('data-skn')) { var q = t.getAttribute('data-skn').split(':'); A.stk.d[q[0]] = { touch: true, need: q[1] === '1' }; A.stk.dirty = true; stkKeep(); stkDraw(); }
   else if (t.hasAttribute('data-supo')) {
     var id = +t.getAttribute('data-supo'); A.supOpen = A.supOpen === id ? null : id; render();
     if (A.supOpen) { A.supHist = A.supHist || {}; if (!A.supHist[id]) sb.from('supply_counts').select('*').eq('supply_id', id).order('period', { ascending: false }).limit(4).then(function (r) { A.supHist[id] = r.error ? [] : (r.data || []); if (A.supOpen === id) render(); }); }
@@ -3487,7 +3501,7 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('input', function (e) {
   var t = e.target, id = t.getAttribute && (t.getAttribute('data-ski') || t.getAttribute('data-ske')); if (!id || !A.stk) return;
-  var d = A.stk.d[id] = A.stk.d[id] || {}; if (t.hasAttribute('data-ski')) d.in = t.value; else d.end = t.value; stkKeep();
+  var d = A.stk.d[id] = A.stk.d[id] || {}; if (t.hasAttribute('data-ski')) d.in = t.value; else d.end = t.value; A.stk.dirty = true; stkKeep();
   var z = supById(id); if (z && t.hasAttribute('data-ske')) t.classList.toggle('lo', t.value !== '' && z.min_qty != null && +t.value < +z.min_qty);
 });
 // 打完一格不重畫整頁（會打斷下一格），只更新那一列的小字和上面的已點幾項
@@ -3497,7 +3511,7 @@ document.addEventListener('change', function (e) {
   var tmp = document.createElement('div'); tmp.innerHTML = stkRow(z); var nw = tmp.firstChild;
   row.className = nw.className; var a = row.querySelector('.spm'), b2 = nw.querySelector('.spm'); if (a && b2) a.innerHTML = b2.innerHTML;
   var L = (A.sup || []).filter(function (y) { return y.brand === A.stk.b; }), dn = L.filter(function (y) { var d = A.stk.d[y.id] || {}; return y.mode === 'look' ? d.touch : d.end !== undefined && d.end !== ''; }).length;
-  var hs = document.querySelector('.skh small'); if (hs) hs.textContent = '已點 ' + dn + ' / ' + L.length + ' 項・沒點的照上期數量';
+  var hs = document.querySelector('.skmh small'); if (hs) hs.textContent = '已點 ' + dn + ' / ' + L.length + ' 項・沒點的照上期數量';
 });
 function ppSupply() {
   var B = A.supB || (A.tab === 'soon:rsupply' ? '浪人' : '曼陀羅'), R = scRows('stock', B), x = ppSeg([['曼陀羅', '曼陀羅'], ['浪人', '浪人'], ['美業', '美業']], B, 'sup');

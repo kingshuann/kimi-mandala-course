@@ -270,7 +270,8 @@ div.tdr{align-items:flex-start}
 .spm{flex:1;min-width:0}.spm b{display:block;font-size:13.5px;font-weight:400}.spm small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
 .spr .r{flex:none;font-size:13px;font-variant-numeric:tabular-nums}.spr .r.w{color:#B08A7A}.spr .r.mu{color:var(--soft)}
 .spx{padding:2px 0 10px;display:flex;flex-wrap:wrap;gap:8px 10px}.spx label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);flex:1;min-width:120px}.spx label.w{flex-basis:100%}.spx input,.spx textarea{border:0;border-radius:8px;background:rgba(191,181,165,.14);padding:8px 10px;font:inherit;font-size:14px;color:var(--ink)}.spxb{flex-basis:100%;display:flex;justify-content:flex-end}.spl{flex-basis:100%;font-size:11px;color:var(--soft);margin:0}
-.skgo{display:block;width:100%;margin:12px 0 2px;padding:11px;font-size:14px}
+.spr>.spm{background:none;border:0;padding:0;text-align:left;color:var(--ink)}.spbuy{flex:none;border:1px solid #BFB5A5;background:none;border-radius:99px;padding:5px 12px;font-size:12.5px;color:var(--ink)}.spbn{display:block;width:100%;margin:10px 0 4px;border:0;border-radius:8px;background:rgba(191,181,165,.18);padding:10px 12px;font:inherit;font-size:16px;text-align:center}
+.skgos{display:flex;gap:10px;margin:12px 0 2px}.skgos .btn{flex:1;padding:11px;font-size:14px}.spm small.spw{color:#B08A7A}
 .skm{position:fixed;inset:0;z-index:300;background:rgba(46,44,39,.32);display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}body.skon{overflow:hidden}
 .skmw{background:#EEE9E1;border-radius:18px;width:100%;max-width:560px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(46,44,39,.18)}
 .skmh{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 10px}.skmh>div{flex:1;min-width:0}.skmh b{display:block;font-family:'Noto Serif TC',serif;font-weight:600;font-size:16px;letter-spacing:.08em}.skmh small{display:block;font-size:12px;color:var(--muted);margin-top:3px}.skmx{flex:none;width:32px;height:32px;border:0;background:none;font-size:24px;line-height:1;color:var(--muted);padding:0}
@@ -3393,6 +3394,50 @@ function supRow(z) {
   }
   return x;
 }
+// 2026-12-20 Kimi：要補的那幾項旁邊有「買好了」，買回來按一下（數的要打買了幾個），就不會一直出現在首頁提醒
+function supLowRow(z) {
+  var sub = z.mode === 'look' ? (z.min_note || '目測要補') : (z.qty == null ? '數量沒填' : '剩 ' + supN(z.qty) + (z.unit ? ' ' + z.unit : '')) + (z.min_qty != null ? '・補貨線 ' + supN(z.min_qty) : '');
+  return '<div class="spr lo"><button class="spm" data-supo="' + z.id + '"><b>' + esc(z.name) + '</b><small>' + esc(sub) + '</small></button></div>';
+}
+function supBuy(z) {
+  var done = function (ch, msg) {
+    var old = { qty: z.qty, need: z.need }; Object.assign(z, ch); render(); if (document.getElementById('skm')) stkDraw();
+    sb.from('supplies').update(ch).eq('id', z.id).then(function (r) { if (r.error) { Object.assign(z, old); render(); toast('沒存到，再按一次'); } else toast(msg); });
+  };
+  if (z.mode === 'look') { done({ need: false }, '「' + z.name + '」買好了'); return; }
+  var w = document.createElement('div'); w.className = 'rask';
+  w.innerHTML = '<div class="raskb"><p>' + esc(z.name) + '買了幾' + esc(z.unit || '個') + '？</p><input id="spBuyN" type="number" inputmode="decimal" step="any" class="spbn" placeholder="0"><div><button data-rk="0">取消</button><button data-rk="1" class="on">好了</button></div></div>';
+  document.body.appendChild(w); setTimeout(function () { var i = document.getElementById('spBuyN'); if (i) i.focus(); }, 30);
+  w.onclick = function (e) {
+    var t = e.target.closest('[data-rk]'); if (!t && e.target !== w) return;
+    if (t && t.getAttribute('data-rk') === '1') { var n = +document.getElementById('spBuyN').value; if (!(n > 0)) { toast('打一下買了幾個'); return; } done({ qty: Math.round(((+z.qty || 0) + n) * 100) / 100, need: false }, '「' + z.name + '」加了 ' + n + '，現在 ' + supN((+z.qty || 0) + n)); }
+    w.remove();
+  };
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-supbuy]'); if (!b) return; var z = supById(b.getAttribute('data-supbuy')); if (z) supBuy(z); });
+// 2026-12-20 Kimi：登記進貨，一次把買回來的都記上去（手套 2 盒、棉花棒 2 包…），數量自動加上去，要補的提醒就消失
+function inRow(z) {
+  var d = (A.stk && A.stk.d[z.id]) || {};
+  if (z.mode === 'look') return '<div class="sks"><span class="spm"><b>' + esc(z.name) + '</b>' + (z.need ? '<small class="spw">要補</small>' : '') + '</span><span class="skl"><button data-skg="' + z.id + '" class="' + (d.got ? 'on' : '') + '">' + (d.got ? '買好了 ✓' : '買好了') + '</button></span></div>';
+  var nw = d.in ? (+z.qty || 0) + (+d.in) : null;
+  return '<div class="sks"><span class="spm"><b>' + esc(z.name) + '</b><small>現在 ' + (z.qty == null ? '—' : supN(z.qty)) + (z.unit ? ' ' + esc(z.unit) : '') + (nw != null ? '・加完 ' + supN(nw) : z.need || supIsLow(z) ? '・要補' : '') + '</small></span>' +
+    '<label class="skf"><small>買了</small><input type="number" inputmode="decimal" step="any" data-ski="' + z.id + '" value="' + esc(d.in || '') + '" placeholder="0"></label></div>';
+}
+function inConfirm() {
+  var ups = [];
+  (A.sup || []).filter(function (z) { return z.brand === A.stk.b; }).forEach(function (z) {
+    var d = A.stk.d[z.id] || {};
+    if (z.mode === 'look' && d.got) ups.push([z, { need: false }]);
+    else if (z.mode === 'count' && +d.in > 0) ups.push([z, { qty: Math.round(((+z.qty || 0) + (+d.in)) * 100) / 100, need: false }]);
+  });
+  if (!ups.length) { toast('還沒有填買了什麼'); return; }
+  toast('存檔中…');
+  Promise.all(ups.map(function (u) { return sb.from('supplies').update(u[1]).eq('id', u[0].id); })).then(function (rs) {
+    var bad = 0; rs.forEach(function (q, i) { if (q.error) bad++; else Object.assign(ups[i][0], ups[i][1]); });
+    A.stk = null; stkKeep(); stkDraw(); render();
+    toast(bad ? bad + ' 項沒存到，再登記一次那幾項' : '登記好了，' + ups.length + ' 項加上去了');
+  });
+}
 // 盤點時的一列：期初、這期進了多少、現在剩多少（目測的就勾要補）
 function stkRow(z) {
   var d = (A.stk && A.stk.d[z.id]) || {}, done = z.mode === 'look' ? d.touch : d.end !== undefined && d.end !== '';
@@ -3410,7 +3455,7 @@ function ppSupply2() {
   var lo = L.filter(supIsLow), last = L.reduce(function (a, z) { return z.counted_at && (!a || z.counted_at > a) ? z.counted_at : a; }, '');
   var amt = L.reduce(function (a, z) { return a + (z.qty != null && z.cost != null ? +z.qty * +z.cost : 0); }, 0);
   x += '<div class="psp"><div><small>品項</small><span>' + L.length + '</span></div><i></i><div><small>要補</small><span' + (lo.length ? ' class="ow"' : '') + '>' + lo.length + '</span></div><i></i><div><small>上次盤點</small><span>' + (last ? supMd(last) : '—') + '</span></div>' + (amt ? '<i></i><div><small>存貨金額</small><span>' + ppNum(Math.round(amt)) + '</span></div>' : '') + '</div>';
-  x += '<button class="btn skgo" data-skgo>' + (A.stk && A.stk.b === B ? '繼續盤點（還沒儲存）' : '期末盤點') + '</button>';
+  x += '<div class="skgos"><button class="btn gh" data-ingo>登記進貨</button><button class="btn" data-skgo>' + (A.stk && A.stk.b === B && A.stk.kind !== 'in' ? '繼續盤點' : '期末盤點') + '</button></div>';
   // 下一班還夠幾位：照 Google 表的「課程用量表」，數量用後台的
   var U = scRows('stock', '課程用量表') || [], cls = {};
   U.forEach(function (u) { var c = SUP_CLS[u['課程']]; if (!c || c[0] !== B) return; (cls[c[1]] = cls[c[1]] || []).push(u); });
@@ -3420,7 +3465,7 @@ function ppSupply2() {
     return min == null ? null : [c, min, by];
   }).filter(Boolean);
   if (cl.length) x += '<p class="plb"><b>下一班還夠幾位</b><span>PER CLASS</span></p><div class="psp">' + cl.map(function (c, i) { return (i ? '<i></i>' : '') + '<div><small>' + c[0] + '</small><span' + (c[1] === 0 ? ' class="ow"' : '') + '>' + c[1] + ' 位</span><em class="psn">卡在' + esc(c[2].slice(0, 2).join('、')) + '</em></div>'; }).join('') + '</div>';
-  x += '<p class="plb"><b>要補</b><span>' + lo.length + ' 項</span></p>' + (lo.length ? '<div class="spg">' + lo.map(supRow).join('') + '</div>' : '<p class="pem">目前都夠</p>');
+  x += '<p class="plb"><b>要補</b><span>' + lo.length + ' 項</span></p>' + (lo.length ? '<div class="spg">' + lo.map(supLowRow).join('') + '</div>' : '<p class="pem">目前都夠</p>');
   x += supGroups(L, supRow);
   return x;
 }
@@ -3431,7 +3476,13 @@ function stkDraw() {
   if (!m) { m = document.createElement('div'); m.id = 'skm'; m.className = 'skm'; document.body.appendChild(m); }
   document.body.classList.add('skon');
   var bd = m.querySelector('.skmb'), top = bd ? bd.scrollTop : 0, x;
-  if (A.stk) {
+  if (A.stk && A.stk.kind === 'in') {
+    var Bi = A.stk.b, Li = (A.sup || []).filter(function (z) { return z.brand === Bi; }), lo = Li.filter(supIsLow), rest = Li.filter(function (z) { return !supIsLow(z); });
+    var nn = Object.keys(A.stk.d).filter(function (k) { var d = A.stk.d[k]; return d.got || +d.in > 0; }).length;
+    x = '<div class="skmw"><div class="skmh"><div><b>' + esc(Bi) + '・登記進貨</b><small>' + (nn ? '已填 ' + nn + ' 項' : '買回來的打幾個，目測的按買好了') + '</small></div><button class="skmx" data-skx aria-label="關閉">×</button></div>' +
+      '<div class="skmb">' + (lo.length ? '<p class="plb"><b>要補的</b><span>' + lo.length + ' 項</span></p><div class="spg">' + lo.map(inRow).join('') + '</div>' : '') + supGroups(rest, inRow) + '</div>' +
+      '<div class="skmf"><button class="btn gh" data-skx>取消</button><button class="btn" data-inok>儲存進貨</button></div></div>';
+  } else if (A.stk) {
     var B = A.stk.b, L = (A.sup || []).filter(function (z) { return z.brand === B; });
     var dn = L.filter(function (z) { var d = A.stk.d[z.id] || {}; return z.mode === 'look' ? d.touch : d.end !== undefined && d.end !== ''; }).length;
     x = '<div class="skmw"><div class="skmh"><div><b>' + esc(B) + '・' + A.stk.label + '期末盤點</b><small>已點 ' + dn + ' / ' + L.length + ' 項・沒點的照上期數量</small></div><button class="skmx" data-skx aria-label="關閉">×</button></div>' +
@@ -3440,10 +3491,7 @@ function stkDraw() {
   } else {
     var B2 = A.stkDone.b, buy = (A.sup || []).filter(function (z) { return z.brand === B2 && supIsLow(z); });
     x = '<div class="skmw"><div class="skmh"><div><b>' + esc(B2) + '・' + A.stkDone.label + '盤點好了</b><small>這期的存貨已經存起來，下面是這次要買的</small></div><button class="skmx" data-skend aria-label="關閉">×</button></div><div class="skmb">' +
-      '<p class="plb"><b>下單清單</b><span>' + buy.length + ' 項</span></p>' + (buy.length ? '<div class="spg">' + buy.map(function (z) {
-        var sug = null;
-        return '<div class="spr lo"><span class="spm"><b>' + esc(z.name) + '</b><small>' + (z.mode === 'look' ? esc(z.min_note || '目測要補') : '剩 ' + supN(z.qty) + (z.unit ? ' ' + esc(z.unit) : '') + '・補貨線 ' + supN(z.min_qty)) + (z.cost ? '・每' + esc(z.unit || '個') + ' ' + ppNum(z.cost) + ' 元' : '') + '</small></span>' + (sug ? '<span class="r">建議買 ' + sug + '</span>' : '') + '</div>';
-      }).join('') + '</div>' : '<p class="pem">這期都夠，不用買</p>') + '</div><div class="skmf"><button class="btn" data-skend>關閉</button></div></div>';
+      '<p class="plb"><b>下單清單</b><span>' + buy.length + ' 項</span></p>' + (buy.length ? '<div class="spg">' + buy.map(supLowRow).join('') + '</div>' : '<p class="pem">這期都夠，不用買</p>') + '</div><div class="skmf"><button class="btn" data-skend>關閉</button></div></div>';
   }
   m.innerHTML = x; var nb = m.querySelector('.skmb'); if (nb) nb.scrollTop = top;
 }
@@ -3479,9 +3527,12 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-supb]'); if (b) A.supB = b.getAttribute('data-supb');
 }, true);
 document.addEventListener('click', function (e) {
-  var t = e.target.closest && e.target.closest('[data-supo],[data-sups],[data-skgo],[data-skx],[data-skok],[data-skend],[data-skn]'); if (!t) return;
+  var t = e.target.closest && e.target.closest('[data-supo],[data-sups],[data-skgo],[data-skx],[data-skok],[data-skend],[data-skn],[data-ingo],[data-inok],[data-skg]'); if (!t) return;
   var B = A.stk ? A.stk.b : A.supB || (A.tab === 'soon:rsupply' ? '浪人' : '曼陀羅');
-  if (t.hasAttribute('data-skgo')) { if (!A.stk || A.stk.b !== B) A.stk = { b: B, label: stkLabel(), d: {} }; A.stkDone = null; stkKeep(); stkDraw(); }
+  if (t.hasAttribute('data-skgo')) { if (!A.stk || A.stk.b !== B || A.stk.kind === 'in') A.stk = { b: B, label: stkLabel(), d: {} }; A.stkDone = null; stkKeep(); stkDraw(); }
+  else if (t.hasAttribute('data-ingo')) { A.stk = { b: B, kind: 'in', d: {} }; A.stkDone = null; stkKeep(); stkDraw(); }
+  else if (t.hasAttribute('data-inok')) inConfirm();
+  else if (t.hasAttribute('data-skg')) { var gi = t.getAttribute('data-skg'), gd = A.stk.d[gi] = A.stk.d[gi] || {}; gd.got = !gd.got; A.stk.dirty = true; stkKeep(); stkDraw(); }
   else if (t.hasAttribute('data-skx')) stkClose();
   else if (t.hasAttribute('data-skok')) { var L = (A.sup || []).filter(function (z) { return z.brand === B; }), miss = L.filter(function (z) { var d = A.stk.d[z.id] || {}; return z.mode === 'look' ? !d.touch : d.end === undefined || d.end === ''; }).length; roAsk(miss ? '還有 ' + miss + ' 項沒點，會照上期的數量存。確定盤點好了嗎？' : '確定盤點好了嗎？會存成新的一期。', function () { stkConfirm(B); }); }
   else if (t.hasAttribute('data-skend')) { A.stkDone = null; stkDraw(); }
@@ -3508,9 +3559,10 @@ document.addEventListener('input', function (e) {
 document.addEventListener('change', function (e) {
   var t = e.target, id = A.stk && t.getAttribute && (t.getAttribute('data-ski') || t.getAttribute('data-ske')); if (!id) return;
   var z = supById(id), row = t.closest('.sks'); if (!z || !row) return;
-  var tmp = document.createElement('div'); tmp.innerHTML = stkRow(z); var nw = tmp.firstChild;
+  var tmp = document.createElement('div'); tmp.innerHTML = A.stk.kind === 'in' ? inRow(z) : stkRow(z); var nw = tmp.firstChild;
   row.className = nw.className; var a = row.querySelector('.spm'), b2 = nw.querySelector('.spm'); if (a && b2) a.innerHTML = b2.innerHTML;
   var L = (A.sup || []).filter(function (y) { return y.brand === A.stk.b; }), dn = L.filter(function (y) { var d = A.stk.d[y.id] || {}; return y.mode === 'look' ? d.touch : d.end !== undefined && d.end !== ''; }).length;
+  if (A.stk.kind === 'in') { var nn = Object.keys(A.stk.d).filter(function (k) { var q = A.stk.d[k]; return q.got || +q.in > 0; }).length, h2 = document.querySelector('.skmh small'); if (h2) h2.textContent = nn ? '已填 ' + nn + ' 項' : '買回來的打幾個，目測的按買好了'; return; }
   var hs = document.querySelector('.skmh small'); if (hs) hs.textContent = '已點 ' + dn + ' / ' + L.length + ' 項・沒點的照上期數量';
 });
 function ppSupply() {

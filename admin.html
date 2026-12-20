@@ -834,7 +834,7 @@ var SLOTS = [['早上', '09:00', '12:30'], ['下午', '13:30', '17:00'], ['晚�
 var CNAME = { beginner: '初階班', teacher: '進階班' };
 var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function money(n) { return 'NT$' + (n || 0).toLocaleString('en-US'); }
+function money(n) { return '$' + (n || 0).toLocaleString('en-US'); }
 function dt(d, t) { if (!d) return ''; var x = new Date(d); return x.getFullYear() + '/' + (x.getMonth() + 1) + '/' + x.getDate() + (t ? ' ' + String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0') : ''); }
 function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function today() { return ymd(new Date()); }
@@ -1128,7 +1128,7 @@ function render() {
     });
     // 2026-12-16 Kimi：曼陀羅、浪人的訂單頁最上面都放 待對帳／待出貨／這個月營業額
     var oS = mStats(os);
-    body = pgStats([['待對帳', os.filter(function (o) { return o.status === '待對帳'; }).length + ' 筆', '', 'w'], ['待出貨', os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length + ' 筆'], [(+today().slice(5, 7)) + ' 月營業額', money(oS.mt), '1 號到今天']]) +
+    body = pgStats([['待對帳', os.filter(function (o) { return o.status === '待對帳'; }).length + ' 筆', '', 'w'], ['待出貨', os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length + ' 筆'], [(+today().slice(5, 7)) + ' 月營業額', money(oS.mt), '']]) +
       '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、訂單編號、後五碼、課程" value="' + esc(A.q) + '">' +
       '</div>' + ofBar() + orderTable(list); // 2026-12-17 Kimi：狀態和類別收進一個「篩選」，裡面打勾、可以複選；匯出移到右邊
   } else if (A.tab === 'members') {
@@ -1631,7 +1631,7 @@ document.addEventListener('click', function (e) { var b = e.target.closest && e.
 // 2026-12-16 Kimi：預購追蹤，以客人為單位（一個客人常常一次訂好幾樣）。浪人＝耳環預購，9 折、下單一次付清，東西全到齊就通知客人；曼陀羅＝客製畫，先收訂金、畫完收尾款
 // 之後要接 EasyStore：進貨一匯入，自動把到貨的品項標成「到了」
 function preView(r) {
-  function nt(n) { return 'NT$' + Number(n || 0).toLocaleString(); }
+  function nt(n) { return '$' + Number(n || 0).toLocaleString(); }
   function md(d) { if (!d) return ''; var p = d.split('-'); return (+p[1]) + '/' + (+p[2]); }
   if (r) {
     var l = (A.pre.r || []);
@@ -2547,7 +2547,7 @@ function lmYui() {
   if (!A.yui) return '';
   var ym = today().slice(0, 7), m = A.yui.filter(function (z) { return z.month === ym; })[0] || { live_calls: 0, test_calls: 0, cost_twd_est: 0 };
   var twd = +m.cost_twd_est || 0;
-  return '<p class="lmyui"><span>本月 Yui 花費</span><b>約 NT$' + (twd < 10 ? twd.toFixed(1) : Math.round(twd).toLocaleString('en-US')) + '</b><span>回了 ' + (+m.live_calls || 0) + ' 則' + (+m.test_calls ? '・測試 ' + m.test_calls + ' 次' : '') + '</span><small>12/17 起才開始算</small></p>';
+  return '<p class="lmyui"><span>本月 Yui 花費</span><b>約 $' + (twd < 10 ? twd.toFixed(1) : Math.round(twd).toLocaleString('en-US')) + '</b><span>回了 ' + (+m.live_calls || 0) + ' 則' + (+m.test_calls ? '・測試 ' + m.test_calls + ' 次' : '') + '</span><small>12/17 起才開始算</small></p>';
 }
 function lmPaint() {
   var l = document.getElementById('lmL'), m = document.getElementById('lmM');
@@ -2962,7 +2962,7 @@ function ppHome(os, monthOrders) {
   x += '<div class="khd"><div><p class="ken">' + en + '</p><h1>' + hi + '，<em>' + esc(A.nick || 'Kimi 老大') + '</em></h1></div><button class="klnk" data-tab="meal">＋ 記一餐</button></div>';
   // 營業額：深綠卡
   x += '<div class="kcard"><div class="klab"><b>營業額</b><span>REVENUE</span></div><div class="kseg">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '"' + (p === z[0] ? ' class="on"' : '') + '>' + z[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人＋美業</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<b>' + pct + '%</b></p>') + '</div>' +
+    '<div class="krv"><p class="knum"><small>$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人＋美業</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<b>' + pct + '%</b></p>') + '</div>' +
     (p === 'y' ? '' : '<div class="kbar"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
     '<div class="ksplit"><button data-tab="rshop"><small>浪人</small><span>' + (rOn ? n0(ron) : '—') + '</span></button><i></i><button data-tab="shop"><small>曼陀羅</small><span>' + n0(mand) + '</span></button><i></i><div><small>美業</small>' + (bk ? '<span>' + n0(bk) + '</span>' : '<em>' + (p === 'm' ? '月底結帳後' : '—') + '</em>') + '</div></div></div>';
   // 今天要處理

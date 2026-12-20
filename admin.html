@@ -1156,7 +1156,7 @@ function render() {
   } else if (PP && A.tab === 'soon:post' && A.ig) {
     body = ppPost();
   } else if (PP && (A.tab === 'soon:supply' || A.tab === 'soon:rsupply') && A.sup) {
-    body = ppSupply2();
+    bseg = ''; body = ppSupply2();
   } else if (PP && (A.tab === 'soon:supply' || A.tab === 'soon:rsupply') && A.sc) {
     bseg = ''; body = ppSupply();
   } else if (PP && A.tab === 'soon:ticket' && A.pc && !A.pcOff) {
@@ -3371,7 +3371,7 @@ function supRow(z) {
   var lo = supIsLow(z), op = A.supOpen === z.id, sub = [z.spec, z.counted_at ? '上次點 ' + supMd(z.counted_at) : '還沒點過'].filter(Boolean).join('・'), r;
   if (z.mode === 'look') r = '<label class="spck' + (z.need ? ' on' : '') + '"><input type="checkbox" data-supneed="' + z.id + '"' + (z.need ? ' checked' : '') + '><i>' + (z.need ? IC3.ok : '') + '</i>要補</label>';
   else r = '<span class="spq' + (lo ? ' lo' : '') + '"><button data-supd="' + z.id + ':-1" aria-label="少一個">−</button><input type="number" inputmode="decimal" step="any" data-supq="' + z.id + '" value="' + supN(z.qty) + '" placeholder="沒填"><button data-supd="' + z.id + ':1" aria-label="多一個">＋</button></span>';
-  var x = '<div class="spr' + (lo ? ' lo' : '') + (op ? ' op' : '') + '"><button class="spm" data-supo="' + z.id + '"><b>' + esc(z.name) + (z.mode === 'count' && z.need ? '<em class="sptg">標了要補</em>' : '') + '</b><small>' + esc(sub) + '</small>' +
+  var x = '<div class="spr' + (lo ? ' lo' : '') + (op ? ' spo' : '') + '"><button class="spm" data-supo="' + z.id + '"><b>' + esc(z.name) + (z.mode === 'count' && z.need ? '<em class="sptg">標了要補</em>' : '') + '</b><small>' + esc(sub) + '</small>' +
     (z.mode === 'look' && z.min_note ? '<small class="spn">' + esc(z.min_note) + '</small>' : z.mode === 'count' && z.min_qty != null ? '<small class="spn">補貨線 ' + supN(z.min_qty) + (z.unit ? ' ' + esc(z.unit) : '') + '</small>' : '') + '</button>' + r + '</div>';
   if (op) {
     var lg = (A.supLog && A.supLog[z.id]) || null;

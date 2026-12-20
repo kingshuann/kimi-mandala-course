@@ -264,6 +264,7 @@ div.tdr{position:relative;padding-right:12px}div.tdr:has(>.tdtab){padding-left:1
 div.tdr{align-items:flex-start}
 /* 2026-12-20 Kimi：標題盡量一行寫完，不要被右邊的日期擠斷行：圓圈固定右上角，日期改放到標題下面的右邊 */
 .hbpgw{overflow:hidden}.hbpg{position:relative;display:flow-root}.hbnb{position:absolute;top:0;width:100%}.hbnb.l{right:calc(100% + 24px)}.hbnb.r{left:calc(100% + 24px)}
+.pwm{font-size:12px!important;color:var(--muted)}.pww{font-size:12.5px!important;color:var(--ink)}
 .tdact{position:absolute;top:0;bottom:0;right:-112px;width:112px;display:flex}.tdact button{flex:1;border:0;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}.tdact button[data-tded]{background:#3D4936}.tdact button[data-tddel]{background:#A0675A}
 .tdun{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#2F3328;color:#F6F2EB;border-radius:22px;padding:10px 8px 10px 18px;font-size:13.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}.tdun button{background:none;border:0;color:#E7D9B8;font-size:13.5px;padding:2px 10px}
 .tded input,.tded textarea{width:100%;border:0;background:rgba(191,181,165,.14);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);margin-bottom:10px}.tded textarea{min-height:110px;resize:vertical}.tded label{display:block;font-size:12px;color:var(--muted);margin:2px 2px 4px}.tded .rw{display:flex;gap:10px;margin-top:6px}.tded .rw button{flex:1}
@@ -956,6 +957,7 @@ function load(keep) {
     sb.from('mandala_custom').select('*').order('created_at').then(function (b) { A.mcOff = !!b.error; A.mc = b.error ? null : (b.data || []); if (A.tab === 'soon:pre') render(); else chrome(); }); // 2026-12-20 曼陀羅客製畫預購
     sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = { note: z.note || '', how: z.how || null }; }); roAlert(); if (['rshop', 'soon:rpre', 'soon:rorders', 'home'].indexOf(A.tab) >= 0) render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
+    sb.from('piercing_weeklies').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.pwOff = !!b.error; A.pw = b.error ? null : (b.data || []); if (A.tab === 'soon:pweekly') render(); }); // 2026-12-20 浪人穿孔週報（雲端每週一寫進來，給 Lucas 看）
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
   });
@@ -1153,6 +1155,8 @@ function render() {
     body = ppAtt();
   } else if (PP && A.tab === 'soon:books' && A.sc) {
     body = ppBooks();
+  } else if (A.tab === 'soon:pweekly' && A.pw) {
+    body = pwView();
   } else if (isSoon(A.tab) && A.pg && A.pg[A.tab.slice(5)]) {
     body = pgView(A.tab.slice(5));
   } else if (isSoon(A.tab)) {
@@ -1234,7 +1238,7 @@ var NAV_GROUPS = [
   ['課程與服務', [['sched', '排課'], ['soon:att', '上課點名'], ['soon:photo', '作品照'], ['soon:rsvc', '現場服務']]],
   ['內容與行銷', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費'], ['soon:site', '網站內容'], ['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
-['閱讀', [['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨']]]];
+['閱讀', [['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['soon:pweekly', '穿孔週報']]]];
 // 兩個事業都有的頁：選單放曼陀羅那頁，頁面上面切到浪人那頁
 var BIZ = { shop: 'rshop', orders: 'soon:rorders', 'soon:pre': 'soon:rpre', 'soon:supply': 'soon:rsupply', 'soon:photo': 'soon:rphoto', members: 'soon:rmembers', products: 'soon:rstock', 'soon:ticket': 'soon:rticket' }, RBIZ = {};
 Object.keys(BIZ).forEach(function (k) { RBIZ[BIZ[k]] = k; });
@@ -1275,7 +1279,8 @@ var SOON = {
   fans: [2, '浪人和 Kimi 的粉絲數變化，想看再點進來。'],
   ads: [2, '這個月廣告花了多少。'],
   weekly: [2, '回顧這一週，每週一份。'],
-  digest: [2, '點進來再選要看：展演空間、旅遊美食、電影戲劇、健康新知、情報。']
+  digest: [2, '點進來再選要看：展演空間、旅遊美食、電影戲劇、健康新知、情報。'],
+  pweekly: ['每週一早上進來', '浪人穿孔週報：台灣和國外穿孔圈這週在聊什麼、流行的部位和飾品、供應商新品。']
 };
 var IC3 = {
   pen: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
@@ -1298,6 +1303,7 @@ var IC3 = {
   ads: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>',
   weekly: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h8"/></svg>',
   digest: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>',
+  pweekly: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="5.5" r="1.6"/><path d="M9.5 12h5"/></svg>',
   todo: '<svg viewBox="0 0 24 24"><path d="m4 6.5 1.5 1.5L8.5 5M4 12.5 5.5 14l3-3M4 18.5 5.5 20l3-3M11.5 6.5h8.5M11.5 12.5h8.5M11.5 18.5h8.5"/></svg>',
   meal: '<svg viewBox="0 0 24 24"><path d="M7 3.5v7a2 2 0 0 0 2 2v8M11 3.5v7a2 2 0 0 1-2 2M9 3.5v6M16.5 20.5v-17c-2 1.5-3 4-3 7h3"/></svg>',
   shop: '<svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 5h13L20 9.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="M5.5 12v7.5h13V12M10 19.5V15h4v4.5"/></svg>',
@@ -1336,7 +1342,7 @@ var PPH = { todo: ['TO-DO', 'one thing, then the next'], 'soon:msg': ['MESSAGES'
   sched: ['SCHEDULE', 'a month of classes'], 'soon:att': ['ATTENDANCE', 'who came to the table'], 'soon:photo': ['WORKS', 'kept from the table'], 'soon:rphoto': ['RONIN · WORKS', 'kept from the table'], 'soon:rsvc': ['IN STORE', 'who came in today'],
   ct: ['CONTENT', 'one story at a time'], 'soon:post': ['POSTS', 'what goes out, and when'], 'soon:fans': ['FOLLOWERS', 'who follows, and how many'], 'soon:ads': ['ADS', 'what we spend'], 'soon:site': ['WEBSITE', 'the words on imikdots.com'], 'soon:collab': ['COLLABS', 'good work, made together'], 'soon:ipplan': ['IP PLAN', 'where this is going'],
   'soon:books': ['SPENDING', 'where the home money goes'], 'soon:report': ['REPORTS', 'the numbers, laid out'], 'soon:fin': ['FINANCE', 'one month, on one page'], 'soon:vault': ['CASH', 'what came in, what went out'],
-  'soon:weekly': ['WEEKLY', 'the week, looking back'], 'soon:digest': ['FRESH', 'picked for you this week'] };
+  'soon:weekly': ['WEEKLY', 'the week, looking back'], 'soon:digest': ['FRESH', 'picked for you this week'], 'soon:pweekly': ['RONIN · WEEKLY', 'the piercing world, this week'] };
 function ppHead(k) {
   var h = PPH[k], srch = k === 'soon:msg' && !A.lm.off;
   return '<div class="pph"><div class="ppt"><span>' + (k === 'soon:rsvc' ? 'RONIN' : 'IMIKDOTS') + '</span><span>' + h[0] + '</span></div>' +
@@ -1532,6 +1538,30 @@ function brParse(md) {
   D.sections = D.sections.filter(function (s) { return s.items.length; });
   return D;
 }
+// 2026-12-20 Kimi：浪人穿孔週報放後台給 Lucas 看。每週一早上雲端整理好寫進 piercing_weeklies：
+// data = { range, headline, sections: [{ t, items: [{ title, s, date, url, src, repeat }] }], suppliers: [{ name, title, s, date, url, why }] }
+function pwView() {
+  var L = A.pw || [], wk = L.map(function (z) { return z.week_start; });
+  var cur = A.pwWk && wk.indexOf(A.pwWk) >= 0 ? A.pwWk : wk[0], i = wk.indexOf(cur), row = L[i], D = (row && row.data) || {};
+  function lk(u) { return /^https:\/\//.test(u || '') ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener">看原文 ›</a>' : ''; }
+  function md(d) { var q = String(d || '').split('-'); return q.length === 3 ? (+q[1]) + '/' + (+q[2]) : esc(d || ''); }
+  if (!row) return '<div class="card soon"><span class="si">' + IC3.pweekly + '</span><b>穿孔週報</b><p class="muted">台灣和國外穿孔圈這週在聊什麼、流行的部位和飾品、供應商新品，每週一早上整理好放在這裡。</p><p class="stg">第一份 12/21（週一）早上進來</p></div>';
+  var x = '<div class="nzw"><div class="nzd"><button data-pwk="' + (wk[i + 1] || '') + '"' + (wk[i + 1] ? '' : ' disabled') + ' aria-label="上一週">‹</button><div><b>' + esc(D.range || md(cur) + ' 那週') + '</b><small>' + (i === 0 ? '這一週' : '') + '</small></div><button data-pwk="' + (wk[i - 1] || '') + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="下一週">›</button></div>';
+  if (D.headline) x += '<div class="nzq"><span class="lb">這週重點</span><div>' + String(D.headline).split(/\n+/).filter(Boolean).map(function (z) { return '<p class="tx">' + esc(z) + '</p>'; }).join('') + '</div></div>';
+  (D.sections || []).forEach(function (sc) {
+    var it = sc.items || [];
+    x += '<div class="nzs"><h2><b>' + esc(sc.t) + '</b>' + (it.length ? it.length + ' 則' : '') + '</h2>' + (it.length ? it.map(function (n) {
+      var meta = [n.date ? md(n.date) : '', n.src || ''].filter(Boolean).join('・');
+      return '<div class="nzi"><b>' + esc(n.title) + (n.repeat ? '<span class="ac no">上週也有</span>' : '') + '</b>' + (n.s ? '<p>' + esc(n.s) + '</p>' : '') + (meta || n.url ? '<p class="pwm">' + esc(meta) + lk(n.url) + '</p>' : '') + '</div>';
+    }).join('') : '<div class="nzi"><p>這週沒有新的。</p></div>') + '</div>';
+  });
+  var sp = D.suppliers || [];
+  if (sp.length) x += '<div class="nzs"><h2><b>供應商新品</b>' + sp.length + ' 家</h2>' + sp.map(function (z) {
+    return '<div class="nzi"><b>' + esc(z.name) + (z.title ? '｜' + esc(z.title) : '') + '</b>' + (z.s ? '<p>' + esc(z.s) + '</p>' : '') + (z.why ? '<p class="pww">為什麼值得看：' + esc(z.why) + '</p>' : '') + ((z.date || z.url) ? '<p class="pwm">' + (z.date ? md(z.date) : '') + lk(z.url) + '</p>' : '') + '</div>';
+  }).join('') + '</div>';
+  return x + '</div>';
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pwk]'); if (!b || b.disabled) return; A.pwWk = b.getAttribute('data-pwk'); render(); window.scrollTo(0, 0); });
 function newsView() {
   var t = today(), yd = addDays(t, -1);
   var days = (A.br || []).map(function (z) { return z.day; });

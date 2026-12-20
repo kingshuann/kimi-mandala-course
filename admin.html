@@ -3389,7 +3389,7 @@ function supRow(z) {
       '<label>單價<input type="number" inputmode="decimal" step="any" id="spCost" value="' + supN(z.cost) + '"></label>' +
       '<label class="w">備註<textarea id="spNote" rows="2">' + esc(z.note || '') + '</textarea></label>' +
       '<div class="spxb"><button class="btn sm" data-sups="' + z.id + '">存檔</button></div>' +
-      '<p class="spl">' + (lg == null ? '讀取前幾期…' : lg.length ? '前幾期：' + lg.map(function (g) { var u = g.qty_start != null && g.qty_end != null ? (+g.qty_start) + (+g.qty_in || 0) - (+g.qty_end) : null; return supMd(g.period) + (z.mode === 'look' ? (g.need ? ' 要補' : ' 還夠') : ' 剩 ' + supN(g.qty_end) + (u != null ? '・用 ' + supN(u) : '') + (+g.qty_in ? '・進 ' + supN(g.qty_in) : '')); }).join('　') : '還沒有盤點紀錄') + '</p></div>';
+      '<p class="spl">' + (lg == null ? '讀取前幾期…' : lg.length ? '前幾期：' + lg.map(function (g) { return supMd(g.period) + (z.mode === 'look' ? (g.need ? ' 要補' : ' 還夠') : ' 剩 ' + supN(g.qty_end)); }).join('　') : '還沒有盤點紀錄') + '</p></div>';
   }
   return x;
 }
@@ -3398,9 +3398,9 @@ function stkRow(z) {
   var d = (A.stk && A.stk.d[z.id]) || {}, done = z.mode === 'look' ? d.touch : d.end !== undefined && d.end !== '';
   if (z.mode === 'look') return '<div class="sks' + (done ? ' dn' : '') + '"><span class="spm"><b>' + esc(z.name) + '</b>' + (z.min_note ? '<small>' + esc(z.min_note) + '</small>' : '') + '</span>' +
     '<span class="skl"><button data-skn="' + z.id + ':0" class="' + (d.touch && !d.need ? 'on' : '') + '">還夠</button><button data-skn="' + z.id + ':1" class="' + (d.touch && d.need ? 'on w' : '') + '">要補</button></span></div>';
-  var st = z.qty == null ? '—' : supN(z.qty), en = d.end === undefined ? '' : d.end, use = en !== '' && z.qty != null ? (+z.qty) + (+d.in || 0) - (+en) : null;
-  return '<div class="sks' + (done ? ' dn' : '') + '"><span class="spm"><b>' + esc(z.name) + '</b><small>上期剩 ' + st + (z.unit ? ' ' + esc(z.unit) : '') + (use != null ? '・這期用 ' + supN(use) : '') + (z.min_qty != null ? '・補貨線 ' + supN(z.min_qty) : '') + '</small></span>' +
-    '<label class="skf"><small>進貨</small><input type="number" inputmode="decimal" step="any" data-ski="' + z.id + '" value="' + esc(d.in || '') + '" placeholder="0"></label>' +
+  // 2026-12-20 Kimi：盤點只寫現在剩多少，不寫進貨；低於補貨線（夠撐一個月的量）就提醒要補
+  var st = z.qty == null ? '—' : supN(z.qty), en = d.end === undefined ? '' : d.end;
+  return '<div class="sks' + (done ? ' dn' : '') + '"><span class="spm"><b>' + esc(z.name) + '</b><small>上期剩 ' + st + (z.unit ? ' ' + esc(z.unit) : '') + (z.min_qty != null ? '・補貨線 ' + supN(z.min_qty) : '') + '</small></span>' +
     '<label class="skf"><small>現在剩</small><input type="number" inputmode="decimal" step="any" data-ske="' + z.id + '" value="' + esc(en) + '" placeholder="' + st + '"' + (en !== '' && z.min_qty != null && +en < +z.min_qty ? ' class="lo"' : '') + '></label></div>';
 }
 function supGroups(L, fn) { var G = {}, go = [], x = ''; L.forEach(function (z) { var g = z.cat || '其他'; if (!G[g]) { G[g] = []; go.push(g); } G[g].push(z); }); go.forEach(function (g) { x += '<p class="plb"><b>' + esc(g) + '</b><span>' + G[g].length + ' 項</span></p><div class="spg">' + G[g].map(fn).join('') + '</div>'; }); return x; }
@@ -3435,13 +3435,13 @@ function stkDraw() {
     var B = A.stk.b, L = (A.sup || []).filter(function (z) { return z.brand === B; });
     var dn = L.filter(function (z) { var d = A.stk.d[z.id] || {}; return z.mode === 'look' ? d.touch : d.end !== undefined && d.end !== ''; }).length;
     x = '<div class="skmw"><div class="skmh"><div><b>' + esc(B) + '・' + A.stk.label + '期末盤點</b><small>已點 ' + dn + ' / ' + L.length + ' 項・沒點的照上期數量</small></div><button class="skmx" data-skx aria-label="關閉">×</button></div>' +
-      '<div class="skmb"><p class="pcap">有進貨的填「進貨」，再填現在剩多少；目測的選還夠或要補。</p>' + supGroups(L, stkRow) + '</div>' +
+      '<div class="skmb"><p class="pcap">填現在剩多少，目測的選還夠或要補。低於補貨線的，存好會列進下單清單。</p>' + supGroups(L, stkRow) + '</div>' +
       '<div class="skmf"><button class="btn gh" data-skx>取消</button><button class="btn" data-skok>儲存盤點</button></div></div>';
   } else {
     var B2 = A.stkDone.b, buy = (A.sup || []).filter(function (z) { return z.brand === B2 && supIsLow(z); });
     x = '<div class="skmw"><div class="skmh"><div><b>' + esc(B2) + '・' + A.stkDone.label + '盤點好了</b><small>這期的存貨已經存起來，下面是這次要買的</small></div><button class="skmx" data-skend aria-label="關閉">×</button></div><div class="skmb">' +
       '<p class="plb"><b>下單清單</b><span>' + buy.length + ' 項</span></p>' + (buy.length ? '<div class="spg">' + buy.map(function (z) {
-        var sug = z.mode === 'count' && z.min_qty != null ? Math.max(0, Math.ceil(+z.min_qty * 2 - (+z.qty || 0))) : null;
+        var sug = null;
         return '<div class="spr lo"><span class="spm"><b>' + esc(z.name) + '</b><small>' + (z.mode === 'look' ? esc(z.min_note || '目測要補') : '剩 ' + supN(z.qty) + (z.unit ? ' ' + esc(z.unit) : '') + '・補貨線 ' + supN(z.min_qty)) + (z.cost ? '・每' + esc(z.unit || '個') + ' ' + ppNum(z.cost) + ' 元' : '') + '</small></span>' + (sug ? '<span class="r">建議買 ' + sug + '</span>' : '') + '</div>';
       }).join('') + '</div>' : '<p class="pem">這期都夠，不用買</p>') + '</div><div class="skmf"><button class="btn" data-skend>關閉</button></div></div>';
   }
@@ -3460,7 +3460,7 @@ function stkConfirm(B) {
   L.forEach(function (z) {
     var d = A.stk.d[z.id] || {};
     if (z.mode === 'look') { var nd = d.touch ? !!d.need : !!z.need; rows.push({ period: per, brand: B, supply_id: z.id, need: nd }); ups.push([z, { need: nd }]); return; }
-    var en = d.end !== undefined && d.end !== '' ? +d.end : z.qty == null ? null : +z.qty, inn = d.in ? +d.in : null;
+    var en = d.end !== undefined && d.end !== '' ? +d.end : z.qty == null ? null : +z.qty, inn = null;
     rows.push({ period: per, brand: B, supply_id: z.id, qty_start: z.qty == null ? null : +z.qty, qty_in: inn, qty_end: en, need: false });
     ups.push([z, { qty: en, need: false }]);
   });

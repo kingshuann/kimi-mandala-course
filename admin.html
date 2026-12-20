@@ -2904,12 +2904,13 @@ function ppHome(os, monthOrders) {
     '<div class="ksplit"><button data-tab="rshop"><small>浪人</small><span>' + (rOn ? n0(ron) : '—') + '</span></button><i></i><button data-tab="shop"><small>曼陀羅</small><span>' + n0(mand) + '</span></button><i></i><div><small>美業</small>' + (bk ? '<span>' + n0(bk) + '</span>' : '<em>' + (p === 'm' ? '月底結帳後' : '—') + '</em>') + '</div></div></div>';
   // 今天要處理
   x += '<div class="klab"><b>今天要處理</b><button class="klnk" data-tab="todo">全部代辦 ' + todoOpen().length + ' ›</button></div>' + myTodoBox();
-  // 店舖提醒：三格（訂單待處理、庫存不足、客人等回覆），點了跟原本一樣跳小視窗
+  // 店舖提醒：四格（訂單待處理、庫存不足、耗材要補、客人等回覆）
   shopBox(os, true);
   var gi = function (t) { for (var i = 0; i < (A.stg || []).length; i++) if (A.stg[i].t === t) return i; return -1; };
-  x += '<div class="klab"><b>店舖提醒</b><span>SHOP</span></div><div class="ksplit kshop">' + ['訂單待處理', '庫存不足', '客人等回覆'].map(function (t) {
+  x += '<div class="klab"><b>店舖提醒</b><span>SHOP</span></div><div class="ksplit kshop">' + ['訂單待處理', '庫存不足', '耗材要補', '客人等回覆'].map(function (t) {
     var i = gi(t), g = i >= 0 ? A.stg[i] : null, n = g ? g.n : 0;
-    var at = !g ? '' : g.t === '客人等回覆' || (g.l.length === 1 && !g.it) ? ' ' + g.l[0][3] : ' data-stg="' + i + '"';
+    // 2026-12-20 Kimi：庫存不足、耗材要補點了直接進那一頁（浪人先），不跳小視窗
+    var at = !g ? (t === '耗材要補' ? ' data-tab="soon:supply"' : '') : g.t === '客人等回覆' || g.t === '庫存不足' || g.t === '耗材要補' || (g.l.length === 1 && !g.it) ? ' ' + g.l[0][3] : ' data-stg="' + i + '"';
     return '<button' + at + '><small>' + t + '</small><span' + (n ? ' class="kw"' : '') + '>' + n + '</span></button>';
   }).join('<i></i>') + '</div>';
   // 接下來兩週的課

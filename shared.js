@@ -36,7 +36,7 @@ var NOTES = ['台中班、線上課 1 人就開班，時間可討論；台中以
 // 2026-11-27 Kimi：上過零基礎再升級改成現折 1,800（對外寫「原價 26,800 只要 25,000」，不寫折多少；舊生優惠碼 stu1800）；課後複習影片＋30 日練習本只送 Kimi 自己的學生，網站不寫，Kimi 上完課當面宣傳（2026-11-27）
 // 2026-11-28 Kimi：優惠彈窗「零基礎」統一叫「初階班」
 var CPN_HOW = [['還沒上過初階班', '一起報名，初階班免費', '報名兩日進階班時，順便選一堂初階班場次，先上初階班、再上兩日進階班。'],
-  ['上過 Kimi 的初階班', '原價 <s>NT$26,800</s>，只要 NT$25,000', '上完初階班 2 週內報名兩日進階班，登入會員，系統會自動折抵。'],
+  ['上過 Kimi 的初階班', '原價 <s>$26,800</s>，只要 $25,000', '上完初階班 2 週內報名兩日進階班，登入會員，系統會自動折抵。'],
   ['已報名其他老師的初階班', '送一堂線上初階回訓', '材料自備，課前提供材料清單，報名後小幫手用 LINE 跟你約時間。']];
 function cpnOpen() {
   var m = document.getElementById('cpm');
@@ -56,7 +56,7 @@ var TEACHER_PAIN = [['畫了一陣子', '作品卻一直停在小卡片'], ['想
 // 2026-11-26 Kimi：精簡成一張表，放在兩日進階班頁最前面
 var BASE_DEALS = [
   ['還沒上過初階班', '一起報，初階班免費'],
-  ['上過 Kimi 的初階班', '2 週內報名，只要 NT$25,000'],
+  ['上過 Kimi 的初階班', '2 週內報名，只要 $25,000'],
   ['已報名其他老師的初階班', '送一堂線上初階回訓']
 ];
 // 加購：開課陪跑計劃（3 個月）
@@ -88,10 +88,10 @@ var COACH_STEPS = [['第 1 週', '定位與目標：想教誰、在哪裡開、�
 var TEACHER_QA = [
   ['兩日進階班一定要想當老師嗎？', '不用！兩日進階班是給想把畫畫得更美、做出有質感大作品的人。想開課的話，再加購開課陪跑計劃就好。'],
   ['只上兩日進階班，可以用學到的東西開課嗎？', '兩日進階班是陪你把作品畫得更好，不包含教學授權。如果你想用這套教材開課，開課陪跑計劃會給你完整的教材授權，還有我一路陪你走到開課。'],
-  ['上完兩日進階班之後，還能買陪跑計劃嗎？', '可以！陪跑計劃可以單獨購買，價格是 NT$16,800；報名兩日進階班時一起加購只要 NT$13,000，可以省下 NT$3,800。'],
+  ['上完兩日進階班之後，還能買陪跑計劃嗎？', '可以！陪跑計劃可以單獨購買，價格是 $16,800；報名兩日進階班時一起加購只要 $13,000，可以省下 $3,800。'],
   ['已報名其他老師的初階班，可以報兩日進階班嗎？', '可以！不管你在哪裡學過初階班，都歡迎來兩日進階班。我們會贈送一堂「線上初階回訓」，材料自備，課前會提供材料清單，讓大家從同一個起點出發。'],
   ['完全沒學過可以直接報名嗎？', '可以！初階班＋兩日進階班一起報，初階班免費。報名時順便選一堂初階班場次，先上完初階班，再來上兩日進階班。'],
-  ['上過 Kimi 的初階班，再報兩日進階班有優惠嗎？', '有！上完初階班 2 週內報名兩日進階班，原價 NT$26,800，只要 NT$25,000。登入會員，系統會自動幫你折抵。'],
+  ['上過 Kimi 的初階班，再報兩日進階班有優惠嗎？', '有！上完初階班 2 週內報名兩日進階班，原價 $26,800，只要 $25,000。登入會員，系統會自動幫你折抵。'],
   ['陪跑學員拿到的教材可以修改嗎？', '可以依照你的風格調整，用在自己的課程裡；教材檔案僅限本人使用，請勿轉賣或分享給他人。'],
   ['開課的材料要去哪裡買？', '陪跑計劃附有廠商資料，可以照清單自己買，也可以直接跟 Kimi 購買。'],
   ['兩日進階班可以分期嗎？', '可以，用中租零卡分期，不需要信用卡，可以分 3～24 期。也可以用 LINE Pay 刷卡，但 LINE Pay 要一次付清，想分期請自己跟發卡銀行申請。'],
@@ -101,16 +101,16 @@ var TEACHER_QA = [
 var BEGINNER_QA = [
   ['完全沒畫過畫可以嗎？', '可以！初階班就是為新手設計的，一個下午茶的時間完整教會基本功。'],
   ['要帶什麼東西？', '什麼都不用帶，開心的來就可以囉！工具和材料都包含在工具大禮包裡，怕餓歡迎帶零食飲料～'],
-  ['兩個人一起報名有優惠嗎？', '有！兩人同行 NT$6,666，每人只要 NT$3,333。'],
+  ['兩個人一起報名有優惠嗎？', '有！兩人同行 $6,666，每人只要 $3,333。'],
   ['人數不夠會開班嗎？', '台中班、線上課 1 人就開班，時間可討論；台中以外的縣市滿 3 人才開班。最晚於開課前一週通知，未成功開班全額退費，也可延期或轉讓。'],
   ['臨時不能來怎麼辦？', '完成轉帳後如因個人因素無法參加，可延期補課或轉讓他人，恕不退費。'],
-  ['有線上課嗎？', '有！選「視訊線上課」填好報名資料送出，我們會用 LINE 跟你約上課時間。工具材料包會寄到家，上課時在家透過視訊跟著老師一起畫。線上課 1 人就開班，每人 NT$3,333，已含材料包與運費。'],
+  ['有線上課嗎？', '有！選「視訊線上課」填好報名資料送出，我們會用 LINE 跟你約上課時間。工具材料包會寄到家，上課時在家透過視訊跟著老師一起畫。線上課 1 人就開班，每人 $3,333，已含材料包與運費。'],
   ['可以帶小朋友嗎？', '大人與小朋友同價，歡迎攜伴，但請家長協助照顧。'],
-  ['上完想繼續學，有進階課嗎？', '有！上完初階班 2 週內報名兩日進階班，原價 NT$26,800，只要 NT$25,000；還沒上過的話，初階班和兩日進階班一起報名，初階班免費送。']
+  ['上完想繼續學，有進階課嗎？', '有！上完初階班 2 週內報名兩日進階班，原價 $26,800，只要 $25,000；還沒上過的話，初階班和兩日進階班一起報名，初階班免費送。']
 ];
 var TEACHER_COND = '報名條件：上過「初階班」（任何老師的都可以）。還沒上過的話，可以初階班＋兩日進階班一起報，初階班免費。';
-var EXTRA = { online: { key: 'online', short: '線上課', name: '點點曼陀羅・線上課', sub: '材料包寄到家，在家視訊上課', price: 3333, priceText: 'NT$3,333', orig: 'NT$3,980', img: 'img/work5.jpg', tag: '在家上課', hours: '3 小時 30 分鐘' } };
-(function () { if (window.COURSES && COURSES.beginner) { COURSES.beginner.tag = '初階'; COURSES.beginner.short = '初階班：零基礎入門'; } EXTRA.online.tag = '初階・線上'; })();
+var EXTRA = { online: { key: 'online', short: '線上課', name: '點點曼陀羅・線上課', sub: '材料包寄到家，在家視訊上課', price: 3333, priceText: '$3,333', orig: '$3,980', img: 'img/work5.jpg', tag: '在家上課', hours: '3 小時 30 分鐘' } };
+(function () { if (window.COURSES && COURSES.beginner) { COURSES.beginner.tag = '初階'; COURSES.beginner.short = '初階班'; } EXTRA.online.tag = '初階・線上'; })();
 // 課程階段標誌（2026-11-26 Kimi）：初階萌芽🌱、進階綻放🌸、陪跑成林🌳
 var STG_SVG = {
   b: '<path d="M12 21v-8"/><path d="M12 13C12 9 9.5 7 5 7c0 4 2.5 6 7 6z"/><path d="M12 11c0-3 2.5-5 6.5-5 0 3.5-2.5 5-6.5 5z"/>',
@@ -122,11 +122,11 @@ function stg(k) { return '<span class="stg stg-' + k + '"><svg viewBox="0 0 24 2
 // 開課陪跑計劃單買（2026-11-27 Kimi）：原價 16,800，網站直接結帳。
 // 2026-11-27 Kimi：舊師資班學生只有 3 位，直接送陪跑（當實驗），不做優惠碼 → 陪跑頁先不顯示優惠碼欄；之後要開放改成 true（資料庫 promo_codes，course = 'coach'）
 var COACH_CODE = false;
-EXTRA.coach = { key: 'coach', short: '開課陪跑計劃', name: '點點曼陀羅・開課陪跑計劃', sub: '3 個月一對一陪跑', price: 16800, priceText: 'NT$16,800', img: 'img_banner/teacher.jpg', tag: '陪跑' };
+EXTRA.coach = { key: 'coach', short: '開課陪跑計劃', name: '點點曼陀羅・開課陪跑計劃', sub: '3 個月一對一陪跑', price: 16800, priceText: '$16,800', img: 'img_banner/teacher.jpg', tag: '陪跑' };
 function C(k) { return COURSES[k] || EXTRA[k]; }
 // 課程代號 → 網址名稱（兩日進階班內部叫 teacher，網址用 advanced；teacher 留給開課陪跑計劃）
 function courseSlug(k) { return k === 'teacher' ? 'advanced' : k; }
-function money(n) { return 'NT$' + n.toLocaleString('en-US'); }
+function money(n) { return '$' + n.toLocaleString('en-US'); }
 
 // ---- 訪客分析：拿到 ID 後貼在引號裡（空白就不啟用） ----
 var TRACK = {
@@ -171,7 +171,7 @@ function topbar(sub) {
     '<div class="tb-r"><button data-login aria-label="會員登入">' + ICONS.user + '</button><button data-go="cart" aria-label="購物車">' + ICONS.shop + '<em class="cnt"></em></button><button class="tb-mn" data-menu aria-label="選單"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="tb-cta" data-go="shop">立即報名</button></div></header>';
 }
 // 2026-12-04 Kimi：電腦版頂部橫向選單（手機版藏起來，照舊用右上角選單）。[連到哪, 名稱, 下拉子項目]
-var TBN = [['home', '首頁'], ['about', '關於 Kimi'], ['shop', '課程介紹', [['course:beginner', '初階班：零基礎入門'], ['course:advanced', '兩日進階班：職人研修'], ['course:teacher', '開課陪跑計劃']]],
+var TBN = [['home', '首頁'], ['about', '關於 Kimi'], ['shop', '課程介紹', [['course:beginner', '初階班'], ['course:advanced', '兩日進階班：職人研修'], ['course:teacher', '開課陪跑計劃']]],
   ['students', '學生作品'], ['works', '點點月刊'], ['goods', '商店'], ['faq', '常見問題'], ['contact', '聯繫我']];
 function tbnav() {
   return '<nav class="tbn">' + TBN.map(function (n) {
@@ -196,7 +196,7 @@ var SOCIAL = [
 function drawer() {
   // [連到哪, 英文小字, 名稱, 是否子項目, 即將推出]
   var it = [['home', 'HOME', '首頁'], ['about', 'ABOUT', '關於 Kimi'], ['works', 'JOURNAL', '點點月刊 <i>' + JOURNAL_ISSUE + '</i>'], ['shop', 'COURSES', '全部課程', 0, 0, 1],
-    ['course:beginner', '', '初階班：零基礎入門' + stg('b'), 1], ['course:advanced', '', '兩日進階班：職人研修' + stg('t'), 1], ['course:teacher', '', '開課陪跑計劃' + stg('c'), 1], ['', '', '主題課程', 1, 1],
+    ['course:beginner', '', '初階班' + stg('b'), 1], ['course:advanced', '', '兩日進階班：職人研修' + stg('t'), 1], ['course:teacher', '', '開課陪跑計劃' + stg('c'), 1], ['', '', '主題課程', 1, 1],
     ['students', 'WORKS', '學生作品'], ['goods#art', 'ART', '原創畫作'], ['goods', 'SHOP', '商店'], ['faq', 'Q&A', '常見問題'], ['contact', 'CONTACT', '聯繫我']];
   return '<div class="dbg" data-close></div><aside class="drw"><div class="drw-h"><span>MENU</span><button data-close aria-label="關閉">×</button></div>' +
     it.map(function (x, n) {
@@ -282,11 +282,11 @@ function renderCourse() {
   var up = host.querySelector('[data-upn]'); if (up) { up.hidden = false; up.className = 'upn' + (S.k === 'teacher' ? ' big' : '');
     // 2026-11-26 Kimi：兩日進階班頁最上面放聳動標題，三種學生一行一句
     // 2026-11-26 Kimi：改成優惠券樣式，細節點「了解詳情」彈窗看
-    up.innerHTML = S.k === 'teacher' ? '📚 報<em class="upk">兩日進階班</em>，<button class="upk" data-go="course:beginner">初階班</button>免費送<small>上完初階班 2 週內再報，只要 NT$25,000・<button data-cpn>了解詳情 ›</button></small>' /* 2026-11-28 Kimi：改成跟初階班一樣的淡底提示框 */
-      : '📚 <em class="upk">初階班</em>和<button class="upk" data-go="course:advanced">兩日進階班</button>一起報名，初階班免費送<small>上完初階班 2 週內再報，兩日進階班只要 NT$25,000</small>'; }
+    up.innerHTML = S.k === 'teacher' ? '📚 報<em class="upk">兩日進階班</em>，<button class="upk" data-go="course:beginner">初階班</button>免費送<small>上完初階班 2 週內再報，只要 $25,000・<button data-cpn>了解詳情 ›</button></small>' /* 2026-11-28 Kimi：改成跟初階班一樣的淡底提示框 */
+      : '📚 <em class="upk">初階班</em>和<button class="upk" data-go="course:advanced">兩日進階班</button>一起報名，初階班免費送<small>上完初階班 2 週內再報，兩日進階班只要 $25,000</small>'; }
   // 2026-11-26 Kimi：初階／進階直接寫在班名前面，兩日進階班加「兩日」；線上併在零基礎班裡，標題一樣
   var pin = host.querySelector('[data-pins]'); if (pin) pin.hidden = S.k !== 'teacher'; // 2026-12-05 Kimi：兩日進階班價格旁標可刷卡、可分期
-  var h1 = host.querySelector('h1[data-f]'); if (h1) h1.innerHTML = S.k === 'teacher' ? stg('t') + '<span class="h1s">兩日進階班：</span>職人研修' : stg('b') + '<span class="h1s">初階班：</span>零基礎入門';
+  var h1 = host.querySelector('h1[data-f]'); if (h1) h1.innerHTML = S.k === 'teacher' ? stg('t') + '<span class="h1s">兩日進階班：</span>職人研修' : stg('b') + '初階班';
   var lh = host.querySelector('[data-lvh]'); if (lh) { lh.textContent = ''; lh.hidden = true; }
   var lv = host.querySelector('[data-lv]'); if (lv) lv.innerHTML = ''; // 2026-11-26 Kimi：課程頁先不放「看比較表」連結，比較表只在全部課程頁
   if (up) up.className = 'upn upb';
@@ -532,12 +532,12 @@ function coachHtml() {
     : '<div class="tcode"><input id="cCode" placeholder="輸入優惠碼" autocomplete="off" autocapitalize="off"><button data-ccode>使用</button></div><p class="tcmsg" id="cCodeMsg"></p>';
   return '<div class="cc cop-cb"><div class="cop-hero"><img class="cop-hi" src="img_class/teach1.jpg" alt="Kimi 拿著圓板講解"><div class="cop-hb"><small class="ey">TEACHING MENTORSHIP PROGRAM</small><h1 class="cop-h1">開課陪跑計劃</h1>' +
     '<p class="sub">3 個月一對一陪跑，從定位一路陪你走到第一堂課</p>' +
-    '<div class="pr"><b>NT$16,800</b></div>' +
+    '<div class="pr"><b>$16,800</b></div>' +
     '<div class="ck"><span>教材授權</span><span>結業證書</span><span>開課懶人工具包</span></div>' +
     '<p class="cc-lead">如果你想用這套教材開課，陪跑計劃會給你完整授權，還有我一路陪你走到開課。</p></div></div>' + /* 2026-12-05 Kimi：上方介紹包成深綠卡片 */
     /* 2026-12-05 Kimi：「選擇方案」橫幅不要放 */
-    '<div class="cpx"><button class="cpx-i' + (S.cPlan === 'add' ? ' on' : '') + '" data-cplan="add"><span class="cpx-r"></span><div class="cpx-t"><em class="pill">加購價・省 NT$3,800</em><b>跟兩日進階班一起報名</b></div><div class="cpx-p"><s>NT$16,800</s><b>+NT$13,000</b></div></button>' +
-    '<button class="cpx-i' + (S.cPlan === 'single' ? ' on' : '') + '" data-cplan="single"><span class="cpx-r"></span><div class="cpx-t"><b>單買陪跑計劃</b><span>已完成師資培訓，希望有人陪伴、協助走到開課的老師，可單獨報名</span></div><div class="cpx-p"><b>NT$16,800</b></div></button></div>' +
+    '<div class="cpx"><button class="cpx-i' + (S.cPlan === 'add' ? ' on' : '') + '" data-cplan="add"><span class="cpx-r"></span><div class="cpx-t"><em class="pill">加購價・省 $3,800</em><b>跟兩日進階班一起報名</b></div><div class="cpx-p"><s>$16,800</s><b>+$13,000</b></div></button>' +
+    '<button class="cpx-i' + (S.cPlan === 'single' ? ' on' : '') + '" data-cplan="single"><span class="cpx-r"></span><div class="cpx-t"><b>單買陪跑計劃</b><span>已完成師資培訓，希望有人陪伴、協助走到開課的老師，可單獨報名</span></div><div class="cpx-p"><b>$16,800</b></div></button></div>' +
     (S.cPlan === 'single' && COACH_CODE ? '<p class="tq">有優惠碼嗎？</p>' + codeBox : '') +
 
     bnr('t10', 'Who It\'s For', '適合這樣的你', 'c2') + '<div class="tkh"><ul class="gets pain">' + COACH_FOR.map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ul></div>' /* 2026-12-05 Kimi：標題拿掉編號；清單改成跟「你是不是也這樣？」一樣 */ +
@@ -686,13 +686,13 @@ function renderTOpt() {
     var tp = COURSES.teacher.price, bp = S.k === 'online' || (S.sess && S.sess.flex) ? ONLINE.price : C(S.k).price;
     var uob = function (v, t, pl) { return '<button class="box ob' + (S.uAdd === v ? ' on' : '') + '" data-uo="' + v + '"><span class="ob-t"><em>' + t + (pl ? ' <span style="display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;margin-left:6px;border-radius:6px;background:var(--rose,#b9776b);color:#fff;vertical-align:1px">' + pl + '</span>' : '') + '</em></span><span class="r"></span></button>'; };
     var html = '<p class="lbl">03　報名班別</p><div class="obg pk">' +
-      uob(0, '只報初階班') + (S.uAdd === 0 ? '<p class="tsub">上完初階班 2 週內再報兩日進階班，只要 NT$25,000 🌿</p>' : '') +
+      uob(0, '只報初階班') + (S.uAdd === 0 ? '<p class="tsub">上完初階班 2 週內再報兩日進階班，只要 $25,000 🌿</p>' : '') +
       uob(1, '初階班＋兩日進階班一起報', '初階班免費') + (S.uAdd === 1 ? '<p class="tsub">這堂初階班 <s>' + money(bp) + '</s> 免費送' + (S.tAdd ? '<br>加購開課陪跑計劃 <s>' + money(COACH.later) + '</s> ' + money(COACH.price) : '') + '<br>總金額 ' + money(tp + (S.tAdd ? COACH.price : 0)) + '</p>' : '') + '</div>';
     if (S.uAdd !== 1) {
       // 只報初階班：原本的「選擇人數」，兩人以上同行每人 3,333
       var on = S.k === 'online' || (S.sess && S.sess.flex), unit = on || S.bq >= 2 ? 3333 : C(S.k).price;
       html += '<p class="lbl">04　選擇人數</p><div class="pq2"><button data-pq="-1" aria-label="少一位"' + (S.bq <= 1 ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>' + S.bq + ' 人</b><button data-pq="1" aria-label="多一位"' + (S.bq >= 4 ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>' +
-        '<span>' + (on ? '線上課每人 NT$3,333' : S.bq >= 2 ? '同行優惠：每人 NT$3,333' : '兩人以上同行，每人 NT$3,333') + '</span></div>' +
+        '<span>' + (on ? '線上課每人 $3,333' : S.bq >= 2 ? '同行優惠：每人 $3,333' : '兩人以上同行，每人 $3,333') + '</span></div>' +
         (S.bq >= 2 ? '<div class="tled"><p><span>' + C(S.k).short + ' × ' + S.bq + ' 人</span><span>' + money(unit) + ' / 人</span></p><p class="tot"><span>合計</span><b>' + money(unit * S.bq) + '</b></p></div>' : '');
       h.innerHTML = html;
       document.querySelectorAll('[data-pg="course"] .stk b').forEach(function (e) { e.textContent = money(unit * S.bq); });
@@ -702,10 +702,10 @@ function renderTOpt() {
       if (S.tAdd == null) S.tAdd = 0;
       html += '<p class="lbl stp" data-ulbl><i>4</i><span>選一堂兩日進階班場次</span></p><div class="chips" data-ucities></div><div class="dates" data-udates></div>' +
         '<p class="lbl">05　是否加購「開課陪跑計劃」</p>' +
-        '<button class="box ad adc' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-bdg">' + (S.tAdd ? '✓ 已加購' : '未加購・點一下加入') + '</span><img class="ad-img" src="img_class/addon-teach2.jpg" alt="老師在畫室指導學員" loading="lazy"><span class="ad-row"><span class="ad-t"><span class="ad-h">開課陪跑計劃<em class="ad-hp">+ NT$13,000</em></span><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small></span><span class="ad-c"></span></span></button>' +
+        '<button class="box ad adc' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-bdg">' + (S.tAdd ? '✓ 已加購' : '未加購・點一下加入') + '</span><img class="ad-img" src="img_class/addon-teach2.jpg" alt="老師在畫室指導學員" loading="lazy"><span class="ad-row"><span class="ad-t"><span class="ad-h">開課陪跑計劃<em class="ad-hp">+ $13,000</em></span><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small></span><span class="ad-c"></span></span></button>' +
         '<button class="adl" data-coach>看陪跑計劃內容 ›</button>';
       var utot = tp + (S.tAdd ? COACH.price : 0);
-      html += '<div class="tled"><p><span>初階班：零基礎入門（一起報）</span><span><s>' + money(bp) + '</s> 免費</span></p>' +
+      html += '<div class="tled"><p><span>初階班（一起報）</span><span><s>' + money(bp) + '</s> 免費</span></p>' +
         '<p><span>兩日進階班：職人研修</span><span>' + money(tp) + '</span></p>' +
         (S.tAdd ? '<p><span>加購開課陪跑計劃</span><span>+' + money(COACH.price) + '</span></p>' : '') +
         '<p class="tot"><span>合計</span><b>' + money(utot) + '</b></p></div>';
@@ -741,12 +741,12 @@ function renderTOpt() {
   // 2026-11-26 Kimi：陪跑不給「先上兩日進階班就好」選項，改成勾選加購；內容放獨立頁（coachOpen）
   if (S.tAdd == null) S.tAdd = 0;
   html += '<p class="lbl">0' + n + '　是否加購「開課陪跑計劃」</p>' +
-    '<button class="box ad adc' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-bdg">' + (S.tAdd ? '✓ 已加購' : '未加購・點一下加入') + '</span><img class="ad-img" src="img_class/addon-teach2.jpg" alt="老師在畫室指導學員" loading="lazy"><span class="ad-row"><span class="ad-t"><span class="ad-h">開課陪跑計劃<em class="ad-hp">+ NT$13,000</em></span><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small></span><span class="ad-c"></span></span></button>' /* 2026-12-05 Kimi：加購框改成上圖（16:9）下文的卡片 */ +
+    '<button class="box ad adc' + (S.tAdd ? ' on' : '') + '" data-tadd><span class="ad-bdg">' + (S.tAdd ? '✓ 已加購' : '未加購・點一下加入') + '</span><img class="ad-img" src="img_class/addon-teach2.jpg" alt="老師在畫室指導學員" loading="lazy"><span class="ad-row"><span class="ad-t"><span class="ad-h">開課陪跑計劃<em class="ad-hp">+ $13,000</em></span><small>想成為授課老師嗎？一起加入陪跑計劃吧 🙌🏻</small></span><span class="ad-c"></span></span></button>' /* 2026-12-05 Kimi：加購框改成上圖（16:9）下文的卡片 */ +
     '<button class="adl" data-coach>看陪跑計劃內容 ›</button>';
   var cr = S.tBase === 'kimi' ? (S.tCr || 0) : 0, tot = COURSES.teacher.price + (S.tAdd ? COACH.price : 0) - cr;
   if (S.tCodeHtml) html += '<div class="tcwrap">' + S.tCodeHtml + '</div>';
   // 2026-11-27 Kimi：像會計帳一樣一行一項，最後合計
-  html += '<div class="tled">' + (S.tBase === 'none' ? '<p><span>初階班：零基礎入門（一起報）</span><span><s>' + money(C('beginner').price) + '</s> 免費</span></p>' : '') +
+  html += '<div class="tled">' + (S.tBase === 'none' ? '<p><span>初階班（一起報）</span><span><s>' + money(C('beginner').price) + '</s> 免費</span></p>' : '') +
     '<p><span>兩日進階班：職人研修</span><span>' + money(COURSES.teacher.price) + '</span></p>' +
     (S.tAdd ? '<p><span>加購開課陪跑計劃</span><span>+' + money(COACH.price) + '</span></p>' : '') +
     (cr ? '<p><span>上過初階班・升級折抵</span><span>−' + money(cr) + '</span></p>' : '') +
@@ -782,13 +782,13 @@ function renderUpsell(h) {
   function ob(a, v, on, t, sm) { return '<button class="box ob' + (on ? ' on' : '') + '" data-uo="' + a + '" data-v="' + v + '"><span class="ob-t"><em>' + t + '</em>' + (sm ? '<small>' + sm + '</small>' : '') + '</span><span class="r"></span></button>'; }
   var tp = COURSES.teacher.price, html = '<p class="lbl">03　要不要加購兩日進階班？</p>' +
     ob('up', 1, S.uAdd === 1, '加購兩日進階班：職人研修', '這堂初階班免費・只付兩日進階班 ' + money(tp)) +
-    ob('up', 0, S.uAdd === 0, '先上初階班就好', '上完 2 週內報兩日進階班，只要 NT$25,000');
+    ob('up', 0, S.uAdd === 0, '先上初階班就好', '上完 2 週內報兩日進階班，只要 $25,000');
   var base = C(S.k).price, tot = base;
   if (S.uAdd === 1) {
     html += '<p class="lbl">04　選兩日進階班場次</p><div class="chips" data-ucities></div><div class="dates" data-udates></div>' +
       '<p class="lbl">05　是否加購「開課陪跑計劃」</p>' +
-      ob('add', 1, S.tAdd === 1, '一起加購開課陪跑計劃', '+NT$13,000') +
-      ob('add', 0, S.tAdd === 0, '先上兩日進階班就好', '之後想開課，還是可以單買（NT$16,800）');
+      ob('add', 1, S.tAdd === 1, '一起加購開課陪跑計劃', '+$13,000') +
+      ob('add', 0, S.tAdd === 0, '先上兩日進階班就好', '之後想開課，還是可以單買（$16,800）');
     tot = tp + (S.tAdd ? COACH.price : 0);
     html += '<div class="tsum"><span>初階班 <s>' + money(base) + '</s> 免費＋兩日進階班 ' + money(tp) + (S.tAdd ? '＋陪跑 ' + money(COACH.price) : '') + '</span><b>' + money(tot) + '</b></div>';
   }
@@ -856,7 +856,7 @@ function renderCart() {
     var meta = (x.s.flex ? '線上・時間另約' : x.s.location + '・' + dateLabel(x.s) + (x.k === 'teacher' ? '' : '・' + x.s.time)) +
       (x.k === 'teacher' ? (x.base ? '<br>' + BASE_NAME[x.base] : '') : '') + (x.free ? '<br>跟兩日進階班一起報・免費' : '');
     return tpl.replace(/{img}/g, (x.k === 'teacher' ? 'img_banner/teacher.jpg' : IMG + (x.k === 'online' ? 'img/work5.jpg' : 'img/mandala-beige.jpg')))
-      .replace(/{name}/g, x.free ? '初階班：零基礎入門' : c.short).replace(/{meta}/g, meta).replace(/{price}/g, x.k === 'teacher' && x.addon ? money(x.price - COACH.price) : x.free ? '<s style="color:var(--muted);font-weight:400;margin-right:6px">' + money(x.k === 'online' || (x.s && x.s.flex) ? ONLINE.price : C('beginner').price) + '</s>NT$0' : money(x.price * x.qty)).replace(/{qty}/g, x.qty).replace(/{i}/g, i);
+      .replace(/{name}/g, x.free ? '初階班' : c.short).replace(/{meta}/g, meta).replace(/{price}/g, x.k === 'teacher' && x.addon ? money(x.price - COACH.price) : x.free ? '<s style="color:var(--muted);font-weight:400;margin-right:6px">' + money(x.k === 'online' || (x.s && x.s.flex) ? ONLINE.price : C('beginner').price) + '</s>$0' : money(x.price * x.qty)).replace(/{qty}/g, x.qty).replace(/{i}/g, i);
   }).join('');
   // 兩日進階班、贈送的零基礎一次一位，不能改人數；贈送的零基礎跟著兩日進階班，不能單獨刪
   S.cart.forEach(function (x, i) { if (x.k !== 'teacher' && x.k !== 'coach' && !x.free) return; var el = host.children[i]; if (!el) return; var q = el.querySelector('.qty'); if (q) q.style.visibility = 'hidden'; if (x.free) { var d = el.querySelector('.del'); if (d) d.style.visibility = 'hidden'; } });
@@ -1119,7 +1119,7 @@ document.addEventListener('DOMContentLoaded', function () {
           document.getElementById('dnLine').hidden = false;
           // 報名零基礎（沒報兩日進階班）→ 完成頁邀請下一步：兩日進階班
           var du = document.getElementById('dnUp'), isB = courses.some(function (x) { return (x.k === 'beginner' || x.k === 'online') && !x.free; }), hasT = courses.some(function (x) { return x.k === 'teacher'; });
-          if (du) { du.hidden = !(isB && !hasT); du.innerHTML = '<small>NEXT STEP・進階</small><b>上完課，想把作品畫得更美？</b><p>上完初階班 2 週內報名「兩日進階班：職人研修」，兩日進階班原價 <s>NT$26,800</s>，<b>只要 NT$25,000</b>。先好好享受這堂課，畫完再決定就好 🌿</p><button class="btn ghost full" data-go="course:advanced">看兩日進階班</button>'; }
+          if (du) { du.hidden = !(isB && !hasT); du.innerHTML = '<small>NEXT STEP・進階</small><b>上完課，想把作品畫得更美？</b><p>上完初階班 2 週內報名「兩日進階班：職人研修」，兩日進階班原價 <s>$26,800</s>，<b>只要 $25,000</b>。先好好享受這堂課，畫完再決定就好 🌿</p><button class="btn ghost full" data-go="course:advanced">看兩日進階班</button>'; }
           var dp = document.getElementById('dnPay'); if (dp) dp.hidden = true; var dn = document.getElementById('dnNote'); if (dn) dn.hidden = true;
           trk('sign_up', { method: payNow, courses: courses.length });
           S.cart = []; S.l5 = ''; S.payPicked = 0; S.inst = 0; ckClear(); updateCount(); go('done');
@@ -1288,12 +1288,12 @@ var FAQ_DOUBTS = {
     ['初階班', '初階班有含材料嗎？', '有。上課用的材料和工具都在「工具大禮包」裡：講義、13 支工具筆、9 色顏料、卡紙、收納盒和小畫架。下課後整組帶回家，還能再畫 10 件作品。'],
     ['初階班', '需要帶什麼東西嗎？', '什麼都不用帶，人來就好！怕餓的話歡迎帶點零食飲料。'],
     ['初階班', '完全沒有基礎，3.5 小時真的學得會嗎？', '可以。初階班本來就是為沒有美術基礎的人設計的，不用會畫線稿，也不是照模板描。我會從怎麼點、怎麼排一步一步帶，3.5 小時剛好學會基本功，完成一幅 15cm 的作品帶回家。'],
-    ['初階班', '線上課怎麼上？', '材料包會先寄到家，上課時間用 LINE 跟你約。上課時透過視訊跟著我一起畫，有問題當下就可以問。線上課 1 人就開班，每人 NT$3,333，含材料包和運費。'],
-    ['初階班', '上完初階班，還能繼續學嗎？', '可以接著上「兩日進階班」，學大幅構圖、多種材質和進階技法，兩天完成 4 件作品。上完初階班 2 週內報名，原價 NT$26,800 只要 NT$25,000。'],
+    ['初階班', '線上課怎麼上？', '材料包會先寄到家，上課時間用 LINE 跟你約。上課時透過視訊跟著我一起畫，有問題當下就可以問。線上課 1 人就開班，每人 $3,333，含材料包和運費。'],
+    ['初階班', '上完初階班，還能繼續學嗎？', '可以接著上「兩日進階班」，學大幅構圖、多種材質和進階技法，兩天完成 4 件作品。上完初階班 2 週內報名，原價 $26,800 只要 $25,000。'],
     ['報名與開班', '幾個人才會開班？', '台中班和線上課 1 人就開班。台中以外的縣市滿 3 人開班，每班最多 6 人。人數不足的話，最晚開課前一週會通知你，可以全額退費，也可以延期或轉讓。'],
     ['報名與開班', '外縣市有課嗎？', '有。除了台中，也會在台北、新北、桃園、新竹、高雄開課，各地上課地點寫在「聯繫我」頁。不方便出門的話，也可以選線上課。'],
     ['報名與開班', '找不到適合的時間怎麼辦？', '歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>許願！告訴我你想上的地區和方便的時間，湊到人數就幫你開一班。'],
-    ['報名與開班', '兩個人一起報名有優惠嗎？', '初階班兩人同行，每人 NT$3,333（兩人 NT$6,666）。'],
+    ['報名與開班', '兩個人一起報名有優惠嗎？', '初階班兩人同行，每人 $3,333（兩人 $6,666）。'],
     ['報名與開班', '報名後臨時不能來怎麼辦？', '可以延期補課，或轉讓給朋友。因個人因素無法參加的話，恕不退費。'],
     ['兩日進階班', '兩日進階班可以分期嗎？', '可以，用中租零卡分期，不需要信用卡，可以分 3～24 期。結帳時選「分期」就看得到每期金額，送出報名後我會在官方 LINE 傳申請連結給你。'],
     ['兩日進階班', '可以刷卡嗎？', '可以用 LINE Pay 刷卡，但 LINE Pay 要一次付清。想分期的話，可以刷卡後自己跟發卡銀行申請分期。'],
@@ -1301,7 +1301,7 @@ var FAQ_DOUBTS = {
     ['兩日進階班', '材料要另外買嗎？', '不用。4 件作品的材料、專業筆刷和構圖工具都幫你備齊，顏料無限用到飽。只要自備「平頭筆」和「點珠筆」。'],
     ['兩日進階班', '上完會有證書嗎？', '兩日進階班沒有證書。參加「開課陪跑計劃」並結業，才會拿到師資結業證書。'],
     ['開課陪跑', '上完兩日進階班，可以自己開課嗎？', '兩日進階班是讓你把作品畫得更好，不包含教學授權。想開課的話，可以參加「開課陪跑計劃」：教材授權、4 次一對一線上會議、開課懶人工具包，結業後拿到師資結業證書。'],
-    ['開課陪跑', '陪跑計劃怎麼報名？', '報兩日進階班時一起加購，只要 NT$13,000；上完兩日進階班之後再報名，單買是 NT$16,800。']
+    ['開課陪跑', '陪跑計劃怎麼報名？', '報兩日進階班時一起加購，只要 $13,000；上完兩日進階班之後再報名，單買是 $16,800。']
   ]
 };
 // 2026-12-04 Kimi：商品相關 QA 等商店上線再放（放回時把這組搬回 FAQ_DOUBTS.shop）

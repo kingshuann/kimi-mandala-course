@@ -50,7 +50,7 @@
 
   // ---------- 3. 送出：有商品時先成立商品訂單 ----------
   function val(el) { return el ? (el.value || '').trim() : ''; }
-  function strip(t) { return String(t || '').replace(/\s*[+−-]NT\$[\d,]+/, '').trim(); }
+  function strip(t) { return String(t || '').replace(/\s*[+−-](?:NT)?\$[\d,]+/, '').trim(); }
   function selOf(x) {
     var parts = String(x.opt || '').split('・');
     return (x.prod.opts || []).map(function (o, oi) { var k = o.list.map(strip).indexOf(parts[oi]); return k < 0 ? 0 : k; });

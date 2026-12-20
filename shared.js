@@ -130,7 +130,7 @@ function money(n) { return 'NT$' + n.toLocaleString('en-US'); }
 
 // ---- 訪客分析：拿到 ID 後貼在引號裡（空白就不啟用） ----
 var TRACK = {
-  clarity: '',   // Microsoft Clarity 的 Project ID
+  clarity: 'zvtd8lunru',   // Microsoft Clarity 的 Project ID（2026-12-20 Kimi 建立）
   ga4: ''        // Google Analytics 的評估 ID，G- 開頭
 };
 (function () {
@@ -149,6 +149,8 @@ var TRACK = {
 function trk(name, params) {
   try { if (window.gtag && TRACK.ga4) gtag('event', name, params || {}); } catch (e) {}
   try { if (window.clarity && TRACK.clarity) clarity('event', name); } catch (e) {}
+  // 換頁時幫 Clarity 標上頁名，熱點圖可以用「頁面」篩選
+  try { if (name === 'page_view' && window.clarity && TRACK.clarity && params && params.page_title) clarity('set', '頁面', params.page_title); } catch (e) {}
 }
 var PG_NAME = { home: '首頁', shop: '課程介紹', course: '課程內頁', goods: '商店', cart: '結帳', done: '完成', works: '點點月刊', me: '會員', reset: '重設密碼' };
 

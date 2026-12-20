@@ -124,11 +124,11 @@ function memLeft() { var w = MEM.welcome; if (!MEM.user || !w || !w.eligible) re
 function memCkBanner() {
   var el = document.getElementById('ckMem'); if (!el) return;
   if (MEM.off || !MEM.ready) { el.innerHTML = ''; return; }
-  if (!MEM.user) { if (!memPromoOn()) { el.innerHTML = ''; return; } el.innerHTML = '<button class="mb-ban" data-go="me"><b>加入會員，送 NT$300 折價券</b><span>12 月底前加入才享有，這次報名就能用 →</span></button>'; return; }
+  if (!MEM.user) { if (!memPromoOn()) { el.innerHTML = ''; return; } el.innerHTML = '<button class="mb-ban" data-go="me"><b>加入會員，送 $300 折價券</b><span>12 月底前加入才享有，這次報名就能用 →</span></button>'; return; }
   var w = MEM.welcome;
   var used = (S.ckWC || 0) + (S.ckWP || 0);
-  el.innerHTML = used ? '<p class="mb-ok">🌿 ' + memEsc(MEM.profile ? MEM.profile.name : '') + '，已幫妳用 ' + used + ' 張會員折價券，折 NT$' + used * 100 + (memLeft() > used ? '（還剩 ' + (memLeft() - used) + ' 張下次用）' : '') + '</p>'
-    : w && w.eligible ? '<p class="mb-ok">🌿 妳還有 ' + memLeft() + ' 張 NT$100 折價券，報名課程或買商品時可以用</p>'
+  el.innerHTML = used ? '<p class="mb-ok">🌿 ' + memEsc(MEM.profile ? MEM.profile.name : '') + '，已幫妳用 ' + used + ' 張會員折價券，折 $' + used * 100 + (memLeft() > used ? '（還剩 ' + (memLeft() - used) + ' 張下次用）' : '') + '</p>'
+    : w && w.eligible ? '<p class="mb-ok">🌿 妳還有 ' + memLeft() + ' 張 $100 折價券，報名課程或買商品時可以用</p>'
     : '<p class="mb-ok">🌿 已登入會員：' + memEsc(MEM.profile ? MEM.profile.name : MEM.user.email) + '</p>';
 }
 
@@ -145,31 +145,31 @@ function memPlace(o) {
 
 // 優惠券樣式（會員專區和彈出視窗共用）
 function memTicket(cls, title, l1, l2) {
-  return '<div class="mb-tk ' + cls + '"><div class="mb-tk-l"><small>NT$</small><b>100</b><em>OFF</em></div>' +
+  return '<div class="mb-tk ' + cls + '"><div class="mb-tk-l"><small>$</small><b>100</b><em>OFF</em></div>' +
     '<div class="mb-tk-r"><span class="mb-tk-t">' + title + '</span><span>' + l1 + '</span><span>' + l2 + '</span></div></div>';
 }
 
-// ---- 新會員 NT$300 折價券彈出視窗（活動結束時把 sb-config.js 的 PROMO_ON 改成 false）----
+// ---- 新會員 $300 折價券彈出視窗（活動結束時把 sb-config.js 的 PROMO_ON 改成 false）----
 // 什麼時候跳：①沒登入的人第一次逛網站（看過後 3 天內不再跳）②按「加入會員」時（每次進站只跳一次）
 var MEM_POP_SHOWN = false;
 // 活動到 PROMO_END（台灣時間）為止，時間到彈窗和「加入會員折 100」提示自動收起來
 function memPromoOn() { return (typeof PROMO_ON === 'undefined' || PROMO_ON) && !(typeof PROMO_END === 'string' && Date.now() >= new Date(PROMO_END).getTime()); }
-// 彈窗樣式：2026-12-14 起只留 b 深綠海報（NT$300）
+// 彈窗樣式：2026-12-14 起只留 b 深綠海報（$300）
 function memPromoStyle() {
-  return 'b'; // 2026-12-14：只剩 NT$300 這一版
+  return 'b'; // 2026-12-14：只剩 $300 這一版
 }
 function memPromoHTML(v, fromSignup) {
   var go = fromSignup ? '<button class="wpop-btn" data-pop="close">我知道了，開始填資料</button>'
-                      : '<button class="wpop-btn" data-pop="join">加入會員・領取 NT$300</button>';
+                      : '<button class="wpop-btn" data-pop="join">加入會員・領取 $300</button>';
   var later = fromSignup ? '' : '<button class="wpop-later" data-pop="close">先逛逛</button>';
   var rule = '<p class="wpop-rule">12 月底前加入會員才享有・用到 2027/6/30<br>聯名商品除外</p>';
   var x = '<button class="wpop-x" data-pop="close" aria-label="關閉">×</button>';
   if (v === 'b') return '<div class="wpop wpop-b" role="dialog" aria-label="新會員優惠">' + x +
     '<p class="wpop-script">Welcome</p><p class="wpop-sub">｜ 新會員見面禮 ｜</p>' +
-    '<div class="wpop-tix"><p class="wpop-tk">MEMBER COUPON</p><p class="wpop-amt"><small>NT$</small>300</p>' +
-    '<p class="wpop-tline"></p><p class="wpop-tnote">一堂課或一件商品折 NT$100<br>可以分次使用</p></div>' + rule +
+    '<div class="wpop-tix"><p class="wpop-tk">MEMBER COUPON</p><p class="wpop-amt"><small>$</small>300</p>' +
+    '<p class="wpop-tline"></p><p class="wpop-tnote">一堂課或一件商品折 $100<br>可以分次使用</p></div>' + rule +
     '<div class="wpop-bar">' + go + '</div>' + (fromSignup ? '' : '<button class="wpop-later" data-pop="close">先逛逛</button>') + '</div>';
-  return memPromoHTML('b', fromSignup); // 2026-12-14：只留 NT$300 這一版，舊的 100 元首購樣式拿掉
+  return memPromoHTML('b', fromSignup); // 2026-12-14：只留 $300 這一版，舊的 100 元首購樣式拿掉
 }
 function memPromo(fromSignup, force) {
   if (!force && (!memPromoOn() || MEM.user || MEM.off || MEM_POP_SHOWN || document.getElementById('mbPop'))) return;
@@ -221,7 +221,7 @@ function memRender() {
     else box.innerHTML = tabs + msg +
       '<div class="fm"><input id="mbEmail" type="email" placeholder="Email" autocomplete="email"><input id="mbPw" type="password" placeholder="密碼" autocomplete="current-password"></div>' +
       '<button class="btn full" data-mact="login" style="margin-top:12px">登入</button><button class="mb-link" data-mm="forgot">忘記密碼？</button>' +
-      '<p class="mb-p" style="text-align:center;margin-top:18px">還不是會員？<button class="mb-link in" data-mm="signup">加入會員，送 NT$300 折價券</button></p>';
+      '<p class="mb-p" style="text-align:center;margin-top:18px">還不是會員？<button class="mb-link in" data-mm="signup">加入會員，送 $300 折價券</button></p>';
     return;
   }
   var p = MEM.profile || {}, w = MEM.welcome || {};
@@ -306,7 +306,7 @@ document.addEventListener('click', function (e) {
       return sb.auth.signUp({ email: em2, password: pw2, options: { emailRedirectTo: memBase(), data: { name: nm, phone: ph, birthday: bd, newsletter: true, brand: BRAND } } }).then(function (r2) {
         memBusy(a, false);
         if (r2.error) { toast(memErr(r2.error)); return; }
-        if (r2.data.session) { trk('member_join', {}); toast('加入成功！NT$300 折價券已經可以用了 🌿'); memLoad(r2.data.user); }
+        if (r2.data.session) { trk('member_join', {}); toast('加入成功！$300 折價券已經可以用了 🌿'); memLoad(r2.data.user); }
         else if (r2.data.user && r2.data.user.identities && !r2.data.user.identities.length) { toast('這個 Email 已經註冊過了，直接登入就好'); MEM.mode = 'login'; memRender(); }
         else { trk('member_join', {}); MEM.mode = 'login'; MEM.msg = '快完成了！請到 ' + em2 + ' 收信，點確認連結後就能登入'; memRender(); }
       });

@@ -265,6 +265,13 @@ div.tdr{align-items:flex-start}
 /* 2026-12-20 Kimi：標題盡量一行寫完，不要被右邊的日期擠斷行：圓圈固定右上角，日期改放到標題下面的右邊 */
 .hbpgw{overflow:hidden}.hbpg{position:relative;display:flow-root}.hbnb{position:absolute;top:0;width:100%}.hbnb.l{right:calc(100% + 24px)}.hbnb.r{left:calc(100% + 24px)}
 .pwm{font-size:12px!important;color:var(--muted);border:0!important;padding-top:2px!important;margin-top:4px!important}.pwm a{text-decoration:none!important}.pww{font-size:12.5px!important;color:var(--ink)}
+.spg{border:1px solid #BFB5A5;border-radius:12px;padding:4px 12px;margin-bottom:4px}
+.spr{display:flex;align-items:center;gap:10px;padding:9px 0}.spr+.spr,.spx+.spr{border-top:0}
+.spm{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--ink)}.spm b{display:block;font-size:13.5px;font-weight:400}.spm small{display:block;font-size:11px;color:var(--muted);margin-top:1px}.spm small.spn{color:var(--soft)}.spr.lo .spm small.spn{color:#B08A7A}
+.sptg{font-style:normal;font-size:10.5px;color:#B08A7A;margin-left:6px}
+.spq{flex:none;display:flex;align-items:center;gap:2px}.spq button{width:30px;height:30px;border:0;background:none;color:var(--muted);font-size:17px;padding:0;line-height:1}.spq input{width:54px;height:30px;border:0;border-radius:8px;background:rgba(191,181,165,.14);text-align:center;font:inherit;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;-moz-appearance:textfield}.spq input::-webkit-outer-spin-button,.spq input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.spq input::placeholder{font-size:11px;color:var(--soft)}.spq.lo input{color:#B08A7A;background:rgba(176,138,122,.14)}
+.spck{flex:none;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer}.spck input{position:absolute;opacity:0;width:0;height:0}.spck i{width:20px;height:20px;border:1.5px solid #BFB5A5;border-radius:5px;display:flex;align-items:center;justify-content:center}.spck i svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3}.spck.on{color:#B08A7A}.spck.on i{background:#B08A7A;border-color:#B08A7A}.spck.sm{font-size:12px;margin:2px 0 6px}
+.spx{padding:2px 0 10px;display:flex;flex-wrap:wrap;gap:8px 10px}.spx label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);flex:1;min-width:120px}.spx label.w{flex-basis:100%}.spx label.spck{flex-direction:row;flex-basis:100%}.spx input,.spx textarea{border:0;border-radius:8px;background:rgba(191,181,165,.14);padding:8px 10px;font:inherit;font-size:14px;color:var(--ink)}.spxb{flex-basis:100%;display:flex;justify-content:flex-end}.spl{flex-basis:100%;font-size:11px;color:var(--soft);margin:0}
 .tdact{position:absolute;top:0;bottom:0;right:-112px;width:112px;display:flex}.tdact button{flex:1;border:0;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}.tdact button[data-tded]{background:#3D4936}.tdact button[data-tddel]{background:#A0675A}
 .tdun{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#2F3328;color:#F6F2EB;border-radius:22px;padding:10px 8px 10px 18px;font-size:13.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}.tdun button{background:none;border:0;color:#E7D9B8;font-size:13.5px;padding:2px 10px}
 .tded input,.tded textarea{width:100%;border:0;background:rgba(191,181,165,.14);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);margin-bottom:10px}.tded textarea{min-height:110px;resize:vertical}.tded label{display:block;font-size:12px;color:var(--muted);margin:2px 2px 4px}.tded .rw{display:flex;gap:10px;margin-top:6px}.tded .rw button{flex:1}
@@ -957,6 +964,7 @@ function load(keep) {
     sb.from('mandala_custom').select('*').order('created_at').then(function (b) { A.mcOff = !!b.error; A.mc = b.error ? null : (b.data || []); if (A.tab === 'soon:pre') render(); else chrome(); }); // 2026-12-20 曼陀羅客製畫預購
     sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = { note: z.note || '', how: z.how || null }; }); roAlert(); if (['rshop', 'soon:rpre', 'soon:rorders', 'home'].indexOf(A.tab) >= 0) render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
+    sb.from('supplies').select('*').eq('active', true).order('sort').limit(2000).then(function (b) { A.supOff = !!b.error; A.sup = b.error ? null : (b.data || []); if (/supply/.test(A.tab) || A.tab === 'home' || /shop/.test(A.tab)) render(); }); // 2026-12-20 耗材改在後台直接點貨
     sb.from('piercing_weeklies').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.pwOff = !!b.error; A.pw = b.error ? null : (b.data || []); if (A.tab === 'soon:pweekly') render(); }); // 2026-12-20 浪人穿孔週報（雲端每週一寫進來，給 Lucas 看）
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
@@ -1147,6 +1155,8 @@ function render() {
     body = rmView();
   } else if (PP && A.tab === 'soon:post' && A.ig) {
     body = ppPost();
+  } else if (PP && (A.tab === 'soon:supply' || A.tab === 'soon:rsupply') && A.sup) {
+    body = ppSupply2();
   } else if (PP && (A.tab === 'soon:supply' || A.tab === 'soon:rsupply') && A.sc) {
     bseg = ''; body = ppSupply();
   } else if (PP && A.tab === 'soon:ticket' && A.pc && !A.pcOff) {
@@ -1322,7 +1332,8 @@ function navLive(k) {
   if (k === 'soon:rsvc') return !!A.ro; // 2026-12-20 浪人預購接上真訂單
   if (!PP) return false;
   if (k === 'soon:post') return !!A.ig;
-  if (k === 'soon:supply' || k === 'soon:rsupply' || k === 'soon:books') return !!A.sc;
+  if (k === 'soon:supply' || k === 'soon:rsupply') return !!(A.sup || A.sc);
+  if (k === 'soon:books') return !!A.sc;
   if (k === 'soon:att') return !!A.att && !A.attOff;
   if (k === 'soon:ticket') return !!A.pc && !A.pcOff;
   return false;
@@ -2115,6 +2126,9 @@ function shopBox(os, home, br) { // br：只看某一邊（店舖總覽用）；
     ['庫存不足', [['須補貨', ra.low || 0, '樣', 'data-tab="soon:rstock"', '浪人'], ['須補貨', low.length, '樣', 'data-home="stock"', '曼陀羅']]],
     ['客人等回覆', [['LINE 等妳回', ra.wait || 0, '則', 'data-tab="soon:msg"', '浪人'], ['LINE 等妳回', mw, '則', 'data-tab="soon:msg"', '曼陀羅']]],
     ['課程待處理', [['學生的課要處理（取消／延期）', todo, '件', 'data-tab="sched"', '曼陀羅'], ['人數不足的課', weak.length, '堂', weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"', '曼陀羅']]]
+,
+    // 2026-12-20 Kimi：耗材在後台點貨，要補的也放進店舖提醒
+    ['耗材要補', [['耗材要補', supLow('浪人').length, '項', 'data-tab="soon:rsupply" data-supb="浪人"', '浪人'], ['耗材要補', supLow('曼陀羅').length, '項', 'data-tab="soon:supply" data-supb="曼陀羅"', '曼陀羅'], ['耗材要補', supLow('美業').length, '項', 'data-tab="soon:supply" data-supb="美業"', '美業']]]
   ].filter(function (g) { return !br || g[1].some(function (z) { return z[4] === br; }); }) // 2026-12-16 Kimi：店舖總覽兩邊放一樣的提醒，各看自己的
   .map(function (g) { var l = g[1].filter(function (z) { return z[1] && (!br || z[4] === br); }); return { t: g[0], l: l, n: l.reduce(function (a, z) { return a + z[1]; }, 0), br: !!home }; });
   // 2026-12-16 Kimi：庫存不足直接列出缺哪些東西，一樣一個框框，點了自動到那個東西的事業（針→浪人、畫板畫布→曼陀羅）
@@ -2124,7 +2138,7 @@ function shopBox(os, home, br) { // br：只看某一邊（店舖總覽用）；
   A.stg = on;
   if (!on.length) return '<p class="stok">店舖都處理好了 👍</p>';
   return '<div class="stl stg" style="grid-template-columns:repeat(' + Math.max(on.length, 2) + ',1fr)">' + on.map(function (g, i) {
-    return '<button ' + ((g.l.length === 1 && !g.it) || g.t === '客人等回覆' || g.t === '庫存不足' ? g.l[0][3] : 'data-stg="' + i + '"')  /* 2026-12-16 Kimi：等回覆直接進客服，不分事業；2026-12-20：庫存不足也不跳小視窗，直接到缺貨那頁（浪人先） */ + '><b>' + g.n + '</b><span>' + g.t + '</span></button>';
+    return '<button ' + ((g.l.length === 1 && !g.it) || g.t === '客人等回覆' || g.t === '庫存不足' || g.t === '耗材要補' ? g.l[0][3] : 'data-stg="' + i + '"')  /* 2026-12-16 Kimi：等回覆直接進客服，不分事業；2026-12-20：庫存不足也不跳小視窗，直接到缺貨那頁（浪人先） */ + '><b>' + g.n + '</b><span>' + g.t + '</span></button>';
   }).join('') + '</div>' + (on.length < G.length ? '<p class="stok">其他 ' + (G.length - on.length) + ' 類都處理好了</p>' : '');
 }
 // 店舖提醒的小視窗：列出這一類裡浪人、曼陀羅各有什麼，點一行就到原本處理的地方
@@ -3348,6 +3362,89 @@ function scRows(src, tab) { return ((A.sc || {})[src] || {})[tab] || null; }
 function scNum(s) { if (s == null || s === '') return null; var n = +String(s).replace(/,/g, ''); return isNaN(n) ? null : n; }
 var SUP_CLS = { '曼陀羅零基礎班': ['曼陀羅', '初階班'], '曼陀羅師資班': ['曼陀羅', '師資班'], '紋繡唇部課程': ['美業', '唇部課程'] };
 function supQty(r) { var v = r['本月底盤點'] != null ? r['本月底盤點'] : r['上月底數量']; if (v == null) return { k: 'none' }; if (/充足/.test(v)) return { k: 'ok' }; var n = scNum(v); return n == null ? { k: 'none' } : { k: n > 0 ? 'n' : 'out', n: n }; }
+// ── 2026-12-20 Kimi：耗材在後台直接點貨（supplies 表）。count＝點數量、look＝目測勾「要補」。改了資料庫會自己記一筆 supply_log ──
+function supIsLow(z) { return !!z.need || (z.mode === 'count' && z.qty != null && z.min_qty != null && +z.qty < +z.min_qty); }
+function supLow(b) { return (A.sup || []).filter(function (z) { return z.brand === b && supIsLow(z); }); }
+function supN(v) { if (v == null || v === '') return ''; var n = +v; return isNaN(n) ? '' : String(Math.round(n * 100) / 100); }
+function supMd(at) { if (!at) return ''; var d = new Date(at); return isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate(); }
+function supRow(z) {
+  var lo = supIsLow(z), op = A.supOpen === z.id, sub = [z.spec, z.counted_at ? '上次點 ' + supMd(z.counted_at) : '還沒點過'].filter(Boolean).join('・'), r;
+  if (z.mode === 'look') r = '<label class="spck' + (z.need ? ' on' : '') + '"><input type="checkbox" data-supneed="' + z.id + '"' + (z.need ? ' checked' : '') + '><i>' + (z.need ? IC3.ok : '') + '</i>要補</label>';
+  else r = '<span class="spq' + (lo ? ' lo' : '') + '"><button data-supd="' + z.id + ':-1" aria-label="少一個">−</button><input type="number" inputmode="decimal" step="any" data-supq="' + z.id + '" value="' + supN(z.qty) + '" placeholder="沒填"><button data-supd="' + z.id + ':1" aria-label="多一個">＋</button></span>';
+  var x = '<div class="spr' + (lo ? ' lo' : '') + (op ? ' op' : '') + '"><button class="spm" data-supo="' + z.id + '"><b>' + esc(z.name) + (z.mode === 'count' && z.need ? '<em class="sptg">標了要補</em>' : '') + '</b><small>' + esc(sub) + '</small>' +
+    (z.mode === 'look' && z.min_note ? '<small class="spn">' + esc(z.min_note) + '</small>' : z.mode === 'count' && z.min_qty != null ? '<small class="spn">補貨線 ' + supN(z.min_qty) + (z.unit ? ' ' + esc(z.unit) : '') + '</small>' : '') + '</button>' + r + '</div>';
+  if (op) {
+    var lg = (A.supLog && A.supLog[z.id]) || null;
+    x += '<div class="spx">' + (z.mode === 'count' ? '<label>補貨線<input type="number" inputmode="decimal" step="any" id="spMin" value="' + supN(z.min_qty) + '"></label>' : '') +
+      '<label>單價<input type="number" inputmode="decimal" step="any" id="spCost" value="' + supN(z.cost) + '"></label>' +
+      '<label class="w">備註<textarea id="spNote" rows="2">' + esc(z.note || '') + '</textarea></label>' +
+      (z.mode === 'count' ? '<label class="spck sm' + (z.need ? ' on' : '') + '"><input type="checkbox" data-supneed="' + z.id + '"' + (z.need ? ' checked' : '') + '><i>' + (z.need ? IC3.ok : '') + '</i>先標要補（數量還沒數）</label>' : '') +
+      '<div class="spxb"><button class="btn sm" data-sups="' + z.id + '">存檔</button></div>' +
+      '<p class="spl">' + (lg == null ? '讀取最近紀錄…' : lg.length ? '最近紀錄：' + lg.map(function (g) { return supMd(g.at) + (g.qty_after != null || g.qty_before != null ? ' ' + supN(g.qty_before || 0) + '→' + supN(g.qty_after) : '') + (g.need_after != null && g.need_after !== g.need_before ? (g.need_after ? ' 標要補' : ' 取消要補') : ''); }).join('　') : '還沒有紀錄') + '</p></div>';
+  }
+  return x;
+}
+function ppSupply2() {
+  var B = A.supB || (A.tab === 'soon:rsupply' ? '浪人' : '曼陀羅'), L = (A.sup || []).filter(function (z) { return z.brand === B; });
+  var x = ppSeg([['曼陀羅', '曼陀羅'], ['浪人', '浪人'], ['美業', '美業']], B, 'sup');
+  var lo = L.filter(supIsLow), last = L.reduce(function (a, z) { return z.counted_at && (!a || z.counted_at > a) ? z.counted_at : a; }, '');
+  var amt = L.reduce(function (a, z) { return a + (z.qty != null && z.cost != null ? +z.qty * +z.cost : 0); }, 0);
+  x += '<div class="psp"><div><small>品項</small><span>' + L.length + '</span></div><i></i><div><small>要補</small><span' + (lo.length ? ' class="ow"' : '') + '>' + lo.length + '</span></div><i></i><div><small>' + (amt ? '庫存金額' : '上次點') + '</small><span>' + (amt ? ppNum(Math.round(amt)) : last ? supMd(last) : '—') + '</span></div></div>';
+  // 下一班還夠幾位：照 Google 表的「課程用量表」，數量用後台點的
+  var U = scRows('stock', '課程用量表') || [], cls = {};
+  U.forEach(function (u) { var c = SUP_CLS[u['課程']]; if (!c || c[0] !== B) return; (cls[c[1]] = cls[c[1]] || []).push(u); });
+  var cl = Object.keys(cls).map(function (c) {
+    var min = null, by = [];
+    cls[c].forEach(function (u) { var z = L.filter(function (y) { return y.name === u['品項']; })[0], use = scNum(u['每位學員用量']); if (!z || !use || z.mode !== 'count' || z.qty == null) return; var can = Math.floor(+z.qty / use + 1e-9); if (min == null || can < min) { min = can; by = [z.name]; } else if (can === min) by.push(z.name); });
+    return min == null ? null : [c, min, by];
+  }).filter(Boolean);
+  if (cl.length) x += '<p class="plb"><b>下一班還夠幾位</b><span>PER CLASS</span></p><div class="psp">' + cl.map(function (c, i) { return (i ? '<i></i>' : '') + '<div><small>' + c[0] + '</small><span' + (c[1] === 0 ? ' class="ow"' : '') + '>' + c[1] + ' 位</span><em class="psn">卡在' + esc(c[2].slice(0, 2).join('、')) + '</em></div>'; }).join('') + '</div>';
+  x += '<p class="plb"><b>要補</b><span>' + lo.length + ' 項</span></p>' + (lo.length ? '<div class="spg">' + lo.map(supRow).join('') + '</div>' : '<p class="pem">' + (L.some(function (z) { return z.mode === 'count' && z.qty == null; }) ? '目前沒有要補的（還有沒填數量的，點了才算得準）' : '目前都夠') + '</p>');
+  // 全部：照種類分組，照 sort 排
+  var G = {}, go = []; L.forEach(function (z) { var g = z.cat || '其他'; if (!G[g]) { G[g] = []; go.push(g); } G[g].push(z); });
+  go.forEach(function (g) { x += '<p class="plb"><b>' + esc(g) + '</b><span>' + G[g].length + ' 項</span></p><div class="spg">' + G[g].map(supRow).join('') + '</div>'; });
+  return x + '<p class="pcap">數量直接打或按＋－，改完自動存；點品名可以改補貨線、單價、備註</p>';
+}
+function supSave(z, ch, quiet) {
+  var pq = SUPW[z.id] != null ? SUPW[z.id] : z.qty, was = supIsLow(Object.assign({}, z, { qty: pq })), old = {}; delete SUPW[z.id];
+  Object.keys(ch).forEach(function (k) { old[k] = k === 'qty' ? pq : z[k]; z[k] = ch[k]; });
+  if ('qty' in ch || 'need' in ch) { z.counted_at = new Date().toISOString(); if (A.supLog) delete A.supLog[z.id]; }
+  // 只改數量、要不要補沒變時不重畫，免得正在打的格子被打斷
+  if (!(quiet && 'qty' in ch && !('need' in ch) && was === supIsLow(z))) render();
+  sb.from('supplies').update(ch).eq('id', z.id).then(function (r) {
+    if (r.error) { Object.keys(old).forEach(function (k) { z[k] = old[k]; }); render(); toast('沒存到，再試一次'); }
+    else if (!quiet) toast('存好了');
+  });
+}
+function supById(id) { return (A.sup || []).filter(function (z) { return String(z.id) === String(id); })[0]; }
+var SUPT = {}, SUPW = {}; // SUPW：按＋－還沒存之前的數量
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-supb]'); if (b) A.supB = b.getAttribute('data-supb');
+}, true);
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-supd],[data-supo],[data-sups]'); if (!t) return;
+  if (t.hasAttribute('data-supd')) {
+    var q = t.getAttribute('data-supd').split(':'), z = supById(q[0]); if (!z) return;
+    var n = Math.max(0, Math.round(((+z.qty || 0) + (+q[1])) * 100) / 100); if (SUPW[z.id] == null) SUPW[z.id] = z.qty; z.qty = n;
+    var inp = document.querySelector('[data-supq="' + z.id + '"]'); if (inp) inp.value = supN(n);
+    clearTimeout(SUPT[z.id]); SUPT[z.id] = setTimeout(function () { supSave(z, { qty: n }, true); }, 700);
+  } else if (t.hasAttribute('data-supo')) {
+    var id = +t.getAttribute('data-supo'); A.supOpen = A.supOpen === id ? null : id; render();
+    if (A.supOpen) { A.supLog = A.supLog || {}; if (!A.supLog[id]) sb.from('supply_log').select('*').eq('supply_id', id).order('at', { ascending: false }).limit(5).then(function (r) { A.supLog[id] = r.error ? [] : (r.data || []); if (A.supOpen === id) render(); }); }
+  } else {
+    var z2 = supById(t.getAttribute('data-sups')); if (!z2) return;
+    var g = function (i) { var el = document.getElementById(i); return el ? el.value : undefined; }, ch = {}, mi = g('spMin'), co = g('spCost'), no = g('spNote');
+    if (mi !== undefined) ch.min_qty = mi === '' ? null : +mi;
+    if (co !== undefined) ch.cost = co === '' ? null : +co;
+    if (no !== undefined) ch.note = no.trim() || null;
+    A.supOpen = null; supSave(z2, ch);
+  }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (t.hasAttribute && t.hasAttribute('data-supq')) { var z = supById(t.getAttribute('data-supq')); if (!z) return; var v = t.value === '' ? null : Math.max(0, +t.value); if (v !== null && isNaN(v)) return; clearTimeout(SUPT[z.id]); supSave(z, { qty: v }, true); }
+  else if (t.hasAttribute && t.hasAttribute('data-supneed')) { var z3 = supById(t.getAttribute('data-supneed')); if (z3) supSave(z3, { need: t.checked }, true); }
+});
 function ppSupply() {
   var B = A.supB || (A.tab === 'soon:rsupply' ? '浪人' : '曼陀羅'), R = scRows('stock', B), x = ppSeg([['曼陀羅', '曼陀羅'], ['浪人', '浪人'], ['美業', '美業']], B, 'sup');
   if (!R) return x + '<p class="pem">庫存表的「' + B + '」還沒送進來</p>';

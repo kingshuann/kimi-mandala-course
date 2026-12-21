@@ -2521,7 +2521,7 @@ function lmBk(c) {
     var tue = f.date && new Date(f.date + 'T12:00:00+08:00').getDay() === 2;
     return '<div class="lmbkf"><div class="r"><input type="date" id="bkDate" value="' + esc(f.date || '') + '" min="' + today() + '"><select id="bkTime">' + bkTimes().map(function (t) { return '<option' + (t === f.time ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select><input id="bkItem" autocomplete="off" placeholder="項目，例：耳骨穿洞（可不填）" value="' + esc(f.item || '') + '"></div>' +
       (tue ? '<p class="w">這天是週二公休日，確定要約這天嗎？</p>' : '') +
-      '<p>會傳給客人：預約成功訊息、📍地址和地圖、門口照；當天早上 10 點再提醒一次。' + (A.lm.bkLive ? '' : '<br>測試中：只會傳給 Kimi、Lucas 的私人 LINE。') + '</p>' +
+      '<p>會傳給客人：預約成功訊息、📍地址和地圖、門口照、穿洞前注意事項；當天早上 10 點再提醒一次。' + (A.lm.bkLive ? '' : '<br>測試中：只會傳給 Kimi、Lucas 的私人 LINE。') + '</p>' +
       '<div class="r"><button data-bkgo' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '傳預約成功通知') + '</button><button class="gh" data-bkclose>先不要</button></div></div>';
   }
   var l = (A.lm.bk || {})[c.user_id] || [];

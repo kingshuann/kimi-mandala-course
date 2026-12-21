@@ -2498,7 +2498,7 @@ function lmConv() {
     (A.lm.pic ? '<div class="lmpk"><img src="' + esc(A.lm.pic.pv) + '" alt=""><span>' + esc(A.lm.pic.name || '照片') + '</span><button data-lmpicx aria-label="不傳這張">×</button></div>' : '') +
     '<div class="lmi"><button class="lmph" data-lmpic aria-label="傳照片"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/></svg></button><input type="file" id="lmFile" accept="image/*" hidden><textarea id="lmTx" rows="1" placeholder="' + (ok ? '輸入訊息' : '接上 LINE 之後才能回') + '"' + (ok ? '' : ' disabled') + '></textarea><button class="lmsd" data-lmsend aria-label="送出"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div></div></div>';
 }
-// 2026-12-22 Kimi「開始做」：浪人對話按「預約成立」→ 填日期時間 → 傳預約成功訊息＋📍地址（短網址地圖）＋門口照給這位客人，當天早上 10 點再自動提醒一次。只有按了才發
+// 2026-12-22 Kimi「開始做」：浪人對話按「預約成立」→ 填日期時間 → 傳預約成功訊息＋📍地址（短網址地圖）＋門口照給這位客人。只有按了才發（12/22 Kimi：不要當日提醒，怕客人煩）
 // 測試期（booking_cfg.live 關著）只能傳給 Kimi、Lucas 的私人 LINE。取消預約只會停掉提醒，不會傳訊息給客人
 var BK_WK = ['日', '一', '二', '三', '四', '五', '六'];
 function lmBkLoad(u) {
@@ -2521,13 +2521,13 @@ function lmBk(c) {
     var tue = f.date && new Date(f.date + 'T12:00:00+08:00').getDay() === 2;
     return '<div class="lmbkf"><div class="r"><input type="date" id="bkDate" value="' + esc(f.date || '') + '" min="' + today() + '"><select id="bkTime">' + bkTimes().map(function (t) { return '<option' + (t === f.time ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select><input id="bkItem" autocomplete="off" placeholder="項目備註，只有後台看得到（可不填）" value="' + esc(f.item || '') + '"></div>' +
       (tue ? '<p class="w">這天是週二公休日，確定要約這天嗎？</p>' : '') +
-      '<p>會傳給客人：預約成功訊息、📍地址和地圖、門口照、穿洞前注意事項；當天早上 10 點再提醒一次。' + (A.lm.bkLive ? '' : '<br>測試中：只會傳給 Kimi、Lucas 的私人 LINE。') + '</p>' +
+      '<p>會傳給客人：預約成功訊息、📍地址和地圖、門口照、來店前注意事項。' + (A.lm.bkLive ? '' : '<br>測試中：只會傳給 Kimi、Lucas 的私人 LINE。') + '</p>' +
       '<div class="r"><button data-bkgo' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '傳預約成功通知') + '</button><button class="gh" data-bkclose>先不要</button></div></div>';
   }
   var l = (A.lm.bk || {})[c.user_id] || [];
   if (l.length) return l.map(function (k) {
     var td = ymd(new Date(k.at)) === today();
-    return '<div class="lmbkb"><span>📅 已預約 ' + bkDay(k.at) + ' ' + bkHm(k.at) + (k.item ? '・' + esc(k.item) : '') + '</span><small>' + (k.remind_at ? '今天早上提醒過了' : td ? '今天的預約' : '當天早上 10 點會提醒') + '</small><button class="gh bkx" data-bkx="' + k.id + '">' + (A.lm.bkxq === k.id ? '確定取消？' : '取消預約') + '</button></div>';
+    return '<div class="lmbkb"><span>📅 已預約 ' + bkDay(k.at) + ' ' + bkHm(k.at) + (k.item ? '・' + esc(k.item) : '') + '</span><small>' + (td ? '今天的預約' : '') + '</small><button class="gh bkx" data-bkx="' + k.id + '">' + (A.lm.bkxq === k.id ? '確定取消？' : '取消預約') + '</button></div>';
   }).join('') + '<div class="lmbkb"><button class="gh" data-bkopen>＋ 再約一個時段</button></div>';
   return '<div class="lmbkb"><button data-bkopen>＋ 預約成立</button><small>約好時間後按這裡，系統傳預約成功通知給客人</small></div>';
 }

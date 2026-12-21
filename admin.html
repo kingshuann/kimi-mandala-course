@@ -1021,8 +1021,8 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
   var sx = 0, sy = 0, lx = 0, st = 0, ok = false, lock = 0, el = null, busy = false, day = false;
   // 2026-12-20 Kimi：代辦框框往左滑，右邊露出編輯（鉛筆）和刪除（垃圾桶）
   var row = null, rmode = false, rbase = 0, TDW = 112;
-  function rowSet(r, x, tr) { r.style.transition = tr || 'none'; r.style.transform = x ? 'translateX(' + x + 'px)' : ''; r.classList.toggle('sw', !!x); }
-  function rowCloseAll(but) { document.querySelectorAll('div.tdr.sw').forEach(function (r) { if (r !== but) rowSet(r, 0, 'transform .2s ease-out'); }); }
+  function rowSet(r, x, tr) { r.style.transition = tr || 'none'; r.style.transform = x ? 'translateX(' + x + 'px)' : ''; r.classList.toggle('tdsw', !!x); } // 2026-12-21 不能叫 sw：跟開關按鈕的 .sw 樣式撞名，代辦會縮成一條
+  function rowCloseAll(but) { document.querySelectorAll('div.tdr.tdsw').forEach(function (r) { if (r !== but) rowSet(r, 0, 'transform .2s ease-out'); }); }
   window.tdRowClose = function () { rowCloseAll(null); };
   // 2026-12-20 Kimi：滑的時候旁邊露出字（上一頁／下一頁；在身心健康的日期、熱量那塊滑是前一天／後一天）
   var lab = null;
@@ -1073,7 +1073,7 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
     // 身心健康「今日」：中間那塊（日期、熱量、營養素…）左右滑是換天；最邊邊 40px 還是上一頁／下一頁
     day = !!e.target.closest('.hbpg') && !!document.querySelector('[data-hb="d:-1"]') && t.clientX > 40 && t.clientX < window.innerWidth - 40;
     row = e.target.closest('div.tdr:not(.tdk)'); if (row && !row.querySelector(':scope>.tdact')) row = null;
-    rmode = false; rbase = row && row.classList.contains('sw') ? -TDW : 0;
+    rmode = false; rbase = row && row.classList.contains('tdsw') ? -TDW : 0;
     if (!e.target.closest('.tdact')) rowCloseAll(row);
     sx = lx = t.clientX; sy = t.clientY; st = Date.now(); lock = 0; el = day ? document.querySelector('.hbpg') : document.getElementById('app');
   }, { passive: true });
@@ -2818,7 +2818,7 @@ function tdRow(x, noProj, kid) {
 }
 // 2026-12-20 Kimi：代辦往左滑出現的編輯、刪除
 document.addEventListener('click', function (e) {
-  var open = e.target.closest && e.target.closest('div.tdr.sw');
+  var open = e.target.closest && e.target.closest('div.tdr.tdsw');
   if (open && !e.target.closest('.tdact')) { e.preventDefault(); e.stopPropagation(); if (window.tdRowClose) tdRowClose(); return; }
   var b = e.target.closest && e.target.closest('[data-tded],[data-tddel]'); if (!b) return;
   e.preventDefault(); e.stopPropagation();

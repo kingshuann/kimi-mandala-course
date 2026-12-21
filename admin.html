@@ -257,7 +257,7 @@ div.tdr{position:relative;padding-right:12px}div.tdr:has(>.tdtab){padding-left:1
 .tda{gap:5px;background:#F1EDE6;color:#6E6A63}.tda:before{content:"";width:6px;height:6px;border-radius:50%;background:#C9B79C;flex:none}
 .tda.a-b:before{background:#8C9AA6}.tda.a-g:before{background:#A6B29D}.tda.a-r:before{background:#C6A699}
 .tdc .tdx{margin:0;padding:0 7px 0 4px;line-height:18px;font-size:11.5px;font-weight:500;border-radius:99px;gap:1px;background:none;color:var(--olive)}.tdc .tdx svg{width:13px;height:13px}
-.tdn{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px!important;margin-top:4px!important}
+.tdn{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px!important;margin-top:4px!important}.tdn.full{display:block!important;-webkit-line-clamp:unset;overflow:visible;white-space:pre-wrap}.tdmore{display:block;background:none!important;border:0!important;padding:2px 0 0!important;margin:0!important;font-size:11.5px;color:var(--olive);cursor:pointer;box-shadow:none!important;min-height:0!important}
 .tdd{flex:none;min-width:40px;text-align:right;line-height:1.25;padding-top:1px}.tdd b{display:block;font-size:13px;font-weight:500;color:var(--ink)}.tdd small{display:block;font-size:10.5px;color:var(--muted);margin:0}
 .tdd.late b,.tdd.late small{color:#B5683F}
 .tdr .tdm>b{font-size:14px;color:var(--ink);font-weight:500;min-width:0;text-align:left}.tdr.dn .tdm>b{color:var(--muted);font-weight:400}
@@ -2074,7 +2074,7 @@ function chrome() {
 }
 // 用整頁點擊判斷，按鈕不管在哪一頁都一定點得到
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-msort],[data-mfilt],[data-ofopen],[data-ofk],[data-ofclr],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-pgs],[data-pgo],[data-pgk],[data-pgb],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
+  var t = e.target.closest('[data-tab],[data-menu],[data-dclose],[data-act],[data-home],[data-hm],[data-hof],[data-grp],[data-meal],[data-mk],[data-td],[data-tadd],[data-tshow],[data-tarea],[data-tby],[data-tkind],[data-tdx],[data-tdf],[data-msort],[data-mfilt],[data-ofopen],[data-ofk],[data-ofclr],[data-tdpk],[data-bcat],[data-gtab],[data-rvp],[data-co],[data-pro],[data-prn],[data-pgs],[data-pgo],[data-pgk],[data-pgb],[data-ct],[data-ctst],[data-ctc],[data-cts],[data-ctp],[data-ctf],[data-ctcp],[data-ctqa]');
   if (!t) return;
   var d = t.dataset;
   if (d.gtab) { A.tab = d.gtab; A.st = 'all'; A.kind = ''; A.q = d.gq || ''; if (d.gtd) { tdGo(d.gtd); return; } render(); window.scrollTo(0, 0); return; }
@@ -2095,6 +2095,7 @@ document.addEventListener('click', function (e) {
   else if (d.ofk) { var ok = d.ofk.split('|'), ol = ofSel(ok[0]).slice(), oi = ol.indexOf(ok[1]); if (oi >= 0) ol.splice(oi, 1); else ol.push(ok[1]); A[ok[0]] = ol.length ? ol : (ok[0] === 'st' ? 'all' : ''); render(); }
   else if (d.ofclr !== undefined) { A.st = 'all'; A.kind = ''; render(); }
   else if (d.tdx) { A.tdx = A.tdx || {}; A.tdx[d.tdx] = !A.tdx[d.tdx]; render(); }
+  else if (d.tdf) { A.tdf = A.tdf || {}; A.tdf[d.tdf] = !A.tdf[d.tdf]; render(); } // 2026-12-21 Kimi：備註太長要能點「顯示全文」看完整段
   else if (d.tdpk) tdPick(d.tdpk);
   else if (d.bcat != null) { A.bcat = d.bcat; render(); window.scrollTo(0, 0); }
   else if (d.rvp) { A.rvp = d.rvp; render(); }
@@ -2869,7 +2870,7 @@ function tdRow(x, noProj, kid) {
   // 2026-12-17 Kimi：品牌直條放卡片左邊；打勾圓圈放右上角，到期日在圓圈下面；展開的細項圓圈留在左邊
   var ckb = '<button class="ck" data-td="' + x.id + '" aria-label="' + (x.done ? '改回沒做完' : '完成') + '">' + (x.done || pd ? IC3.ok : '') + '</button>';
   var h = '<div id="td' + x.id + '" class="tdr' + (x.area && AREA_T[x.area] === 'md' ? ' bz-md' : x.area && AREA_T[x.area] === 'rn' ? ' bz-rn' : '') + (kid ? ' tdk' : '') + (x.done || pd ? ' dn' : '') + (pd ? ' pend' : '') + '">' + (kid ? ckb : '<i class="tdtab' + (x.area ? ' t-' + (AREA_T[x.area] || 'z') : ' t-none') + '">' + (x.area ? esc(String(x.area).replace(/\s+/g, '')) : '') + '</i>') + '<span class="tdm"><b>' + esc(x.title) + '</b>' + (kid ? '' : '<span class="tdfl">' + tdDate(x) + '</span>') +
-    (ch.length ? '<span class="tdc">' + ch.join('') + '</span>' : '') + (x.note ? '<small class="tdn">' + esc(x.note) + '</small>' : '') + qa +
+    (ch.length ? '<span class="tdc">' + ch.join('') + '</span>' : '') + (x.note ? '<small class="tdn' + (A.tdf && A.tdf[x.id] ? ' full' : '') + '">' + esc(x.note) + '</small>' + (String(x.note).length > 40 || /\n/.test(x.note) ? '<button class="tdmore" data-tdf="' + x.id + '">' + (A.tdf && A.tdf[x.id] ? '收起' : '顯示全文') + '</button>' : '') : '') + qa +
     (ks.length || x.done || pd ? '' : tdAsk(x)) + (ks.length && op ? '<div class="tdks">' + ks.map(function (y) { return tdRow(y, 1, 1); }).join('') + '</div>' : '') + '</span>' + (kid ? tdDate(x) : '<span class="tdrc">' + ckb + '</span><span class="tdact"><button data-tded="' + x.id + '" aria-label="編輯">' + IC3.pen + '</button><button data-tddel="' + x.id + '" aria-label="刪除">' + IC3.trash + '</button></span>') + '</div>';
   return h;
 }

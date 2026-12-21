@@ -272,6 +272,9 @@ div.tdr{align-items:flex-start}
 .spx{padding:2px 0 10px;display:flex;flex-wrap:wrap;gap:8px 10px}.spx label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);flex:1;min-width:120px}.spx label.w{flex-basis:100%}.spx input,.spx textarea{border:0;border-radius:8px;background:rgba(191,181,165,.14);padding:8px 10px;font:inherit;font-size:14px;color:var(--ink)}.spxb{flex-basis:100%;display:flex;justify-content:flex-end}.spl{flex-basis:100%;font-size:11px;color:var(--soft);margin:0}
 .splo{margin-top:16px;padding:2px 14px 8px;border-radius:14px;background:rgba(176,138,122,.12)}.splo .plb{margin-top:10px}.splo .plb b{color:#9A7464}.splo .spg{border:0;background:none;padding:0}
 .spall{margin-top:30px!important}.spall b{font-size:15px!important}.spsub .plb{margin-top:14px}.spsub .plb b{font-size:12.5px;font-weight:500;color:var(--muted)}
+.splh{display:flex;align-items:baseline}.splh b small{font-family:inherit;font-size:11px;font-weight:400;letter-spacing:.04em;color:var(--soft);margin-left:8px}.splh>span{margin-left:auto;display:flex;letter-spacing:.04em}.splh>span i{font-style:normal;font-size:11px;color:var(--muted);text-align:center;white-space:nowrap}.splh>span i:first-child{min-width:44px;text-align:right}.splh>span i+i{width:30px;margin:0 -2px 0 2px}
+.spx0{flex:none;width:26px;height:26px;margin-left:4px;border:0;border-radius:50%;background:rgba(140,133,122,.16);color:var(--muted);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}.spx0.on{font-size:14px}
+.spr.skp .spm b{text-decoration:line-through;color:var(--soft)}.spr.skp .spm b .spi{text-decoration:none}.spr.skp .r{color:var(--soft)!important;text-decoration:line-through}
 .spr>.spm{background:none;border:0;padding:0;text-align:left;color:var(--ink)}.spbuy{flex:none;border:1px solid #BFB5A5;background:none;border-radius:99px;padding:5px 12px;font-size:12.5px;color:var(--ink)}.spbn{display:block;width:100%;margin:10px 0 4px;border:0;border-radius:8px;background:rgba(191,181,165,.18);padding:10px 12px;font:inherit;font-size:16px;text-align:center}
 .skgos{display:flex;gap:10px;margin:12px 0 2px}.skgos .btn{flex:1;padding:11px;font-size:14px}.spm small.spw{color:#B08A7A}
 .skm{position:fixed;inset:0;z-index:300;background:rgba(46,44,39,.32);display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}body.skon{overflow:hidden}
@@ -286,7 +289,7 @@ div.tdr{align-items:flex-start}
 .tdact{position:absolute;top:0;bottom:0;right:-112px;width:112px;display:flex}.tdact button{flex:1;border:0;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}.tdact button[data-tded]{background:#3D4936}.tdact button[data-tddel]{background:#A0675A}
 .tdun{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#2F3328;color:#F6F2EB;border-radius:22px;padding:10px 8px 10px 18px;font-size:13.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}.tdun button{background:none;border:0;color:#E7D9B8;font-size:13.5px;padding:2px 10px}
 .tded input,.tded textarea{width:100%;border:0;background:rgba(191,181,165,.14);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);margin-bottom:10px}.tded textarea{min-height:110px;resize:vertical}.tded label{display:block;font-size:12px;color:var(--muted);margin:2px 2px 4px}.tded .rw{display:flex;gap:10px;margin-top:6px}.tded .rw button{flex:1}
-div.tdr>.tdrc{position:absolute;top:11px;right:12px}div.tdr:has(>.tdrc)>.tdm>b{padding-right:28px}.kp div.tdr>.tdm>b{padding-right:0}.tdm>.tdfl{float:right;margin:3px 0 2px 10px}.tdm>.tdfl:empty{display:none}
+div.tdr>.tdrc{position:absolute;top:11px;right:12px}div.tdr:has(>.tdrc)>.tdm>b{padding-right:28px}/* 2026-12-20 Kimi：首頁代辦也要有打勾圓圈（首頁按鈕的通用樣式把圓圈的框蓋掉了） */html.pp .kp .tdr .ck{border:1.5px solid var(--olive);border-radius:50%}.tdm>.tdfl{float:right;margin:3px 0 2px 10px}.tdm>.tdfl:empty{display:none}
 /* 2026-12-16 Kimi：點上面的「光之村後台」回首頁 */
 button.apt{border:0;background:none;padding:0;cursor:pointer;font-family:inherit}
 /* 2026-12-16 Kimi：補登改成休息日右邊的小膠囊 */
@@ -3476,7 +3479,7 @@ function supQty(r) { var v = r['本月底盤點'] != null ? r['本月底盤點']
 // ── 2026-12-20 Kimi：耗材盤點。平常只看目前存貨；月底按「期末盤點」一次點完（這期進了多少、現在剩多少），
 // 按確認存成新的一期（supply_counts），算出這期用掉多少，最後列出要買的。不用每天記。
 function supIsLow(z) { return !!z.need || (z.mode === 'count' && z.qty != null && z.min_qty != null && +z.qty < +z.min_qty); }
-function supLow(b) { return (A.sup || []).filter(function (z) { return z.brand === b && supIsLow(z); }); }
+function supLow(b) { return (A.sup || []).filter(function (z) { return z.brand === b && supIsLow(z) && !z.skip; }); } // 暫時不補的不算
 function supN(v) { if (v == null || v === '') return ''; var n = +v; return isNaN(n) ? '' : String(Math.round(n * 100) / 100); }
 function supMd(at) { if (!at) return ''; var d = new Date(at); return isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate(); }
 function supById(id) { return (A.sup || []).filter(function (z) { return String(z.id) === String(id); })[0]; }
@@ -3501,8 +3504,15 @@ function supRow(z) {
 // 2026-12-20 Kimi：要補的那幾項旁邊有「買好了」，買回來按一下（數的要打買了幾個），就不會一直出現在首頁提醒
 function supLowRow(z) {
   var sub = z.mode === 'look' ? (z.min_note || '目測要補') : (z.qty == null ? '數量沒填' : '剩 ' + supN(z.qty) + (z.unit ? ' ' + z.unit : '')) + (z.min_qty != null ? '・補貨線 ' + supN(z.min_qty) : '');
-  return '<button class="spr lo" data-supo="' + z.id + '"><span class="spm">' + supNm(z) + '</span>' + supQ(z) + '</button>';
+  // 2026-12-20 Kimi：右邊灰底叉叉＝暫時不補，按了劃掉、排到要補最下面；再按一次就恢復。下次盤點或進貨會自動取消
+  return '<div class="spr lo' + (z.skip ? ' skp' : '') + '"><button class="spm" data-supo="' + z.id + '">' + supNm(z) + '</button>' + supQ(z) + '<button class="spx0' + (z.skip ? ' on' : '') + '" data-supskip="' + z.id + '" aria-label="' + (z.skip ? '改回要補' : '暫時不補') + '">' + (z.skip ? '↺' : '×') + '</button></div>';
 }
+function supLoSort(l) { return l.slice().sort(function (a, b) { return (a.skip ? 1 : 0) - (b.skip ? 1 : 0) || (a.sort || 0) - (b.sort || 0); }); }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-supskip]'); if (!b) return; e.stopPropagation();
+  var z = supById(b.getAttribute('data-supskip')); if (!z) return; var v = !z.skip; z.skip = v; render(); if (document.getElementById('skm')) stkDraw();
+  sb.from('supplies').update({ skip: v }).eq('id', z.id).then(function (r) { if (r.error) { z.skip = !v; render(); toast('沒存到，再按一次'); } else toast(v ? '「' + z.name + '」先不補' : '「' + z.name + '」改回要補'); });
+});
 function supBuy(z) {
   var done = function (ch, msg) {
     var old = { qty: z.qty, need: z.need }; Object.assign(z, ch); render(); if (document.getElementById('skm')) stkDraw();
@@ -3531,8 +3541,8 @@ function inConfirm() {
   var ups = [];
   (A.sup || []).filter(function (z) { return z.brand === A.stk.b; }).forEach(function (z) {
     var d = A.stk.d[z.id] || {};
-    if (z.mode === 'look' && d.got) ups.push([z, { need: false }]);
-    else if (z.mode === 'count' && +d.in > 0) ups.push([z, { qty: Math.round(((+z.qty || 0) + (+d.in)) * 100) / 100, need: false }]);
+    if (z.mode === 'look' && d.got) ups.push([z, { need: false, skip: false }]);
+    else if (z.mode === 'count' && +d.in > 0) ups.push([z, { qty: Math.round(((+z.qty || 0) + (+d.in)) * 100) / 100, need: false, skip: false }]);
   });
   if (!ups.length) { toast('還沒有填買了什麼'); return; }
   toast('存檔中…');
@@ -3556,9 +3566,9 @@ function supGroups(L, fn) { var G = {}, go = [], x = ''; L.forEach(function (z) 
 function ppSupply2() {
   var B = A.supB || (A.tab === 'soon:rsupply' ? '浪人' : '曼陀羅'), L = (A.sup || []).filter(function (z) { return z.brand === B; });
   var x = ppSeg([['曼陀羅', '曼陀羅'], ['浪人', '浪人'], ['美業', '美業']], B, 'sup');
-  var lo = L.filter(supIsLow), last = L.reduce(function (a, z) { return z.counted_at && (!a || z.counted_at > a) ? z.counted_at : a; }, '');
+  var lo = supLoSort(L.filter(supIsLow)), loN = lo.filter(function (z) { return !z.skip; }).length, last = L.reduce(function (a, z) { return z.counted_at && (!a || z.counted_at > a) ? z.counted_at : a; }, '');
   var amt = L.reduce(function (a, z) { return a + (z.qty != null && z.cost != null ? +z.qty * +z.cost : 0); }, 0);
-  x += '<div class="psp"><div><small>品項</small><span>' + L.length + '</span></div><i></i><div><small>要補</small><span' + (lo.length ? ' class="ow"' : '') + '>' + lo.length + '</span></div><i></i><div><small>上次盤點</small><span>' + (last ? supMd(last) : '—') + '</span></div>' + (amt ? '<i></i><div><small>存貨金額</small><span>' + ppNum(Math.round(amt)) + '</span></div>' : '') + '</div>';
+  x += '<div class="psp"><div><small>品項</small><span>' + L.length + '</span></div><i></i><div><small>要補</small><span' + (loN ? ' class="ow"' : '') + '>' + loN + '</span></div><i></i><div><small>上次盤點</small><span>' + (last ? supMd(last) : '—') + '</span></div>' + (amt ? '<i></i><div><small>存貨金額</small><span>' + ppNum(Math.round(amt)) + '</span></div>' : '') + '</div>';
   x += '<div class="skgos"><button class="btn gh" data-ingo>登記進貨</button><button class="btn" data-skgo>' + (A.stk && A.stk.b === B && A.stk.kind !== 'in' ? '繼續盤點' : '期末盤點') + '</button></div>';
   // 下一班還夠幾位：照 Google 表的「課程用量表」，數量用後台的
   var U = scRows('stock', '課程用量表') || [], cls = {};
@@ -3570,7 +3580,7 @@ function ppSupply2() {
   }).filter(Boolean);
   if (cl.length) x += '<p class="plb"><b>下一班還夠幾位</b><span>PER CLASS</span></p><div class="psp">' + cl.map(function (c, i) { return (i ? '<i></i>' : '') + '<div><small>' + c[0] + '</small><span' + (c[1] === 0 ? ' class="ow"' : '') + '>' + c[1] + ' 位</span><em class="psn">卡在' + esc(c[2].slice(0, 2).join('、')) + '</em></div>'; }).join('') + '</div>';
   // 2026-12-20 Kimi：要補的跟下面全部的要分得出來：要補整塊用淡磚紅底，下面另起「全部耗材」
-  x += '<div class="splo"><p class="plb"><b>要補</b><span>' + lo.length + ' 項</span></p>' + (lo.length ? '<div class="spg">' + lo.map(supLowRow).join('') + '</div>' : '<p class="pem">目前都夠</p>') + '</div>';
+  x += '<div class="splo"><p class="plb splh"><b>要補<small>' + loN + ' 項' + (lo.length > loN ? '・先不補 ' + (lo.length - loN) : '') + '</small></b>' + (lo.length ? '<span><i>剩餘</i><i>不補</i></span>' : '') + '</p>' + (lo.length ? '<div class="spg">' + lo.map(supLowRow).join('') + '</div>' : '<p class="pem">目前都夠</p>') + '</div>';
   x += '<p class="plb spall"><b>全部耗材</b><span>' + L.length + ' 項</span></p><div class="spsub">' + supGroups(L, supRow) + '</div>';
   return x;
 }
@@ -3594,7 +3604,7 @@ function stkDraw() {
       '<div class="skmb"><p class="pcap">格子裡填現在剩多少（淡字是上期的），目測的選還夠或要補</p>' + supGroups(L, stkRow) + '</div>' +
       '<div class="skmf"><button class="btn gh" data-skx>取消</button><button class="btn" data-skok>儲存盤點</button></div></div>';
   } else {
-    var B2 = A.stkDone.b, buy = (A.sup || []).filter(function (z) { return z.brand === B2 && supIsLow(z); });
+    var B2 = A.stkDone.b, buy = supLoSort((A.sup || []).filter(function (z) { return z.brand === B2 && supIsLow(z); }));
     x = '<div class="skmw"><div class="skmh"><div><b>' + esc(B2) + '・' + A.stkDone.label + '盤點好了</b><small>這期的存貨已經存起來，下面是這次要買的</small></div><button class="skmx" data-skend aria-label="關閉">×</button></div><div class="skmb">' +
       '<p class="plb"><b>下單清單</b><span>' + buy.length + ' 項</span></p>' + (buy.length ? '<div class="spg">' + buy.map(supLowRow).join('') + '</div>' : '<p class="pem">這期都夠，不用買</p>') + '</div><div class="skmf"><button class="btn" data-skend>關閉</button></div></div>';
   }
@@ -3612,10 +3622,10 @@ function stkConfirm(B) {
   var L = (A.sup || []).filter(function (z) { return z.brand === B; }), per = today(), rows = [], ups = [];
   L.forEach(function (z) {
     var d = A.stk.d[z.id] || {};
-    if (z.mode === 'look') { var nd = d.touch ? !!d.need : !!z.need; rows.push({ period: per, brand: B, supply_id: z.id, need: nd }); ups.push([z, { need: nd }]); return; }
+    if (z.mode === 'look') { var nd = d.touch ? !!d.need : !!z.need; rows.push({ period: per, brand: B, supply_id: z.id, need: nd }); ups.push([z, { need: nd, skip: false }]); return; }
     var en = d.end !== undefined && d.end !== '' ? +d.end : z.qty == null ? null : +z.qty, inn = null;
     rows.push({ period: per, brand: B, supply_id: z.id, qty_start: z.qty == null ? null : +z.qty, qty_in: inn, qty_end: en, need: false });
-    ups.push([z, { qty: en, need: false }]);
+    ups.push([z, { qty: en, need: false, skip: false }]);
   });
   toast('存檔中…');
   sb.from('supply_counts').upsert(rows, { onConflict: 'period,supply_id' }).then(function (r) {

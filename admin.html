@@ -690,7 +690,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmd,.lmn{text-align:center;margin:8px 0 4px}.lmd span,.lmn span{display:inline-block;font-size:11.5px;color:var(--muted);background:rgba(47,51,40,.06);border-radius:10px;padding:2px 10px}.lme{padding:18px 4px;text-align:center}
 .lmcp{background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 .lmq{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.lmq::-webkit-scrollbar{display:none}.lmq button{flex:none;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;color:var(--olive)}
-.lmi{display:flex;gap:8px;align-items:flex-end}.lmi textarea{flex:1;min-width:0;border:1px solid var(--line);border-radius:16px;padding:8px 14px;font:inherit;font-size:15px;line-height:1.4;resize:none;background:#F7F6F2;outline:none;max-height:120px}.lmi textarea:focus{border-color:var(--olive);background:#fff}
+.lmi{display:flex;gap:8px;align-items:flex-end}.lmi textarea{flex:1;min-width:0;border:1px solid var(--line);border-radius:16px;padding:8px 14px;font:inherit;font-size:15px;line-height:1.4;resize:none;background:#F7F6F2;outline:none;min-height:80px;max-height:160px}/* 2026-12-22 Kimi：回覆框做高一點，預設約 3 行，打字可長到約 6 行 */.lmi textarea:focus{border-color:var(--olive);background:#fff}
 .lmsd{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--olive);display:flex;align-items:center;justify-content:center;padding:0}.lmsd svg{width:19px;height:19px;fill:#fff;margin-left:-2px}.lmsd[disabled],.lmi textarea[disabled]{opacity:.45}.lmsd.ing{opacity:.5}
 @media (min-width:820px){.lmpg.has .lmo{display:block}body.lmopen{overflow:auto}.lmbk{display:none}
 .lmw{grid-template-columns:minmax(260px,340px) minmax(0,1fr);align-items:stretch;gap:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;height:70vh;min-height:440px}
@@ -2494,7 +2494,7 @@ function lmConv() {
     '<div class="lmm" id="lmM">' + lmBubbles() + '</div>' +
     '<div class="lmcp">' + (ok && qs.length ? '<div class="lmq">' + qs.map(function (q) { return '<button data-lmq="' + esc(q.id) + '" title="' + esc(q.text) + '">' + esc(q.text) + '</button>'; }).join('') + '</div>' : '') +
     (A.lm.pic ? '<div class="lmpk"><img src="' + esc(A.lm.pic.pv) + '" alt=""><span>' + esc(A.lm.pic.name || '照片') + '</span><button data-lmpicx aria-label="不傳這張">×</button></div>' : '') +
-    '<div class="lmi"><button class="lmph" data-lmpic aria-label="傳照片"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/></svg></button><input type="file" id="lmFile" accept="image/*" hidden><textarea id="lmTx" rows="1" placeholder="' + (ok ? '輸入訊息' : '接上 LINE 之後才能回') + '"' + (ok ? '' : ' disabled') + '></textarea><button class="lmsd" data-lmsend aria-label="送出"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div></div></div>';
+    '<div class="lmi"><button class="lmph" data-lmpic aria-label="傳照片"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/></svg></button><input type="file" id="lmFile" accept="image/*" hidden><textarea id="lmTx" rows="3" placeholder="' + (ok ? '輸入訊息' : '接上 LINE 之後才能回') + '"' + (ok ? '' : ' disabled') + '></textarea><button class="lmsd" data-lmsend aria-label="送出"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div></div></div>';
 }
 // 2026-12-17 Kimi：浪人每個聊天最上面放「客人背景」，AI 先從舊對話寫好，Kimi 和 Lucas 都可以直接改（存在 ronin_customers.bg_note，AI 之後不會蓋掉）
 function lmRc(c) {
@@ -2639,7 +2639,7 @@ function lmAfter() {
 }
 function lmFit() { var w = document.querySelector('.lmw'); if (!w) return; if (!window.matchMedia('(min-width:820px)').matches) { w.style.height = ''; return; } w.style.height = Math.max(440, window.innerHeight - (w.getBoundingClientRect().top + window.scrollY) - 28) + 'px'; }
 window.addEventListener('resize', function () { if (A.tab === 'soon:msg') lmFit(); });
-function lmGrow() { var t = document.getElementById('lmTx'); if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; } }
+function lmGrow() { var t = document.getElementById('lmTx'); if (t) { t.style.height = 'auto'; t.style.height = Math.min(Math.max(t.scrollHeight, 80), 160) + 'px'; } }
 function lmOpen(uid) {
   A.lm.cur = uid; A.lm.noteEd = 0; A.lm.bgEd = 0; A.lm.oldOn = 0; render(); window.scrollTo(0, 0);
   if (uid) lmMsgs().then(function () { var m = document.getElementById('lmM'); if (m) { m.innerHTML = lmBubbles(); m.scrollTop = m.scrollHeight; } });

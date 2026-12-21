@@ -2550,7 +2550,7 @@ function bkFindDate(tx, at) {
   return '';
 }
 function bkDetect() {
-  var ms = (A.lm.msgs || []).filter(function (m) { return m.kind === 'text' && m.dir !== 'note' && m.text && !/^［卡片/.test(m.text); }).slice(-20).reverse();
+  var ms = (A.lm.msgs || []).filter(function (m) { return m.kind === 'text' && m.dir !== 'note' && m.text && !/^(［卡片|預約成功囉|早安～提醒你)/.test(m.text); }).slice(-20).reverse();
   var t = null, d = null;
   for (var i = 0; i < ms.length && !(t && d); i++) {
     var tm = !t && bkFindTime(ms[i].text), dt = !d && bkFindDate(ms[i].text, ms[i].at);

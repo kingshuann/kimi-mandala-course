@@ -982,6 +982,8 @@ function load(keep) {
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('supplies').select('*').eq('active', true).order('sort').limit(2000).then(function (b) { A.supOff = !!b.error; A.sup = b.error ? null : (b.data || []); if (/supply/.test(A.tab) || A.tab === 'home' || /shop/.test(A.tab)) render(); }); // 2026-12-20 耗材改在後台直接點貨
     sb.from('piercing_weeklies').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.pwOff = !!b.error; A.pw = b.error ? null : (b.data || []); if (A.tab === 'soon:pweekly') render(); }); // 2026-12-20 浪人穿孔週報（雲端每週一寫進來，給 Lucas 看）
+    sb.from('weeklies').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.wkOff = !!b.error; A.wk = b.error ? null : (b.data || []); if (A.wk) A.feeds.weekly = A.wk.map(function (z) { return { at: z.created_at, title: (z.data && z.data.range || z.week_start) + ' 一週回顧' }; }); if (A.tab === 'soon:weekly') render(); else chrome(); }); // 2026-12-21 一週回顧（雲端每週一寫進來）
+    sb.from('freshes').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.frOff = !!b.error; A.fr = b.error ? null : (b.data || []); if (A.fr) A.feeds.digest = A.fr.map(function (z) { return { at: z.created_at, title: (z.data && z.data.range || z.week_start) + ' 新鮮貨' }; }); if (A.tab === 'soon:digest') render(); else chrome(); }); // 2026-12-21 新鮮貨（雲端每週一寫進來）
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
   });
@@ -1183,6 +1185,10 @@ function render() {
     body = ppBooks();
   } else if (A.tab === 'soon:pweekly' && A.pw) {
     body = pwView();
+  } else if (A.tab === 'soon:weekly' && A.wk && A.wk.length) {
+    body = wkView();
+  } else if (A.tab === 'soon:digest' && A.fr && A.fr.length) {
+    body = frView();
   } else if (isSoon(A.tab) && A.pg && A.pg[A.tab.slice(5)]) {
     body = pgView(A.tab.slice(5));
   } else if (isSoon(A.tab)) {
@@ -1346,6 +1352,9 @@ function navLive(k) {
   if (k === 'soon:pre') return !!(A.mc || A.pre);
   if (k === 'soon:rpre') return !!(A.pre || A.ro);
   if (k === 'soon:rsvc') return !!A.ro; // 2026-12-20 浪人預購接上真訂單
+  if (k === 'soon:pweekly') return !!(A.pw && A.pw.length); // 2026-12-21 三個閱讀頁接上真資料
+  if (k === 'soon:weekly') return !!(A.wk && A.wk.length);
+  if (k === 'soon:digest') return !!(A.fr && A.fr.length);
   if (!PP) return false;
   if (k === 'soon:post') return !!A.ig;
   if (k === 'soon:supply' || k === 'soon:rsupply') return !!(A.sup || A.sc);
@@ -1589,6 +1598,44 @@ function pwView() {
   return x + '</div>';
 }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pwk]'); if (!b || b.disabled) return; A.pwWk = b.getAttribute('data-pwk'); render(); window.scrollTo(0, 0); });
+// 2026-12-21 週報類共用：上一週／下一週
+function wkNav(list, cur, attr, label) {
+  var wk = list.map(function (z) { return z.week_start; }), i = wk.indexOf(cur), D = (list[i] && list[i].data) || {};
+  return '<div class="nzd"><button ' + attr + '="' + (wk[i + 1] || '') + '"' + (wk[i + 1] ? '' : ' disabled') + ' aria-label="上一週">‹</button><div><b>' + esc(D.range || cur) + '</b><small>' + (i === 0 ? '最新一份' : label) + '</small></div><button ' + attr + '="' + (wk[i - 1] || '') + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="下一週">›</button></div>';
+}
+function wkPick(list, sel) { var wk = list.map(function (z) { return z.week_start; }); return sel && wk.indexOf(sel) >= 0 ? sel : wk[0]; }
+// 一週回顧：data = { range, report: [{ t, s }], remind: [{ t, s, when }], suggest: [{ t, s }] }
+function wkView() {
+  var L = A.wk, cur = wkPick(L, A.wkWk), D = (L.filter(function (z) { return z.week_start === cur; })[0] || {}).data || {};
+  var x = '<div class="nzw">' + wkNav(L, cur, 'data-wkw', '往前的週報');
+  if ((D.report || []).length) x += '<div class="nzs"><h2><b>上週回顧</b></h2>' + D.report.map(function (z) { return '<div class="nzi"><b>' + esc(z.t) + '</b><p>' + esc(z.s) + '</p></div>'; }).join('') + '</div>';
+  if ((D.remind || []).length) x += '<div class="nzs"><h2><b>這週要記得</b>' + D.remind.length + ' 件</h2>' + D.remind.map(function (z) { return '<div class="nzi"><b>' + esc(z.t) + (z.when ? '<span class="ac">' + esc(z.when) + '</span>' : '') + '</b>' + (z.s ? '<p>' + esc(z.s) + '</p>' : '') + '</div>'; }).join('') + '</div>';
+  if ((D.suggest || []).length) x += '<div class="nzs"><h2><b>建議</b></h2>' + D.suggest.map(function (z) { return '<div class="nzi"><b>' + esc(z.t) + '</b>' + (z.s ? '<p>' + esc(z.s) + '</p>' : '') + '</div>'; }).join('') + '</div>';
+  return x + '</div>';
+}
+// 新鮮貨：data = { range, summary, highlight, sections: [{ t, items: [{ title, sub, when, where, why, url, tag }] }] }
+function frView() {
+  var L = A.fr, cur = wkPick(L, A.frWk), D = (L.filter(function (z) { return z.week_start === cur; })[0] || {}).data || {};
+  var S = (D.sections || []).filter(function (z) { return (z.items || []).length; }), sel = A.frSec && S.some(function (z) { return z.t === A.frSec; }) ? A.frSec : '';
+  var x = '<div class="nzw">' + wkNav(L, cur, 'data-frw', '往前的新鮮貨');
+  if (D.summary) x += '<div class="nzq"><span class="lb">這週最推</span><div><p class="tx">' + esc(D.summary) + '</p></div></div>';
+  x += '<div class="seg" style="margin:12px 0 4px"><button data-frs="" class="' + (sel ? '' : 'on') + '">全部</button>' + S.map(function (z) { return '<button data-frs="' + esc(z.t) + '" class="' + (sel === z.t ? 'on' : '') + '">' + esc(z.t) + '</button>'; }).join('') + '</div>';
+  S.filter(function (z) { return !sel || z.t === sel; }).forEach(function (sc) {
+    x += '<div class="nzs"><h2><b>' + esc(sc.t) + '</b>' + sc.items.length + ' 則</h2>' + sc.items.map(function (n) {
+      var meta = [n.when, n.where].filter(Boolean).join('・');
+      return '<div class="nzi"><b>' + esc(n.title) + (n.tag ? '<span class="ac' + (n.tag === '快結束' ? '' : ' no') + '">' + esc(n.tag) + '</span>' : '') + '</b>' + (n.sub ? '<p>' + esc(n.sub) + '</p>' : '') + (n.why ? '<p class="pww">為什麼推：' + esc(n.why) + '</p>' : '') +
+        ((meta || n.url) ? '<p class="pwm">' + esc(meta) + (/^https:\/\//.test(n.url || '') ? ' <a href="' + esc(n.url) + '" target="_blank" rel="noopener">看原文 ›</a>' : '') + '</p>' : '') + '</div>';
+    }).join('') + '</div>';
+  });
+  return x + '</div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-wkw],[data-frw],[data-frs]'); if (!b || b.disabled) return;
+  if (b.hasAttribute('data-wkw')) A.wkWk = b.getAttribute('data-wkw');
+  else if (b.hasAttribute('data-frw')) { A.frWk = b.getAttribute('data-frw'); A.frSec = ''; }
+  else { A.frSec = b.getAttribute('data-frs'); render(); return; }
+  render(); window.scrollTo(0, 0);
+});
 function newsView() {
   var t = today(), yd = addDays(t, -1);
   var days = (A.br || []).map(function (z) { return z.day; });

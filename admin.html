@@ -2524,11 +2524,11 @@ function lmBk(c) {
       '<p>會傳給客人：預約成功訊息、📍地址和地圖、門口照、來店前注意事項。' + (A.lm.bkLive ? '' : '<br>測試中：只會傳給 Kimi、Lucas 的私人 LINE。') + '</p>' +
       '<div class="r"><button data-bkgo' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '傳預約成功通知') + '</button><button class="gh" data-bkclose>先不要</button></div></div>';
   }
-  var l = (A.lm.bk || {})[c.user_id] || [];
+  var l = ((A.lm.bk || {})[c.user_id] || []).filter(function (k) { return new Date(k.at).getTime() > Date.now(); }); // 2026-12-22 Kimi：預約時間過了這欄就消失
   if (l.length) return l.map(function (k) {
     var td = ymd(new Date(k.at)) === today();
-    return '<div class="lmbkb"><span>📅 已預約 ' + bkDay(k.at) + ' ' + bkHm(k.at) + (k.item ? '・' + esc(k.item) : '') + '</span><small>' + (td ? '今天的預約' : '') + '</small><button class="gh bkx" data-bkx="' + k.id + '">' + (A.lm.bkxq === k.id ? '確定取消？' : '取消預約') + '</button></div>';
-  }).join('') + '<div class="lmbkb"><button class="gh" data-bkopen>＋ 再約一個時段</button></div>';
+    return '<div class="lmbkb"><span>📅 已預約 ' + bkDay(k.at) + ' ' + bkHm(k.at) + (k.item ? '・' + esc(k.item) : '') + '</span>' + (td ? '<small>今天的預約</small>' : '') + '<button class="gh bkx" data-bkx="' + k.id + '">' + (A.lm.bkxq === k.id ? '確定取消？' : '取消預約') + '</button></div>';
+  }).join(''); // 2026-12-22 Kimi：不要「再約一個時段」
   return '<div class="lmbkb"><button data-bkopen>＋ 預約成立</button><small>約好時間後按這裡，系統傳預約成功通知給客人</small></div>';
 }
 function bkPaint() { var w = document.getElementById('lmBkW'), c = lmCur(); if (w && c) w.innerHTML = lmBk(c); }

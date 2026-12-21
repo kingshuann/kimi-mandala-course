@@ -2435,14 +2435,28 @@ function lmCur() { return A.lm.cts.filter(function (c) { return c.acct === A.lm.
 function lmMe() { return /lucas/i.test(whoName()) ? 'Lucas' : 'Kimi'; }
 function lmOwner(c) { return c.owner || (c.acct === 'ronin' ? 'Lucas' : 'Kimi'); }
 function lmCount(st) { return A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && c.status === st && !lmHid(c); }).length; }
-function lmName(c) { return c.nick || c.name || 'LINE 客人（' + String(c.user_id).slice(-4) + '）'; }
+// 2026-12-21 Kimi：綁定好的客人，客服名單直接寫「姓名 電話」，一看就知道是誰（官方 LINE App 裡的名字改不到，只改後台）
+function lmPh(p) { var d = String(p || '').replace(/\D/g, ''); if (/^8869\d{8}$/.test(d)) d = '0' + d.slice(3); return d; }
+function lmWho(c) {
+  if (!c) return null;
+  if (c.acct === 'mandala' && typeof ALINE !== 'undefined' && !ALINE.off) {
+    var l = ALINE.ofUser(c.user_id);
+    if (l) { var m = (A.members || []).filter(function (x) { return x.id === l.member_id; })[0], s = (A.stu || []).filter(function (x) { return x.id === l.student_id; })[0], n = (m && m.name) || (s && s.name); if (n) return { n: n, p: lmPh((m && m.phone) || (s && s.phone)) }; }
+  }
+  if (c.acct === 'ronin') {
+    var r = lmRc(c); if (r && String(r.name || '').trim()) return { n: roName(r.name), p: lmPh(r.phone) };
+    var o = lmLc(c), k = o && lmTr(o.nickname); if (k && k !== lmTr(o.name)) return { n: k, p: '' }; // 以前在官方 LINE App 手動改好的「姓名＋電話」
+  }
+  return null;
+}
+function lmName(c) { if (c.nick) return c.nick; var w = lmWho(c); if (w) return w.n + (w.p && w.n.indexOf(w.p) < 0 ? ' ' + w.p : ''); return c.name || 'LINE 客人（' + String(c.user_id).slice(-4) + '）'; }
 function lmHm(at) { var d = new Date(at); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 function lmDay(at) { var d = ymd(new Date(at)), t = today(); return d === t ? '今天' : d === addDays(t, -1) ? '昨天' : md(d); }
 function lmT(at) { if (!at) return ''; var d = ymd(new Date(at)), t = today(); return d === t ? lmHm(at) : d === addDays(t, -1) ? '昨天' : (+d.slice(5, 7)) + '/' + (+d.slice(8)); }
 function lmAv(c) { return c.pic ? '<img class="lav" src="' + esc(c.pic) + '" alt="">' : '<span class="lav">' + esc(lmName(c).slice(0, 1)) + '</span>'; }
 function lmList() {
   var q = (A.lm.sq || '').trim().toLowerCase();
-  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && !lmHid(c) && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, c.note, c.last_text, c.acct === 'ronin' ? ((lmRc(c) || lmLc(c) || {}).bg_note || '') : ''].join(' ').toLowerCase().indexOf(q) >= 0); });
+  var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && !lmHid(c) && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, lmName(c), c.note, c.last_text, c.acct === 'ronin' ? ((lmRc(c) || lmLc(c) || {}).bg_note || '') : ''].join(' ').toLowerCase().indexOf(q) >= 0); });
   if (!l.length) return '<p class="muted lme">' + (q ? '找不到「' + esc(A.lm.sq) + '」' : A.lm.mine && A.lm.f === 'all' ? '沒有交給妳的對話' : A.lm.f === 'wait' ? '沒有在等妳回的客人 👍' : A.lm.f === 'check' ? '沒有要檢查的 👍' : '還沒有客人訊息') + '</p>';
   return l.map(function (c) {
     return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + esc(lmName(c)) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmMode(c).mode === 'me' ? '<i class="lwo lwme">我自己回</i>' : '') + (c.acct === 'ronin' && lmOld(c) ? '<i class="lwo lwold">舊帳號</i>' : '') + (lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
@@ -2471,7 +2485,7 @@ function lmConv() {
   var note = c.acct === 'ronin' ? '' : A.lm.noteEd ? '<div class="lmne"><input id="lmNote" autocomplete="off" placeholder="例：住新竹、想上初階班" value="' + esc(c.note || '') + '"><button class="btn" data-lmnsave>存</button></div>'
     : '<button class="lmnt" data-lmnote>' + (c.note ? '📝 ' + esc(c.note) : '＋ 加備註（只有妳看得到）') + '</button>';
   // 2026-12-16 Kimi：要像手機常見的聊天畫面。手機上整頁蓋滿：上面一條是客人，中間是對話，最下面是打字框
-  return '<div class="lmc noswipe"><div class="lmh"><button class="lmbk" data-lmc="" aria-label="回到名單">‹</button>' + lmAv(c) + '<span class="lmhn"><b>' + esc(lmName(c)) + '</b><small>' + (c.status === 'wait' ? '在等回覆' : c.status === 'check' ? 'AI 回好了，等妳檢查' : '回好了') + '・<a class="lmown" data-lmown>' + esc(lmOwner(c)) + ' 負責</a></small></span>' + lmModeSw(c) +
+  return '<div class="lmc noswipe"><div class="lmh"><button class="lmbk" data-lmc="" aria-label="回到名單">‹</button>' + lmAv(c) + '<span class="lmhn"><b>' + esc(lmName(c)) + '</b><small>' + (c.name && lmName(c) !== c.name ? 'LINE：' + esc(c.name) + '・' : '') + (c.status === 'wait' ? '在等回覆' : c.status === 'check' ? 'AI 回好了，等妳檢查' : '回好了') + '・<a class="lmown" data-lmown>' + esc(lmOwner(c)) + ' 負責</a></small></span>' + lmModeSw(c) +
     (c.status !== 'done' ? '<button class="lmok" data-lmdone="1">' + (c.status === 'check' ? '檢查好了' : '回好了') + '</button>' : '<button class="lmok gh" data-lmdone="0">改成要回</button>') + '</div>' + lmModeBar(c) +
     (c.acct === 'ronin' ? lmOldBar(c) + lmBg(c) : '') + '<div class="lmns">' + note + '<span id="lmQt"></span></div>' +
     '<div class="lmm" id="lmM">' + lmBubbles() + '</div>' +

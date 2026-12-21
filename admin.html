@@ -1473,7 +1473,7 @@ function unread(k) {
   if (k === 'bm') return (A.bm || []).filter(function (b) { return aft(b.saved_at); }).length;
   return (A.feeds[k] || []).filter(function (f) { return aft(f.at); }).length;
 }
-function navUnread(tab) { if (tab === 'soon:msg') return A.lm && !A.lm.off ? lmWait('mandala') : 0; var k = rdKey(tab); return k ? unread(k) : 0; }
+function navUnread(tab) { if (tab === 'soon:msg') return A.lm && !A.lm.off ? lmWait('mandala') + lmWait('ronin') : 0; /* 2026-12-21 Kimi：底部「客服」一直顯示曼陀羅＋浪人還要回的數字，回完才歸零 */ var k = rdKey(tab); return k ? unread(k) : 0; }
 function bdg(n) { return n ? '<i class="bd">' + (n > 99 ? '99+' : n) + '</i>' : ''; }
 function markSeen() {
   var k = rdKey(A.tab);

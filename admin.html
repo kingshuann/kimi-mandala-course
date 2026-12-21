@@ -2709,7 +2709,16 @@ function lmSet(st) {
   var c = lmCur(); if (!c) return; var now = new Date().toISOString(), o = st === 'done' ? { status: 'done', done_at: now } : { status: 'wait' };
   sb.from('line_contacts').update(o).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) {
     if (r.error) return toast('沒改成功：' + r.error.message);
-    Object.assign(c, o); toast(st === 'done' ? '好，這位回好了' : '已改回要回'); render();
+    Object.assign(c, o);
+    // 2026-12-22 Kimi：按「回好了」預設把這位交回 AI（Kiki／Yui）自動回覆，除非她之後自己再切回人工
+    if (st === 'done' && lmMode(c).mode === 'me') {
+      var row = { acct: c.acct, user_id: c.user_id, mode: 'ai', set_by: 'kimi', reason: null, updated_at: now };
+      return sb.from('cs_reply_mode').upsert(row, { onConflict: 'acct,user_id' }).then(function (m) {
+        if (!m.error) A.lm.mode[c.acct + '|' + c.user_id] = row;
+        toast(m.error ? '回好了，但 ' + lmAi(c.acct) + ' 沒接回來，請手動打開' : '好，這位回好了，交回給 ' + lmAi(c.acct)); render();
+      });
+    }
+    toast(st === 'done' ? '好，這位回好了' : '已改回要回'); render();
   });
 }
 // 2026-12-20 Kimi：客服可以傳照片。選的照片先縮小、傳到 line-out（LINE 要公開網址才拿得到），文字和照片同一次送出，只算 1 則

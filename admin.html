@@ -2601,22 +2601,24 @@ function msgView() {
   var x = '<div class="lmo"><div class="seg tseg lma hbtabs">' + LM_ACCTS.map(function (z) { var lb = z[1] + (lmReady(z[0]) ? '' : '・還沒接'); return z[0] === a ? '<button class="on">' + lb + '</button>' : '<button data-lmacct="' + z[0] + '">' + lb + '</button>'; }).join('') + '</div>' + lmSetup() + '</div>';
   x += '<div class="lmw' + (A.lm.cur ? ' has' : '') + '"><div class="lml"><div class="seg tseg lmf"><button data-lmf="wait" class="' + (A.lm.f === 'wait' ? 'on' : '') + '">要回的 ' + w + '</button><button data-lmf="all" class="' + (A.lm.f === 'all' ? 'on' : '') + '">全部</button><button data-lmf="check" class="' + (A.lm.f === 'check' ? 'on' : '') + '">要檢查 ' + lmCount('check') + '</button>' +
     '</div>' +
-    (a === 'mandala' ? lmYui() : '') +
+    lmYui(a) +
     (A.lm.sOpen ? '<input id="lmSq" class="lmsq" type="search" autocomplete="off" placeholder="搜尋客人名字、備註、訊息" value="' + esc(A.lm.sq || '') + '">' : '') +
     '<div id="lmL">' + lmList() + '</div></div>' +
     '<div class="lmv">' + (A.lm.cur ? lmConv() : '<div class="lmpc"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>點左邊的客人看對話</div>') + '</div></div>';
   return '<div class="lmpg' + (A.lm.cur ? ' has' : '') + '">' + x + '</div>';
 }
 // 2026-12-17 Kimi：曼陀羅客服頁顯示這個月 Yui 自動回覆花了多少錢（Yui 每回一則記一筆，12/17 晚上才開始記）
-function lmYui() {
+// 2026-12-22 Kimi：浪人客服頁也要有，算 Kiki 的（各帳號分開算）
+function lmYui(a) {
+  a = a || A.lm.acct; if (a !== 'mandala' && a !== 'ronin') return '';
   if (A.yui === undefined) {
     A.yui = null;
     sb.from('yui_usage_monthly').select('*').limit(24).then(function (r) { A.yui = r.error ? false : (r.data || []); if (A.tab === 'soon:msg') render(); });
   }
   if (!A.yui) return '';
-  var ym = today().slice(0, 7), m = A.yui.filter(function (z) { return z.month === ym; })[0] || { live_calls: 0, test_calls: 0, cost_twd_est: 0 };
+  var ym = today().slice(0, 7), m = A.yui.filter(function (z) { return z.month === ym && (z.acct || 'mandala') === a; })[0] || { live_calls: 0, test_calls: 0, cost_twd_est: 0 };
   var twd = +m.cost_twd_est || 0;
-  return '<p class="lmyui"><span>本月 Yui 花費</span><b>約 $' + (twd < 10 ? twd.toFixed(1) : Math.round(twd).toLocaleString('en-US')) + '</b><span>回了 ' + (+m.live_calls || 0) + ' 則' + (+m.test_calls ? '・測試 ' + m.test_calls + ' 次' : '') + '</span><small>12/17 起才開始算</small></p>';
+  return '<p class="lmyui"><span>本月 ' + lmAi(a) + ' 花費</span><b>約 $' + (twd < 10 ? twd.toFixed(1) : Math.round(twd).toLocaleString('en-US')) + '</b><span>回了 ' + (+m.live_calls || 0) + ' 則' + (+m.test_calls ? '・測試 ' + m.test_calls + ' 次' : '') + '</span><small>' + (a === 'ronin' ? '12/22' : '12/17') + ' 起才開始算</small></p>';
 }
 function lmPaint() {
   var l = document.getElementById('lmL'), m = document.getElementById('lmM');

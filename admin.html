@@ -2587,7 +2587,7 @@ function bkModal() {
       (tue ? '<p class="bkw">這天是週二公休日，確定要約這天嗎？</p>' : '') + live;
     foot = '<button class="btn" data-bkgo' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '確認') + '</button><button class="btn gh" data-bkclose>取消</button>';
   }
-  return '<div class="skm bkm" data-bkbg><div class="skmw"><div class="skmh"><div><b>' + ttl + '</b>' + (f.mode !== 'booked' ? '<small>會傳：預約成功訊息、📍地址和地圖、門口照、來店前注意事項</small>' : '') + '</div><button class="skmx" data-bkclose aria-label="關閉">×</button></div><div class="skmb">' + body + '</div><div class="skmf">' + foot + '</div></div></div>';
+  return '<div class="skm bkm" data-bkbg><div class="skmw"><div class="skmh"><div><b>' + ttl + '</b></div><button class="skmx" data-bkclose aria-label="關閉">×</button></div><div class="skmb">' + body + '</div><div class="skmf">' + foot + '</div></div></div>';
 }
 function bkPaint() {
   var w = document.getElementById('lmBkW'), c = lmCur(); if (w && c) w.innerHTML = lmBkChip(c);

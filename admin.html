@@ -837,7 +837,7 @@ var SLOTS = [['早上', '09:00', '12:30'], ['下午', '13:30', '17:00'], ['晚�
 var CNAME = { beginner: '初階班', teacher: '進階班' };
 var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function money(n) { return 'NT$' + (n || 0).toLocaleString('en-US'); }
+function money(n) { return '$' + (n || 0).toLocaleString('en-US'); }
 function dt(d, t) { if (!d) return ''; var x = new Date(d); return x.getFullYear() + '/' + (x.getMonth() + 1) + '/' + x.getDate() + (t ? ' ' + String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0') : ''); }
 function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function today() { return ymd(new Date()); }
@@ -985,6 +985,8 @@ function load(keep) {
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('supplies').select('*').eq('active', true).order('sort').limit(2000).then(function (b) { A.supOff = !!b.error; A.sup = b.error ? null : (b.data || []); if (/supply/.test(A.tab) || A.tab === 'home' || /shop/.test(A.tab)) render(); }); // 2026-12-20 耗材改在後台直接點貨
     sb.from('piercing_weeklies').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.pwOff = !!b.error; A.pw = b.error ? null : (b.data || []); if (A.tab === 'soon:pweekly') render(); }); // 2026-12-20 浪人穿孔週報（雲端每週一寫進來，給 Lucas 看）
+    sb.from('weeklies').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.wkOff = !!b.error; A.wk = b.error ? null : (b.data || []); if (A.wk) A.feeds.weekly = A.wk.map(function (z) { return { at: z.created_at, title: (z.data && z.data.range || z.week_start) + ' 一週回顧' }; }); if (A.tab === 'soon:weekly') render(); else chrome(); }); // 2026-12-21 一週回顧（雲端每週一寫進來）
+    sb.from('freshes').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.frOff = !!b.error; A.fr = b.error ? null : (b.data || []); if (A.fr) A.feeds.digest = A.fr.map(function (z) { return { at: z.created_at, title: (z.data && z.data.range || z.week_start) + ' 新鮮貨' }; }); if (A.tab === 'soon:digest') render(); else chrome(); }); // 2026-12-21 新鮮貨（雲端每週一寫進來）
     sb.from('briefs').select('*').order('day', { ascending: false }).limit(60).then(function (b) { A.brOff = !!b.error; A.br = b.data || []; if (!A.brOff) A.feeds.news = A.br.map(function (z) { return { at: z.created_at, title: z.day + ' 晨報' }; }); if (A.tab === 'soon:news' || A.tab === 'home') render(); else chrome(); });
     return sb.from('contents').select('*').order('created_at', { ascending: false }).limit(1000).then(function (c) { A.ctOff = !!c.error; A.ct = c.data || []; if (A.tab === 'ct' || A.gsq) render(); });
   });
@@ -1131,7 +1133,7 @@ function render() {
     });
     // 2026-12-16 Kimi：曼陀羅、浪人的訂單頁最上面都放 待對帳／待出貨／這個月營業額
     var oS = mStats(os);
-    body = pgStats([['待對帳', os.filter(function (o) { return o.status === '待對帳'; }).length + ' 筆', '', 'w'], ['待出貨', os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length + ' 筆'], [(+today().slice(5, 7)) + ' 月營業額', money(oS.mt), '1 號到今天']]) +
+    body = pgStats([['待對帳', os.filter(function (o) { return o.status === '待對帳'; }).length + ' 筆', '', 'w'], ['待出貨', os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length + ' 筆'], [(+today().slice(5, 7)) + ' 月營業額', money(oS.mt), '']]) +
       '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、訂單編號、後五碼、課程" value="' + esc(A.q) + '">' +
       '</div>' + ofBar() + orderTable(list); // 2026-12-17 Kimi：狀態和類別收進一個「篩選」，裡面打勾、可以複選；匯出移到右邊
   } else if (A.tab === 'members') {
@@ -1186,6 +1188,10 @@ function render() {
     body = ppBooks();
   } else if (A.tab === 'soon:pweekly' && A.pw) {
     body = pwView();
+  } else if (A.tab === 'soon:weekly' && A.wk && A.wk.length) {
+    body = wkView();
+  } else if (A.tab === 'soon:digest' && A.fr && A.fr.length) {
+    body = frView();
   } else if (isSoon(A.tab) && A.pg && A.pg[A.tab.slice(5)]) {
     body = pgView(A.tab.slice(5));
   } else if (isSoon(A.tab)) {
@@ -1349,6 +1355,9 @@ function navLive(k) {
   if (k === 'soon:pre') return !!(A.mc || A.pre);
   if (k === 'soon:rpre') return !!(A.pre || A.ro);
   if (k === 'soon:rsvc') return !!A.ro; // 2026-12-20 浪人預購接上真訂單
+  if (k === 'soon:pweekly') return !!(A.pw && A.pw.length); // 2026-12-21 三個閱讀頁接上真資料
+  if (k === 'soon:weekly') return !!(A.wk && A.wk.length);
+  if (k === 'soon:digest') return !!(A.fr && A.fr.length);
   if (!PP) return false;
   if (k === 'soon:post') return !!A.ig;
   if (k === 'soon:supply' || k === 'soon:rsupply') return !!(A.sup || A.sc);
@@ -1592,6 +1601,44 @@ function pwView() {
   return x + '</div>';
 }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pwk]'); if (!b || b.disabled) return; A.pwWk = b.getAttribute('data-pwk'); render(); window.scrollTo(0, 0); });
+// 2026-12-21 週報類共用：上一週／下一週
+function wkNav(list, cur, attr, label) {
+  var wk = list.map(function (z) { return z.week_start; }), i = wk.indexOf(cur), D = (list[i] && list[i].data) || {};
+  return '<div class="nzd"><button ' + attr + '="' + (wk[i + 1] || '') + '"' + (wk[i + 1] ? '' : ' disabled') + ' aria-label="上一週">‹</button><div><b>' + esc(D.range || cur) + '</b><small>' + (i === 0 ? '最新一份' : label) + '</small></div><button ' + attr + '="' + (wk[i - 1] || '') + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="下一週">›</button></div>';
+}
+function wkPick(list, sel) { var wk = list.map(function (z) { return z.week_start; }); return sel && wk.indexOf(sel) >= 0 ? sel : wk[0]; }
+// 一週回顧：data = { range, report: [{ t, s }], remind: [{ t, s, when }], suggest: [{ t, s }] }
+function wkView() {
+  var L = A.wk, cur = wkPick(L, A.wkWk), D = (L.filter(function (z) { return z.week_start === cur; })[0] || {}).data || {};
+  var x = '<div class="nzw">' + wkNav(L, cur, 'data-wkw', '往前的週報');
+  if ((D.report || []).length) x += '<div class="nzs"><h2><b>上週回顧</b></h2>' + D.report.map(function (z) { return '<div class="nzi"><b>' + esc(z.t) + '</b><p>' + esc(z.s) + '</p></div>'; }).join('') + '</div>';
+  if ((D.remind || []).length) x += '<div class="nzs"><h2><b>這週要記得</b>' + D.remind.length + ' 件</h2>' + D.remind.map(function (z) { return '<div class="nzi"><b>' + esc(z.t) + (z.when ? '<span class="ac">' + esc(z.when) + '</span>' : '') + '</b>' + (z.s ? '<p>' + esc(z.s) + '</p>' : '') + '</div>'; }).join('') + '</div>';
+  if ((D.suggest || []).length) x += '<div class="nzs"><h2><b>建議</b></h2>' + D.suggest.map(function (z) { return '<div class="nzi"><b>' + esc(z.t) + '</b>' + (z.s ? '<p>' + esc(z.s) + '</p>' : '') + '</div>'; }).join('') + '</div>';
+  return x + '</div>';
+}
+// 新鮮貨：data = { range, summary, highlight, sections: [{ t, items: [{ title, sub, when, where, why, url, tag }] }] }
+function frView() {
+  var L = A.fr, cur = wkPick(L, A.frWk), D = (L.filter(function (z) { return z.week_start === cur; })[0] || {}).data || {};
+  var S = (D.sections || []).filter(function (z) { return (z.items || []).length; }), sel = A.frSec && S.some(function (z) { return z.t === A.frSec; }) ? A.frSec : '';
+  var x = '<div class="nzw">' + wkNav(L, cur, 'data-frw', '往前的新鮮貨');
+  if (D.summary) x += '<div class="nzq"><span class="lb">這週最推</span><div><p class="tx">' + esc(D.summary) + '</p></div></div>';
+  x += '<div class="seg" style="margin:12px 0 4px"><button data-frs="" class="' + (sel ? '' : 'on') + '">全部</button>' + S.map(function (z) { return '<button data-frs="' + esc(z.t) + '" class="' + (sel === z.t ? 'on' : '') + '">' + esc(z.t) + '</button>'; }).join('') + '</div>';
+  S.filter(function (z) { return !sel || z.t === sel; }).forEach(function (sc) {
+    x += '<div class="nzs"><h2><b>' + esc(sc.t) + '</b>' + sc.items.length + ' 則</h2>' + sc.items.map(function (n) {
+      var meta = [n.when, n.where].filter(Boolean).join('・');
+      return '<div class="nzi"><b>' + esc(n.title) + (n.tag ? '<span class="ac' + (n.tag === '快結束' ? '' : ' no') + '">' + esc(n.tag) + '</span>' : '') + '</b>' + (n.sub ? '<p>' + esc(n.sub) + '</p>' : '') + (n.why ? '<p class="pww">為什麼推：' + esc(n.why) + '</p>' : '') +
+        ((meta || n.url) ? '<p class="pwm">' + esc(meta) + (/^https:\/\//.test(n.url || '') ? ' <a href="' + esc(n.url) + '" target="_blank" rel="noopener">看原文 ›</a>' : '') + '</p>' : '') + '</div>';
+    }).join('') + '</div>';
+  });
+  return x + '</div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-wkw],[data-frw],[data-frs]'); if (!b || b.disabled) return;
+  if (b.hasAttribute('data-wkw')) A.wkWk = b.getAttribute('data-wkw');
+  else if (b.hasAttribute('data-frw')) { A.frWk = b.getAttribute('data-frw'); A.frSec = ''; }
+  else { A.frSec = b.getAttribute('data-frs'); render(); return; }
+  render(); window.scrollTo(0, 0);
+});
 function newsView() {
   var t = today(), yd = addDays(t, -1);
   var days = (A.br || []).map(function (z) { return z.day; });
@@ -1634,7 +1681,7 @@ document.addEventListener('click', function (e) { var b = e.target.closest && e.
 // 2026-12-16 Kimi：預購追蹤，以客人為單位（一個客人常常一次訂好幾樣）。浪人＝耳環預購，9 折、下單一次付清，東西全到齊就通知客人；曼陀羅＝客製畫，先收訂金、畫完收尾款
 // 之後要接 EasyStore：進貨一匯入，自動把到貨的品項標成「到了」
 function preView(r) {
-  function nt(n) { return 'NT$' + Number(n || 0).toLocaleString(); }
+  function nt(n) { return '$' + Number(n || 0).toLocaleString(); }
   function md(d) { if (!d) return ''; var p = d.split('-'); return (+p[1]) + '/' + (+p[2]); }
   if (r) {
     var l = (A.pre.r || []);
@@ -2550,7 +2597,7 @@ function lmYui() {
   if (!A.yui) return '';
   var ym = today().slice(0, 7), m = A.yui.filter(function (z) { return z.month === ym; })[0] || { live_calls: 0, test_calls: 0, cost_twd_est: 0 };
   var twd = +m.cost_twd_est || 0;
-  return '<p class="lmyui"><span>本月 Yui 花費</span><b>約 NT$' + (twd < 10 ? twd.toFixed(1) : Math.round(twd).toLocaleString('en-US')) + '</b><span>回了 ' + (+m.live_calls || 0) + ' 則' + (+m.test_calls ? '・測試 ' + m.test_calls + ' 次' : '') + '</span><small>12/17 起才開始算</small></p>';
+  return '<p class="lmyui"><span>本月 Yui 花費</span><b>約 $' + (twd < 10 ? twd.toFixed(1) : Math.round(twd).toLocaleString('en-US')) + '</b><span>回了 ' + (+m.live_calls || 0) + ' 則' + (+m.test_calls ? '・測試 ' + m.test_calls + ' 次' : '') + '</span><small>12/17 起才開始算</small></p>';
 }
 function lmPaint() {
   var l = document.getElementById('lmL'), m = document.getElementById('lmM');
@@ -2914,7 +2961,7 @@ function homeMe(os, monthOrders) {
     (p === 'y' ? '' : '<div class="rvb"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
     '</div>';
   // 2026-12-16 Kimi：總營業額一張卡，浪人、曼陀羅各一張卡分開放，點了進各自的店舖總覽；來客、客單價那些放店舖總覽
-  // 2026-12-16 Kimi：改成四塊（浪人、曼陀羅、美業、個人 IP），字小一點、不寫 NT$；美業和個人 IP 還沒接資料
+  // 2026-12-16 Kimi：改成四塊（浪人、曼陀羅、美業、個人 IP），字小一點、不寫 $；美業和個人 IP 還沒接資料
   var n0 = function (v) { return (v || 0).toLocaleString('en-US'); };
   x += '<div class="hsg hbr h4"><button data-tab="rshop"><small>浪人</small><b>' + (rOn ? n0(ron) : '—') + '</b></button>' +
     '<button data-tab="shop"><small>曼陀羅</small><b>' + n0(mand) + '</b></button>' +
@@ -2965,7 +3012,7 @@ function ppHome(os, monthOrders) {
   x += '<div class="khd"><div><p class="ken">' + en + '</p><h1>' + hi + '，<em>' + esc(A.nick || 'Kimi 老大') + '</em></h1></div><button class="klnk" data-tab="meal">＋ 記一餐</button></div>';
   // 營業額：深綠卡
   x += '<div class="kcard"><div class="klab"><b>營業額</b><span>REVENUE</span></div><div class="kseg">' + [['m', '本月'], ['pm', '上月'], ['y', '今年']].map(function (z) { return '<button data-rvp="' + z[0] + '"' + (p === z[0] ? ' class="on"' : '') + '>' + z[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="krv"><p class="knum"><small>NT$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人＋美業</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<b>' + pct + '%</b></p>') + '</div>' +
+    '<div class="krv"><p class="knum"><small>$</small>' + n0(tot) + '</p>' + (p === 'y' ? '<p class="ksm">曼陀羅＋浪人＋美業</p>' : '<p class="ksm">目標 ' + n0(GOAL) + '<b>' + pct + '%</b></p>') + '</div>' +
     (p === 'y' ? '' : '<div class="kbar"><i style="width:' + Math.min(pct, 100) + '%"></i></div>') +
     '<div class="ksplit"><button data-tab="rshop"><small>浪人</small><span>' + (rOn ? n0(ron) : '—') + '</span></button><i></i><button data-tab="shop"><small>曼陀羅</small><span>' + n0(mand) + '</span></button><i></i><div><small>美業</small>' + (bk ? '<span>' + n0(bk) + '</span>' : '<em>' + (p === 'm' ? '月底結帳後' : '—') + '</em>') + '</div></div></div>';
   // 今天要處理
@@ -4139,7 +4186,7 @@ function homeDesk(ms, os, monthOrders) {
 }
 
 // ---- 補登舊生過去的紀錄（2026-12-08）：學生會員專區「我的報名與訂單」會多一筆，不算進本月營業額 ----
-var BF_COURSES = ['初階班：零基礎入門', '兩日進階班：職人研修', '線上初階班', '開課陪跑計劃'];
+var BF_COURSES = ['初階班', '兩日進階班：職人研修', '線上初階班', '開課陪跑計劃'];
 function backfillEditor(mid) {
   var m = A.members.filter(function (x) { return x.id === mid; })[0]; if (!m) return;
   var c = BF_COURSES[0];
@@ -4351,8 +4398,8 @@ function prodEditor(src) {
       (mode === 'buy' ? '<div class="fld"><button class="btn sm gh" data-vstart>＋ 這個商品有不同口味／款式（各自的價格和庫存）</button></div>' : '')) +
       '<div class="fld"><label>一句話介紹（商品卡上）</label><input id="pB" value="' + esc(p.brief || '') + '"></div>' +
       '<div class="fld"><label>詳細介紹（商品頁）</label><textarea id="pD" style="height:110px">' + esc(p.description || '') + '</textarea></div>' +
-      (mode === 'buy' ? '<div class="fld"><label>選項（例如香味、尺寸；價格填最便宜的，比較貴的選項後面寫 +NT$150 會自動加價）</label>' +
-        p.opts.map(function (o) { return '<div class="og"><input value="' + esc(o.name) + '" placeholder="選項名稱，例如：香味"><textarea placeholder="一行一個，例如：&#10;白鼠尾草&#10;禮物包裝 +NT$150">' + esc((o.list || []).join('\n')) + '</textarea></div>'; }).join('') +
+      (mode === 'buy' ? '<div class="fld"><label>選項（例如香味、尺寸；價格填最便宜的，比較貴的選項後面寫 +$150 會自動加價）</label>' +
+        p.opts.map(function (o) { return '<div class="og"><input value="' + esc(o.name) + '" placeholder="選項名稱，例如：香味"><textarea placeholder="一行一個，例如：&#10;白鼠尾草&#10;禮物包裝 +$150">' + esc((o.list || []).join('\n')) + '</textarea></div>'; }).join('') +
         '<button class="btn sm gh" data-padd>＋ 加一組選項</button><p class="hint">要刪掉一組，把名稱清空就好</p></div>' : '') +
       '<div class="fld"><label>規格（一行一項，格式「項目：內容」）</label><textarea id="pX" style="height:90px" placeholder="尺寸：直徑 15cm&#10;材質：木質畫板">' + esc(p.spec.map(function (r) { return r[0] + '：' + r[1]; }).join('\n')) + '</textarea></div>' +
       '<div class="row2"><div class="fld"><label>英文小標（選填）</label><input id="pE" value="' + esc(p.en || '') + '"></div><div class="fld"><label>角標（選填）</label><input id="pT" value="' + esc(p.tag || '') + '" placeholder="例如：新品"></div></div>' +
@@ -4400,7 +4447,7 @@ function prodEditor(src) {
       if (busy) return toast('照片還在上傳，等一下喔');
       if (!p.name.trim()) return toast('請填商品名稱');
       if (mode === 'url' && !/^https?:\/\//.test(p.url || '')) return toast('請貼上完整的網址（https:// 開頭）');
-      if (mode === 'buy' && p.opts.some(function (o) { return o.list.some(function (x) { return /[−-]\s*NT\$/.test(x); }); })) return toast('選項不要用減價：價格填最便宜的那個，比較貴的選項寫「+NT$100」');
+      if (mode === 'buy' && p.opts.some(function (o) { return o.list.some(function (x) { return /[−-]\s*(?:NT)?\$/.test(x); }); })) return toast('選項不要用減價：價格填最便宜的那個，比較貴的選項寫「+$100」');
       p.ask = mode === 'ask'; if (mode !== 'url') p.url = '';
       if (p.active && !p.imgs.length && !confirm('還沒有照片，確定要上架嗎？')) return;
       if (vars && mode === 'buy') {
@@ -4888,7 +4935,7 @@ function csv(rows, name) {
 <script>
 /* 2026-12-16 Kimi：板塊立體感＋數字用 Jost。每次畫面更新後，替板塊加陰影、替純數字換字體 */
 (function(){
-  var seen = new WeakSet(), NUM = /^[NT$\d,.\s%／\/+−\-—:：()（）kgcal步人件個元hx・▲▼]+$/, pend = false;
+  var seen = new WeakSet(), NUM = /^[$\d,.\s%／\/+−\-—:：()（）kgcal步人件個元hx・▲▼]+$/, pend = false;
   function tag(){
     pend = false;
     var all = document.body.getElementsByTagName('*');

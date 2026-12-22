@@ -692,7 +692,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmd,.lmn{text-align:center;margin:8px 0 4px}.lmd span,.lmn span{display:inline-block;font-size:11.5px;color:var(--muted);background:rgba(47,51,40,.06);border-radius:10px;padding:2px 10px}.lme{padding:18px 4px;text-align:center}
 .lmcp{background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 .lmq{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.lmq::-webkit-scrollbar{display:none}.lmq button{flex:none;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;color:var(--olive)}
-.lmi{display:flex;gap:8px;align-items:flex-end}.lmi textarea{flex:1;min-width:0;border:1px solid var(--line);border-radius:16px;padding:8px 14px;font:inherit;font-size:15px;line-height:1.4;resize:none;background:#F7F6F2;outline:none;min-height:40px;max-height:140px}/* 2026-12-22 Kimi：輸入框維持一行高（打長字自動長高）；整條輸入列往上墊高，避開 iPhone 底部橫條 */.lmi textarea:focus{border-color:var(--olive);background:#fff}
+.lmi{display:flex;gap:8px;align-items:flex-end}.lmi textarea{flex:1;min-width:0;border:1px solid var(--line);border-radius:16px;padding:8px 14px;font:inherit;font-size:15px;line-height:1.4;resize:none;background:#F7F6F2;outline:none;min-height:40px;max-height:81px}/* 2026-12-22 Kimi：輸入框維持一行高（打長字自動長高）；整條輸入列往上墊高，避開 iPhone 底部橫條 */.lmi textarea:focus{border-color:var(--olive);background:#fff}
 .lmsd{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--olive);display:flex;align-items:center;justify-content:center;padding:0}.lmsd svg{width:19px;height:19px;fill:#fff;margin-left:-2px}.lmsd[disabled],.lmi textarea[disabled]{opacity:.45}.lmsd.ing{opacity:.5}
 @media (min-width:820px){.lmpg.has .lmo{display:block}body.lmopen{overflow:auto}.lmbk{display:none}
 .lmw{grid-template-columns:minmax(260px,340px) minmax(0,1fr);align-items:stretch;gap:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;height:70vh;min-height:440px}
@@ -2759,6 +2759,7 @@ function lmPaint() {
   chrome();
 }
 function lmAfter() {
+  lmDraftLoad(document.getElementById('lmTx'));
   lmGrow();
   lmFit();
   var m = document.getElementById('lmM'); if (m) m.scrollTop = m.scrollHeight;
@@ -2771,7 +2772,18 @@ function lmAfter() {
 }
 function lmFit() { var w = document.querySelector('.lmw'); if (!w) return; if (!window.matchMedia('(min-width:820px)').matches) { w.style.height = ''; return; } w.style.height = Math.max(440, window.innerHeight - (w.getBoundingClientRect().top + window.scrollY) - 28) + 'px'; }
 window.addEventListener('resize', function () { if (A.tab === 'soon:msg') lmFit(); });
-function lmGrow() { var t = document.getElementById('lmTx'); if (t) { t.style.height = 'auto'; t.style.height = Math.min(Math.max(t.scrollHeight, 40), 140) + 'px'; } }
+// 2026-12-22 Kimi：回覆框打字跟著往上長高，最多三行，再多就在框裡滑；送出後縮回一行
+function lmGrow() {
+  var t = document.getElementById('lmTx'); if (!t) return;
+  t.style.height = 'auto';
+  var cs = getComputedStyle(t), lh = parseFloat(cs.lineHeight) || 21, pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0), bd = t.offsetHeight - t.clientHeight;
+  var max = Math.ceil(lh * 3 + pad + bd), h = t.scrollHeight + bd;
+  t.style.height = Math.min(Math.max(h, 40), max) + 'px'; t.style.overflowY = h > max + 1 ? 'auto' : 'hidden';
+}
+// 2026-12-22 Kimi：打到一半的字要記住，滑去看別的通知再回來還在；每位客人各記各的，送出後清掉
+function lmDk() { return 'lmDraft:' + A.lm.acct + '|' + A.lm.cur; }
+function lmDraftSave(t) { try { if (!t || t.disabled || !A.lm.cur) return; if (t.value) localStorage.setItem(lmDk(), t.value); else localStorage.removeItem(lmDk()); } catch (e) { } }
+function lmDraftLoad(t) { try { if (!t || t.disabled || !A.lm.cur || t.value) return; var v = localStorage.getItem(lmDk()); if (v) t.value = v; } catch (e) { } }
 function lmOpen(uid) {
   A.lm.cur = uid; A.lm.noteEd = 0; A.lm.bgEd = 0; A.lm.oldOn = 0; render(); window.scrollTo(0, 0);
   if (uid) lmMsgs().then(function () { var m = document.getElementById('lmM'); if (m) { m.innerHTML = lmBubbles(); m.scrollTop = m.scrollHeight; } });
@@ -2834,6 +2846,7 @@ function lmPicUp() {
 function lmSend() {
   var tx = document.getElementById('lmTx'), t = tx && tx.value.trim(), b = document.querySelector('[data-lmsend]');
   if ((!t && !A.lm.pic) || A.lm.sending) return;
+  var dk = lmDk();
   A.lm.sending = 1; if (b) b.classList.add('ing');
   lmPicUp().then(function (pic) {
     var body = { acct: A.lm.acct, user_id: A.lm.cur, text: t || '', by: whoName() }; if (pic) { body.image = pic.image; body.preview = pic.preview; }
@@ -2846,7 +2859,7 @@ function lmSend() {
       var why = function (e) { toast(e === 'quota' ? '這個月的免費則數用完了，這則沒送出' : e === 'not_connected' ? '還沒接上 LINE，這則沒送出' : e === 'bad_image' ? '這張照片傳不出去，換一張試試' : '沒送出，請再試一次'); };
       return r.error.context && r.error.context.json ? r.error.context.json().then(function (j) { why(j && j.error); }, function () { why(''); }) : why('');
     }
-    tx.value = ''; toast('已傳給客人'); if (A.lm.quota) A.lm.quota = null;
+    tx.value = ''; try { localStorage.removeItem(dk); } catch (e) { } lmGrow(); toast('已傳給客人'); if (A.lm.quota) A.lm.quota = null;
     return lmLoad().then(function () { render(); });
   });
 }
@@ -2858,7 +2871,7 @@ function lmSave() {
     toast('存好了，接著換 Webhook URL'); lmLoad().then(function () { render(); });
   });
 }
-document.addEventListener('input', function (e) { if (e.target.id === 'lmTx') lmGrow(); if (e.target.id === 'lmSq') { A.lm.sq = e.target.value; var el = document.getElementById('lmL'); if (el) el.innerHTML = lmList(); } });
+document.addEventListener('input', function (e) { if (e.target.id === 'lmTx') { lmGrow(); lmDraftSave(e.target); } if (e.target.id === 'lmSq') { A.lm.sq = e.target.value; var el = document.getElementById('lmL'); if (el) el.innerHTML = lmList(); } });
 document.addEventListener('change', function (e) {
   if (e.target.id !== 'lmNote') return; var c = lmCur(); if (!c) return; var v = e.target.value.trim();
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
@@ -2889,7 +2902,7 @@ document.addEventListener('click', function (e) {
   else if (d.bkx) lmBkX(+d.bkx);
   else if ('lmpic' in d) lmPickMenu();
   else if ('lmpicx' in d) { A.lm.pic = null; render(); }
-  else if (d.lmq) { var q = A.lm.quick.filter(function (z) { return String(z.id) === d.lmq; })[0], tx = document.getElementById('lmTx'); if (q && tx) { tx.value = (tx.value ? tx.value + '\n' : '') + q.text; tx.focus(); lmGrow(); } }
+  else if (d.lmq) { var q = A.lm.quick.filter(function (z) { return String(z.id) === d.lmq; })[0], tx = document.getElementById('lmTx'); if (q && tx) { tx.value = (tx.value ? tx.value + '\n' : '') + q.text; tx.focus(); lmGrow(); lmDraftSave(tx); } }
   else if ('lmset' in d) { A.lm.setup = 1; render(); }
   else if ('lmacct' in d) { A.lm.acct = d.lmacct; A.lm.cur = ''; A.lm.got = ''; A.lm.msgs = []; A.lm.setup = 0; A.lm.quota = null; A.lm.sq = ''; render(); window.scrollTo(0, 0); }
   else if ('lmsave' in d) lmSave();

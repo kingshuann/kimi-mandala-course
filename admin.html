@@ -327,7 +327,7 @@ body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
 .soon{text-align:center;padding:26px 18px!important}.soon .si{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--sage);align-items:center;justify-content:center;margin-bottom:8px}.soon .si svg{width:22px;height:22px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.soon b{display:block;font-size:15px;color:var(--olive);margin-bottom:4px}.soon .stg{margin-top:10px;font-size:12px;color:var(--muted)}
 .drw button.on{background:#3e47331a;font-weight:500;color:var(--olive)}
 .drw hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
-.drw .pacc{padding:2px 10px 6px}.drw .pacc small{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}.drw .pacc div{display:flex;gap:8px}.drw .pacc button{flex:1;justify-content:center;padding:7px 10px;border:1px solid var(--line);font-size:13.5px}.drw .pacc button.on{background:#3e47331a;border-color:var(--olive);color:var(--olive);font-weight:500}html.pp .drw .pacc button.on{background:#3e47331a!important}
+.drw .pacc{padding:2px 10px 6px}.drw .pacc small{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}.drw .pacc .seg{display:flex;gap:22px;margin:0}.drw .pacc .seg button{padding:4px 0;gap:7px;font-size:13.5px;color:var(--muted);border-radius:0;background:none}.drw .pacc .seg button:before{content:'';width:9px;height:9px;border-radius:3px;border:1px solid var(--soft);flex:none}.drw .pacc .seg button.on{color:var(--olive);font-weight:600}.drw .pacc .seg button.on:before{background:var(--olive);border-color:var(--olive)}html.pp .drw .pacc .seg{justify-content:flex-start!important;margin:0!important}
 .drw .sub{margin-top:auto;font-size:11.5px;color:var(--muted);padding:0 10px}
 .hi{font-size:16px;color:var(--olive);margin-bottom:12px;letter-spacing:.06em}
 .qa{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
@@ -3052,8 +3052,9 @@ function pushBtn() { return '<button data-act="push">' + IC.bell + (A.pushOn ? '
 A.pushAccts = null;
 function pushHas(a) { return !A.pushAccts || A.pushAccts.indexOf(a) >= 0; }
 function pushAcctRow() {
-  return '<div class="pacc"><small>這支手機要收哪邊的客人通知</small><div>' +
-    [['mandala', '曼陀羅'], ['ronin', '浪人']].map(function (b) { var on = pushHas(b[0]); return '<button data-pacc="' + b[0] + '" class="' + (on ? 'on' : '') + '">' + (on ? '✓ ' : '') + b[1] + '</button>'; }).join('') + '</div></div>';
+  // 2026-12-22 Kimi：樣子跟訂單頁上面的「■ 曼陀羅 □ 浪人」一樣（方框打勾）
+  return '<div class="pacc"><small>這支手機要收哪邊的客人通知</small><div class="seg pseg">' +
+    [['mandala', '曼陀羅'], ['ronin', '浪人']].map(function (b) { return '<button data-pacc="' + b[0] + '" class="' + (pushHas(b[0]) ? 'on' : '') + '">' + b[1] + '</button>'; }).join('') + '</div></div>';
 }
 function pushAcctLoad(n) {
   if (!VW.ep) return;

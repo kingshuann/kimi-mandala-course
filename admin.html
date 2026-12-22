@@ -2521,8 +2521,11 @@ function lmBkLoad(u) {
   });
 }
 function bkDay(at) { var d = new Date(at); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + BK_WK[d.getDay()] + '）'; }
-function bkHm(at) { var d = new Date(at), h = d.getHours(), ap = h < 12 ? '上午' : h < 18 ? '下午' : '晚上'; return ap + ' ' + (h > 12 ? h - 12 : h) + ':' + ('0' + d.getMinutes()).slice(-2); }
-function bkTimes() { var o = []; for (var h = 12; h < 20; h++) ['00', '30'].forEach(function (m) { o.push(('0' + h).slice(-2) + ':' + m); }); return o; }
+// 2026-12-22 Kimi：12 點前寫上午、12 點寫中午、13–17 點下午、18 點後晚上（客人看不懂「下午 12 點」）
+function bkAp(h) { return h < 12 ? '上午' : h === 12 ? '中午' : h < 18 ? '下午' : '晚上'; }
+function bkHm(at) { var d = new Date(at), h = d.getHours(); return bkAp(h) + ' ' + (h > 12 ? h - 12 : h) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function bkTl(t) { var h = +t.slice(0, 2); return bkAp(h) + ' ' + (h > 12 ? h - 12 : h) + ':' + t.slice(3); }
+function bkTimes() { var o = []; for (var h = 9; h < 22; h++) ['00', '30'].forEach(function (m) { o.push(('0' + h).slice(-2) + ':' + m); }); return o; }
 // 2026-12-22 Kimi：預約不要放對話上方 → 改成輸入框上方建議回覆那排的「傳送預約成功訊息」。
 // 點下去先彈窗：從對話自動抓日期時間給她確認（確認＝傳、修改＝手動改、取消＝關）；抓不到就顯示「沒有抓取到預約訊息」＋「＋手動新增」。
 var BK_CN = { '一': 1, '二': 2, '兩': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10, '十一': 11, '十二': 12 };
@@ -2535,7 +2538,7 @@ function bkFindTime(tx) {
     if (!m) return null; ap = m[1]; h = bkNum(m[2]); mi = m[3] === '半' ? 30 : m[4] ? +m[4] : 0;
   }
   if (!h && h !== 0 || h > 23 || mi > 59) return null;
-  if ((ap === '下午' || ap === '晚上') && h < 12) h += 12; else if (!ap && h >= 1 && h <= 8) h += 12; // 店 12:00–20:00
+  if ((ap === '下午' || ap === '晚上') && h < 12) h += 12; else if (ap === '中午' && h >= 1 && h <= 2) h += 12; else if (!ap && h >= 1 && h <= 8) h += 12; // 店 12:00–20:00；講「早上／上午 11 點」就是 11 點
   return ('0' + h).slice(-2) + ':' + ('0' + mi).slice(-2);
 }
 // 2026-12-22 Kimi：要抓「最後一次講定」的日期（客人原本約 12/22，因為公休改 12/23，要抓 12/23）。
@@ -2618,7 +2621,7 @@ function bkModal() {
     foot = '<button class="btn" data-bkedit>＋ 手動新增</button><button class="btn gh" data-bkclose>取消</button>';
   } else {
     var tue = f.date && new Date(f.date + 'T12:00:00+08:00').getDay() === 2;
-    body = '<div class="bkfm"><label>日期<input type="date" id="bkDate" value="' + esc(f.date || '') + '" min="' + today() + '"></label><label>時間<select id="bkTime">' + bkTimes().map(function (t) { return '<option' + (t === f.time ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label><label>備註（只有後台看得到，可不填）<input id="bkItem" autocomplete="off" value="' + esc(f.item || '') + '"></label></div>' +
+    body = '<div class="bkfm"><label>日期<input type="date" id="bkDate" value="' + esc(f.date || '') + '" min="' + today() + '"></label><label>時間<select id="bkTime">' + bkTimes().concat(f.time && bkTimes().indexOf(f.time) < 0 ? [f.time] : []).sort().map(function (t) { return '<option value="' + t + '"' + (t === f.time ? ' selected' : '') + '>' + bkTl(t) + '</option>'; }).join('') + '</select></label><label>備註（只有後台看得到，可不填）<input id="bkItem" autocomplete="off" value="' + esc(f.item || '') + '"></label></div>' +
       (tue ? '<p class="bkw">這天是週二公休日，確定要約這天嗎？</p>' : '') + live;
     foot = '<button class="btn" data-bkgo' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '確認') + '</button><button class="btn gh" data-bkclose>取消</button>';
   }

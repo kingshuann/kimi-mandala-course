@@ -2785,7 +2785,7 @@ function lmDk() { return 'lmDraft:' + A.lm.acct + '|' + A.lm.cur; }
 function lmDraftSave(t) { try { if (!t || t.disabled || !A.lm.cur) return; if (t.value) localStorage.setItem(lmDk(), t.value); else localStorage.removeItem(lmDk()); } catch (e) { } }
 function lmDraftLoad(t) { try { if (!t || t.disabled || !A.lm.cur || t.value) return; var v = localStorage.getItem(lmDk()); if (v) t.value = v; } catch (e) { } }
 function lmOpen(uid) {
-  A.lm.cur = uid; A.lm.noteEd = 0; A.lm.bgEd = 0; A.lm.oldOn = 0; render(); window.scrollTo(0, 0);
+  A.lm.cur = uid; A.lm.noteEd = 0; A.lm.bgEd = 0; A.lm.oldOn = 0; render(); window.scrollTo(0, 0); vwBeat(true);
   if (uid) lmMsgs().then(function () { var m = document.getElementById('lmM'); if (m) { m.innerHTML = lmBubbles(); m.scrollTop = m.scrollHeight; } });
 }
 function lmSet(st) {
@@ -2910,6 +2910,41 @@ document.addEventListener('click', function (e) {
 });
 // 開著後台時每 30 秒看一次有沒有新訊息（只更新名單和對話，不會吃掉妳正在打的字）
 setInterval(function () { if (document.hidden || !A.who || !A.loaded || !window.sb) return; lmLoad().then(function () { pushBadge(); if (A.tab === 'soon:msg') lmPaint(); else chrome(); if (A.tab === 'home') render(); }); }, 30000);
+// 2026-12-22 Kimi：正在聊的客人回覆要馬上出現在對話框（以前要等 30 秒，通知反而先跳）
+//   新訊息一進資料庫就即時收到（Realtime）；保險起見開著對話時每 5 秒也看一次這位客人有沒有新訊息
+A.lmKickT = 0;
+function lmKick() {
+  clearTimeout(A.lmKickT);
+  A.lmKickT = setTimeout(function () { if (!A.who || !A.loaded || !window.sb) return; lmLoad().then(function () { pushBadge(); if (A.tab === 'soon:msg') lmPaint(); else chrome(); }); }, 250);
+}
+function lmLive() {
+  if (A.lmLiveOn || !A.who || !A.loaded || !window.sb || !sb.channel) return; A.lmLiveOn = 1;
+  try { sb.channel('lm-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'line_msgs' }, function () { lmKick(); }).subscribe(); } catch (e) { A.lmLiveOn = 0; }
+}
+setInterval(function () {
+  lmLive();
+  if (document.hidden || !A.who || !A.loaded || !window.sb || A.tab !== 'soon:msg' || !A.lm.cur) return;
+  var c = A.lm.cur, last = A.lm.msgs.length ? A.lm.msgs[A.lm.msgs.length - 1].id : 0;
+  sb.from('line_msgs').select('id').eq('acct', A.lm.acct).eq('user_id', c).gt('id', last).limit(1).then(function (r) { if (A.lm.cur === c && r.data && r.data.length) lmKick(); });
+}, 5000);
+// 2026-12-22 Kimi：她正開著某位客人的對話時，那位客人回覆不要跳通知（別的客人照跳）
+//   開著對話時每幾秒把「正在看誰」寫到這支手機的通知訂閱上，push 看到就跳過這支手機；離開對話或關掉 App 就清掉
+var VW = { ep: '', tok: '', key: null, at: 0 };
+function vwKey() { return (!document.hidden && A.tab === 'soon:msg' && A.lm && A.lm.cur) ? A.lm.acct + '|' + A.lm.cur : null; }
+function vwBeat(force) {
+  if (!VW.ep || !window.sb || !A.who) return;
+  var k = vwKey(); if (!force && k === VW.key && (!k || Date.now() - VW.at < 8000)) return;
+  VW.key = k; VW.at = Date.now();
+  sb.auth.getSession().then(function (x) { var t = x && x.data && x.data.session && x.data.session.access_token; if (t) VW.tok = t; });
+  sb.from('push_subs').update({ view_key: k, view_at: k ? new Date().toISOString() : null }).eq('endpoint', VW.ep).then(function () { });
+}
+function vwClear() {
+  if (!VW.ep || !VW.tok || VW.key === null) return; VW.key = null; VW.at = Date.now();
+  try { fetch(SB_URL + '/rest/v1/push_subs?endpoint=eq.' + encodeURIComponent(VW.ep), { method: 'PATCH', keepalive: true, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + VW.tok, 'content-type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ view_key: null, view_at: null }) }); } catch (e) { }
+}
+setInterval(function () { vwBeat(); }, 3000);
+document.addEventListener('visibilitychange', function () { if (document.hidden) vwClear(); else { vwBeat(true); lmKick(); } });
+window.addEventListener('pagehide', vwClear);
 // ── 收藏夾（2026-12-15）：妳私訊光之村小精靈的網址，小精靈存進試算表「收藏夾（小精靈自動存）」並自動分類，這裡跟著顯示 ──
 // ── 手機通知（2026-12-21 Kimi：客人傳訊息要像 App 一樣跳通知、圖示有紅色數字）──
 // 要從主畫面的後台 App 開（iPhone iOS 16.4 以上）。浪人客人每則新訊息都通知；曼陀羅只有 Yui 轉給妳時才通知。
@@ -2920,10 +2955,10 @@ function pushApp() { return navigator.standalone || (window.matchMedia && window
 function pushBtn() { return '<button data-act="push">' + IC.bell + (A.pushOn ? '通知已開・傳一則測試' : '開啟手機通知') + '</button>'; }
 function pushB64(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
 function pushBadge() { if (!('setAppBadge' in navigator) || A.lm.off) return; var n = lmWait('mandala') + lmWait('ronin'); (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); }
-function pushReg() { return navigator.serviceWorker.register('/admin-sw.js?v=1', { scope: '/admin' }); }
+function pushReg() { return navigator.serviceWorker.register('/admin-sw.js?v=2', { scope: '/admin' }); }
 if (pushOk()) {
-  pushReg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { A.pushOn = !!s && Notification.permission === 'granted'; if (A.loaded) chrome(); }).catch(function () {});
-  navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.go) goMsgUrl(e.data.go); });
+  pushReg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { A.pushOn = !!s && Notification.permission === 'granted'; if (s) { VW.ep = s.endpoint; vwBeat(true); } if (A.loaded) chrome(); }).catch(function () {});
+  navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.go) goMsgUrl(e.data.go); if (e.data && e.data.refresh) lmKick(); });
 }
 function pushToggle() {
   document.body.classList.remove('dopen');
@@ -2934,7 +2969,7 @@ function pushToggle() {
     if (p !== 'granted') { toast('通知被關掉了：到 iPhone 設定 → 通知 → 光之村後台 打開'); throw 0; }
     return pushReg().then(function (r) { return navigator.serviceWorker.ready.then(function () { return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(PUSH_PUB) }); }); });
   }).then(function (s) {
-    var j = s.toJSON();
+    var j = s.toJSON(); VW.ep = j.endpoint;
     return sb.from('push_subs').upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, ua: navigator.userAgent.slice(0, 200) }, { onConflict: 'endpoint' });
   }).then(function (r) {
     if (r && r.error) { toast('通知存不起來：' + r.error.message); return; }

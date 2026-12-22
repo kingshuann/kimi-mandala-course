@@ -688,7 +688,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lbx{background:#fff;border-radius:18px;border-top-left-radius:6px;padding:8px 12px;font-size:15px;line-height:1.5;word-break:break-word;min-width:0;box-shadow:0 1px 1px rgba(0,0,0,.04)}
 .lmb small{flex:none;font-size:10.5px;color:var(--muted);line-height:1.3;padding-bottom:2px}
 .lmb.out{align-self:flex-end;flex-direction:row-reverse}.lmb.out .lbx{background:var(--olive);color:#fff;border-radius:18px;border-top-right-radius:6px}.lmb.out small{text-align:right}
-.lmb.fail .lbx{background:#F6E1DC;color:#A0473A}.lmb.pic .lbx{padding:0;background:none;box-shadow:none}.lim{max-width:200px;max-height:240px;border-radius:12px;display:block}.lst{width:96px;display:block}
+.lmb.fail .lbx{background:#F6E1DC;color:#A0473A}.lmb.pend:not(.fail) .lbx{opacity:.72}.lmre{border:0;background:none;padding:2px 0 0;font:inherit;font-size:12px;font-weight:600;color:#A0473A;text-decoration:underline;cursor:pointer;display:inline-block}.lmre.gh{color:var(--muted);margin-left:8px}.lmb.pic .lbx{padding:0;background:none;box-shadow:none}.lim{max-width:200px;max-height:240px;border-radius:12px;display:block}.lst{width:96px;display:block}
 .lmb.in+.lmb.out,.lmb.out+.lmb.in{margin-top:6px}
 #lmM .lbx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#lmM .lbx img{-webkit-touch-callout:none;-webkit-user-drag:none}.lmb.hl .lbx{filter:brightness(.9)}
 .lmqt{display:block;margin:0 0 5px;padding:3px 0 3px 8px;border-left:3px solid rgba(0,0,0,.18);font-size:12.5px;line-height:1.4;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmqt b{display:block;font-weight:600}.lmb.out .lmqt{border-left-color:rgba(255,255,255,.55)}.lmb.pic .lmqt{background:#fff;border-radius:8px;padding:4px 8px;color:var(--ink)}
@@ -2478,10 +2478,11 @@ function lmList() {
 function lmBubbles() {
   var od = lmOldMsgs();
   if (A.lm.got !== A.lm.cur) return od + '<p class="muted lme">讀取中…</p>';
-  if (!A.lm.msgs.length) return od + '<p class="muted lme">還沒有對話</p>';
+  var pd = lmPendHtml(), hd = lmPendHide();
+  if (!A.lm.msgs.length) return od + (pd || '<p class="muted lme">還沒有對話</p>');
   // 2026-12-16 Kimi：要像手機常見的聊天畫面。客人在左邊帶頭像、我們在右邊，時間放在泡泡旁邊
   var last = '', prev = '', c = lmCur() || {};
-  return od + A.lm.msgs.map(function (m) {
+  return od + A.lm.msgs.filter(function (m) { return !hd[m.id]; }).map(function (m) {
     var d = lmDay(m.at), h = d !== last ? '<p class="lmd"><span>' + d + '</span></p>' : ''; if (h) prev = ''; last = d;
     var aiw = m.src === 'yui' || m.src === 'kiki' ? (m.by_who || (m.src === 'kiki' ? 'Kiki' : 'Yui')) : '';
     if (m.dir === 'note') { prev = ''; return h + '<p class="lmn' + (aiw ? ' ai' : '') + '"><span>' + (aiw ? '<b>' + esc(aiw) + '：</b>' : '') + esc(m.text) + '・' + lmHm(m.at) + '</span></p>'; }
@@ -2491,7 +2492,7 @@ function lmBubbles() {
     var av = !out ? (prev === 'in' ? '<span class="lav lsp"></span>' : lmAv(c)) : ''; prev = out ? 'out' : 'in';
     if (m.quoted_line_id) inner = lmQtBox(m.quoted_line_id, c) + inner;
     return h + '<div data-mid="' + esc(m.id) + '" class="lmb ' + (out ? 'out' : 'in') + (out && aiw ? ' ai' : '') + (m.status === 'fail' ? ' fail' : '') + (u && (m.kind === 'sticker' || m.kind === 'image') ? ' pic' : '') + '">' + av + '<div class="lbx">' + inner + '</div><small>' + meta + '</small></div>';
-  }).join('');
+  }).join('') + pd;
 }
 function lmConv() {
   var c = lmCur(); if (!c) return '<p class="muted lme">點客人看對話</p>';
@@ -2872,37 +2873,85 @@ document.addEventListener('change', function (e) {
     A.lm.pic = { blob: bs[0], pvb: bs[1], pv: URL.createObjectURL(bs[1]), name: f.name.replace(/\.[^.]+$/, '') }; render();
   }, function () { toast('這張照片打不開，換一張試試'); });
 });
-function lmPicUp() {
-  var p = A.lm.pic; if (!p) return Promise.resolve(null); if (p.url) return Promise.resolve({ image: p.url, preview: p.url });
-  var k = A.lm.acct + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8), st = sb.storage.from('line-out');
-  return Promise.all([st.upload(k + '.jpg', p.blob, { contentType: 'image/jpeg' }), st.upload(k + '_p.jpg', p.pvb, { contentType: 'image/jpeg' })]).then(function (rs) {
+function lmPicUp(p) {
+  var pc = p && p.pic; if (!pc) return Promise.resolve(null); if (pc.url) return Promise.resolve({ image: pc.url, preview: pc.pvu || pc.url });
+  var k = p.acct + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8), st = sb.storage.from('line-out');
+  return Promise.all([st.upload(k + '.jpg', pc.blob, { contentType: 'image/jpeg' }), st.upload(k + '_p.jpg', pc.pvb, { contentType: 'image/jpeg' })]).then(function (rs) {
     if (rs[0].error || rs[1].error) throw new Error('up');
-    p.url = st.getPublicUrl(k + '.jpg').data.publicUrl; p.pvu = st.getPublicUrl(k + '_p.jpg').data.publicUrl;
-    return { image: p.url, preview: p.pvu };
+    pc.url = st.getPublicUrl(k + '.jpg').data.publicUrl; pc.pvu = st.getPublicUrl(k + '_p.jpg').data.publicUrl;
+    return { image: pc.url, preview: pc.pvu };
   });
+}
+// 2026-12-22 Kimi：按傳送後訊息要馬上出現在對話框，不要等 LINE 回應那一秒多
+//   按下去先把訊息放進對話框（顯示「傳送中」），真正傳送在背後跑；連續傳好幾則會照順序一則一則送
+//   真的沒傳出去，那則變紅字「沒送出」，下面可以點「重傳」或「不傳了」
+A.lm.pend = []; A.lm.pid = 0;
+function lmPendKey() { return A.lm.acct + '|' + A.lm.cur; }
+function lmPendGone(p, used) { // 資料庫裡已經有這則（傳成功了），就不用再畫「傳送中」那則；同樣的字連傳兩次，一則對一則
+  var m = A.lm.msgs.filter(function (m) { return !used[m.id] && m.id > p.after && m.dir === 'out' && m.status !== 'fail' && (p.text ? m.kind === 'text' && m.text === p.text : m.kind === 'image'); })[0];
+  if (m) used[m.id] = 1; return !!m;
+}
+function lmPendHide() { var h = {}; A.lm.pend.forEach(function (p) { if (p.key === lmPendKey()) (p.hide || []).forEach(function (i) { h[i] = 1; }); }); return h; }
+function lmPendHtml() {
+  var k = lmPendKey(), used = {};
+  return A.lm.pend.filter(function (p) { return p.key === k && !(p.st !== 'fail' && lmPendGone(p, used)); }).map(function (p) {
+    var f = p.st === 'fail', who = esc(p.by || '後台') + '<br>';
+    var meta = f ? '<small>' + who + '沒送出<br><button class="lmre" data-lmre="' + p.pid + '">重傳</button><button class="lmre gh" data-lmrex="' + p.pid + '">不傳了</button></small>' : '<small>' + who + '傳送中…</small>';
+    var cls = 'lmb out pend' + (f ? ' fail' : '');
+    var h = '';
+    if (p.text) h += '<div class="' + cls + '" data-pid="' + p.pid + '"><div class="lbx">' + (p.rq ? '<span class="lmqt"><b>' + esc(p.rq.who) + '</b>' + esc(p.rq.snip) + '</span>' : '') + esc(p.text).replace(/\n/g, '<br>') + '</div>' + (p.pic ? '<small></small>' : meta) + '</div>';
+    if (p.pic) h += '<div class="' + cls + ' pic" data-pid="' + p.pid + '"><div class="lbx"><img class="lim" src="' + esc(p.pic.pv) + '" alt="照片"></div>' + meta + '</div>';
+    return h;
+  }).join('');
+}
+function lmPendPaint() {
+  var m = document.getElementById('lmM'); if (!m) return;
+  var bot = m.scrollHeight - m.scrollTop - m.clientHeight < 120; m.innerHTML = lmBubbles(); if (bot) m.scrollTop = m.scrollHeight;
 }
 function lmSend() {
-  var tx = document.getElementById('lmTx'), t = tx && tx.value.trim(), b = document.querySelector('[data-lmsend]');
-  if ((!t && !A.lm.pic) || A.lm.sending) return;
-  var dk = lmDk();
-  A.lm.sending = 1; if (b) b.classList.add('ing');
-  lmPicUp().then(function (pic) {
-    var body = { acct: A.lm.acct, user_id: A.lm.cur, text: t || '', by: whoName() }; if (pic) { body.image = pic.image; body.preview = pic.preview; }
-    var rq = lmRq(); if (rq && t) body.quote_id = rq.id;
+  var tx = document.getElementById('lmTx'), t = tx && tx.value.trim();
+  if (!t && !A.lm.pic) return;
+  var rq = lmRq(), last = A.lm.msgs.reduce(function (x, m) { return Math.max(x, +m.id || 0); }, 0);
+  var p = { pid: ++A.lm.pid, key: lmPendKey(), acct: A.lm.acct, uid: A.lm.cur, text: t || '', pic: A.lm.pic, by: whoName(), rq: rq && t ? { id: rq.id, who: rq.who, snip: rq.snip } : null, after: last, st: 'wait', hide: [] };
+  A.lm.pend.push(p);
+  // 輸入框、照片、回覆那條馬上清掉，不用等
+  tx.value = ''; try { localStorage.removeItem(lmDk()); } catch (e) { } lmGrow();
+  A.lm.pic = null; var pk = document.querySelector('.lmpk'); if (pk) pk.remove();
+  A.lm.rq = null; lmRqPaint();
+  lmPendPaint(); var mm = document.getElementById('lmM'); if (mm) mm.scrollTop = mm.scrollHeight;
+  lmPump();
+}
+function lmPump() {
+  if (A.lm.pend.some(function (p) { return p.st === 'ing'; })) return;
+  var p = A.lm.pend.filter(function (z) { return z.st === 'wait'; })[0]; if (!p) return;
+  p.st = 'ing';
+  lmPicUp(p).then(function (pic) {
+    var body = { acct: p.acct, user_id: p.uid, text: p.text, by: p.by }; if (pic) { body.image = pic.image; body.preview = pic.preview; }
+    if (p.rq) body.quote_id = p.rq.id;
+    if (p.hide.length) body.retry_of = p.hide;
     return sb.functions.invoke('line-send', { body: body });
   }, function () { return { error: { up: 1 } }; }).then(function (r) {
-    if (r.error && r.error.up) { A.lm.sending = 0; if (b) b.classList.remove('ing'); return toast('照片沒傳上去，請再試一次'); }
-    if (!r.error) A.lm.pic = null;
-    A.lm.sending = 0; if (b) b.classList.remove('ing');
-    if (r.error) {
-      var why = function (e) { toast(e === 'quota' ? '這個月的免費則數用完了，這則沒送出' : e === 'not_connected' ? '還沒接上 LINE，這則沒送出' : e === 'bad_image' ? '這張照片傳不出去，換一張試試' : '沒送出，請再試一次'); };
-      return r.error.context && r.error.context.json ? r.error.context.json().then(function (j) { why(j && j.error); }, function () { why(''); }) : why('');
+    if (!r.error) {
+      p.st = 'ok'; A.lm.quota = null;
+      if (r.data && r.data.quote_lost) toast('已傳給客人（那則太久了，LINE 沒辦法引用，改成一般訊息）');
+      lmPump();
+      return lmLoad().then(function () { A.lm.pend = A.lm.pend.filter(function (z) { return z !== p; }); lmPaint(); });
     }
-    tx.value = ''; try { localStorage.removeItem(dk); } catch (e) { } lmGrow(); A.lm.rq = null; lmRqPaint();
-    toast(r.data && r.data.quote_lost ? '已傳給客人（那則太久了，LINE 沒辦法引用，改成一般訊息）' : '已傳給客人'); if (A.lm.quota) A.lm.quota = null;
-    return lmLoad().then(function () { render(); });
+    var fail = function (e, ids) {
+      p.st = 'fail'; if (ids && ids.length) p.hide = ids;
+      toast(e === 'up' ? '照片沒傳上去，這則沒送出' : e === 'quota' ? '這個月的免費則數用完了，這則沒送出' : e === 'not_connected' ? '還沒接上 LINE，這則沒送出' : e === 'bad_image' ? '這張照片傳不出去，換一張試試' : '這則沒送出，可以按重傳');
+      lmPendPaint(); lmPump();
+    };
+    if (r.error.up) return fail('up');
+    return r.error.context && r.error.context.json ? r.error.context.json().then(function (j) { fail(j && j.error, j && j.ids); }, function () { fail(''); }) : fail('');
   });
 }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-lmre],[data-lmrex]'); if (!b) return;
+  var id = +(b.getAttribute('data-lmre') || b.getAttribute('data-lmrex')), p = A.lm.pend.filter(function (z) { return z.pid === id; })[0]; if (!p) return;
+  if (b.hasAttribute('data-lmre')) { p.st = 'wait'; A.lm.pend = A.lm.pend.filter(function (z) { return z !== p; }).concat([p]); lmPendPaint(); lmPump(); }
+  else { A.lm.pend = A.lm.pend.filter(function (z) { return z !== p; }); lmPendPaint(); }
+});
 // 2026-12-22 Kimi：像官方 LINE 一樣，長按某則訊息跳出小選單：「回覆」（客人那邊看得到妳在回哪一則）和「複製」
 //   長按會擋掉 iPhone 原本的選字放大鏡和系統選單，兩個選單不會同時跳。只有加上之後的新訊息能回覆（舊的沒有 LINE 給的引用碼），舊的只能複製
 function lmFindLine(lid) { return A.lm.msgs.filter(function (z) { return z.line_id === lid; })[0]; }

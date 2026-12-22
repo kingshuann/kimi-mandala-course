@@ -1215,6 +1215,8 @@ function render() {
   var bzc = A.tab === 'soon:msg' ? (A.lm.acct === 'ronin' ? 'bz-rn' : A.lm.acct === 'mandala' ? 'bz-md' : '') : BIZ[A.tab] ? 'bz-md' : RBIZ[A.tab] ? 'bz-rn' : ''; // 2026-12-17 Kimi：曼陀羅、浪人的地方用各自代表色
   // 2026-12-20 Kimi：電腦版問候、頁名出現兩次。紙感版每頁自己有置中的大標，電腦版就不再放上面那排標題，搜尋列放最上面
   var ownHd = PP && isDesk() && /class="(pph|khd)"/.test(head + body); // 頁面自己有大標的才拿掉；會員資料這種沒有的照舊
+  // 2026-12-22 Kimi：iPhone 上客服回完訊息（或打字中畫面重畫）後，列表中間卡一條「上下箭頭＋打勾」的鍵盤橫條。原因是正在打字的框被重畫整頁時直接拿掉，iPhone 的鍵盤收了、橫條卻留著。重畫前先讓輸入框放開，鍵盤和橫條一起收
+  var ae = document.activeElement; if (ae && ae !== document.body && app.contains(ae) && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) ae.blur();
   app.innerHTML = ownHd ? deskHead(cur, true) + head + '<div class="bzw ' + bzc + '">' + bseg + body + '</div>' : head + deskHead(cur) + '<div class="bzw ' + bzc + '">' + bseg + body + '</div>';
   app.classList.add('in');
   chrome();

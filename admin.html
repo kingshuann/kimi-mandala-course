@@ -327,6 +327,7 @@ body{touch-action:pan-y pinch-zoom}.tw,.seg{touch-action:pan-x pan-y pinch-zoom}
 .soon{text-align:center;padding:26px 18px!important}.soon .si{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--sage);align-items:center;justify-content:center;margin-bottom:8px}.soon .si svg{width:22px;height:22px;fill:none;stroke:var(--olive);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.soon b{display:block;font-size:15px;color:var(--olive);margin-bottom:4px}.soon .stg{margin-top:10px;font-size:12px;color:var(--muted)}
 .drw button.on{background:#3e47331a;font-weight:500;color:var(--olive)}
 .drw hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+.drw .pacc{padding:2px 10px 6px}.drw .pacc small{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}.drw .pacc div{display:flex;gap:8px}.drw .pacc button{flex:1;justify-content:center;padding:7px 10px;border:1px solid var(--line);font-size:13.5px}.drw .pacc button.on{background:#3e47331a;border-color:var(--olive);color:var(--olive);font-weight:500}html.pp .drw .pacc button.on{background:#3e47331a!important}
 .drw .sub{margin-top:auto;font-size:11.5px;color:var(--muted);padding:0 10px}
 .hi{font-size:16px;color:var(--olive);margin-bottom:12px;letter-spacing:.06em}
 .qa{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
@@ -3046,12 +3047,37 @@ var PUSH_PUB = 'BOkIginUpVa6-G4-sesXlvM7FYq1ULhGPHX-YK3m0sPo9UUpmYHBZqvoKHLYOcj_
 A.pushOn = false;
 function pushOk() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function pushApp() { return navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
-function pushBtn() { return '<button data-act="push">' + IC.bell + (A.pushOn ? '通知已開・傳一則測試' : '開啟手機通知') + '</button>'; }
+function pushBtn() { return '<button data-act="push">' + IC.bell + (A.pushOn ? '通知已開・傳一則測試' : '開啟手機通知') + '</button>' + (A.pushOn ? pushAcctRow() : ''); }
+// 2026-12-22 Kimi：曼陀羅、浪人通知分開收（她平常只收曼陀羅、Lucas 只收浪人），每支手機自己選；紋繡跟著曼陀羅
+A.pushAccts = null;
+function pushHas(a) { return !A.pushAccts || A.pushAccts.indexOf(a) >= 0; }
+function pushAcctRow() {
+  return '<div class="pacc"><small>這支手機要收哪邊的客人通知</small><div>' +
+    [['mandala', '曼陀羅'], ['ronin', '浪人']].map(function (b) { var on = pushHas(b[0]); return '<button data-pacc="' + b[0] + '" class="' + (on ? 'on' : '') + '">' + (on ? '✓ ' : '') + b[1] + '</button>'; }).join('') + '</div></div>';
+}
+function pushAcctLoad(n) {
+  if (!VW.ep) return;
+  if (!window.sb || !A.who) { if ((n || 0) < 20) setTimeout(function () { pushAcctLoad((n || 0) + 1); }, 1500); return; }
+  sb.from('push_subs').select('accts').eq('endpoint', VW.ep).maybeSingle().then(function (r) { if (r.data && r.data.accts) { A.pushAccts = r.data.accts; if (A.loaded) chrome(); pushBadge(); } });
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-pacc]'); if (!t || !VW.ep) return;
+  e.preventDefault(); e.stopPropagation();
+  var a = t.getAttribute('data-pacc'), cur = (A.pushAccts || ['mandala', 'ronin', 'beauty']).slice(), on = cur.indexOf(a) >= 0;
+  var grp = a === 'mandala' ? ['mandala', 'beauty'] : [a];
+  cur = cur.filter(function (x) { return grp.indexOf(x) < 0; }); if (!on) cur = cur.concat(grp);
+  var prev = A.pushAccts; A.pushAccts = cur; chrome(); pushBadge();
+  sb.from('push_subs').update({ accts: cur }).eq('endpoint', VW.ep).then(function (r) {
+    if (r.error) { A.pushAccts = prev; chrome(); toast('沒存起來，再點一次'); return; }
+    var m = cur.indexOf('mandala') >= 0, ro = cur.indexOf('ronin') >= 0;
+    toast(m && ro ? '這支手機曼陀羅、浪人都會收到' : m ? '這支手機只收曼陀羅' : ro ? '這支手機只收浪人' : '兩邊都關了，這支手機不會收到客人通知');
+  });
+}, true);
 function pushB64(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-function pushBadge() { if (!('setAppBadge' in navigator) || A.lm.off) return; var n = lmWait('mandala') + lmWait('ronin'); (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); }
+function pushBadge() { if (!('setAppBadge' in navigator) || A.lm.off) return; var n = (pushHas('mandala') ? lmWait('mandala') : 0) + (pushHas('ronin') ? lmWait('ronin') : 0); (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); }
 function pushReg() { return navigator.serviceWorker.register('/admin-sw.js?v=2', { scope: '/admin' }); }
 if (pushOk()) {
-  pushReg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { A.pushOn = !!s && Notification.permission === 'granted'; if (s) { VW.ep = s.endpoint; vwBeat(true); } if (A.loaded) chrome(); }).catch(function () {});
+  pushReg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { A.pushOn = !!s && Notification.permission === 'granted'; if (s) { VW.ep = s.endpoint; vwBeat(true); pushAcctLoad(); } if (A.loaded) chrome(); }).catch(function () {});
   navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.go) goMsgUrl(e.data.go); if (e.data && e.data.refresh) lmKick(); });
 }
 function pushToggle() {
@@ -3063,7 +3089,7 @@ function pushToggle() {
     if (p !== 'granted') { toast('通知被關掉了：到 iPhone 設定 → 通知 → 光之村後台 打開'); throw 0; }
     return pushReg().then(function (r) { return navigator.serviceWorker.ready.then(function () { return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(PUSH_PUB) }); }); });
   }).then(function (s) {
-    var j = s.toJSON(); VW.ep = j.endpoint;
+    var j = s.toJSON(); VW.ep = j.endpoint; setTimeout(pushAcctLoad, 1500);
     return sb.from('push_subs').upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, ua: navigator.userAgent.slice(0, 200) }, { onConflict: 'endpoint' });
   }).then(function (r) {
     if (r && r.error) { toast('通知存不起來：' + r.error.message); return; }

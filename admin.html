@@ -2393,7 +2393,7 @@ A.lm = { off: true, acct: 'mandala', f: 'wait', cts: [], msgs: [], quick: [], ch
 function lmLoad() {
   return Promise.all([
     sb.from('line_contacts').select('*').order('last_at', { ascending: false }).limit(1000),
-    sb.from('line_quick').select('*').order('sort').limit(200),
+    Promise.resolve({ data: [] }), // 建議回覆已拿掉，不用再抓 line_quick
     sb.rpc('line_status'),
     sb.from('cs_reply_mode').select('*').limit(2000)
   ]).then(function (r) {
@@ -2494,7 +2494,8 @@ function lmBubbles() {
 }
 function lmConv() {
   var c = lmCur(); if (!c) return '<p class="muted lme">點客人看對話</p>';
-  var ok = lmReady(), qs = A.lm.quick.filter(function (q) { return !q.acct || q.acct === A.lm.acct; });
+  // 2026-12-22 Kimi：輸入框上方的建議回覆泡泡不要了（浪人、曼陀羅都拿掉）。浪人的「傳送預約成功訊息」照留
+  var ok = lmReady(), qs = [];
   var note = c.acct === 'ronin' ? '' : A.lm.noteEd ? '<div class="lmne"><input id="lmNote" autocomplete="off" placeholder="例：住新竹、想上初階班" value="' + esc(c.note || '') + '"><button class="btn" data-lmnsave>存</button></div>'
     : '<button class="lmnt" data-lmnote>' + (c.note ? '📝 ' + esc(c.note) : '＋ 加備註（只有妳看得到）') + '</button>';
   // 2026-12-16 Kimi：要像手機常見的聊天畫面。手機上整頁蓋滿：上面一條是客人，中間是對話，最下面是打字框

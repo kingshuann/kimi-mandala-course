@@ -982,7 +982,7 @@ function load(keep) {
     // 2026-12-16 浪人庫存：同一支程式每小時送 EasyStore 全部商品款式進 ronin_stock（一次最多讀 1000 筆，分段讀）
     rsLoad(0, []);
     hbLoad(); // 2026-12-17 身心紀錄
-    rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
+    rsHistLoad(); rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
     sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); (A.ro || []).forEach(function (o) { o.customer = roName(o.customer); }); /* 2026-12-20 Kimi：姓氏都放前面 */ roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre' || A.tab === 'soon:rsvc' || A.tab === 'soon:rstock') render(); else chrome(); });
     sb.from('ig_posts').select('*').order('ts', { ascending: false }).limit(600).then(function (b) { A.igOff = !!b.error; A.ig = b.error ? null : (b.data || []); if (A.tab === 'soon:post') render(); }); // 2026-12-19 發文接 IG
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
@@ -1870,6 +1870,7 @@ document.addEventListener('click', function (e) { var t = e.target.closest('[dat
 // ================= 浪人庫存（EasyStore） =================
 // 2026-12-16 Kimi：商品庫存只看「快賣完」「已完售」。以商品算：全部款式加起來剩 RS_LOW 個以下＝快賣完，每個款式都是 0＝已完售
 var RS_LOW = 1;
+function rsHistLoad() { sb.from('ronin_sales_hist').select('product_id,variant,qty').limit(5000).then(function (b) { A.rsh = b.error ? [] : (b.data || []); if (A.tab === 'soon:rstock') render(); }); }
 function rsLoad(from, acc) {
   sb.from('ronin_stock').select('variant_id,product_id,name,variant,sku,qty,tracked,active,price,synced_at,image').order('variant_id').range(from, from + 999).then(function (b) {
     if (b.error) { A.rsOff = true; return; }
@@ -1897,6 +1898,25 @@ function rsLastSold() {
   (A.ro || []).forEach(function (o) { if (o.cancelled) return; var t = o.paid_at || o.created_at; (o.items || []).forEach(function (it) { var k = String(it.name || '').trim(), kv = k + '|' + String(it.variant || '').trim(); if (k && (!m[k] || t > m[k])) m[k] = t; if (k && (!m[kv] || t > m[kv])) m[kv] = t; }); });
   return m;
 }
+// 2026-12-23 Kimi：每個規格加「總共賣了幾個」「近兩個月賣了幾個」。10/18 以前用 EasyStore 報表抓下來的全部紀錄（ronin_sales_hist），10/19 起用浪人訂單算
+var RS_HIST_UPTO = '2026-10-18';
+function rsSold() {
+  if (A.rsSoldC && A.rsSoldC.ro === A.ro && A.rsSoldC.h === A.rsh) return A.rsSoldC;
+  var all = {}, m2 = {}, cut = new Date(Date.now() - 61 * 864e5).toISOString(), k = function (n, v) { return String(n || '').trim() + '|' + String(v || '').trim(); };
+  (A.ro || []).forEach(function (o) {
+    if (o.cancelled || String(o.financial_status || '').toLowerCase() === 'refunded') return;
+    var t = o.created_at || o.paid_at || '', d = ymd(new Date(t));
+    (o.items || []).forEach(function (it) { var q = +it.qty || 1, kk = k(it.name, it.variant); if (d > RS_HIST_UPTO) all[kk] = (all[kk] || 0) + q; if (t >= cut) m2[kk] = (m2[kk] || 0) + q; });
+  });
+  var h = {}; (A.rsh || []).forEach(function (z) { h[z.product_id + '|' + String(z.variant || '').trim()] = +z.qty || 0; });
+  A.rsSoldC = { ro: A.ro, h: A.rsh, all: all, m2: m2, hist: h, k: k };
+  return A.rsSoldC;
+}
+function rsSoldTx(p, v) {
+  var S = rsSold(), kk = S.k(p.name, v.variant);
+  var tot = (S.hist[p.id + '|' + String(v.variant || '').trim()] || 0) + (S.all[kk] || 0);
+  return '總共賣了 ' + tot + ' 個・近兩個月 ' + (S.m2[kk] || 0) + ' 個';
+}
 function rsAlert() {
   if (!A.rs) return; A.rAlert = A.rAlert || {};
   var low = rsProducts().filter(function (p) { return !rs14k(p) && p.total > 0 && p.total <= RS_LOW; }).sort(function (a, b) { return a.total - b.total || a.name.localeCompare(b.name); });
@@ -1919,13 +1939,13 @@ function rsPg() {
   var ls = rsLastSold(), cut = new Date(Date.now() - 61 * 864e5).toISOString();
   var pimg = function (p) { var w = p.vars.filter(function (v) { return v.image; })[0]; return w ? w.image : ''; };
   // 2026-12-23 Kimi：浪人都是現貨，不算庫存不足；可以篩出剩 1 件、剩 2 件的款式，進貨時參考（14K 每款本來就 1 個，不列）
-  var qRows = function (q) { var r = []; L2.slice().sort(byName).forEach(function (p) { p.vars.forEach(function (v) { if ((+v.qty || 0) === q) r.push({ img: v.image || pimg(p), t: p.name, s: [vn(v)], r: '剩 ' + q + ' 件', no: 1 }); }); }); return r; };
+  var qRows = function (q) { var r = []; L2.slice().sort(byName).forEach(function (p) { p.vars.forEach(function (v) { if ((+v.qty || 0) === q) r.push({ img: v.image || pimg(p), t: p.name, s: [vn(v), rsSoldTx(p, v)], r: '剩 ' + q + ' 件', no: 1 }); }); }); return r; };
   var r1 = qRows(1), r2 = qRows(2);
   // 2026-12-20 Kimi：每個商品只列 2 個月內有賣掉的規格（最近賣的先），沒賣的規格不列＝不進了；整個商品 2 個月都沒賣就收進下面，只寫名字
   var oRow = function (p) {
     var nm = String(p.name).trim(), t = ls[nm] || '';
     var rv = p.vars.map(function (v) { return { v: v, t: ls[nm + '|' + String(v.variant || '').trim()] || '' }; }).filter(function (z) { return z.t >= cut; }).sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : 0; });
-    var s2 = rv.length ? rv.map(function (z) { return vn(z.v, roMD(z.t)); }) : (t >= cut ? [roMD(t)] : [p.vars.length > 1 ? p.vars.length + ' 個規格' : vn(p.vars[0] || {})]);
+    var s2 = rv.length ? rv.map(function (z) { return vn(z.v, roMD(z.t) + '・' + rsSoldTx(p, z.v)); }) : (t >= cut ? [roMD(t)] : [p.vars.length > 1 ? p.vars.length + ' 個規格' : vn(p.vars[0] || {})]);
     return { img: pimg(p), t: p.name, s: s2, r: '', no: 1, at: rv.length ? rv[0].t : t };
   };
   var outAll = out.map(oRow), outRows = outAll.filter(function (x) { return x.at >= cut; }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), outOld = outAll.filter(function (x) { return !(x.at >= cut); });
@@ -1936,7 +1956,7 @@ function rsPg() {
   P.push(r2.length ? { in: '剩 2 件', rsrows: r2 } : { in: '剩 2 件', note: '沒有剩 2 件的款式。' });
   P.push(outRows.length ? { in: '已完售', rsrows: outRows } : { in: '已完售', note: outAll.length ? '這 2 個月賣完的商品都補好了。' : '沒有賣完的商品。' });
   if (outOld.length) P.push({ in: '已完售', rsfold: '超過 2 個月沒賣、一直是 0（' + outOld.length + ' 樣）', rsrows: outOld });
-  P.push({ note: 'EasyStore 每小時更新一次。' + (last ? '上次更新 ' + dt(last, 1) + '。' : '') });
+  P.push({ note: 'EasyStore 每小時更新一次。' + (last ? '上次更新 ' + dt(last, 1) + '。' : '') + '「總共賣了」是 EasyStore 全部的銷售紀錄加上之後的訂單；「近兩個月」是最近 61 天。' });
   return P;
 }
 // ================= 浪人訂單（EasyStore） =================

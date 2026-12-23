@@ -1193,6 +1193,12 @@ function render() {
     body = ppTicket();
   } else if (PP && A.tab === 'soon:att' && A.att) {
     body = ppAtt();
+  } else if (PP && A.tab === 'soon:fin' && A.sc) {
+    body = ppFin();
+  } else if (PP && A.tab === 'soon:vault' && A.sc) {
+    body = ppCash();
+  } else if (PP && A.tab === 'soon:card' && A.sc) {
+    body = ppCard();
   } else if (PP && A.tab === 'soon:books' && A.sc) {
     body = ppBooks();
   } else if (A.tab === 'soon:tc' && A.tc) {
@@ -1286,7 +1292,7 @@ var NAV_GROUPS = [
   ['會員系統', [['members', '會員']]],
   ['課程與服務', [['sched', '排課'], ['soon:att', '上課點名'], ['soon:photo', '作品照'], ['soon:rsvc', '現場服務']]],
   ['內容與行銷', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費'], ['soon:site', '網站內容'], ['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
-  ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
+  ['錢', [['soon:fin', '財報'], ['soon:vault', '現金'], ['soon:card', '信用卡'], ['soon:books', '記帳']]], // 2026-12-18 Kimi 定：錢＝財報、現金、信用卡、記帳（報表、金庫拿掉）
 ['資訊快報', [['soon:tc', '課程資訊'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['soon:pweekly', '穿孔週報']]]]; // 2026-12-23 Kimi：閱讀改名資訊快報，加課程資訊
 // 兩個事業都有的頁：選單放曼陀羅那頁，頁面上面切到浪人那頁
 var BIZ = { shop: 'rshop', orders: 'soon:rorders', 'soon:pre': 'soon:rpre', 'soon:supply': 'soon:rsupply', 'soon:photo': 'soon:rphoto', members: 'soon:rmembers', products: 'soon:rstock', 'soon:ticket': 'soon:rticket' }, RBIZ = {};
@@ -1322,8 +1328,9 @@ var SOON = {
   ipplan: [0, 'Kimi 個人IP 的方向、課程和產品計畫，還有接下來要推的事。'],
   books: [3, '記帳試算表接進來，每筆收支和這個月的結餘都在這裡看。'],
   report: [2, '舊監控台的各式報表搬到這裡。'],
-  fin: [2, '舊監控台的財報搬到這裡。'],
-  vault: [2, '舊監控台的金庫搬到這裡。'],
+  fin: [2, '光之村每個月的損益：收入、成本、淨利。'],
+  vault: [2, '這個月收到多少、付出去多少，手頭現金還剩多少。'],
+  card: [2, '每張信用卡這期要繳多少、繳了多少、什麼時候截止。'],
   post: [2, '舊監控台的發文排程搬到這裡。'],
   fans: [2, '浪人和 Kimi 的粉絲數變化，想看再點進來。'],
   ads: [2, '這個月廣告花了多少。'],
@@ -1348,6 +1355,7 @@ var IC3 = {
   body: '<svg viewBox="0 0 24 24"><path d="M12 19s-7-4.3-7-9.2a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2C19 14.7 12 19 12 19z"/></svg>',
   post: '<svg viewBox="0 0 24 24"><path d="M20 4 3.5 11l6.5 2.5L12.5 20z"/><path d="M20 4 10 13.5"/></svg>',
   fin: '<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z"/><path d="M9 8h6M9 11.5h6M9 15h3"/></svg>',
+  card: '<svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17M7 14.5h3"/></svg>',
   vault: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="13" rx="2"/><circle cx="12" cy="11.5" r="3"/><path d="M12 8.5v1M7 18v2M17 18v2"/></svg>',
   fans: '<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.9-3.2 3-4.8 5.5-4.8s4.6 1.6 5.5 4.8"/><path d="M17 8v6M14 11h6"/></svg>',
   ads: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>',
@@ -1377,7 +1385,7 @@ function navLive(k) {
   if (!PP) return false;
   if (k === 'soon:post') return !!A.ig;
   if (k === 'soon:supply' || k === 'soon:rsupply') return !!(A.sup || A.sc);
-  if (k === 'soon:books') return !!A.sc;
+  if (k === 'soon:books' || k === 'soon:fin' || k === 'soon:vault' || k === 'soon:card') return !!A.sc;
   if (k === 'soon:att') return !!A.att && !A.attOff;
   if (k === 'soon:ticket') return !!A.pc && !A.pcOff;
   return false;
@@ -1396,7 +1404,7 @@ var PPH = { todo: ['TO-DO', 'one thing, then the next'], 'soon:msg': ['MESSAGES'
   members: ['MEMBERS', 'the people who came'], 'soon:rmembers': ['RONIN · MEMBERS', 'the people who came'],
   sched: ['SCHEDULE', 'a month of classes'], 'soon:att': ['ATTENDANCE', 'who came to the table'], 'soon:photo': ['WORKS', 'kept from the table'], 'soon:rphoto': ['RONIN · WORKS', 'kept from the table'], 'soon:rsvc': ['IN STORE', 'who came in today'],
   ct: ['CONTENT', 'one story at a time'], 'soon:post': ['POSTS', 'what goes out, and when'], 'soon:fans': ['FOLLOWERS', 'who follows, and how many'], 'soon:ads': ['ADS', 'what we spend'], 'soon:site': ['WEBSITE', 'the words on imikdots.com'], 'soon:collab': ['COLLABS', 'good work, made together'], 'soon:ipplan': ['IP PLAN', 'where this is going'],
-  'soon:books': ['SPENDING', 'where the home money goes'], 'soon:report': ['REPORTS', 'the numbers, laid out'], 'soon:fin': ['FINANCE', 'one month, on one page'], 'soon:vault': ['CASH', 'what came in, what went out'],
+  'soon:books': ['SPENDING', 'where the home money goes'], 'soon:report': ['REPORTS', 'the numbers, laid out'], 'soon:fin': ['FINANCE', 'one month, on one page'], 'soon:vault': ['CASH', 'what came in, what went out'], 'soon:card': ['CARDS', 'who owes what, and when'],
   'soon:weekly': ['WEEKLY', 'the week, looking back'], 'soon:digest': ['FRESH', 'picked for you this week'], 'soon:pweekly': ['RONIN · WEEKLY', 'the piercing world, this week'], 'soon:tc': ['COURSES', 'classes worth taking, nearby'] };
 function ppHead(k) {
   var h = PPH[k], srch = k === 'soon:msg' && !A.lm.off;
@@ -4411,11 +4419,117 @@ document.addEventListener('click', function (e) {
   else if (k === 'sup') A.supB = v;
   else if (k === 'iga') A.igA = v;
   else if (k === 'bk') A.bkM = v;
+  else if (k === 'fn') A.fnM = v;
+  else if (k === 'cs') A.csM = v;
+  else if (k === 'cd') A.cdM = v;
   else if (k === 'at') { attMark(v); return; }
   render();
 });
 // 2026-12-19 優惠券：曼陀羅的優惠碼，跟結帳時的判斷一樣（過了結束日＝已停用；沒設開始日＝還沒開放）。這頁只看不改
 function pcState(c) { var t = today(); if (c.ends_at && t > c.ends_at) return ['已停用', 'mu']; if (!c.starts_at) return ['還沒開放', 'mu']; if (t < c.starts_at) return ['還沒開始', 'mu']; return ['使用中', 'pok']; }
+// ================= 錢：財報、現金、信用卡（2026-12-23 搬進正式後台，照 12/18 Kimi 看過的樣子；資料都是村莊金庫帳本和光之村月報每小時送進來的副本） =================
+function mnRow(t, sub, v, cls) { return '<div class="prw"><div class="m"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><span class="r' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; }
+function mnSp(L) { return '<div class="psp">' + L.map(function (z) { return '<div><small>' + z[0] + '</small><span' + (z[2] ? ' class="' + z[2] + '"' : '') + '>' + z[1] + '</span></div>'; }).join('<i></i>') + '</div>'; }
+function mnMonths(ms, cur, act) { return ppSeg(ms.slice(-3).map(function (m) { return [m, (+m.slice(5)) + ' 月']; }), cur, act); }
+function mnPick(ms, v) { return v && ms.indexOf(v) >= 0 ? v : ms[ms.length - 1]; }
+// 財報：讀「YYYY-MM 月報」整頁，照列名找數字（欄：浪人、曼陀羅、美業、個人 IP、共同、合計、備註）
+function finReports() { var S = (A.sc || {}).report || {}, o = {}; Object.keys(S).forEach(function (k) { var m = k.match(/(\d{4})-(\d{2})\s*月報/); if (m) o[m[1] + '-' + m[2]] = S[k]; }); return o; }
+function ppFin() {
+  var R = finReports(), ms = Object.keys(R).sort();
+  if (!ms.length) return '<p class="pem">光之村月報還沒送進來</p>';
+  var cur = mnPick(ms, A.fnM), G = R[cur] || [], C = { 浪人: 1, 曼陀羅: 2, 美業: 3, 'Kimi 個人 IP': 4, 共同: 5, 合計: 6, 備註: 7 };
+  var row = function (lb) { for (var i = 0; i < G.length; i++) if (String(G[i][0] || '').trim() === lb) return G[i]; for (i = 0; i < G.length; i++) if (String(G[i][0] || '').indexOf(lb) === 0) return G[i]; return null; };
+  var v = function (lb, col) { var r = row(lb); return r ? scNum(r[C[col || '合計']]) : null; };
+  var sec = function (title) { var out = [], on = false; G.forEach(function (r) { var a = String(r[0] || '').trim(); if (/^【/.test(a)) { on = a.indexOf(title) >= 0; return; } if (on && a && !/合計$/.test(a)) out.push(r); }); return out; };
+  var rev = v('營業收入合計'), gp = v('毛利'), mc = v('部門邊際貢獻'), cm = v('共同費用合計'), op = v('營業淨利'), np = v('本月淨利');
+  var x = mnMonths(ms, cur, 'fn');
+  x += '<p class="pcap">光之村月報・每小時更新一次</p>';
+  x += mnSp([['營業收入', ppNum(rev)], ['本月淨利', ppNum(np), np < 0 ? 'ow' : ''], ['離 25 萬', rev == null ? '—' : ppNum(Math.max(0, GOAL - rev))]]);
+  var est = function (title) { return sec(title).some(function (r) { return /估/.test(r[7] || ''); }); };
+  var tbd = []; G.forEach(function (r) { var a = String(r[0] || '').trim(); if (a && !/^【/.test(a) && r.slice(1, 7).some(function (c) { return /待補/.test(c || ''); })) tbd.push(a.replace(/^\d{4}(／\d{4})?\s*/, '')); });
+  x += '<p class="plb"><b>本月損益明細</b><span>PROFIT</span></p><div class="prl">' +
+    mnRow('營業收入', '', ppNum(rev)) +
+    mnRow('減：營業成本', est('營業成本') ? '有些成本是估的' : '', rev != null && gp != null ? ppNum(rev - gp) : '—', 'mu') +
+    mnRow('毛利', '', ppNum(gp)) +
+    mnRow('減：各事業自己的費用', est('各事業自己的費用') ? '手續費、廣告費是估的' : '', gp != null && mc != null ? ppNum(gp - mc) : '—', 'mu') +
+    mnRow('部門邊際貢獻', '', ppNum(mc)) +
+    mnRow('減：共同費用', '', ppNum(cm), 'mu') +
+    mnRow('營業淨利', '', ppNum(op)) +
+    mnRow('減：營業外', '', op != null && np != null ? ppNum(op - np) : '—', 'mu') +
+    mnRow('本月淨利', '', ppNum(np)) + '</div>';
+  if (tbd.length) x += '<p class="pcap">還沒算進來：' + esc(tbd.join('、')) + '</p>';
+  x += '<p class="plb"><b>各事業賺多少</b><span>BY BRAND</span></p><div class="prl">' + ['浪人', '曼陀羅', '美業', 'Kimi 個人 IP'].map(function (b) {
+    var r1 = v('營業收入合計', b), r2 = v('部門邊際貢獻', b); if (!r1 && !r2) return '';
+    return mnRow(b, '收入 ' + ppNum(r1), ppNum(r2));
+  }).join('') + '</div><p class="pcap">右邊是扣掉自己的成本和費用之後剩多少（還沒扣共同費用）</p>';
+  var cl = sec('共同營業費用');
+  if (cl.length) x += '<p class="plb"><b>共同費用</b><span>COMMON</span></p><div class="prl">' + cl.map(function (r) { var n = scNum(r[5]); return mnRow(String(r[0]).replace(/^\d{4}\s*/, ''), String(r[7] || '').slice(0, 40), n == null ? (/待補/.test(r[7] || '') ? '待補' : '—') : ppNum(n), n == null ? 'mu' : ''); }).join('') + mnRow('共同費用合計', '', ppNum(cm)) + '</div>';
+  var hm = sec('跟家裡比一下');
+  if (hm.length) x += '<p class="plb"><b>跟家裡比一下</b><span>HOME</span></p><div class="prl">' + hm.map(function (r) { var n = scNum(r[6]); return mnRow(String(r[0]).replace(/（\d+ 月）/, ''), /−|-/.test(r[0]) ? '負的＝家裡用的比公司賺的多' : '', ppNum(n), n < 0 ? 'ow' : ''); }).join('') + '</div>';
+  return x;
+}
+// 現金：收到（浪人每天營業額＋公司會計帳的收入）減付出去（公司會計帳的支出＋家庭預計支出那個月）。刷卡不算，繳卡費那天才算付出去
+function vlRows(tab) { var R = scRows('vault', tab) || []; return R.map(function (r) { var d = String(r['日期'] || '').replace(/\//g, '-'); return { r: r, d: d, m: d.slice(0, 7) }; }).filter(function (z) { return /^\d{4}-\d{2}-\d{2}$/.test(z.d); }); }
+function planCol(tab, m) { // 預計支出（甘特表）：回傳那個月有金額的項目
+  var G = scRows('vault', tab) || [], h = -1; for (var i = 0; i < G.length; i++) if (String(G[i][0] || '').trim() === '項目') { h = i; break; }
+  if (h < 0) return null;
+  var lab = (+m.slice(0, 4)) + '/' + (+m.slice(5)), c = G[h].map(function (z) { return String(z || '').trim(); }).indexOf(lab); if (c < 0) return null;
+  var out = []; for (i = h + 1; i < G.length; i++) { var a = String(G[i][0] || '').trim(), n = scNum(G[i][c]); if (!a || /^【/.test(a)) continue; out.push({ t: a.replace(/^[✅❌]\s*/, ''), n: n, sub: [G[i][2], G[i][3]].filter(Boolean).join('・') }); }
+  return out;
+}
+function ppCash() {
+  var co = vlRows('公司會計帳'), ms = [];
+  co.forEach(function (z) { if (ms.indexOf(z.m) < 0) ms.push(z.m); }); (A.rd || []).forEach(function (z) { var m = String(z.date || '').slice(0, 7); if (m >= '2026-11' && ms.indexOf(m) < 0) ms.push(m); }); ms.sort();
+  if (!ms.length) return '<p class="pem">村莊金庫帳本還沒送進來</p>';
+  var cur = mnPick(ms, A.csM), x = mnMonths(ms, cur, 'cs');
+  var rd = (A.rd || []).filter(function (z) { return String(z.date || '').slice(0, 7) === cur; }), rIn = rd.reduce(function (a, z) { return a + (+z.total || 0); }, 0);
+  var M = co.filter(function (z) { return z.m === cur; }), last = M.reduce(function (a, z) { return z.d > a ? z.d : a; }, '');
+  var inB = function (b) { return M.filter(function (z) { return z.r['事業'] === b; }).reduce(function (a, z) { return a + (scNum(z.r['收入']) || 0); }, 0); };
+  var outCo = M.filter(function (z) { return scNum(z.r['支出']); }), coOut = outCo.reduce(function (a, z) { return a + scNum(z.r['支出']); }, 0);
+  var home = planCol('家庭預計支出', cur) || [], hmOut = home.reduce(function (a, z) { return a + (z.n || 0); }, 0);
+  var mIn = inB('曼陀羅'), bIn = inB('美業'), tin = rIn + mIn + bIn, tout = coOut + hmOut;
+  x += '<p class="pcap">村莊金庫帳本' + (last ? '・記到 ' + hbDate(last).s : '') + '</p>';
+  x += mnSp([['收到', ppNum(tin)], ['付出去', ppNum(tout)], ['手頭現金', ppNum(tin - tout), tin - tout < 0 ? 'ow' : '']]);
+  // 還沒付的：卡費（最新一期還欠）、本月家庭消費
+  var cf = scRows('vault', '卡費每月') || [], cms = cf.map(function (r) { return r['帳單月份']; }).filter(Boolean).sort(), cm = cms[cms.length - 1];
+  var ow = function (w) { return cf.filter(function (r) { return r['帳單月份'] === cm && (!w || r['持卡人'] === w); }).reduce(function (a, r) { return a + (scNum(r['繳完還欠']) || 0); }, 0); };
+  var hb = vlRows('家庭消費記帳').filter(function (z) { return z.m === cur; }), C = {}; hb.forEach(function (z) { var c = z.r['類別'] || '其他'; C[c] = (C[c] || 0) + (scNum(z.r['金額']) || 0); });
+  var top = Object.keys(C).sort(function (a, b) { return C[b] - C[a]; })[0], hbT = hb.reduce(function (a, z) { return a + (scNum(z.r['金額']) || 0); }, 0);
+  x += '<p class="plb"><b>還沒付的</b><span>TO PAY</span></p><div class="prl">' +
+    (cm ? '<button class="prw" data-tab="soon:card"><div class="m"><b>信用卡還沒繳清</b><small>Kimi ' + ppNum(ow('Kimi')) + '・Lucas ' + ppNum(ow('Lucas')) + '</small></div><span class="r">' + ppNum(ow()) + '</span><i class="chv">›</i></button>' : '') +
+    '<button class="prw" data-tab="soon:books"><div class="m"><b>本月家庭消費</b><small>' + (top ? '最多：' + esc(top) + ' ' + ppNum(C[top]) : '還沒記') + '</small></div><span class="r">' + ppNum(hbT) + '</span><i class="chv">›</i></button></div>';
+  x += '<p class="plb"><b>收到</b><span>IN</span></p><div class="prl">' + mnRow('浪人', '店裡每天的營業額・' + rd.filter(function (z) { return +z.total; }).length + ' 天', ppNum(rIn)) + mnRow('曼陀羅', mIn ? '' : '還沒記', mIn ? ppNum(mIn) : '—', mIn ? '' : 'mu') + mnRow('美業', bIn ? '' : '還沒記', bIn ? ppNum(bIn) : '—', bIn ? '' : 'mu') + '</div>';
+  x += '<p class="plb"><b>付出去・公司</b><span>OUT</span></p><div class="prl">' + (outCo.length ? outCo.sort(function (a, b) { return scNum(b.r['支出']) - scNum(a.r['支出']); }).map(function (z) { return mnRow(z.r['項目'] || z.r['科目'] || '', [hbDate(z.d).s, z.r['怎麼收付']].filter(Boolean).join('・'), ppNum(scNum(z.r['支出']))); }).join('') : '<p class="pem">這個月公司帳還沒有支出</p>') + mnRow('公司合計', '', ppNum(coOut)) + '</div>';
+  x += '<p class="plb"><b>付出去・家裡（照預計支出）</b><span>HOME</span></p><div class="prl">' + home.filter(function (z) { return z.n; }).sort(function (a, b) { return b.n - a.n; }).map(function (z) { return mnRow(z.t, z.sub, ppNum(z.n)); }).join('') +
+    (home.some(function (z) { return !z.n && /每月/.test(z.sub); }) ? mnRow(home.filter(function (z) { return !z.n && /每月/.test(z.sub); }).map(function (z) { return z.t; }).join('・'), '帳單來了再算', '待補', 'mu') : '') + mnRow('家裡合計', '', ppNum(hmOut)) + '</div>';
+  x += '<p class="pcap">刷卡不算在這裡，繳卡費那天才算付出去。收到的浪人用每天的營業額，曼陀羅和美業看公司會計帳。</p>';
+  return x;
+}
+// 信用卡：卡費每月，一期一頁，分 Kimi、Lucas
+function ppCard() {
+  var cf = scRows('vault', '卡費每月') || [];
+  var ms = []; cf.forEach(function (r) { var m = r['帳單月份']; if (m && ms.indexOf(m) < 0) ms.push(m); }); ms.sort();
+  if (!ms.length) return '<p class="pem">卡費每月還沒送進來</p>';
+  var cur = mnPick(ms, A.cdM), L = cf.filter(function (r) { return r['帳單月份'] === cur; }), x = mnMonths(ms, cur, 'cd');
+  var sm = function (k, l) { return (l || L).reduce(function (a, r) { return a + (scNum(r[k]) || 0); }, 0); };
+  var up = L.reduce(function (a, r) { return (r['更新日'] || '') > a ? r['更新日'] : a; }, '');
+  x += '<p class="pcap">卡費每月・' + (+cur.slice(5)) + ' 月這期' + (up ? '・更新到 ' + hbDate(up.replace(/\//g, '-')).s : '') + '</p>';
+  x += mnSp([['總卡費', ppNum(sm('帳單應繳'))], ['已繳', ppNum(sm('這期已繳'))], ['還沒繳清', ppNum(sm('繳完還欠')), sm('繳完還欠') ? 'ow' : '']]);
+  var t = today();
+  ['Kimi', 'Lucas'].forEach(function (w) {
+    var l = L.filter(function (r) { return r['持卡人'] === w; }); if (!l.length) return;
+    x += '<p class="plb"><b>' + w + '・還欠 ' + ppNum(sm('繳完還欠', l)) + '</b><span>' + (w === 'Kimi' ? 'K' : 'L') + '</span></p><div class="prl">' + l.sort(function (a, b) { return (scNum(b['繳完還欠']) || 0) - (scNum(a['繳完還欠']) || 0); }).map(function (r) {
+      var dl = String(r['繳款截止日'] || ''), owe = scNum(r['繳完還欠']) || 0;
+      var dls = /^\d{4}-\d{2}-\d{2}$/.test(dl) ? (dl === t ? '今天截止' : dl < t ? hbDate(dl).s + ' 截止（過了）' : '截止 ' + hbDate(dl).s) : '';
+      var sub = [dls, r['最低應繳'] && owe ? '最低 ' + r['最低應繳'] : '', '應繳 ' + (r['帳單應繳'] || '—') + '・已繳 ' + (r['這期已繳'] || 0), r['本期新消費'] ? '新刷 ' + r['本期新消費'] : ''].filter(Boolean).join('・');
+      return mnRow(String(r['卡片'] || '').replace(w + ' ', ''), sub, owe ? ppNum(owe) : '繳清', owe ? (dl && dl <= t ? 'ow' : '') : 'mu');
+    }).join('') + '</div>';
+  });
+  var it = L.filter(function (r) { return scNum(r['利息與違約金']); });
+  if (it.length) x += '<p class="plb"><b>這期利息</b><span>INTEREST</span></p><div class="prl">' + mnRow('循環利息、違約金合計', it.map(function (r) { return r['卡片'] + ' ' + r['利息與違約金']; }).join('・'), ppNum(sm('利息與違約金', it))) + '</div>';
+  x += '<p class="pcap">數字從村莊金庫帳本「卡費每月」來，繳了卡費記在帳本上，這裡就會跟著變。</p>';
+  return x;
+}
 function ppTicket() {
   var L = (A.pc || []).slice(), x = '', used = function (c) { var k = '優惠碼 ' + String(c.code).toLowerCase(); return (A.orders || []).filter(function (o) { return o.status !== '已取消' && JSON.stringify(o.items || '').toLowerCase().indexOf(k) >= 0; }).length; };
   var rk = { '使用中': 0, '還沒開始': 1, '還沒開放': 2, '已停用': 3 };

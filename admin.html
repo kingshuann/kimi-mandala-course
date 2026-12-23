@@ -2789,7 +2789,15 @@ function lmOldLoad(id) {
 }
 function lmRlc() {
   if (A.lm.rlcReq) return; A.lm.rlcReq = 1;
-  sb.from('ronin_line_chats').select('chat_id,name,nickname,last_talked_at,bg_note').range(0, 4999).then(function (r) { A.lm.rlc = r.data || []; if (A.tab === 'soon:msg' && A.lm.acct === 'ronin' && !A.lm.bgEd) render(); });
+  // 2026-12-23：資料庫一次最多給 1000 筆，舊聊天有 1500 多位，要分頁抓完，不然後面的客人（例如王禹棠）對不到舊對話
+  var acc = [];
+  (function pg(from) {
+    sb.from('ronin_line_chats').select('chat_id,name,nickname,last_talked_at,bg_note').order('chat_id').range(from, from + 999).then(function (r) {
+      var d = r.data || []; acc = acc.concat(d);
+      if (!r.error && d.length === 1000) return pg(from + 1000);
+      A.lm.rlc = acc; if (A.tab === 'soon:msg' && A.lm.acct === 'ronin' && !A.lm.bgEd) render();
+    });
+  })(0);
 }
 // 背景備註存在哪裡：有在浪人會員裡就存會員資料；不在的話存舊聊天紀錄；都對不上就存在這個聊天上。三種都可以改。
 function lmBgSrc(c) {

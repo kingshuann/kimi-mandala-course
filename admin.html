@@ -2404,13 +2404,75 @@ function lmLoad() {
     if (A.lm.cur) return lmMsgs();
   });
 }
+// 2026-12-23 Kimi「往上滑看不到更早的」：先抓最新 200 則，往上滑到頂再一段一段載入更早的（line_msgs 之後是浪人 12/16 前的舊對話 ronin_chat_msgs）
+var LM_PG = 200;
+function lmKey() { return A.lm.acct + '|' + A.lm.cur; }
 function lmMsgs() {
-  var c = A.lm.cur;
-  if (A.lm.acct === 'ronin') lmBkLoad(c);
-  return sb.from('line_msgs').select('*').eq('acct', A.lm.acct).eq('user_id', c).order('at').limit(500).then(function (r) {
-    if (A.lm.cur !== c) return; A.lm.msgs = r.data || []; A.lm.got = c; return lmSign();
+  var c = A.lm.cur, a = A.lm.acct, k = a + '|' + c, pg = A.lm.pg && A.lm.pg.k === k ? A.lm.pg : null;
+  if (a === 'ronin') lmBkLoad(c);
+  var q = sb.from('line_msgs').select('*').eq('acct', a).eq('user_id', c);
+  // 已經往上載過更早的：從載到的最早那則一路抓到最新，畫面上的不會少；還沒載過就抓最新一頁
+  q = pg && pg.since ? q.gte('at', pg.since).order('at', { ascending: false }).order('id', { ascending: false }).limit(5000) : q.order('at', { ascending: false }).order('id', { ascending: false }).limit(LM_PG);
+  return q.then(function (r) {
+    if (A.lm.cur !== c || A.lm.acct !== a) return;
+    var l = (r.data || []).slice().reverse();
+    if (!pg) A.lm.pg = pg = { k: k, more: l.length >= LM_PG };
+    pg.since = l.length ? l[0].at : pg.since;
+    A.lm.msgs = l; A.lm.got = c; return lmSign();
   });
 }
+function lmMoreLine() { // 再往前抓一頁 line_msgs
+  var c = A.lm.cur, a = A.lm.acct, pg = A.lm.pg;
+  return sb.from('line_msgs').select('*').eq('acct', a).eq('user_id', c).lte('at', pg.since).order('at', { ascending: false }).order('id', { ascending: false }).limit(LM_PG).then(function (r) {
+    if (A.lm.cur !== c || A.lm.acct !== a || A.lm.pg !== pg) return false;
+    if (r.error) return false;
+    var raw = r.data || [], have = {}; A.lm.msgs.forEach(function (m) { have[m.id] = 1; });
+    var add = raw.filter(function (m) { return !have[m.id]; }).reverse();
+    pg.more = raw.length >= LM_PG && add.length > 0;
+    if (add.length) { pg.since = add[0].at; A.lm.msgs = add.concat(A.lm.msgs); }
+    return lmSign();
+  });
+}
+// 往上滑到頂：先補 line_msgs，補完了浪人再接舊帳號以前的對話（妳按過「收起以前的對話」就不自動打開）
+function lmMore() {
+  var m = document.getElementById('lmM'), c = lmCur(), pg = A.lm.pg;
+  if (!m || !c || A.lm.moreIng || A.lm.got !== A.lm.cur || !pg || pg.k !== lmKey()) return;
+  var k = pg.k, job = null;
+  if (pg.more) job = lmMoreLine;
+  else if (c.acct === 'ronin' && !A.lm.oldOn && A.lm.oldX !== k) {
+    var o = lmOld(c); if (o && o.one) { var id = o.one.chat_id; job = function () { return lmOldGet(id).then(function () { if (lmKey() === k && !A.lm.oldOn) { A.lm.oldOn = id; var b = document.querySelector('[data-lmoldv]'); if (b) b.textContent = '收起以前的對話'; } }); }; }
+  }
+  if (!job) return;
+  A.lm.moreIng = 1; lmTopPaint();
+  Promise.resolve(job()).then(function () { A.lm.moreIng = 0; if (lmKey() === k) lmKeepPaint(); }, function () { A.lm.moreIng = 0; lmTopPaint(); });
+}
+function lmOldGet(id) {
+  if (A.lm.oldMsgs && A.lm.oldMsgs.id === id) return Promise.resolve();
+  return sb.from('ronin_chat_msgs').select('ts,from_shop,kind,text').eq('chat_id', id).order('ts').limit(5000).then(function (r) { if (!r.error) A.lm.oldMsgs = { id: id, l: r.data || [] }; });
+}
+function lmKeepPaint() { // 上面多了訊息，畫面停在原本看的那則，不跳
+  var m = document.getElementById('lmM'); if (!m) return;
+  var h = m.scrollHeight, t = m.scrollTop; m.innerHTML = lmBubbles(); m.scrollTop = t + (m.scrollHeight - h);
+  lmTopChk();
+}
+function lmTopPaint() { var e = document.getElementById('lmTop'); if (e) e.outerHTML = lmTopHtml(); }
+function lmCanMore() {
+  var pg = A.lm.pg, c = lmCur(); if (!pg || pg.k !== lmKey() || !c) return false;
+  if (pg.more) return true;
+  if (c.acct !== 'ronin' || A.lm.oldOn || A.lm.oldX === pg.k) return false;
+  var o = lmOld(c); return !!(o && o.one);
+}
+function lmTopHtml() {
+  if (A.lm.moreIng) return '<p class="lmn" id="lmTop"><span>讀取更早的訊息…</span></p>';
+  if (lmCanMore()) return '<p class="lmn" id="lmTop"><span>往上滑看更早的訊息</span></p>';
+  if (A.lm.oldOn) return '<span id="lmTop"></span>';
+  return '<p class="lmn" id="lmTop"><span>後台存的對話從這裡開始，更早的要到 LINE 官方帳號 App 看</span></p>';
+}
+function lmTopChk() { // 對話很短、根本滑不動的時候，直接接著載
+  var m = document.getElementById('lmM'); if (!m || !lmCanMore() || A.lm.moreIng) return;
+  if (m.scrollTop < 150 || m.scrollHeight <= m.clientHeight + 150) lmMore();
+}
+document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.id === 'lmM' && t.scrollTop < 150) lmMore(); }, true);
 function lmSign() {
   var ps = A.lm.msgs.filter(function (m) { return m.media && !/^https?:/.test(m.media) && !A.lm.surl[m.media]; }).map(function (m) { return m.media; });
   if (!ps.length) return;
@@ -2479,10 +2541,10 @@ function lmBubbles() {
   var od = lmOldMsgs();
   if (A.lm.got !== A.lm.cur) return od + '<p class="muted lme">讀取中…</p>';
   var pd = lmPendHtml(), hd = lmPendHide();
-  if (!A.lm.msgs.length) return od + (pd || '<p class="muted lme">還沒有對話</p>');
+  if (!A.lm.msgs.length) return lmTopHtml() + od + (pd || '<p class="muted lme">還沒有對話</p>');
   // 2026-12-16 Kimi：要像手機常見的聊天畫面。客人在左邊帶頭像、我們在右邊，時間放在泡泡旁邊
   var last = '', prev = '', c = lmCur() || {};
-  return od + A.lm.msgs.filter(function (m) { return !hd[m.id]; }).map(function (m) {
+  return lmTopHtml() + od + A.lm.msgs.filter(function (m) { return !hd[m.id]; }).map(function (m) {
     var d = lmDay(m.at), h = d !== last ? '<p class="lmd"><span>' + d + '</span></p>' : ''; if (h) prev = ''; last = d;
     var aiw = m.src === 'yui' || m.src === 'kiki' ? (m.by_who || (m.src === 'kiki' ? 'Kiki' : 'Yui')) : '';
     if (m.dir === 'note') { prev = ''; return h + '<p class="lmn' + (aiw ? ' ai' : '') + '"><span>' + (aiw ? '<b>' + esc(aiw) + '：</b>' : '') + esc(m.text) + '・' + lmHm(m.at) + '</span></p>'; }
@@ -2717,10 +2779,11 @@ function lmOldMsgs() {
   }).join('') + '<p class="lmn"><span>以下是後台的對話</span></p>';
 }
 function lmOldLoad(id) {
+  if (A.lm.oldOn === id) A.lm.oldX = lmKey(); // 妳自己收起來的，往上滑就不再自動打開
   A.lm.oldOn = A.lm.oldOn === id ? 0 : id; render();
   if (!A.lm.oldOn || (A.lm.oldMsgs && A.lm.oldMsgs.id === id)) { var m0 = document.getElementById('lmM'); if (m0 && A.lm.oldOn) m0.scrollTop = 0; return; }
-  sb.from('ronin_chat_msgs').select('ts,from_shop,kind,text').eq('chat_id', id).order('ts').limit(5000).then(function (r) {
-    A.lm.oldMsgs = { id: id, l: r.data || [] }; var m = document.getElementById('lmM'); if (m && A.lm.oldOn === id) { m.innerHTML = lmBubbles(); m.scrollTop = 0; }
+  lmOldGet(id).then(function () {
+    var m = document.getElementById('lmM'); if (m && A.lm.oldOn === id) { m.innerHTML = lmBubbles(); m.scrollTop = 0; }
   });
 }
 function lmRlc() {
@@ -2824,8 +2887,8 @@ function lmDk() { return 'lmDraft:' + A.lm.acct + '|' + A.lm.cur; }
 function lmDraftSave(t) { try { if (!t || t.disabled || !A.lm.cur) return; if (t.value) localStorage.setItem(lmDk(), t.value); else localStorage.removeItem(lmDk()); } catch (e) { } }
 function lmDraftLoad(t) { try { if (!t || t.disabled || !A.lm.cur || t.value) return; var v = localStorage.getItem(lmDk()); if (v) t.value = v; } catch (e) { } }
 function lmOpen(uid) {
-  A.lm.cur = uid; A.lm.noteEd = 0; A.lm.bgEd = 0; A.lm.oldOn = 0; render(); window.scrollTo(0, 0); vwBeat(true);
-  if (uid) lmMsgs().then(function () { var m = document.getElementById('lmM'); if (m) { m.innerHTML = lmBubbles(); m.scrollTop = m.scrollHeight; } });
+  A.lm.cur = uid; A.lm.noteEd = 0; A.lm.bgEd = 0; A.lm.oldOn = 0; A.lm.oldX = ''; A.lm.pg = null; A.lm.moreIng = 0; render(); window.scrollTo(0, 0); vwBeat(true);
+  if (uid) lmMsgs().then(function () { var m = document.getElementById('lmM'); if (m) { m.innerHTML = lmBubbles(); m.scrollTop = m.scrollHeight; lmTopChk(); } });
 }
 function lmSet(st) {
   var c = lmCur(); if (!c) return; var now = new Date().toISOString(), o = st === 'done' ? { status: 'done', done_at: now } : { status: 'wait' };
@@ -3048,7 +3111,7 @@ document.addEventListener('click', function (e) {
   else if ('lmrqx' in d) { A.lm.rq = null; lmRqPaint(); }
   else if (d.lmq) { var q = A.lm.quick.filter(function (z) { return String(z.id) === d.lmq; })[0], tx = document.getElementById('lmTx'); if (q && tx) { tx.value = (tx.value ? tx.value + '\n' : '') + q.text; tx.focus(); lmGrow(); lmDraftSave(tx); } }
   else if ('lmset' in d) { A.lm.setup = 1; render(); }
-  else if ('lmacct' in d) { A.lm.acct = d.lmacct; A.lm.cur = ''; A.lm.got = ''; A.lm.msgs = []; A.lm.setup = 0; A.lm.quota = null; A.lm.sq = ''; render(); window.scrollTo(0, 0); }
+  else if ('lmacct' in d) { A.lm.acct = d.lmacct; A.lm.cur = ''; A.lm.got = ''; A.lm.msgs = []; A.lm.pg = null; A.lm.oldOn = 0; A.lm.setup = 0; A.lm.quota = null; A.lm.sq = ''; render(); window.scrollTo(0, 0); }
   else if ('lmsave' in d) lmSave();
   else if (d.lmcopy) { (navigator.clipboard ? navigator.clipboard.writeText(d.lmcopy) : Promise.reject()).then(function () { toast('網址複製好了'); }, function () { toast('沒複製成功，請長按網址自己複製'); }); }
 });

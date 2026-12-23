@@ -4444,7 +4444,7 @@ function ppFin() {
   var rev = v('營業收入合計'), gp = v('毛利'), mc = v('部門邊際貢獻'), cm = v('共同費用合計'), op = v('營業淨利'), np = v('本月淨利');
   var x = mnMonths(ms, cur, 'fn');
   x += '<p class="pcap">光之村月報・每小時更新一次</p>';
-  x += mnSp([['營業收入', ppNum(rev)], ['本月淨利', ppNum(np), np < 0 ? 'ow' : ''], ['離 25 萬', rev == null ? '—' : ppNum(Math.max(0, GOAL - rev))]]);
+  x += mnSp([['營業收入', ppNum(rev)], ['毛利', ppNum(gp)], ['本月淨利', ppNum(np), np < 0 ? 'ow' : '']]); // 2026-12-23 Kimi：財報不寫離 25 萬（那只是自己的目標）
   var est = function (title) { return sec(title).some(function (r) { return /估/.test(r[7] || ''); }); };
   var tbd = []; G.forEach(function (r) { var a = String(r[0] || '').trim(); if (a && !/^【/.test(a) && r.slice(1, 7).some(function (c) { return /待補/.test(c || ''); })) tbd.push(a.replace(/^\d{4}(／\d{4})?\s*/, '')); });
   x += '<p class="plb"><b>本月損益明細</b><span>PROFIT</span></p><div class="prl">' +

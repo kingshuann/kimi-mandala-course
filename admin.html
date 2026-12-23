@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1223c">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1223d">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -982,7 +982,7 @@ function load(keep) {
     // 2026-12-16 浪人庫存：同一支程式每小時送 EasyStore 全部商品款式進 ronin_stock（一次最多讀 1000 筆，分段讀）
     rsLoad(0, []);
     hbLoad(); // 2026-12-17 身心紀錄
-    rsHistLoad(); rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
+    rsHistLoad(); aiqLoad(); rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
     sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); (A.ro || []).forEach(function (o) { o.customer = roName(o.customer); }); /* 2026-12-20 Kimi：姓氏都放前面 */ roAlert(); if (A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre' || A.tab === 'soon:rsvc' || A.tab === 'soon:rstock') render(); else chrome(); });
     sb.from('ig_posts').select('*').order('ts', { ascending: false }).limit(600).then(function (b) { A.igOff = !!b.error; A.ig = b.error ? null : (b.data || []); if (A.tab === 'soon:post') render(); }); // 2026-12-19 發文接 IG
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
@@ -3353,6 +3353,15 @@ var KINDS = [['do', '要做'], ['decide', '要妳決定'], ['answer', '要妳回
 function kindOf(x) { return x.kind || 'do'; }
 function tdKindTag(x) { var k = kindOf(x); if (k === 'do') return ''; var n = KINDS.filter(function (y) { return y[0] === k; })[0]; return '<i class="tk tk-' + k + '">' + (n ? n[1] : k) + '</i>'; }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-tga]'); if (b) A.tarea = b.getAttribute('data-tga'); }, true); // 點店舖代辦，代辦頁先篩好那個品牌
+function aiqLoad() { sb.from('ai_requests').select('*').eq('status', 'new').order('created_at', { ascending: false }).limit(20).then(function (b) { A.aiq = b.error ? [] : (b.data || []); if (A.tab === 'todo') render(); }); }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-aitidy]'); if (!b || b.disabled) return;
+  b.disabled = true; b.textContent = '送出中…';
+  sb.from('ai_requests').insert({ kind: 'todo_tidy' }).select().then(function (r) {
+    if (r.error) { b.disabled = false; b.textContent = '✦ AI 一鍵整理'; toast('沒送出去，請再按一次'); return; }
+    A.aiq = (r.data || []).concat(A.aiq || []); toast('已送出，整理好會通知妳'); render();
+  });
+});
 function tdArea(a) { return todoOpen().filter(function (x) { return x.area === a; }).length; }
 function todoOpen() { return (A.todos || []).filter(function (x) { return !x.done && !x.parent_id; }); }
 function tdKids(x) { return (A.todos || []).filter(function (y) { return y.parent_id && String(y.parent_id) === String(x.id); }).sort(function (a, b) { return a.id - b.id; }); }
@@ -3461,13 +3470,20 @@ function tdLucasParent(x) { var p = (A.todos || []).filter(function (y) { return
 function todoView() {
   if (A.todoOff) return '<p class="muted" style="padding:20px 2px">代辦表還沒建好，建好就能用。</p>';
   var t = today(), wk = addDays(t, 7), op = todoOpen();
+  // 2026-12-23 從店舖總覽點「店舖代辦」進來，只看那個品牌
+  var opA = function () { return A.tarea ? todoOpen().filter(function (y) { return y.area === A.tarea; }) : todoOpen(); };
+  op = opA();
   if (A.tkind) op = op.filter(function (x) { return kindOf(x) === A.tkind; });
   op.sort(function (a, b) { return (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : 0; });
   var grp = [['過期', function (x) { return x.due && x.due < t; }], ['今天', function (x) { return x.due === t; }], ['7 天內', function (x) { return x.due && x.due > t && x.due <= wk; }], ['之後', function (x) { return x.due && x.due > wk; }], ['沒有日期', function (x) { return !x.due; }]];
   // Kimi 不在這裡新增代辦（都是跟 AI 講），所以上面不放新增框
   var x = '';
+  // 2026-12-23 Kimi：最上面一顆「AI 一鍵整理」，按了送一筆整理請求給 Claude（public.ai_requests），整理好會通知她
+  var aiq = (A.aiq || []).filter(function (z) { return z.kind === 'todo_tidy' && z.status === 'new'; })[0];
+  x += '<div class="tdai"><button class="btn" data-aitidy' + (aiq ? ' disabled' : '') + '>' + (aiq ? '已送出，整理中…' : '✦ AI 一鍵整理') + '</button><small>' + (aiq ? dt(aiq.created_at, 1) + ' 送出，整理好會通知妳' : '刪掉打勾和過期的、把妳回的內容排進卡片，需要時再問妳新問題') + '</small></div>';
+  if (A.tarea) x += '<p class="tdar">只看「' + esc(A.tarea) + '」的代辦・<button class="plm" data-tarea="">看全部</button></p>';
   // 2026-12-20 Kimi：上面的分類做成跟其他頁一樣的數字卡片（點一格就只看那一類，選到的那格變深）
-  x += '<div class="pgst tdst"><button data-tkind="" class="' + (A.tkind ? '' : 'on') + '"><small>全部</small><b>' + todoOpen().length + '</b></button>' + KINDS.map(function (k) { var c = todoOpen().filter(function (y) { return kindOf(y) === k[0]; }).length; return c ? '<button data-tkind="' + k[0] + '" class="' + (A.tkind === k[0] ? 'on' : '') + '"><small>' + k[1] + '</small><b>' + c + '</b></button>' : ''; }).join('') + '</div>';
+  x += '<div class="pgst tdst"><button data-tkind="" class="' + (A.tkind ? '' : 'on') + '"><small>全部</small><b>' + opA().length + '</b></button>' + KINDS.map(function (k) { var c = opA().filter(function (y) { return kindOf(y) === k[0]; }).length; return c ? '<button data-tkind="' + k[0] + '" class="' + (A.tkind === k[0] ? 'on' : '') + '"><small>' + k[1] + '</small><b>' + c + '</b></button>' : ''; }).join('') + '</div>';
   x += '<div class="seg sm tby"><button data-tby="p" class="' + (A.tby ? 'on' : '') + '">按專案</button><button data-tby="" class="' + (A.tby ? '' : 'on') + '">按日期</button></div>';
   var any = 0;
   if (A.tby) {

@@ -1314,7 +1314,7 @@ var SOON = {
   rticket: [0, '浪人的優惠（像預購 9 折）集中在這裡管。'],
   site: [0, '改官網上的文字和照片。'],
   rsales: [3, 'EasyStore 的每天營業額接進來，看浪人這個月賣了多少。'],
-  rstock: [3, '浪人的庫存表接進來，須補貨的會出現在首頁。'],
+  rstock: [3, '浪人的商品數量，可以篩出剩 1 件、剩 2 件的，進貨時參考。'],
   rorders: ['浪人新網站上線後接上', '浪人官網的訂單收在這裡，跟曼陀羅一樣看得到誰買了什麼、付款了沒。'],
   rmembers: ['浪人新網站上線後接上', '浪人官網的新會員註冊會出現在這裡，有新的會跳紅點。'],
   rsvc: ['浪人新網站上線後接上', '穿孔預約和現場服務的紀錄：哪天、誰、做了什麼。'],
@@ -1912,16 +1912,15 @@ function rsRow(x) { // 庫存一行：商品照｜商品名＋規格｜剩幾個
 function rsPg() {
   var L = rsProducts(), byName = function (a, b) { return a.name.localeCompare(b.name, 'zh-Hant'); };
   var L2 = L.filter(function (p) { return !rs14k(p); });
-  var low = L2.filter(function (p) { return p.total > 0 && p.total <= RS_LOW; }).sort(function (a, b) { return a.total - b.total || byName(a, b); });
   var out = L2.filter(function (p) { return p.total === 0; }).sort(byName);
   // 2026-12-20 Kimi：SKU 放前面、用膠囊框框起來對齊，後面才是規格，不用直線隔開
   // 2026-12-20 Kimi：規格裡「16GA (1.2mm)」「14GA (1.6mm)」只留 16GA、14GA
   var vn = function (v, d) { return { k: v.sku || '', t: String(v.variant || '單一款式').replace(/(\d+\s*GA)\s*[（(]\s*[\d.]+\s*mm\s*[)）]/gi, '$1'), d: d || '' }; };
   var ls = rsLastSold(), cut = new Date(Date.now() - 61 * 864e5).toISOString();
   var pimg = function (p) { var w = p.vars.filter(function (v) { return v.image; })[0]; return w ? w.image : ''; };
-  // 快賣完：一個規格一行（只列還有貨的規格），看得出是哪一個
-  var lowRows = [];
-  low.forEach(function (p) { p.vars.forEach(function (v) { if ((+v.qty || 0) > 0) lowRows.push({ img: v.image || pimg(p), t: p.name, s: [vn(v)], r: '剩 ' + v.qty }); }); });
+  // 2026-12-23 Kimi：浪人都是現貨，不算庫存不足；可以篩出剩 1 件、剩 2 件的款式，進貨時參考（14K 每款本來就 1 個，不列）
+  var qRows = function (q) { var r = []; L2.slice().sort(byName).forEach(function (p) { p.vars.forEach(function (v) { if ((+v.qty || 0) === q) r.push({ img: v.image || pimg(p), t: p.name, s: [vn(v)], r: '剩 ' + q + ' 件', no: 1 }); }); }); return r; };
+  var r1 = qRows(1), r2 = qRows(2);
   // 2026-12-20 Kimi：每個商品只列 2 個月內有賣掉的規格（最近賣的先），沒賣的規格不列＝不進了；整個商品 2 個月都沒賣就收進下面，只寫名字
   var oRow = function (p) {
     var nm = String(p.name).trim(), t = ls[nm] || '';
@@ -1931,9 +1930,10 @@ function rsPg() {
   };
   var outAll = out.map(oRow), outRows = outAll.filter(function (x) { return x.at >= cut; }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), outOld = outAll.filter(function (x) { return !(x.at >= cut); });
   var last = (A.rs || []).reduce(function (a, v) { return v.synced_at > a ? v.synced_at : a; }, '');
-  var P = [{ stats: [['快賣完', low.length + ' 樣', (RS_LOW === 1 ? '全部款式加起來只剩 1 個' : '全部款式加起來剩 ' + RS_LOW + ' 個以下'), low.length ? 'w' : ''], ['已完售', out.length + ' 樣', '每個款式都是 0'], ['有在算庫存的商品', L.length + ' 樣']] },
-    { seg: ['快賣完', '已完售'] }];
-  P.push(lowRows.length ? { in: '快賣完', rsrows: lowRows } : { in: '快賣完', note: '沒有快賣完的商品。' });
+  var P = [{ stats: [['剩 1 件', r1.length + ' 款', '進貨時參考'], ['剩 2 件', r2.length + ' 款', '進貨時參考'], ['已完售', out.length + ' 樣', '每個款式都是 0']] },
+    { seg: ['剩 1 件', '剩 2 件', '已完售'] }];
+  P.push(r1.length ? { in: '剩 1 件', rsrows: r1 } : { in: '剩 1 件', note: '沒有只剩 1 件的款式。' });
+  P.push(r2.length ? { in: '剩 2 件', rsrows: r2 } : { in: '剩 2 件', note: '沒有剩 2 件的款式。' });
   P.push(outRows.length ? { in: '已完售', rsrows: outRows } : { in: '已完售', note: outAll.length ? '這 2 個月賣完的商品都補好了。' : '沒有賣完的商品。' });
   if (outOld.length) P.push({ in: '已完售', rsfold: '超過 2 個月沒賣、一直是 0（' + outOld.length + ' 樣）', rsrows: outOld });
   P.push({ note: 'EasyStore 每小時更新一次。' + (last ? '上次更新 ' + dt(last, 1) + '。' : '') });
@@ -2245,17 +2245,18 @@ function shopBox(os, home, br) { // br：只看某一邊（店舖總覽用）；
   // 每一行：[說明, 數字, 單位, 要去的地方, 哪一邊]。浪人的等 EasyStore／新網站／LINE 接上後放進 A.rAlert（現在只有測試版有假資料）
   var G = [
     ['訂單待處理', [['待對帳', unpaid, '筆', 'data-home="unpaid"', '曼陀羅'], ['待出貨', ra.ship || 0, '筆', 'data-tab="soon:rorders"', '浪人'], ['待出貨', toShip, '筆', 'data-home="ship"', '曼陀羅']]],
-    ['庫存不足', [['須補貨', ra.low || 0, '樣', 'data-tab="soon:rstock"', '浪人'], ['須補貨', low.length, '樣', 'data-home="stock"', '曼陀羅']]],
+    ['庫存不足', [['須補貨', low.length, '樣', 'data-home="stock"', '曼陀羅']]], // 2026-12-23 Kimi：浪人都是現貨，剩幾件只是進貨參考，不算庫存不足
     ['客人等回覆', [['LINE 等妳回', ra.wait || 0, '則', 'data-tab="soon:msg"', '浪人'], ['LINE 等妳回', mw, '則', 'data-tab="soon:msg"', '曼陀羅']]],
     ['課程待處理', [['學生的課要處理（取消／延期）', todo, '件', 'data-tab="sched"', '曼陀羅'], ['人數不足的課', weak.length, '堂', weak.length ? 'data-home="' + weak[0].date + '"' : 'data-tab="sched"', '曼陀羅']]]
 ,
     // 2026-12-20 Kimi：耗材在後台點貨，要補的也放進店舖提醒
+    // 2026-12-23 Kimi：店舖改看店內代辦（代辦裡分類是浪人、曼陀羅的）
+    ['店內代辦', [['浪人代辦', tdArea('浪人'), '件', 'data-tab="todo"', '浪人'], ['曼陀羅代辦', tdArea('曼陀羅'), '件', 'data-tab="todo"', '曼陀羅']]],
     ['耗材要補', [['耗材要補', supLow('浪人').length, '項', 'data-tab="soon:rsupply" data-supb="浪人"', '浪人'], ['耗材要補', supLow('曼陀羅').length, '項', 'data-tab="soon:supply" data-supb="曼陀羅"', '曼陀羅'], ['耗材要補', supLow('美業').length, '項', 'data-tab="soon:supply" data-supb="美業"', '美業']]]
   ].filter(function (g) { return !br || g[1].some(function (z) { return z[4] === br; }); }) // 2026-12-16 Kimi：店舖總覽兩邊放一樣的提醒，各看自己的
   .map(function (g) { var l = g[1].filter(function (z) { return z[1] && (!br || z[4] === br); }); return { t: g[0], l: l, n: l.reduce(function (a, z) { return a + z[1]; }, 0), br: !!home }; });
   // 2026-12-16 Kimi：庫存不足直接列出缺哪些東西，一樣一個框框，點了自動到那個東西的事業（針→浪人、畫板畫布→曼陀羅）
-  G[1].it = (((home || br === '浪人') && A.rAlert && A.rAlert.lowItems) || []).map(function (z) { return [z.name, z.stock, 'data-tab="soon:rstock"']; })
-    .concat(br === '浪人' ? [] : low.map(function (z) { return [z.name, z.stock, 'data-home="stock"']; }));
+  G[1].it = br === '浪人' ? [] : low.map(function (z) { return [z.name, z.stock, 'data-home="stock"']; });
   var on = G.filter(function (g) { return g.n; });
   A.stg = on;
   if (!on.length) return '<p class="stok">店舖都處理好了 👍</p>';
@@ -3331,6 +3332,7 @@ var AREAS = ['曼陀羅', '浪人', '紋繡', '錢', '生活'];
 var KINDS = [['do', '要做'], ['decide', '要妳決定'], ['answer', '要妳回答'], ['lucas', '問 Lucas'], ['wait', '等別人']];
 function kindOf(x) { return x.kind || 'do'; }
 function tdKindTag(x) { var k = kindOf(x); if (k === 'do') return ''; var n = KINDS.filter(function (y) { return y[0] === k; })[0]; return '<i class="tk tk-' + k + '">' + (n ? n[1] : k) + '</i>'; }
+function tdArea(a) { return todoOpen().filter(function (x) { return x.area === a; }).length; }
 function todoOpen() { return (A.todos || []).filter(function (x) { return !x.done && !x.parent_id; }); }
 function tdKids(x) { return (A.todos || []).filter(function (y) { return y.parent_id && String(y.parent_id) === String(x.id); }).sort(function (a, b) { return a.id - b.id; }); }
 function todosNow() { var t = today(); return todoOpen().filter(function (x) { return x.due && x.due <= t; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); }
@@ -3578,13 +3580,13 @@ function ppHome(os, monthOrders) {
     '<div class="ksplit"><button data-tab="rshop"><small>浪人</small><span>' + (rOn ? n0(ron) : '—') + '</span></button><i></i><button data-tab="shop"><small>曼陀羅</small><span>' + n0(mand) + '</span></button><i></i><div><small>美業</small>' + (bk ? '<span>' + n0(bk) + '</span>' : '<em>' + (p === 'm' ? '月底結帳後' : '—') + '</em>') + '</div></div></div>';
   // 今天要處理
   x += '<div class="klab"><b>今天要處理</b><button class="klnk" data-tab="todo">全部代辦 ' + todoOpen().length + ' ›</button></div>' + myTodoBox();
-  // 店舖提醒：四格（訂單待處理、庫存不足、耗材要補、客人等回覆）
+  // 店舖提醒：四格（訂單待處理、客人等回覆、店內代辦、耗材要補）。2026-12-23 Kimi：拿掉庫存不足，商品剩幾件只是進貨參考
   shopBox(os, true);
   var gi = function (t) { for (var i = 0; i < (A.stg || []).length; i++) if (A.stg[i].t === t) return i; return -1; };
-  x += '<div class="klab"><b>店舖提醒</b><span>SHOP</span></div><div class="ksplit kshop">' + ['訂單待處理', '庫存不足', '耗材要補', '客人等回覆'].map(function (t) {
+  x += '<div class="klab"><b>店舖提醒</b><span>SHOP</span></div><div class="ksplit kshop">' + ['訂單待處理', '客人等回覆', '店內代辦', '耗材要補'].map(function (t) {
     var i = gi(t), g = i >= 0 ? A.stg[i] : null, n = g ? g.n : 0;
     // 2026-12-20 Kimi：庫存不足、耗材要補點了直接進那一頁（浪人先），不跳小視窗
-    var at = !g ? (t === '耗材要補' ? ' data-tab="soon:supply"' : '') : g.t === '客人等回覆' || g.t === '庫存不足' || g.t === '耗材要補' || (g.l.length === 1 && !g.it) ? ' ' + g.l[0][3] : ' data-stg="' + i + '"';
+    var at = !g ? (t === '耗材要補' ? ' data-tab="soon:supply"' : t === '店內代辦' ? ' data-tab="todo"' : t === '客人等回覆' ? ' data-tab="soon:msg"' : '') : g.t === '客人等回覆' || g.t === '店內代辦' || g.t === '耗材要補' || (g.l.length === 1 && !g.it) ? ' ' + g.l[0][3] : ' data-stg="' + i + '"';
     return '<button' + at + '><small>' + t + '</small><span' + (n ? ' class="kw"' : '') + '>' + n + '</span></button>';
   }).join('<i></i>') + '</div>';
   // 接下來兩週的課
@@ -3979,8 +3981,8 @@ document.addEventListener('keydown', function (e) { if (e.target && e.target.get
 function ppRshop() {
   var ra = A.rAlert || {}, ro = A.ro || [], un = ra.unpaid || 0, wait = !A.lm.off && lmReady('ronin') ? lmWait('ronin') : null;
   // 2026-12-20 Kimi：客人等回覆是客服的事，放首頁就好，店舖總覽只留三格；預購明細只在預購追蹤（預購常等 1–3 個月，放總覽一直掛著會煩）
-  var x = ppTodoRow([['待付款', un, 'data-tab="soon:rorders"'], ['待出貨', ra.ship || 0, 'data-tab="soon:rorders"'], ['須補貨', ra.low || 0, 'data-tab="soon:rstock"']]);
-  x += '<div class="plk2"><button data-tab="soon:rorders">去出貨</button><button data-tab="soon:rstock">看庫存</button></div>';
+  var x = ppTodoRow([['待付款', un, 'data-tab="soon:rorders"'], ['待出貨', ra.ship || 0, 'data-tab="soon:rorders"'], ['店內代辦', tdArea('浪人'), 'data-tab="todo"']]); // 2026-12-23 Kimi：須補貨改成店內代辦
+  x += '<div class="plk2"><button data-tab="soon:rorders">去出貨</button><button data-tab="soon:rstock">看商品數量</button></div>';
   var prR = ((A.pre && A.pre.r) || []).filter(function (z) { return !z.notified && z.items.every(function (i) { return i.arrived; }); }).length;
   if (prR) x += '<p class="pcap"><button class="plm" data-tab="soon:rpre">預購到齊 ' + prR + ' 位，點進去通知客人 ›</button></p>';
   if (A.rdOff || !(A.rd || []).length) return x + '<p class="plb"><b>數字</b><span>NUMBERS</span></p><p class="pem">浪人每天的營業額還沒接上，接上後這裡會有本月數字。</p>';

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1223b">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1223c">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -1658,7 +1658,9 @@ function tcView() {
     if (!G[k]) { G[k] = []; keys.push(k); } G[k].push(z);
   });
   if (by === 'school') keys.sort(function (a, b) { return G[b].length - G[a].length; });
-  keys.forEach(function (k) { x += '<div class="nzs"><h2><b>' + esc(k) + '</b>' + G[k].length + ' 堂</h2>' + G[k].map(function (z) { return row(z, by !== 'school'); }).join('') + '</div>'; });
+  // 2026-12-23 Kimi：依日期時，每個月裡面再照單位分（文大幾堂、中國醫幾堂…）
+  function bySchool(arr) { var H = {}, ks = []; arr.forEach(function (z) { var s = z.school || '其他'; if (!H[s]) { H[s] = []; ks.push(s); } H[s].push(z); }); ks.sort(function (p, q) { return H[q].length - H[p].length; }); return ks.map(function (s) { return '<div class="tcsub"><b>' + esc(s) + '</b>' + H[s].length + ' 堂</div>' + H[s].map(function (z) { return row(z, false); }).join(''); }).join(''); }
+  keys.forEach(function (k) { x += '<div class="nzs"><h2><b>' + esc(k) + '</b>' + G[k].length + ' 堂</h2>' + (by === 'school' ? G[k].map(function (z) { return row(z, false); }).join('') : bySchool(G[k])) + '</div>'; });
   return x + '</div>';
 }
 document.addEventListener('click', function (e) {

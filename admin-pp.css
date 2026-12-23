@@ -511,3 +511,4 @@ html.pp .tdst button.on small{color:var(--ink);font-weight:500}html.pp .tdst but
 .tcnew{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:5px;background:#b9877a;color:#fff;font-size:10px;font-weight:600;letter-spacing:.06em;vertical-align:2px;animation:tcnew 1.8s ease-in-out infinite}
 @keyframes tcnew{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(185,135,122,.45)}50%{opacity:.72;box-shadow:0 0 0 4px rgba(185,135,122,0)}}
 @media (prefers-reduced-motion:reduce){.tcnew{animation:none}}
+.tcsub{margin:14px 0 2px;padding:3px 10px;border-radius:6px;background:rgba(108,124,104,.12);font-size:12px;color:#6b6b62}.tcsub b{color:#3f4a3c;font-weight:600;margin-right:6px}

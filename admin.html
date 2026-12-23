@@ -153,6 +153,7 @@ td input.note{height:32px;min-width:120px}
 .bnav button.on svg{stroke-width:2}
 .dbg{position:fixed;inset:0;background:transparent;z-index:55;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,background .2s,visibility 0s .2s}
 .drw{position:fixed;top:0;left:0;bottom:0;width:260px;max-width:80vw;background:var(--cream);z-index:56;transform:translateX(-102%);transition:transform .22s;padding:22px 14px;display:flex;flex-direction:column;gap:1px;box-shadow:4px 0 24px #0002;overflow-y:auto;overscroll-behavior:contain}
+/* 2026-12-23 Kimi：手機側邊選單不要能左右滑，內容都收在選單寬度內 */.drw{overflow-x:hidden;touch-action:pan-y;box-sizing:border-box}.drw>*{max-width:100%;min-width:0;box-sizing:border-box}.drw .pacc{padding-left:40px!important;padding-right:4px!important}.drw .pacc .seg,.drw .wlk{gap:14px!important;flex-wrap:wrap}.drw .pacc .seg button,html.pp .drw .pacc .seg button,.drw .wlk a{min-width:76px!important}.drw .tg{flex:none;margin-right:2px}
 body.dopen .dbg{opacity:1;visibility:visible;background:rgba(30,32,26,.4);pointer-events:auto;transition:opacity .2s,background .2s}body.dopen .drw{transform:none}
 .drw h2{font-size:15.5px;color:var(--olive);letter-spacing:.12em;margin:0 8px 14px}
 .drw button,.drw a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:99px;font-size:14.5px;text-decoration:none;color:var(--ink);text-align:left;flex:0 0 auto}
@@ -3218,6 +3219,12 @@ function goMsg(g) {
   if (g.uid) lmOpen(g.uid); else render();
 }
 (function () { try { var q = new URLSearchParams(location.search); if (q.get('go') === 'msg') { A.goMsg = { acct: q.get('acct') || 'ronin', uid: q.get('uid') || '' }; history.replaceState(null, '', location.pathname); } } catch (e) { } })();
+// 2026-12-23 Kimi：往下拉重新整理後留在原本那一頁，不要跳回首頁（只有往下拉那次記住，平常打開還是首頁）
+(function () { try { var r = JSON.parse(sessionStorage.getItem('imk_rt') || 'null'); sessionStorage.removeItem('imk_rt'); if (!r || !r.tab || A.goMsg) return;
+  if (r.brand) A.brand = r.brand; if (r.ctId != null) A.ctId = r.ctId;
+  if (r.lm) A.goMsg = { acct: r.lm.acct || 'ronin', uid: r.lm.uid || '' }; else A.tab = r.tab;
+  if (r.hbv) A.hbv = r.hbv;
+} catch (e) { } })();
 function bmRow(b) {
   var d = new Date(b.saved_at), when = (d.getMonth() + 1) + '/' + d.getDate();
   var meta = [b.source ? esc(b.source) : '', when].filter(Boolean).join('・');
@@ -5494,7 +5501,7 @@ function csv(rows, name) {
   document.addEventListener('touchend', function () {
     if (y0 === null) return;
     var go = d >= 90 && window.scrollY <= 0; y0 = null;
-    if (go) { el.firstChild.textContent = '重新整理中…'; setTimeout(function () { location.reload(); }, 150); }
+    if (go) { el.firstChild.textContent = '重新整理中…'; try { sessionStorage.setItem('imk_rt', JSON.stringify({ tab: A.tab, brand: A.brand, ctId: A.ctId, hbv: A.hbv, lm: A.tab === 'soon:msg' && A.lm ? { acct: A.lm.acct, uid: A.lm.cur } : null })); } catch (e) { } setTimeout(function () { location.reload(); }, 150); }
     else { el.style.opacity = 0; el.style.transform = 'translateY(-30px)'; }
   }, { passive: true });
 })();

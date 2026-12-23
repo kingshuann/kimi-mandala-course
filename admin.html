@@ -1639,21 +1639,32 @@ function tcView() {
   var t = today(), W = '日一二三四五六';
   var L = (A.tc || []).filter(function (z) { return z.start_date >= t; });
   var st = A.tcStar ? L.filter(function (z) { return z.star; }) : L;
-  var x = '<div class="nzw"><div class="seg" style="margin:4px 0 8px"><button data-tcs="" class="' + (A.tcStar ? '' : 'on') + '">全部 ' + L.length + '</button><button data-tcs="1" class="' + (A.tcStar ? 'on' : '') + '">★ 推薦 ' + L.filter(function (z) { return z.star; }).length + '</button></div>';
+  var by = A.tcBy === 'school' ? 'school' : 'date';
+  // 2026-12-23 Kimi：可以依日期看，也可以依單位看
+  var x = '<div class="nzw"><div class="seg" style="margin:4px 0 4px"><button data-tcb="date" class="' + (by === 'date' ? 'on' : '') + '">依日期</button><button data-tcb="school" class="' + (by === 'school' ? 'on' : '') + '">依單位</button></div>' +
+    '<div class="seg" style="margin:0 0 8px"><button data-tcs="" class="' + (A.tcStar ? '' : 'on') + '">全部 ' + L.length + '</button><button data-tcs="1" class="' + (A.tcStar ? 'on' : '') + '">★ 推薦 ' + L.filter(function (z) { return z.star; }).length + '</button></div>';
   if (!st.length) return x + '<p class="muted" style="padding:20px 0">目前沒有還沒開課的課。</p></div>';
-  var mo = '';
-  st.forEach(function (z) {
-    var d = new Date(z.start_date + 'T00:00:00'), m = (d.getMonth() + 1) + ' 月';
-    var n = Math.round((d - new Date(t + 'T00:00:00')) / 864e5);
-    if (m !== mo) { if (mo) x += '</div>'; x += '<div class="nzs"><h2><b>' + m + '</b></h2>'; mo = m; }
+  function row(z, withSchool) {
+    var d = new Date(z.start_date + 'T00:00:00'), n = Math.round((d - new Date(t + 'T00:00:00')) / 864e5);
     var left = n === 0 ? '今天開課' : n === 1 ? '明天開課' : '還有 ' + n + ' 天';
     var fee = z.fee === 0 ? '免費' : (z.fee != null ? Number(z.fee).toLocaleString() + ' 元' : '');
-    var meta = [(d.getMonth() + 1) + '/' + d.getDate() + '（' + W[d.getDay()] + '）', left, z.school, fee].filter(Boolean).join('・');
+    var meta = [(d.getMonth() + 1) + '/' + d.getDate() + '（' + W[d.getDay()] + '）', left, withSchool ? z.school : '', fee].filter(Boolean).join('・');
     var isNew = z.created_at && (Date.now() - new Date(z.created_at)) < 3 * 864e5; // 2026-12-23 Kimi：新找到的課（3 天內加進來的）前面加 NEW
-    x += '<div class="nzi"><b>' + (isNew ? '<span class="tcnew">NEW</span>' : '') + (z.star ? '★ ' : '') + esc(z.name) + '</b><p class="pwm">' + esc(meta) + (/^https?:\/\//.test(z.url || '') ? ' <a href="' + esc(z.url) + '" target="_blank" rel="noopener">報名網址 ›</a>' : '') + '</p></div>';
+    return '<div class="nzi"><b>' + (isNew ? '<span class="tcnew">NEW</span>' : '') + (z.star ? '★ ' : '') + esc(z.name) + '</b><p class="pwm">' + esc(meta) + (/^https?:\/\//.test(z.url || '') ? ' <a href="' + esc(z.url) + '" target="_blank" rel="noopener">報名網址 ›</a>' : '') + '</p></div>';
+  }
+  var G = {}, keys = [];
+  st.forEach(function (z) {
+    var k = by === 'school' ? (z.school || '其他') : (new Date(z.start_date + 'T00:00:00').getMonth() + 1) + ' 月';
+    if (!G[k]) { G[k] = []; keys.push(k); } G[k].push(z);
   });
-  return x + '</div></div>';
+  if (by === 'school') keys.sort(function (a, b) { return G[b].length - G[a].length; });
+  keys.forEach(function (k) { x += '<div class="nzs"><h2><b>' + esc(k) + '</b>' + G[k].length + ' 堂</h2>' + G[k].map(function (z) { return row(z, by !== 'school'); }).join('') + '</div>'; });
+  return x + '</div>';
 }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-tcb]'); if (!b) return;
+  A.tcBy = b.getAttribute('data-tcb'); render(); window.scrollTo(0, 0);
+});
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-tcs]'); if (!b) return;
   A.tcStar = !!b.getAttribute('data-tcs'); render();

@@ -992,6 +992,7 @@ function load(keep) {
     sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = { note: z.note || '', how: z.how || null }; }); roAlert(); if (['rshop', 'soon:rpre', 'soon:rorders', 'home'].indexOf(A.tab) >= 0) render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('supplies').select('*').eq('active', true).order('sort').limit(2000).then(function (b) { A.supOff = !!b.error; A.sup = b.error ? null : (b.data || []); if (/supply/.test(A.tab) || A.tab === 'home' || /shop/.test(A.tab)) render(); }); // 2026-12-20 耗材改在後台直接點貨
+    sb.from('tc_courses').select('*').gte('start_date', today()).order('start_date').order('star', { ascending: false }).limit(2000).then(function (b) { A.tcOff = !!b.error; A.tc = b.error ? null : (b.data || []); if (A.tab === 'soon:tc') render(); else chrome(); }); // 2026-12-23 課程資訊（雲端台中課程追蹤每天中午寫進來）
     sb.from('piercing_weeklies').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.pwOff = !!b.error; A.pw = b.error ? null : (b.data || []); if (A.tab === 'soon:pweekly') render(); }); // 2026-12-20 浪人穿孔週報（雲端每週一寫進來，給 Lucas 看）
     sb.from('weeklies').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.wkOff = !!b.error; A.wk = b.error ? null : (b.data || []); if (A.wk) A.feeds.weekly = A.wk.map(function (z) { return { at: z.created_at, title: (z.data && z.data.range || z.week_start) + ' 一週回顧' }; }); if (A.tab === 'soon:weekly') render(); else chrome(); }); // 2026-12-21 一週回顧（雲端每週一寫進來）
     sb.from('freshes').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.frOff = !!b.error; A.fr = b.error ? null : (b.data || []); if (A.fr) A.feeds.digest = A.fr.map(function (z) { return { at: z.created_at, title: (z.data && z.data.range || z.week_start) + ' 新鮮貨' }; }); if (A.tab === 'soon:digest') render(); else chrome(); }); // 2026-12-21 新鮮貨（雲端每週一寫進來）
@@ -1194,6 +1195,8 @@ function render() {
     body = ppAtt();
   } else if (PP && A.tab === 'soon:books' && A.sc) {
     body = ppBooks();
+  } else if (A.tab === 'soon:tc' && A.tc) {
+    body = tcView();
   } else if (A.tab === 'soon:pweekly' && A.pw) {
     body = pwView();
   } else if (A.tab === 'soon:weekly' && A.wk && A.wk.length) {
@@ -1284,7 +1287,7 @@ var NAV_GROUPS = [
   ['課程與服務', [['sched', '排課'], ['soon:att', '上課點名'], ['soon:photo', '作品照'], ['soon:rsvc', '現場服務']]],
   ['內容與行銷', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費'], ['soon:site', '網站內容'], ['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
   ['錢', [['soon:books', '記帳'], ['soon:report', '報表'], ['soon:fin', '財報'], ['soon:vault', '金庫']]],
-['閱讀', [['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['soon:pweekly', '穿孔週報']]]];
+['資訊快報', [['soon:tc', '課程資訊'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['soon:pweekly', '穿孔週報']]]]; // 2026-12-23 Kimi：閱讀改名資訊快報，加課程資訊
 // 兩個事業都有的頁：選單放曼陀羅那頁，頁面上面切到浪人那頁
 var BIZ = { shop: 'rshop', orders: 'soon:rorders', 'soon:pre': 'soon:rpre', 'soon:supply': 'soon:rsupply', 'soon:photo': 'soon:rphoto', members: 'soon:rmembers', products: 'soon:rstock', 'soon:ticket': 'soon:rticket' }, RBIZ = {};
 Object.keys(BIZ).forEach(function (k) { RBIZ[BIZ[k]] = k; });
@@ -1326,6 +1329,7 @@ var SOON = {
   ads: [2, '這個月廣告花了多少。'],
   weekly: [2, '回顧這一週，每週一份。'],
   digest: [2, '點進來再選要看：展演空間、旅遊美食、電影戲劇、健康新知、情報。'],
+  tc: [2, '台中附近值得上的課，每天中午更新，過期的自動不顯示。'],
   pweekly: ['每週一早上進來', '浪人穿孔週報：台灣和國外穿孔圈這週在聊什麼、流行的部位和飾品、供應商新品。']
 };
 var IC3 = {
@@ -1366,6 +1370,7 @@ function navLive(k) {
   if (k === 'soon:pre') return !!(A.mc || A.pre);
   if (k === 'soon:rpre') return !!(A.pre || A.ro);
   if (k === 'soon:rsvc') return !!A.ro; // 2026-12-20 浪人預購接上真訂單
+  if (k === 'soon:tc') return !!(A.tc && A.tc.length);
   if (k === 'soon:pweekly') return !!(A.pw && A.pw.length); // 2026-12-21 三個閱讀頁接上真資料
   if (k === 'soon:weekly') return !!(A.wk && A.wk.length);
   if (k === 'soon:digest') return !!(A.fr && A.fr.length);
@@ -1392,7 +1397,7 @@ var PPH = { todo: ['TO-DO', 'one thing, then the next'], 'soon:msg': ['MESSAGES'
   sched: ['SCHEDULE', 'a month of classes'], 'soon:att': ['ATTENDANCE', 'who came to the table'], 'soon:photo': ['WORKS', 'kept from the table'], 'soon:rphoto': ['RONIN · WORKS', 'kept from the table'], 'soon:rsvc': ['IN STORE', 'who came in today'],
   ct: ['CONTENT', 'one story at a time'], 'soon:post': ['POSTS', 'what goes out, and when'], 'soon:fans': ['FOLLOWERS', 'who follows, and how many'], 'soon:ads': ['ADS', 'what we spend'], 'soon:site': ['WEBSITE', 'the words on imikdots.com'], 'soon:collab': ['COLLABS', 'good work, made together'], 'soon:ipplan': ['IP PLAN', 'where this is going'],
   'soon:books': ['SPENDING', 'where the home money goes'], 'soon:report': ['REPORTS', 'the numbers, laid out'], 'soon:fin': ['FINANCE', 'one month, on one page'], 'soon:vault': ['CASH', 'what came in, what went out'],
-  'soon:weekly': ['WEEKLY', 'the week, looking back'], 'soon:digest': ['FRESH', 'picked for you this week'], 'soon:pweekly': ['RONIN · WEEKLY', 'the piercing world, this week'] };
+  'soon:weekly': ['WEEKLY', 'the week, looking back'], 'soon:digest': ['FRESH', 'picked for you this week'], 'soon:pweekly': ['RONIN · WEEKLY', 'the piercing world, this week'], 'soon:tc': ['COURSES', 'classes worth taking, nearby'] };
 function ppHead(k) {
   var h = PPH[k], srch = k === 'soon:msg' && !A.lm.off;
   return '<div class="pph"><div class="ppt"><span>' + (k === 'soon:rsvc' ? 'RONIN' : 'IMIKDOTS') + '</span><span>' + h[0] + '</span></div>' +
@@ -1628,6 +1633,30 @@ function wkView() {
   return x + '</div>';
 }
 // 新鮮貨：data = { range, summary, highlight, sections: [{ t, items: [{ title, sub, when, where, why, url, tag }] }] }
+// 2026-12-23 Kimi：資訊快報底下的課程資訊，過期的課不顯示
+IC3.tc = '<svg viewBox="0 0 24 24"><path d="M4 6.5c2.5-1.3 5.2-1.3 8 0v13c-2.8-1.3-5.5-1.3-8 0z"/><path d="M12 6.5c2.8-1.3 5.5-1.3 8 0v13c-2.5-1.3-5.2-1.3-8 0z"/></svg>';
+function tcView() {
+  var t = today(), W = '日一二三四五六';
+  var L = (A.tc || []).filter(function (z) { return z.start_date >= t; });
+  var st = A.tcStar ? L.filter(function (z) { return z.star; }) : L;
+  var x = '<div class="nzw"><div class="seg" style="margin:4px 0 8px"><button data-tcs="" class="' + (A.tcStar ? '' : 'on') + '">全部 ' + L.length + '</button><button data-tcs="1" class="' + (A.tcStar ? 'on' : '') + '">★ 推薦 ' + L.filter(function (z) { return z.star; }).length + '</button></div>';
+  if (!st.length) return x + '<p class="muted" style="padding:20px 0">目前沒有還沒開課的課。</p></div>';
+  var mo = '';
+  st.forEach(function (z) {
+    var d = new Date(z.start_date + 'T00:00:00'), m = (d.getMonth() + 1) + ' 月';
+    var n = Math.round((d - new Date(t + 'T00:00:00')) / 864e5);
+    if (m !== mo) { if (mo) x += '</div>'; x += '<div class="nzs"><h2><b>' + m + '</b></h2>'; mo = m; }
+    var left = n === 0 ? '今天開課' : n === 1 ? '明天開課' : '還有 ' + n + ' 天';
+    var fee = z.fee === 0 ? '免費' : (z.fee != null ? Number(z.fee).toLocaleString() + ' 元' : '');
+    var meta = [(d.getMonth() + 1) + '/' + d.getDate() + '（' + W[d.getDay()] + '）', left, z.school, fee].filter(Boolean).join('・');
+    x += '<div class="nzi"><b>' + (z.star ? '★ ' : '') + esc(z.name) + '</b><p class="pwm">' + esc(meta) + (/^https?:\/\//.test(z.url || '') ? ' <a href="' + esc(z.url) + '" target="_blank" rel="noopener">報名網址 ›</a>' : '') + '</p></div>';
+  });
+  return x + '</div></div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-tcs]'); if (!b) return;
+  A.tcStar = !!b.getAttribute('data-tcs'); render();
+});
 function frView() {
   var L = A.fr, cur = wkPick(L, A.frWk), D = (L.filter(function (z) { return z.week_start === cur; })[0] || {}).data || {};
   var S = (D.sections || []).filter(function (z) { return (z.items || []).length; }), sel = A.frSec && S.some(function (z) { return z.t === A.frSec; }) ? A.frSec : '';

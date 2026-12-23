@@ -4474,35 +4474,47 @@ function planCol(tab, m) { // 預計支出（甘特表）：回傳那個月有�
   var G = scRows('vault', tab) || [], h = -1; for (var i = 0; i < G.length; i++) if (String(G[i][0] || '').trim() === '項目') { h = i; break; }
   if (h < 0) return null;
   var lab = (+m.slice(0, 4)) + '/' + (+m.slice(5)), c = G[h].map(function (z) { return String(z || '').trim(); }).indexOf(lab); if (c < 0) return null;
-  var out = []; for (i = h + 1; i < G.length; i++) { var a = String(G[i][0] || '').trim(), n = scNum(G[i][c]); if (!a || /^【/.test(a)) continue; out.push({ t: a.replace(/^[✅❌]\s*/, ''), n: n, sub: [G[i][2], G[i][3]].filter(Boolean).join('・') }); }
+  var out = []; for (i = h + 1; i < G.length; i++) { var a = String(G[i][0] || '').trim(), n = scNum(G[i][c]); if (!a || /^【/.test(a)) continue; out.push({ t: a.replace(/^[✅❌]\s*/, ''), n: n, sub: [G[i][2], G[i][3]].filter(Boolean).join('・'), card: /^[✅❌]/.test(a) || /分期/.test(G[i][2] || '') }); }
   return out;
 }
+// 2026-12-23 Kimi 說 11 月金額怪：改成只算真的進出帳戶的錢。刷卡（含分期）不算，繳卡費那天才算；家裡的分期、訂閱都是刷卡，已經算在繳卡費裡
+function cashIsCard(r) { if (/繳卡費/.test(r['科目'] || '')) return false; return /卡|CUBE\s*\d|Apple Pay|LINE Bank|Card/i.test(r['怎麼收付'] || ''); }
 function ppCash() {
   var co = vlRows('公司會計帳'), ms = [];
   co.forEach(function (z) { if (z.m >= '2026-11' && ms.indexOf(z.m) < 0) ms.push(z.m); }); (A.rd || []).forEach(function (z) { var m = String(z.date || '').slice(0, 7); if (m >= '2026-11' && ms.indexOf(m) < 0) ms.push(m); }); ms.sort();
   if (!ms.length) return '<p class="pem">村莊金庫帳本還沒送進來</p>';
   var cur = mnPick(ms, A.csM), x = mnMonths(ms, cur, 'cs');
-  var rd = (A.rd || []).filter(function (z) { return String(z.date || '').slice(0, 7) === cur; }), rIn = rd.reduce(function (a, z) { return a + (+z.total || 0); }, 0);
   var M = co.filter(function (z) { return z.m === cur; }), last = M.reduce(function (a, z) { return z.d > a ? z.d : a; }, '');
   var inB = function (b) { return M.filter(function (z) { return z.r['事業'] === b; }).reduce(function (a, z) { return a + (scNum(z.r['收入']) || 0); }, 0); };
-  var outCo = M.filter(function (z) { return scNum(z.r['支出']); }), coOut = outCo.reduce(function (a, z) { return a + scNum(z.r['支出']); }, 0);
-  var home = planCol('家庭預計支出', cur) || [], hmOut = home.reduce(function (a, z) { return a + (z.n || 0); }, 0);
-  var mIn = inB('曼陀羅'), bIn = inB('美業'), tin = rIn + mIn + bIn, tout = coOut + hmOut;
+  // 浪人：公司會計帳有記就用帳上的（EasyStore 結算），還沒記的月份先用每天的營業額
+  var rd = (A.rd || []).filter(function (z) { return String(z.date || '').slice(0, 7) === cur; }), rdIn = rd.reduce(function (a, z) { return a + (+z.total || 0); }, 0);
+  var rBk = inB('浪人'), rIn = rBk || rdIn, mIn = inB('曼陀羅'), bIn = inB('美業');
+  var outs = M.filter(function (z) { return scNum(z.r['支出']); }), cash = outs.filter(function (z) { return !cashIsCard(z.r); }), card = outs.filter(function (z) { return cashIsCard(z.r); });
+  var sumO = function (l) { return l.reduce(function (a, z) { return a + scNum(z.r['支出']); }, 0); };
+  var cbill = cash.filter(function (z) { return /繳卡費/.test(z.r['科目'] || ''); }), other = cash.filter(function (z) { return !/繳卡費/.test(z.r['科目'] || ''); });
+  var coOut = sumO(cash), cardT = sumO(card);
+  var home = (planCol('家庭預計支出', cur) || []), hmCash = home.filter(function (z) { return z.n && !z.card; }), hmOut = hmCash.reduce(function (a, z) { return a + z.n; }, 0);
+  var tin = rIn + mIn + bIn, tout = coOut + hmOut;
   x += '<p class="pcap">村莊金庫帳本' + (last ? '・記到 ' + hbDate(last).s : '') + '</p>';
   x += mnSp([['收到', ppNum(tin)], ['付出去', ppNum(tout)], ['手頭現金', ppNum(tin - tout), tin - tout < 0 ? 'ow' : '']]);
-  // 還沒付的：卡費（最新一期還欠）、本月家庭消費
-  var cf = scRows('vault', '卡費每月') || [], cms = cf.map(function (r) { return r['帳單月份']; }).filter(Boolean).sort(), cm = cms[cms.length - 1];
+  // 還沒付的：這個月那期卡費還欠多少（沒有這期就用之前最近一期）、本月家庭消費
+  var cf = scRows('vault', '卡費每月') || [], cms = cf.map(function (r) { return r['帳單月份']; }).filter(function (m) { return m && m <= cur; }).sort(), cm = cms[cms.length - 1];
   var ow = function (w) { return cf.filter(function (r) { return r['帳單月份'] === cm && (!w || r['持卡人'] === w); }).reduce(function (a, r) { return a + (scNum(r['繳完還欠']) || 0); }, 0); };
   var hb = vlRows('家庭消費記帳').filter(function (z) { return z.m === cur; }), C = {}; hb.forEach(function (z) { var c = z.r['類別'] || '其他'; C[c] = (C[c] || 0) + (scNum(z.r['金額']) || 0); });
   var top = Object.keys(C).sort(function (a, b) { return C[b] - C[a]; })[0], hbT = hb.reduce(function (a, z) { return a + (scNum(z.r['金額']) || 0); }, 0);
   x += '<p class="plb"><b>還沒付的</b><span>TO PAY</span></p><div class="prl">' +
-    (cm ? '<button class="prw" data-tab="soon:card"><div class="m"><b>信用卡還沒繳清</b><small>Kimi ' + ppNum(ow('Kimi')) + '・Lucas ' + ppNum(ow('Lucas')) + '</small></div><span class="r">' + ppNum(ow()) + '</span><i class="chv">›</i></button>' : '') +
-    '<button class="prw" data-tab="soon:books"><div class="m"><b>本月家庭消費</b><small>' + (top ? '最多：' + esc(top) + ' ' + ppNum(C[top]) : '還沒記') + '</small></div><span class="r">' + ppNum(hbT) + '</span><i class="chv">›</i></button></div>';
-  x += '<p class="plb"><b>收到</b><span>IN</span></p><div class="prl">' + mnRow('浪人', '店裡每天的營業額・' + rd.filter(function (z) { return +z.total; }).length + ' 天', ppNum(rIn)) + mnRow('曼陀羅', mIn ? '' : '還沒記', mIn ? ppNum(mIn) : '—', mIn ? '' : 'mu') + mnRow('美業', bIn ? '' : '還沒記', bIn ? ppNum(bIn) : '—', bIn ? '' : 'mu') + '</div>';
-  x += '<p class="plb"><b>付出去・公司</b><span>OUT</span></p><div class="prl">' + (outCo.length ? outCo.sort(function (a, b) { return scNum(b.r['支出']) - scNum(a.r['支出']); }).map(function (z) { return mnRow(z.r['項目'] || z.r['科目'] || '', [hbDate(z.d).s, String(z.r['怎麼收付'] || '').replace(/\s*\d{4}\b/g, '')].filter(Boolean).join('・'), ppNum(scNum(z.r['支出']))); }).join('') : '<p class="pem">這個月公司帳還沒有支出</p>') + mnRow('公司合計', '', ppNum(coOut)) + '</div>';
-  x += '<p class="plb"><b>付出去・家裡（照預計支出）</b><span>HOME</span></p><div class="prl">' + home.filter(function (z) { return z.n; }).sort(function (a, b) { return b.n - a.n; }).map(function (z) { return mnRow(z.t, z.sub, ppNum(z.n)); }).join('') +
-    (home.some(function (z) { return !z.n && /每月/.test(z.sub); }) ? mnRow(home.filter(function (z) { return !z.n && /每月/.test(z.sub); }).map(function (z) { return z.t; }).join('・'), '帳單來了再算', '待補', 'mu') : '') + mnRow('家裡合計', '', ppNum(hmOut)) + '</div>';
-  x += '<p class="pcap">刷卡不算在這裡，繳卡費那天才算付出去。收到的浪人用每天的營業額，曼陀羅和美業看公司會計帳。</p>';
+    (cm ? '<button class="prw" data-pq="cd:' + esc(cm) + '" data-tab="soon:card"><div class="m"><b>' + (+cm.slice(5)) + ' 月那期卡費還沒繳清</b><small>Kimi ' + ppNum(ow('Kimi')) + '・Lucas ' + ppNum(ow('Lucas')) + '</small></div><span class="r">' + ppNum(ow()) + '</span><i class="chv">›</i></button>' : '') +
+    '<button class="prw" data-tab="soon:books"><div class="m"><b>本月家庭消費</b><small>' + (top ? '最多：' + esc(top) + ' ' + ppNum(C[top]) + '・多半是刷卡' : '還沒記') + '</small></div><span class="r">' + ppNum(hbT) + '</span><i class="chv">›</i></button></div>';
+  x += '<p class="plb"><b>收到</b><span>IN</span></p><div class="prl">' +
+    mnRow('浪人', rBk ? 'EasyStore 這個月的銷售（公司會計帳）' : '店裡每天的營業額・' + rd.filter(function (z) { return +z.total; }).length + ' 天（公司帳還沒記）', ppNum(rIn)) +
+    mnRow('曼陀羅', mIn ? '學費' : '這個月公司帳沒有學費入帳', mIn ? ppNum(mIn) : '0', mIn ? '' : 'mu') +
+    mnRow('美業', bIn ? '抽成、借床，含先代收美甲師的業績' : '這個月還沒記', ppNum(bIn), bIn ? '' : 'mu') + '</div>';
+  var lr = function (z) { return mnRow(z.r['項目'] || z.r['科目'] || '', [hbDate(z.d).s, String(z.r['怎麼收付'] || '').replace(/\s*\d{4}\b/g, '')].filter(Boolean).join('・'), ppNum(scNum(z.r['支出']))); };
+  x += '<p class="plb"><b>付出去・公司</b><span>OUT</span></p><div class="prl">' + other.sort(function (a, b) { return scNum(b.r['支出']) - scNum(a.r['支出']); }).map(lr).join('') +
+    (cbill.length ? mnRow('繳信用卡', cbill.length + ' 次・公司和家裡刷的都有', ppNum(sumO(cbill))) : '') + mnRow('公司合計', '', ppNum(coOut)) + '</div>';
+  x += '<p class="plb"><b>付出去・家裡（照預計支出）</b><span>HOME</span></p><div class="prl">' + hmCash.sort(function (a, b) { return b.n - a.n; }).map(function (z) { return mnRow(z.t, z.sub, ppNum(z.n)); }).join('') +
+    (home.some(function (z) { return !z.n && !z.card && /每月/.test(z.sub); }) ? mnRow(home.filter(function (z) { return !z.n && !z.card && /每月/.test(z.sub); }).map(function (z) { return z.t; }).join('・'), '帳單來了再算', '待補', 'mu') : '') + mnRow('家裡合計', '', ppNum(hmOut)) + '</div>';
+  x += '<p class="pcap">這頁只算真的進出帳戶的錢。這個月刷卡 ' + ppNum(cardT) + '（含分期進貨）不算在這裡，繳卡費那天才算付出去；家裡的分期和訂閱也是刷卡，一樣算在繳卡費裡。</p>';
   return x;
 }
 // 信用卡：卡費每月，一期一頁，分 Kimi、Lucas

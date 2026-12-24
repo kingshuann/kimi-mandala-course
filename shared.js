@@ -26,7 +26,7 @@ var NOTES = ['台中班、線上課 1 人就開班，時間可討論；台中以
   t.sub = '學會進階技法與大幅構圖技巧，畫出有質感的作品';
   t.orig = ''; t.badges = ['🌱 進階創作', '可分期'];
   t.chips = ['進階技法', '大幅構圖', '4 件作品', '立體精緻升級']; // 2026-11-28 Kimi：兩日進階班標籤改強調技法；2026-12-05 終生問答改立體精緻升級
-  t.info = [['課程時長', '兩日 09:00–17:00'], ['課程內容', '4 大主題・21 個單元'], ['課後成果', '4 件不同材質的作品'], ['附贈', '完整材料包＋獨家講義與練習本'], ['餐點', '含兩日午餐＋下午茶'], ['名額', '每梯限定 6 人'], ['報名條件', '上過「初階班」<br>任何老師的初階班都可以']];
+  t.info = [['課程時長', '兩日 09:00–17:00'], ['課程內容', '4 大主題・21 個單元'], ['課後成果', '4 件不同材質的作品'], ['附贈', '完整材料包＋獨家講義與練習本'], ['餐點', '含兩日午餐＋下午茶'], ['名額', '每梯限定 4 人'], ['報名條件', '上過「初階班」<br>任何老師的初階班都可以']];
   t.perks = (t.perks || []).map(function (x) { return x.replace('師資社群', '學員社群'); });
   t.who = ['想一次完整學會進階技法', '想學會創作更大幅作品（如找圓心）', '想跳脫簡單構圖，讓作品更有層次', '想把畫畫得更美，做出有質感的作品', '不一定想當老師，喜歡畫畫就可以來', '想親手做禮物，送朋友當入厝禮、生日禮物', '單純喜歡 Kimi，想開心共度兩日'];
   t.compare = [['學習重點', '單一技法', '進階技法＋大幅構圖'], ['作品', '一堂一件小作品', '兩天完成 4 件不同材質作品'], ['材料', '要自己準備', '材料全包・顏料用到飽'], ['課後服務', '課程結束就結束', '終生問答服務']];
@@ -569,7 +569,7 @@ function renderPick() {
     var ss = S.sess || (ds.length === 1 ? ds[0] : null);
     if (ss && ds.length <= 2) {
       var wk = function (d) { var x = new Date(d + 'T00:00:00'); return '（' + '日一二三四五六'[x.getDay()] + '）'; }, q = ss.date.split('-');
-      de.insertAdjacentHTML('beforeend', '<div class="dti"><b>' + (+q[1]) + '/' + (+q[2]) + wk(ss.date) + (ss.endDate ? '～' + (+ss.endDate.split('-')[1]) + '/' + (+ss.endDate.split('-')[2]) + wk(ss.endDate) : '') + '</b><span>09:00–17:00・' + ss.location + '</span><span>每梯限 6 人</span></div>');
+      de.insertAdjacentHTML('beforeend', '<div class="dti"><b>' + (+q[1]) + '/' + (+q[2]) + wk(ss.date) + (ss.endDate ? '～' + (+ss.endDate.split('-')[1]) + '/' + (+ss.endDate.split('-')[2]) + wk(ss.endDate) : '') + '</b><span>09:00–17:00・' + ss.location + '</span><span>每梯限 4 人</span></div>');
     }
     de.insertAdjacentHTML('afterend', '<p class="wish">🌿 時間無法配合嗎？ <a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>許願開班</p>');
   }

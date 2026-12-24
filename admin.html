@@ -1159,7 +1159,7 @@ function render() {
       mHead('會員資料', [['new', '加入日期新到舊'], ['old', '加入日期舊到新'], ['amt', '消費金額高到低'], ['cnt', '消費次數高到低']].map(function (z) { return [z[1], 'data-msort="' + z[0] + '"', msrt === z[0]]; })) +
       '<div class="mlist">' + (ml.length ? ml.map(function (m) {
         // 2026-12-16 Kimi：一行就好：姓名、手機、生日、有沒有綁 LINE
-        return mRow(m.name + (isNew('members', m.created_at) ? ' 新' : ''), m.phone, m.birthday, mBound(m) ? '已綁定' : '未綁定', 'data-mid="' + m.id + '"');
+        return mRow(m.name + (isNew('members', m.created_at) ? ' 新' : ''), m.phone, m.birthday, mBound(m) ? '已綁定' : '未綁定', 'data-mid="' + m.id + '"', m.id);
       }).join('') : '<p class="muted" style="padding:14px 2px">還沒有會員</p>') + '</div>' + stuList(q);
   } else if (A.tab === 'soon:collab' && !A.coOff) {
     body = collabView();
@@ -1442,11 +1442,12 @@ function mHead(title, opts) { // 會員列表標題＋右邊篩選鈕；opts = [
     (A.mfOpen ? '<div class="mfp">' + opts.map(function (o) { return '<button ' + o[1] + ' class="' + (o[2] ? 'on' : '') + '">' + esc(o[0]) + (o[2] ? IC3.ok : '') + '</button>'; }).join('') + '</div>' : '') + '</div>';
 }
 document.addEventListener('click', function (e) { if (A.mfOpen && !e.target.closest('.mhd')) { A.mfOpen = false; var p = document.querySelector('.mfp'); if (p) p.remove(); var b = document.querySelector('.mfb.on'); if (b) b.classList.remove('on'); } }, true);
-function mRow(name, phone, bd, tag, attr) { // 會員一行：姓名 手機 生日 已綁定/未綁定
+function mRow(name, phone, bd, tag, attr, mid) { // 會員一行：姓名 手機 生日 已綁定/未綁定（2026-12-25 Kimi：跟浪人一樣用勾勾，點勾勾＝LINE、點名字＝會員資料）
   var d = String(phone || '').replace(/\D/g, ''), b = '';
   if (bd) { var p = String(bd).split(/[-\/]/); b = p.length === 3 ? p[0] + '/' + (+p[1]) + '/' + (+p[2]) : bd; }
   return '<' + (attr ? 'button ' + attr : 'div') + ' class="mrow m1"><b>' + esc(name) + '</b><span class="mph">' + esc(d || '沒有手機') + '</span><span class="mbd">' + (b ? '生日 ' + esc(b) : '生日未填') + '</span>' +
-    '<span class="mpill' + (tag === '未綁定' ? ' no' : '') + '">' + esc(tag) + '</span></' + (attr ? 'button' : 'div') + '>';
+    (mid && (tag === '已綁定' || tag === '未綁定') ? '<span class="rmck' + (tag === '已綁定' ? ' on' : ' can') + '" data-mlk="' + esc(mid) + '" title="' + (tag === '已綁定' ? '已綁定・點一下開 LINE 對話' : '未綁定・點一下綁定 LINE') + '"><i>' + IC3.ok + '</i></span>'
+      : '<span class="mpill' + (tag === '未綁定' ? ' no' : '') + '">' + esc(tag) + '</span>') + '</' + (attr ? 'button' : 'div') + '>';
 }
 function mBound(m) { // 有沒有綁 LINE：資料庫設好就看真的綁定，還沒設好先看有沒有 LINE 名字
   if (typeof ALINE !== 'undefined' && !ALINE.off) return !!ALINE.isBound({ member_id: m.id, student_id: ((typeof stuOfMember === 'function' && stuOfMember(m)) || {}).id });
@@ -1821,6 +1822,14 @@ function pgView(k, P0) {
 var RM_OA = 'https://chat.line.biz/Ua5444c75c02f4a57f508e7978aaf0c54/chat/';
 // ── 2026-12-25 Kimi：浪人會員點進去跟曼陀羅會員一樣，看基本資料、LINE、消費紀錄；灰色勾勾點一下挑 LINE 對話綁定 ──
 // 綁定寫 ronin_customers.line_user_id（RPC ronin_line_link / ronin_line_unlink，會記 line_manual，之後自動綁和 EasyStore 同步都不會蓋掉）
+// 2026-12-25 Kimi：曼陀羅會員列表也一樣：綠勾勾點一下開後台客服的 LINE 對話，灰勾勾點一下挑 LINE 綁定，點名字進會員資料
+function mLineClick(mid) {
+  var m = A.members.filter(function (x) { return x.id === mid; })[0]; if (!m) return;
+  if (typeof ALINE === 'undefined' || ALINE.off) { toast('LINE 綁定資料還沒讀到，等一下再點'); return; }
+  var p = { member_id: m.id, student_id: ((typeof stuOfMember === 'function' && stuOfMember(m)) || {}).id || null, name: m.name };
+  var l = ALINE.isBound(p);
+  if (l && l.line_user_id) goMsg({ acct: 'mandala', uid: l.line_user_id }); else ALINE.pickLine(p);
+}
 function rmById(id) { return (A.rm || []).filter(function (c) { return String(c.id) === String(id); })[0] || null; }
 function rmNm(c) { return (c && (roName(c.name) || c.oa_name)) || '這位客人'; }
 function rmCtNm(t) { return (t && (t.nick || t.name)) || 'LINE 使用者'; }
@@ -1899,9 +1908,11 @@ function rmDoUnlink(id) {
 }
 document.addEventListener('click', function (e) {
   if (A.rmPk && e.target.id === 'mBg') { closeM(); A.rmPk = null; return; }
-  var t = e.target.closest && e.target.closest('[data-rmlk],[data-rmun],[data-rmdo],[data-rmx],[data-rmid]'); if (!t) return;
+  var t = e.target.closest && e.target.closest('[data-mlk],[data-rmgo],[data-rmlk],[data-rmun],[data-rmdo],[data-rmx],[data-rmid]'); if (!t) return;
   e.preventDefault(); e.stopPropagation();
-  if (t.hasAttribute('data-rmlk')) rmPick(t.getAttribute('data-rmlk'));
+  if (t.hasAttribute('data-mlk')) mLineClick(t.getAttribute('data-mlk'));
+  else if (t.hasAttribute('data-rmgo')) { var gc = rmById(t.getAttribute('data-rmgo')); if (!gc) return; if (gc.line_user_id) goMsg({ acct: 'ronin', uid: gc.line_user_id }); else if (gc.oa_chat_id) window.open(RM_OA + gc.oa_chat_id, '_blank', 'noopener'); }
+  else if (t.hasAttribute('data-rmlk')) rmPick(t.getAttribute('data-rmlk'));
   else if (t.hasAttribute('data-rmun')) rmDoUnlink(t.getAttribute('data-rmun'));
   else if (t.hasAttribute('data-rmdo')) rmDoLink(t.getAttribute('data-rmdo'));
   else if (t.hasAttribute('data-rmx')) { closeM(); A.rmPk = null; }
@@ -1944,7 +1955,7 @@ function rmD(t) { if (!t) return '—'; var d = ymd(new Date(t)); return d.slice
 function rmRow(c) { // 2026-12-17 Kimi：一行寫 姓名、電話、消費次數、最近消費、總金額；2026-12-20 拿掉生日，最右邊綁定（綠勾＝已綁定、灰勾＝未綁定）
   // 2026-12-25 Kimi：點一下進這位客人的內頁（跟曼陀羅會員一樣），灰色勾勾點一下直接挑 LINE 對話綁定
   var d = String(c.phone || '').replace(/\D/g, ''), n = +c.orders_count || 0, open = 'button data-rmid="' + esc(c.id) + '"';
-  return '<' + open + ' class="mrow rmr"><b>' + esc(roName(c.name) || c.oa_name || '沒有名字') + '</b><span>' + esc(d || '-') + '</span><span class="rn">' + (n || '-') + '</span><span>' + (n ? rmD(c.last_order_at) : '-') + '</span><span class="rn">' + (n ? (+c.total_spent || 0).toLocaleString('en-US') : '-') + '</span>' + (function () { var on = ['bound', 'ok'].indexOf(rmState(c)) >= 0; return '<span class="rmck' + (on ? ' on' : ' can') + '"' + (on ? ' title="已綁定"' : ' data-rmlk="' + esc(c.id) + '" title="點一下綁定 LINE"') + '><i>' + IC3.ok + '</i></span>'; })() + '</button>';
+  return '<' + open + ' class="mrow rmr"><b>' + esc(roName(c.name) || c.oa_name || '沒有名字') + '</b><span>' + esc(d || '-') + '</span><span class="rn">' + (n || '-') + '</span><span>' + (n ? rmD(c.last_order_at) : '-') + '</span><span class="rn">' + (n ? (+c.total_spent || 0).toLocaleString('en-US') : '-') + '</span>' + (function () { var on = ['bound', 'ok'].indexOf(rmState(c)) >= 0; return '<span class="rmck' + (on ? ' on' : ' can') + '"' + (on ? ' data-rmgo="' + esc(c.id) + '" title="已綁定・點一下開 LINE 對話"' : ' data-rmlk="' + esc(c.id) + '" title="點一下綁定 LINE"') + '><i>' + IC3.ok + '</i></span>'; })() + '</button>';
 }
 // 2026-12-17 Kimi：點「次數、最近、總金額」就排序，再點一次反過來，第三次回到原本；不用右上方的篩選
 function rmSortBtn(k, t, cl) { var s = A.rms || {}, on = s.k === k; return '<button data-rms="' + k + '" class="rmsb' + (cl ? ' ' + cl : '') + (on ? ' on' : '') + '">' + t + (on ? (s.d < 0 ? ' ↓' : ' ↑') : '') + '</button>'; }

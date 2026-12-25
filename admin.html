@@ -842,6 +842,13 @@ body{background:#F1ECE4}
 .pmq small{flex:0 0 6.6em;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.pmq.ov small{color:var(--wait)}
 html.pp .pmq .pbar,.pmq .pbar{flex:1;min-width:40px;margin-top:0}.pmq.ov .pbar u{background:var(--wait)}
 .pbx .pmq:first-of-type{padding-top:10px}
+.bcc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--box,#BFB5A5);border-radius:12px;padding:12px 14px;margin:0 0 8px;cursor:pointer}
+.bcct{flex:1;min-width:0}.bcct b{display:block;font-weight:500;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bcct small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bccr{flex:none;text-align:right}.bccr small{display:block;font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.bcs{font-style:normal;font-size:11px;padding:2px 8px;border-radius:6px;background:#E4E0D8;color:#6F6A61}.bcs.w{background:#7E8B6E;color:#fff}
+.bcbk{border:0;background:none;font:inherit;font-size:13px;color:var(--olive);padding:4px 0 10px;cursor:pointer}
+.bctx{white-space:pre-wrap;font-size:13.5px;line-height:1.6;padding:12px 14px;color:#111}
+.hbtabs+.bcc,.seg.bizs+.bcc{margin-top:12px}
 </style>
 </head>
 <body>
@@ -2019,13 +2026,36 @@ document.addEventListener('click', function (e) { var t = e.target.closest('[dat
 // ================= LINE 群發（曼陀羅全部好友） =================
 // 2026-12-25 Kimi：舊生進階班邀請改發給全部好友，用原本的字卡。內容在 line_broadcasts，送出走 edge function line-broadcast（金鑰不進前端）
 // 「先傳給我自己看」只到 Kimi 自己的 LINE；正式發送要她自己按、再確認一次；同一則只能成功送一次
-var BC_ID = '6e9d67ab-a3f6-44b1-8e7f-f87e5e1a86c5';
-function bcCall(action, extra) { return sb.functions.invoke('line-broadcast', { body: Object.assign({ id: BC_ID, action: action }, extra || {}) }).then(function (r) { var d = r.data; if (!d && r.error && r.error.context && r.error.context.json) return r.error.context.json().catch(function () { return { error: 'call_failed' }; }); return d || { error: (r.error && r.error.message) || 'call_failed' }; }); }
-function bcLoad() {
-  if (A.bcIng) return; A.bcIng = true;
-  Promise.all([sb.from('line_broadcasts').select('*').eq('id', BC_ID).maybeSingle(), bcCall('info'), bcCall('validate')]).then(function (r) {
-    A.bcIng = false; A.bc = { row: r[0].data, info: r[1], val: r[2] }; if (A.tab === 'soon:invite') render();
+// 2026-12-25 Kimi：群發頁上面切曼陀羅／浪人，一則一張小卡片，點開才看內容（記得發過什麼）
+A.bcAcct = 'mandala';
+function bcCall(action, extra) { return sb.functions.invoke('line-broadcast', { body: Object.assign({ id: A.bcId, action: action }, extra || {}) }).then(function (r) { var d = r.data; if (!d && r.error && r.error.context && r.error.context.json) return r.error.context.json().catch(function () { return { error: 'call_failed' }; }); return d || { error: (r.error && r.error.message) || 'call_failed' }; }); }
+function bcListLoad() {
+  if (A.bcLIng) return; A.bcLIng = true;
+  sb.from('line_broadcasts').select('id,title,acct,status,sent_at,created_at,mode,exclude_names,sent_count,source').limit(500).then(function (r) {
+    A.bcLIng = false; A.bcList = r.error ? [] : (r.data || []); if (A.tab === 'soon:invite') render();
   });
+}
+function bcLoad() {
+  if (A.bcIng || !A.bcId) return; A.bcIng = true; var id = A.bcId;
+  sb.from('line_broadcasts').select('*').eq('id', id).maybeSingle().then(function (r0) {
+    var row = r0.data;
+    if (!row || row.source !== 'admin') { A.bcIng = false; if (A.bcId === id) { A.bc = { row: row, info: row || {}, val: {} }; if (A.tab === 'soon:invite') render(); } return; }
+    Promise.all([bcCall('info'), row.status === 'accepted' ? Promise.resolve({}) : bcCall('validate')]).then(function (r) {
+      A.bcIng = false; if (A.bcId !== id) return; A.bc = { row: row, info: r[0], val: r[1] }; if (A.tab === 'soon:invite') render();
+    });
+  });
+}
+function bcWho(z) { return z.source === 'oa_manager' ? '所有好友' : z.mode === 'narrowcast' && z.exclude_names ? '全部好友，不含' + z.exclude_names : '全部好友'; }
+function bcSt(z) { return z.status === 'accepted' || z.status === 'imported' ? '已發送' : z.status === 'sending' ? '送出中' : '還沒發'; }
+function bcList() {
+  if (!A.bcList) { bcListLoad(); return '<p class="muted pgn">讀取中…</p>'; }
+  var x = '<div class="seg bizs hbtabs"><button data-bca="mandala" class="' + (A.bcAcct === 'mandala' ? 'on' : '') + '">曼陀羅</button><button data-bca="ronin" class="' + (A.bcAcct === 'ronin' ? 'on' : '') + '">浪人</button></div>';
+  var l = A.bcList.filter(function (z) { return z.acct === A.bcAcct; }).sort(function (p, q) { var a1 = p.sent_at || p.created_at, b1 = q.sent_at || q.created_at; return a1 < b1 ? 1 : -1; });
+  if (!l.length) return x + '<p class="muted pgn">還沒有群發紀錄。</p>';
+  return x + l.map(function (z) {
+    var sent = z.status === 'accepted' || z.status === 'imported';
+    return '<button class="bcc" data-bci="' + esc(z.id) + '"><span class="bcct"><b>' + esc(z.title) + '</b><small>' + esc(bcWho(z)) + (z.sent_count != null ? '・送出 ' + z.sent_count + ' 位' : '') + '</small></span><span class="bccr"><i class="bcs' + (sent ? '' : ' w') + '">' + bcSt(z) + '</i><small>' + (z.sent_at ? dt(z.sent_at, 1) : '') + '</small></span></button>';
+  }).join('') + (A.bcAcct === 'ronin' ? '<p class="muted pgn">2022 年那幾則是從 LINE 官方帳號後台補進來的紀錄，只能看，不能再發。</p>' : '');
 }
 // 把 LINE 字卡（Flex）畫成看得到的預覽：只處理這兩張用到的元件
 var BC_SZ = { xxs: 10, xs: 11, sm: 13, md: 14, lg: 16, xl: 19, xxl: 22 }, BC_SP = { none: 0, xs: 2, sm: 4, md: 8, lg: 12, xl: 16, xxl: 20 };
@@ -2045,16 +2075,23 @@ function bcFx(o, dir) {
 }
 function bcBubble(m) { var c = m.contents || {}; return '<div class="bcb" style="background:#fff">' + (c.hero ? bcFx(c.hero, 'v') : '') + (c.body ? bcFx(c.body, 'v') : '') + (c.footer ? bcFx(c.footer, 'v') : '') + '</div>'; }
 function bcPage() {
-  if (!A.bc) { bcLoad(); return '<p class="muted pgn">讀取中…</p>'; }
+  if (!A.bcId) return bcList();
+  var back = '<button class="bcbk" data-bci="">‹ 回到群發列表</button>';
+  if (!A.bc) { bcLoad(); return back + '<p class="muted pgn">讀取中…</p>'; }
   var row = A.bc.row, inf = A.bc.info || {}, val = A.bc.val || {};
-  if (!row) return '<p class="muted pgn">找不到這則群發的內容。</p>';
+  if (!row) return back + '<p class="muted pgn">找不到這則群發的內容。</p>';
+  if (row.source !== 'admin') return back + '<p class="pgn">' + esc(row.title) + '</p>' + pgStats([['對象', bcWho(row), ''], ['送出', row.sent_count != null ? row.sent_count + ' 位' : '—', ''], ['狀態', '已發送', row.sent_at ? dt(row.sent_at, 1) : '']]) +
+    '<div class="bcpv"><div class="bcb bctx" style="background:#fff">' + esc(row.body_text || '') + '</div></div><p class="muted pgn">從 LINE 官方帳號後台補進來的紀錄，只能看，不能再發。</p>';
+  return back + bcDetail(row, inf, val);
+}
+function bcDetail(row, inf, val) {
   var q = inf.quota || {}, left = q.limit != null && q.used != null ? q.limit - q.used : null, f = inf.followers, st = inf.status || row.status;
   var n = f ? (f.reach != null ? f.reach : f.followers) : null;
   var ex = inf.mode === 'narrowcast' && inf.exclude_names ? inf.exclude_names : '';
   var aud = inf.audiences || [], audOk = !ex || (aud.length && aud.every(function (g) { return g.status === 'READY' && g.count >= 50; }));
   var stats = [['對象', ex ? '全部好友，扣 ' + ex.split('、').length + ' 位' : '全部好友', n != null ? '約 ' + n + ' 位（LINE ' + f.date.slice(4, 6).replace(/^0/, '') + '/' + f.date.slice(6).replace(/^0/, '') + ' 的數字' + (ex ? '，還沒扣排除的' : '') + '）' : 'LINE 沒給人數'],
     ['本月剩餘', left != null ? left + ' 則' : '—', q.limit != null ? '每月 ' + q.limit + ' 則' : ''],
-    ['狀態', st === 'accepted' ? 'LINE 已接受' : st === 'sending' ? '送出中' : '還沒發', st === 'accepted' && inf.sent_at ? dt(inf.sent_at, 1) : val.ok ? '字卡格式 LINE 檢查通過' : val.status ? '字卡格式有問題' : '', st === 'accepted' ? '' : val.ok ? '' : 'w']];
+    ['狀態', st === 'accepted' ? (row.sent_count != null ? '已發送・送出 ' + row.sent_count + ' 位' : 'LINE 已接受') : st === 'sending' ? '送出中' : '還沒發', st === 'accepted' && inf.sent_at ? dt(inf.sent_at, 1) : val.ok ? '字卡格式 LINE 檢查通過' : val.status ? '字卡格式有問題' : '', st === 'accepted' ? '' : val.ok ? '' : 'w']];
   var over = n != null && left != null && n > left;
   var nc = inf.mode === 'narrowcast';
   var act = st === 'accepted'
@@ -2069,6 +2106,11 @@ function bcPage() {
   return '<p class="pgn">' + esc(row.title) + '</p>' + pgStats(stats) + '<div class="bcpv">' + (row.messages || []).map(bcBubble).join('') + '</div>' + act;
 }
 document.addEventListener('click', function (e) {
+  var c = e.target.closest && e.target.closest('[data-bci],[data-bca]'); if (!c) return;
+  if (c.hasAttribute('data-bca')) { A.bcAcct = c.getAttribute('data-bca'); render(); return; }
+  A.bcId = c.getAttribute('data-bci') || ''; A.bc = null; A.bcDel = null; if (!A.bcId) A.bcList = null; render(); window.scrollTo(0, 0);
+});
+document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-bc]'); if (!b || b.disabled) return;
   var a = b.getAttribute('data-bc');
   if (a === 'test') {
@@ -2077,12 +2119,14 @@ document.addEventListener('click', function (e) {
   } else if (a === 'send') {
     var inf = (A.bc && A.bc.info) || {}, f = inf.followers, n = f ? (f.reach != null ? f.reach : f.followers) : null;
     var exn = inf.exclude_names || ''; if (exn && n != null) n = Math.max(0, n - exn.split('、').length);
-    if (!confirm('確定要把這兩張字卡發給曼陀羅全部好友' + (exn ? '，不含' + exn : '') + (n != null ? '（約 ' + n + ' 位）' : '') + '嗎？\n發出去就收不回來。')) return;
+    var brow = (A.bc && A.bc.row) || {}, nm = brow.acct === 'ronin' ? '浪人' : '曼陀羅', mc = (brow.messages || []).length;
+    if (!A.bcId || brow.id !== A.bcId || brow.source !== 'admin' || brow.status !== 'ready') return;
+    if (!confirm('確定要把' + (mc > 1 ? '這 ' + mc + ' 張字卡' : '這則訊息') + '發給' + nm + '全部好友' + (exn ? '，不含' + exn : '') + (n != null ? '（約 ' + n + ' 位）' : '') + '嗎？\n發出去就收不回來。')) return;
     A.bcBusy = true; render();
-    bcCall('send', { confirm: BC_ID }).then(function (d) {
+    bcCall('send', { confirm: A.bcId }).then(function (d) {
       A.bcBusy = false;
       toast(d && d.ok ? 'LINE 已接受，正在發送' : d && d.error === 'not_ready' ? '這則已經送過了，不會再發' : '沒送出：' + ((d && (d.error || '')) || ''));
-      A.bc = null; render();
+      A.bc = null; A.bcList = null; render();
     });
   } else if (a === 'progress') {
     bcCall('progress').then(function (d) {

@@ -4127,7 +4127,7 @@ function liftFmt(e) {
   return parts.join('・');
 }
 function hbHasEx(w) { return w && Array.isArray(w.ex) && w.ex.length && typeof w.ex[0] === 'object'; }
-// 2026-12-25 Kimi：同類的放同一欄上下對齊：名稱｜組數｜左右各｜次數或秒數｜重量，沒有的留空
+// 2026-12-25 Kimi：同類的放同一欄上下對齊：名稱｜重量｜左右各｜次數或秒數｜組數（22:36 組數和重量對調），沒有的留空
 function liftCells(e) {
   var o = e;
   if (o.reps == null && o.sec == null && o.dose && !o.need) { var q = liftLine(liftNorm(o.dose)); o = { sets: q.sets || o.sets, reps: q.reps, sec: q.sec, wt: q.wt, unit: q.unit, per: q.per, bi: o.bi }; }
@@ -4137,7 +4137,7 @@ function liftCells(e) {
 function hbExRows(w) {
   if (!hbHasEx(w)) return '';
   var miss = '<i class="hbneed">還沒填</i>';
-  return '<div class="pwex">' + w.ex.map(function (e) { var c = liftCells(e); return '<span class="pxn">' + esc(e.name || '') + '</span><span class="pxs">' + (c.sets ? esc(c.sets) : miss) + '</span><span class="pxb">' + esc(c.bi) + '</span><span class="pxe">' + (c.each ? esc(c.each) : miss) + '</span><span class="pxw">' + esc(c.wt) + '</span>'; }).join('') + '</div>';
+  return '<div class="pwex">' + w.ex.map(function (e) { var c = liftCells(e); return '<span class="pxn">' + esc(e.name || '') + '</span><span class="pxw">' + esc(c.wt) + '</span><span class="pxb">' + esc(c.bi) + '</span><span class="pxe">' + (c.each ? esc(c.each) : miss) + '</span><span class="pxs">' + (c.sets ? esc(c.sets) : miss) + '</span>'; }).join('') + '</div>';
 }
 // 一行裡抓數字；回傳 {name, sets, reps, sec, wt, unit, per, has}
 function liftLine(l0) {

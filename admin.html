@@ -850,10 +850,10 @@ html.pp .pmq .pbar,.pmq .pbar{flex:1;min-width:40px;margin-top:0}.pmq.ov .pbar u
 .bctx{white-space:pre-wrap;font-size:13.5px;line-height:1.6;padding:12px 14px;color:#111}
 .hbtabs+.bcc,.seg.bizs+.bcc{margin-top:12px}
 .hbmin{position:relative;display:block}.hbmin input{width:100%;box-sizing:border-box;height:36px;padding:0 46px 0 12px!important;font-size:16px!important}.hbmin i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--muted);pointer-events:none}
-html.pp .hbpg .plb{align-items:baseline;margin:34px 0 4px}html.pp .hbpg .plb b{font-family:'Noto Serif TC',serif;font-weight:600;font-size:17px;letter-spacing:.14em}
-html.pp .hbpg .plb.hbdv{margin-top:26px;padding-top:24px}html.pp .hbpg .plb span{line-height:1}
-html.pp .hbpg .pbx .plb{margin:0;align-items:baseline}html.pp .hbpg .pbx .plb b{font-family:inherit;font-weight:500;font-size:13px;letter-spacing:.12em}
-html.pp .hbpg .prw .m b{font-size:12.5px}html.pp .hbpg .prw .m small{font-size:10.5px}html.pp .hbpg .prw .r{font-size:12px}
+html.pp .hbpg .plb{align-items:baseline;margin:34px 0 6px}html.pp .hbpg .plb b{font-family:inherit;font-weight:600;font-size:17px;letter-spacing:.08em;color:var(--olive)}
+html.pp .hbpg .plb.hbdv{margin-top:26px;padding-top:24px}html.pp .hbpg .plb span{line-height:1;color:var(--soft)}
+html.pp .hbpg .pbx .plb{margin:0;align-items:baseline}html.pp .hbpg .pbx .plb b{font-weight:500;font-size:13px;letter-spacing:.12em;color:var(--ink)}
+html.pp .hbpg .prl .prw .m b{font-size:13px;font-weight:400;color:#4A453E}html.pp .hbpg .prl .prw .m small{font-size:11px;color:var(--muted)}html.pp .hbpg .prl .prw .r{font-size:13px;color:#4A453E}
 </style>
 </head>
 <body>
@@ -4246,12 +4246,12 @@ function ppHbToday() {
     return '<div class="pmq' + (r < 0 ? ' ov' : '') + '"><b>' + z[0] + '</b><small>' + (x.ml.length ? g1(z[1]) : '—') + ' / ' + z[2] + 'g</small><i class="pbar"><u style="width:' + Math.min(100, Math.round(z[1] / z[2] * 100)) + '%"></u></i></div>';
   }).join('') + '</div>';
   // 今天吃的
-  h += '<div class="plb"><b>' + (d === t ? '今天吃的' : '這天吃的') + '</b><span>MEALS</span></div>' + (x.ml.length ? '<div class="prl hbnl">' + x.ml.map(function (m) {
+  h += '<div class="plb"><b>' + (d === t ? '今日飲食' : '這天飲食') + '</b><span>MEALS</span></div>' + (x.ml.length ? '<div class="prl hbnl">' + x.ml.map(function (m) {
     return '<div class="prw"><div class="m"><b>' + esc(m.name || '（沒寫品名）') + '</b><small>' + (hm(m.at) ? hm(m.at) + '・' : '') + 'P' + g1(m.protein) + ' C' + g1(m.carbs) + ' F' + g1(m.fat) + '</small></div><span class="r">' + hbK(m.kcal) + '</span><button class="px" data-hb="mdel:' + esc(m.id) + '" aria-label="刪掉">×</button></div>';
   }).join('') + '</div>' : '<p class="pem">還沒有記錄</p>');
   // 今天動的：運動和步數（點一下記運動）
   // 2026-12-25 Kimi：吃的、動的看不出是兩區 → 區裡面的分隔線拿掉，兩區中間放一條線
-  h += '<div class="plb hbdv"><b>' + (d === t ? '今天動的' : '這天動的') + '</b><span>MOVE</span></div><div class="prl hbnl">' +
+  h += '<div class="plb hbdv"><b>' + (d === t ? '今日運動' : '這天運動') + '</b><span>MOVE</span></div><div class="prl hbnl">' +
     x.wo.map(function (w) { return '<div class="prw"><div class="m"><b>' + esc(w.name) + '</b><small>' + w.min + ' 分鐘</small></div><span class="r">' + hbK(w.kcal) + '</span><button class="px" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></div>'; }).join('') +
     '<div class="prw"><div class="m"><b>步數</b></div><span class="r">' + (x.info.steps != null ? hbK(x.info.steps) + ' 步' : '—') + '</span></div></div>' +
     '<button class="pad" data-hbkp="' + d + '">＋ 記運動</button>';
@@ -4267,7 +4267,7 @@ function ppHbToday() {
     '<p class="pcap">' + (bt.weight != null || bt.fat != null ? (d === t ? '今天' : '這天') + '量好了，點一下可以改' : '點一下登記' + (d === t ? '今天' : '這天') + '的體重、體脂' + (bw || bf ? '・最近一次量：' + hbDate((bw || bf).date).s : '')) + '</p>';
   // 今天感覺
   var sl = x.info.sleep;
-  h += '<div class="plb"><b>' + (d === t ? '今天感覺' : '這天感覺') + '</b><span>FEELING</span></div><div class="pfe">' + [['mood', '心情'], ['energy', '體力']].map(function (z) {
+  h += '<div class="plb"><b>' + (d === t ? '今日感覺' : '這天感覺') + '</b><span>FEELING</span></div><div class="pfe">' + [['mood', '心情'], ['energy', '體力']].map(function (z) {
     return '<div class="pfr"><small>' + z[1] + '</small><div class="seg hbmood">' + [3, 2, 1].map(function (n) { return '<button data-hb="' + z[0] + ':' + n + '" class="' + (x.mood[z[0]] === n ? 'on' : '') + '">' + HB_LV[n] + '</button>'; }).join('') + '</div></div>';
   }).join('') + (A.hbNote || x.mood.note ? '<div class="pfr pfn"><textarea id="hbNote" class="hbta" rows="2" placeholder="今天想記下什麼？">' + esc(x.mood.note || '') + '</textarea><button data-hb="note">存備註</button></div>' : '') + '</div>' +
     (A.hbNote || x.mood.note ? '' : '<button class="pad" data-hb="noteopen">＋ 寫一句備註</button>') +

@@ -2021,16 +2021,17 @@ function bcPage() {
   var q = inf.quota || {}, left = q.limit != null && q.used != null ? q.limit - q.used : null, f = inf.followers, st = inf.status || row.status;
   var n = f ? (f.reach != null ? f.reach : f.followers) : null;
   var ex = inf.mode === 'narrowcast' && inf.exclude_names ? inf.exclude_names : '';
-  var stats = [['對象', ex ? '全部好友，排除 ' + ex.split('、').length + ' 位' : '全部好友', n != null ? '約 ' + n + ' 位（LINE ' + f.date.slice(4, 6).replace(/^0/, '') + '/' + f.date.slice(6).replace(/^0/, '') + ' 的數字' + (ex ? '，還沒扣排除的' : '') + '）' : 'LINE 沒給人數'],
+  var aud = inf.audiences || [], audOk = !ex || (aud.length && aud.every(function (g) { return g.status === 'READY' && g.count >= 50; }));
+  var stats = [['對象', ex ? '全部好友，扣 ' + ex.split('、').length + ' 位' : '全部好友', n != null ? '約 ' + n + ' 位（LINE ' + f.date.slice(4, 6).replace(/^0/, '') + '/' + f.date.slice(6).replace(/^0/, '') + ' 的數字' + (ex ? '，還沒扣排除的' : '') + '）' : 'LINE 沒給人數'],
     ['本月剩餘', left != null ? left + ' 則' : '—', q.limit != null ? '每月 ' + q.limit + ' 則' : ''],
     ['狀態', st === 'accepted' ? 'LINE 已接受' : st === 'sending' ? '送出中' : '還沒發', st === 'accepted' && inf.sent_at ? dt(inf.sent_at, 1) : val.ok ? '字卡格式 LINE 檢查通過' : val.status ? '字卡格式有問題' : '', st === 'accepted' ? '' : val.ok ? '' : 'w']];
   var over = n != null && left != null && n > left;
   var nc = inf.mode === 'narrowcast';
   var act = st === 'accepted'
     ? '<p class="pgn">LINE 已經收到這次群發的要求' + (inf.request_id ? '（編號 ' + esc(inf.request_id) + '）' : '') + '，這不代表大家都收到了。' + (nc ? '按下面看 LINE 實際送出幾位。' : '實際送出幾位，LINE 隔天才給數字。') + '</p><button class="btn gh" data-bc="' + (nc ? 'progress' : 'delivery') + '">' + (nc ? '查發送進度' : '查送出人數') + '</button>' + (A.bcDel ? '<p class="pgn">' + esc(A.bcDel) + '</p>' : '')
-    : '<div class="bcact"><button class="btn gh" data-bc="test"' + (A.bcBusy ? ' disabled' : '') + '>先傳給我自己看</button><button class="btn" data-bc="send"' + (A.bcBusy || !val.ok || over || inf.hold ? ' disabled' : '') + '>正式發送' + (ex ? '（排除 ' + ex.split('、').length + ' 位）' : '給全部好友') + '</button></div>' +
+    : '<div class="bcact"><button class="btn gh" data-bc="test"' + (A.bcBusy ? ' disabled' : '') + '>先傳給我自己看</button><button class="btn" data-bc="send"' + (A.bcBusy || !val.ok || over || inf.hold || !audOk ? ' disabled' : '') + '>正式發送' + (ex ? '（排除 ' + ex.split('、').length + ' 位）' : '給全部好友') + '</button></div>' +
       (inf.hold ? '<p class="pgn ow">' + esc(inf.hold) + '，正式發送先停用。</p>' : '') +
-      (ex ? '<p class="pgn">不會收到的人：' + esc(ex) + (inf.exclude ? '（LINE 排除名單 ' + (inf.exclude.count != null ? inf.exclude.count + ' 位' : '') + (inf.exclude.status === 'READY' ? '，可以用' : '，' + esc(inf.exclude.status || '')) + '）' : '') + '</p>' : '') +
+      (ex ? '<p class="pgn">全部好友，不含' + esc(ex) + '。用到的兩份名單：' + aud.map(function (g) { return esc(g.name || '') + ' ' + (g.count != null ? g.count + ' 位' : '') + (g.status === 'READY' ? '' : '（' + esc(g.status || '') + '）'); }).join('、') + (audOk ? '' : '，名單還沒準備好，正式發送先停用') + '。</p><p class="muted pgn">如果 LINE 不接受這種排除方式，會整批退回、一則都不會送出，也不會改成發給全部好友。</p>' : '') +
       (inf.test_count ? '<p class="muted pgn">已經傳給妳自己 ' + inf.test_count + ' 次，最後一次 ' + dt(inf.last_test_at, 1) + '。</p>' : '') +
       (over ? '<p class="pgn ow">好友人數比這個月剩下的則數多，LINE 可能不會送出。</p>' : '') +
       (inf.error ? '<p class="pgn ow">上次沒送出：' + esc(inf.error) + '（可以再按一次，不會重複發）</p>' : '') +

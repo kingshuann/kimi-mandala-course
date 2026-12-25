@@ -861,6 +861,7 @@ html.pp .hbpg .prl .prw .m b{font-size:13px;font-weight:400;color:#4A453E}html.p
 .hblost{font-size:11.5px;color:var(--wait,#B08A7A);margin:6px 0 0}
 .pwex{margin:6px 0 2px}.pwe1{display:flex;align-items:baseline;gap:10px;padding:2px 0}.pwe1 span{flex:1;min-width:0;font-size:12px;color:#4A453E;line-height:1.45}.pwe1 em{flex:none;max-width:60%;text-align:right;font-style:normal;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.45}
 html.pp .hbwkpg .plb{align-items:baseline;margin:34px 0 6px}html.pp .hbwkpg .plb b{font-family:inherit;font-weight:600;font-size:17px;letter-spacing:.08em;color:var(--olive)}html.pp .hbwkpg .plb span{line-height:1;color:var(--soft)}
+.pwexd{padding:0 30px 6px 0}.pwexd .pwex{margin-top:0}
 </style>
 </head>
 <body>
@@ -4348,7 +4349,7 @@ function ppHbToday() {
   // 今天動的：運動和步數（點一下記運動）
   // 2026-12-25 Kimi：吃的、動的看不出是兩區 → 區裡面的分隔線拿掉，兩區中間放一條線
   h += '<div class="plb hbdv"><b>' + (d === t ? '今日運動' : '這天運動') + '</b><span>MOVE</span></div><div class="prl hbnl">' +
-    x.wo.map(function (w) { return '<div class="prw"><div class="m"><b>' + esc(w.name) + '</b><small>' + w.min + ' 分鐘</small></div><span class="r">' + hbK(w.kcal) + '</span><button class="px" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></div>'; }).join('') +
+    x.wo.map(function (w) { return '<div class="prw"><div class="m"><b>' + esc(w.name) + '</b><small>' + w.min + ' 分鐘</small></div><span class="r">' + hbK(w.kcal) + '</span><button class="px" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></div>' + (hbHasEx(w) ? '<div class="pwexd">' + hbExRows(w) + '</div>' : ''); }).join('') +
     '<div class="prw"><div class="m"><b>步數</b></div><span class="r">' + (x.info.steps != null ? hbK(x.info.steps) + ' 步' : '—') + '</span></div></div>' +
     '<button class="pad" data-hbkp="' + d + '">＋ 記運動</button>';
   // 身體：最近一次量的體重、體脂

@@ -822,6 +822,14 @@ body{background:#F1ECE4}
 .ceoCard{background:linear-gradient(#FBF9F5,#F4EFE7)!important;border:1px solid transparent!important;box-shadow:0 14px 26px -12px rgba(110,92,72,.42),0 2px 6px rgba(110,92,72,.10)!important}
 .ceoNum{font-family:'Jost','Noto Sans TC',sans-serif!important;letter-spacing:.04em;font-weight:500!important}
 .ceoNum.sm{font-weight:400!important}
+.adcp{font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 6px}
+.adh{display:flex;justify-content:flex-end;font-size:10.5px;letter-spacing:.1em;color:var(--muted);margin:6px 14px 4px}.adh span{width:62px;text-align:right}
+.adbx{border:1px solid var(--box,#BFB5A5);border-radius:12px;padding:0 14px;margin:0 0 8px;background:transparent}
+.adr{display:flex;align-items:center;gap:4px;padding:11px 0;border-top:1px solid rgba(206,197,183,.55)}.adr:first-child{border-top:0}
+.adr .m{flex:1;min-width:0}.adr .m b{display:block;font-weight:400;font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adr .m small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.adr.tot .m b{font-weight:500}.adr .c2{width:62px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}.adr .c2.up{color:var(--olive)}.adr .c2.no{color:var(--muted)}
+.adn{font-size:11.5px;color:var(--muted);margin:6px 2px 12px;line-height:1.6}
+.adt{font-style:normal;display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:5px;margin-right:6px;vertical-align:1px;color:#fff}.adt.m{background:#7E8B6E}.adt.r{background:#A58A7A}.adt.u{background:#A9A39A}
 </style>
 </head>
 <body>
@@ -985,6 +993,8 @@ function load(keep) {
     rsHistLoad(); aiqLoad(); rmLoad(0, []); // 2026-12-17 浪人會員：EasyStore 客人＋只在官方 LINE 的老客人（ronin_customers）
     sb.from('ronin_orders').select('*').order('created_at', { ascending: false }).limit(3000).then(function (b) { A.roOff = !!b.error; A.ro = b.error ? null : (b.data || []); (A.ro || []).forEach(function (o) { o.customer = roName(o.customer); }); /* 2026-12-20 Kimi：姓氏都放前面 */ roAlert(); if (String(A.tab).indexOf('rm:') === 0 || A.tab === 'soon:rorders' || A.tab === 'home' || A.tab === 'rshop' || A.tab === 'soon:rpre' || A.tab === 'soon:rsvc' || A.tab === 'soon:rstock') render(); else chrome(); });
     sb.from('ig_posts').select('*').order('ts', { ascending: false }).limit(600).then(function (b) { A.igOff = !!b.error; A.ig = b.error ? null : (b.data || []); if (A.tab === 'soon:post') render(); }); // 2026-12-19 發文接 IG
+    sb.from('ad_spend').select('date,account,campaign,business,amount,updated_at').gte('date', '2026-09-01').limit(5000).then(function (b) { A.ad = b.error ? null : (b.data || []); if (A.tab === 'soon:ads') render(); else chrome(); }); // 2026-12-25 廣告與粉絲
+    sb.from('ig_followers').select('*').gte('day', '2026-09-01').limit(5000).then(function (b) { A.igfa = b.error ? [] : (b.data || []); if (A.tab === 'soon:ads') render(); });
     sb.from('ig_followers').select('*').gte('day', addDays(today(), -30)).then(function (b) { A.igf = b.error ? [] : (b.data || []); if (A.tab === 'soon:post') render(); });
     sb.from('sheet_copy').select('*').then(function (b) { if (b.error) return; A.sc = {}; A.scAt = {}; (b.data || []).forEach(function (z) { (A.sc[z.src] = A.sc[z.src] || {})[z.tab] = z.rows || []; A.scAt[z.src] = z.updated_at; }); if (/supply|books/.test(A.tab) || A.tab === 'home') render(); }); // 2026-12-19 耗材、記帳接庫存表和金庫帳本；首頁美業也用公司會計帳
     sb.from('promo_codes').select('*').then(function (b) { A.pcOff = !!b.error; A.pc = b.data || []; if (A.tab === 'soon:ticket') render(); }); // 2026-12-19 優惠券（只看）
@@ -1207,6 +1217,8 @@ function render() {
     body = pwView();
   } else if (A.tab === 'soon:weekly' && A.wk && A.wk.length) {
     body = wkView();
+  } else if (A.tab === 'soon:ads' && A.ad) {
+    body = adsView();
   } else if (A.tab === 'soon:invite') {
     body = bcPage();
   } else if (A.tab === 'soon:digest' && A.fr && A.fr.length) {
@@ -1295,7 +1307,7 @@ var NAV_GROUPS = [
   ['電商管理', [['orders', '訂單'], ['soon:pre', '預購追蹤'], ['products', '商品庫存'], ['soon:supply', '耗材盤點'], ['soon:ticket', '優惠券']]],
   ['會員系統', [['members', '會員']]],
   ['課程與服務', [['sched', '排課'], ['soon:att', '上課點名'], ['soon:photo', '作品照'], ['soon:rsvc', '現場服務']]],
-  ['內容與行銷', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費'], ['soon:site', '網站內容'], ['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃'], ['soon:invite', 'LINE 群發']]],
+  ['內容與行銷', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:ads', '廣告與粉絲'], ['soon:site', '網站內容'], ['soon:collab', '合作專案'], ['soon:invite', 'LINE 群發']]] // 2026-12-25 Kimi：粉絲數和廣告花費併成一頁；IP 規劃 12/18 已併進合作專案,
   ['錢', [['soon:fin', '財報'], ['soon:vault', '現金'], ['soon:card', '信用卡'], ['soon:books', '記帳']]], // 2026-12-18 Kimi 定：錢＝財報、現金、信用卡、記帳（報表、金庫拿掉）
 ['資訊快報', [['soon:tc', '課程資訊'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['soon:pweekly', '穿孔週報']]]]; // 2026-12-23 Kimi：閱讀改名資訊快報，加課程資訊
 // 兩個事業都有的頁：選單放曼陀羅那頁，頁面上面切到浪人那頁
@@ -1363,6 +1375,7 @@ var IC3 = {
   vault: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="13" rx="2"/><circle cx="12" cy="11.5" r="3"/><path d="M12 8.5v1M7 18v2M17 18v2"/></svg>',
   fans: '<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.9-3.2 3-4.8 5.5-4.8s4.6 1.6 5.5 4.8"/><path d="M17 8v6M14 11h6"/></svg>',
   ads: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>',
+  invite: '<svg viewBox="0 0 24 24"><path d="M5 5.5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></svg>',
   weekly: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h8"/></svg>',
   digest: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>',
   pweekly: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="5.5" r="1.6"/><path d="M9.5 12h5"/></svg>',
@@ -1383,6 +1396,8 @@ function navLive(k) {
   if (k === 'soon:rpre') return !!(A.pre || A.ro);
   if (k === 'soon:rsvc') return !!A.ro; // 2026-12-20 浪人預購接上真訂單
   if (k === 'soon:tc') return !!(A.tc && A.tc.length);
+  if (k === 'soon:ads') return !!A.ad;
+  if (k === 'soon:invite') return true; // 2026-12-25 LINE 群發已經能用
   if (k === 'soon:pweekly') return !!(A.pw && A.pw.length); // 2026-12-21 三個閱讀頁接上真資料
   if (k === 'soon:weekly') return !!(A.wk && A.wk.length);
   if (k === 'soon:digest') return !!(A.fr && A.fr.length);
@@ -1407,7 +1422,7 @@ var PPH = { todo: ['TO-DO', 'one thing, then the next'], 'soon:msg': ['MESSAGES'
   orders: ['MANDALA · ORDERS', 'every order, in its place'], 'soon:rorders': ['RONIN · ORDERS', 'every order, in its place'], 'soon:pre': ['PRE-ORDERS', 'waiting, kept in order'], 'soon:rpre': ['RONIN · PRE-ORDERS', 'waiting, kept in order'], products: ['PRODUCTS', 'made by hand, kept with care'], 'soon:rstock': ['RONIN · PRODUCTS', 'made by hand, kept with care'], 'soon:supply': ['SUPPLY', 'what is left on the shelf'], 'soon:rsupply': ['RONIN · SUPPLY', 'what is left on the shelf'], 'soon:ticket': ['COUPONS', 'small gifts, kept well'], 'soon:rticket': ['RONIN · COUPONS', 'small gifts, kept well'],
   members: ['MEMBERS', 'the people who came'], 'soon:rmembers': ['RONIN · MEMBERS', 'the people who came'],
   sched: ['SCHEDULE', 'a month of classes'], 'soon:att': ['ATTENDANCE', 'who came to the table'], 'soon:photo': ['WORKS', 'kept from the table'], 'soon:rphoto': ['RONIN · WORKS', 'kept from the table'], 'soon:rsvc': ['IN STORE', 'who came in today'],
-  ct: ['CONTENT', 'one story at a time'], 'soon:post': ['POSTS', 'what goes out, and when'], 'soon:fans': ['FOLLOWERS', 'who follows, and how many'], 'soon:ads': ['ADS', 'what we spend'], 'soon:site': ['WEBSITE', 'the words on imikdots.com'], 'soon:collab': ['COLLABS', 'good work, made together'], 'soon:ipplan': ['IP PLAN', 'where this is going'],
+  ct: ['CONTENT', 'one story at a time'], 'soon:post': ['POSTS', 'what goes out, and when'], 'soon:fans': ['FOLLOWERS', 'who follows, and how many'], 'soon:ads': ['ADS · FOLLOWERS', 'what we spend, who follows'], 'soon:invite': ['LINE', 'one message, to everyone'], 'soon:site': ['WEBSITE', 'the words on imikdots.com'], 'soon:collab': ['COLLABS', 'good work, made together'], 'soon:ipplan': ['IP PLAN', 'where this is going'],
   'soon:books': ['SPENDING', 'where the home money goes'], 'soon:report': ['REPORTS', 'the numbers, laid out'], 'soon:fin': ['FINANCE', 'one month, on one page'], 'soon:vault': ['CASH', 'what came in, what went out'], 'soon:card': ['CARDS', 'who owes what, and when'],
   'soon:weekly': ['WEEKLY', 'the week, looking back'], 'soon:digest': ['FRESH', 'picked for you this week'], 'soon:pweekly': ['RONIN · WEEKLY', 'the piercing world, this week'], 'soon:tc': ['COURSES', 'classes worth taking, nearby'] };
 function ppHead(k) {
@@ -2630,6 +2645,65 @@ function ctCopy(k) {
   var t = a[2] ? dr.prompt : dr.text;
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('已複製'); }, function () { prompt('複製下面這段：', t); });
 }
+// ── 2026-12-25 Kimi：廣告與粉絲（照 12/18 她說可以的樣子）：‹ 月份 ›，左右滑換月；一個月一個框＝各帳號當月廣告＋粉絲增加，下面列這個月的廣告
+var AD_IG = [['imikdots', '曼陀羅廣告'], ['ronin.piercing', '浪人廣告'], ['kimixbeauty', '紋繡']];
+function adIg(a) { return a === '金淑安' ? 'imikdots' : (a === '浪人廣告' || a === 'IG前台舊帳號') ? 'ronin.piercing' : ''; }
+function adMonths() {
+  var ms = {}, t = today().slice(0, 7);
+  (A.ad || []).forEach(function (z) { ms[String(z.date).slice(0, 7)] = 1; });
+  (A.igfa || []).forEach(function (z) { ms[String(z.day).slice(0, 7)] = 1; });
+  ms[t] = 1;
+  return Object.keys(ms).filter(function (m) { return m <= t; }).sort();
+}
+function adFol(acct, m) { // 當月最後一筆 − 上個月最後一筆；上個月沒紀錄就用當月第一筆
+  var f = (A.igfa || []).filter(function (z) { return z.account === acct; }).sort(function (p, q) { return p.day < q.day ? -1 : 1; });
+  var cur = f.filter(function (z) { return String(z.day).slice(0, 7) === m; }), prev = f.filter(function (z) { return String(z.day).slice(0, 7) < m; });
+  if (!cur.length) return null;
+  var end = cur[cur.length - 1], base = prev.length ? prev[prev.length - 1] : cur[0];
+  return { total: end.followers, d: end.followers - base.followers, from: prev.length ? '' : base.day };
+}
+function adSign(n) { return n == null ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + ppNum(Math.abs(n)); }
+function adMd(d) { var q = String(d || '').split('-'); return (+q[1]) + '/' + (+q[2]); }
+function adDT(t) { var d = new Date(t); return isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function adsView() {
+  var ms = adMonths(), t = today(), m = A.adM && ms.indexOf(A.adM) >= 0 ? A.adM : ms[ms.length - 1], i = ms.indexOf(m);
+  A.adM = m;
+  var rows = (A.ad || []).filter(function (z) { return String(z.date).slice(0, 7) === m; });
+  var up = (A.ad || []).reduce(function (a, z) { return z.updated_at > a ? z.updated_at : a; }, '');
+  var p = m.split('-'), last = rows.reduce(function (a, z) { return z.date > a ? z.date : a; }, '');
+  var x = '<p class="adcp">Meta 每小時更新一次' + (up ? '・' + adDT(up) : '') + '</p>';
+  x += '<div class="adsw noswipe"><div class="hbnav"><button class="mbtn" data-adm="' + (ms[i - 1] || '') + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="上個月">‹</button><div><b>' + p[0] + ' 年 ' + (+p[1]) + ' 月</b><small>' + (m === t.slice(0, 7) ? '到 ' + (+t.slice(8)) + ' 日' : '&nbsp;') + '</small></div><button class="mbtn" data-adm="' + (ms[i + 1] || '') + '"' + (i < ms.length - 1 ? '' : ' disabled') + ' aria-label="下個月">›</button></div>';
+  x += '<div class="adh"><span>廣告</span><span>粉絲</span></div><div class="adbx">';
+  var sumA = 0, sumF = 0, anyF = false, notes = [];
+  AD_IG.forEach(function (g) {
+    var mine = rows.filter(function (z) { return adIg(z.account) === g[0]; }), amt = mine.reduce(function (a, z) { return a + (+z.amount || 0); }, 0);
+    var un = mine.filter(function (z) { return z.business === 'untagged'; }).reduce(function (a, z) { return a + (+z.amount || 0); }, 0);
+    var f = adFol(g[0], m); sumA += amt; if (f) { sumF += f.d; anyF = true; if (f.from && !notes.length) notes.push('粉絲從 ' + adMd(f.from) + ' 開始記'); }
+    var sub = (mine.length ? g[1] : g[0] === 'kimixbeauty' ? '沒有下廣告' : '這個月沒有廣告') + (f ? '・共 ' + ppNum(f.total) + ' 人' : '') + (un ? '・未分類 ' + ppNum(un) : '');
+    x += '<div class="adr"><div class="m"><b>@' + g[0] + '</b><small>' + sub + '</small></div><span class="c2' + (mine.length ? '' : ' no') + '">' + (mine.length ? ppNum(amt) : '—') + '</span><span class="c2 ' + (f ? (f.d > 0 ? 'up' : '') : 'no') + '">' + (f ? adSign(f.d) : '—') + '</span></div>';
+  });
+  x += '<div class="adr tot"><div class="m"><b>合計</b></div><span class="c2">' + ppNum(sumA) + '</span><span class="c2 ' + (anyF ? (sumF > 0 ? 'up' : '') : 'no') + '">' + (anyF ? adSign(sumF) : '—') + '</span></div></div>';
+  if (!anyF) notes.push('那時還沒開始記粉絲數');
+  if (rows.some(function (z) { return z.account === 'IG前台舊帳號'; })) notes.push('浪人含舊 IG 帳號手動補登的 ' + ppNum(rows.filter(function (z) { return z.account === 'IG前台舊帳號'; }).reduce(function (a, z) { return a + (+z.amount || 0); }, 0)));
+  if (notes.length) x += '<p class="adn">' + esc(notes.join('；')) + '</p>';
+  x += '</div>';
+  // 這個月的廣告：一個廣告一列，金額大的在上面
+  var by = {}; rows.forEach(function (z) { var k = z.account + '|' + (z.campaign || ''); var o = by[k] || (by[k] = { a: z.account, c: z.campaign || '（沒有名稱）', b: z.business, s: 0, d0: z.date, d1: z.date }); o.s += +z.amount || 0; if (z.date < o.d0) o.d0 = z.date; if (z.date > o.d1) o.d1 = z.date; });
+  var cs = Object.keys(by).map(function (k) { return by[k]; }).sort(function (p2, q) { return q.s - p2.s; });
+  if (cs.length) {
+    x += '<p class="plb"><b>這個月的廣告</b><span>CAMPAIGNS</span></p><div class="adbx">' + cs.map(function (o) {
+      var tg = o.b === 'mandala' ? ['m', '曼陀羅'] : o.b === 'ronin' ? ['r', '浪人'] : ['u', '未分類'];
+      return '<div class="adr"><div class="m"><b><i class="adt ' + tg[0] + '">' + tg[1] + '</i>' + esc(o.c) + '</b><small>' + esc(o.a) + '・' + adMd(o.d0) + (o.d1 !== o.d0 ? '–' + adMd(o.d1) : '') + '</small></div><span class="c2">' + ppNum(o.s) + '</span></div>';
+    }).join('') + '</div>';
+  }
+  x += '<p class="adn">左右滑或按 ‹ › 換月份。廣告名稱沒標【浪人】【曼陀羅】的算「未分類」。粉絲數每天早上自動記一次。</p>';
+  return x;
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-adm]'); if (!b || b.disabled || !b.dataset.adm) return; A.adM = b.dataset.adm; render(); });
+(function () { var sx = null, sy = 0;
+  document.addEventListener('touchstart', function (e) { var w = e.target.closest && e.target.closest('.adsw'); sx = w && e.touches.length === 1 ? e.touches[0].clientX : null; sy = sx == null ? 0 : e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (sx == null) return; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null; if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return; var b = document.querySelector('.adsw [data-adm]' + (dx > 0 ? ':first-child' : ':last-child')); if (b && !b.disabled) b.click(); }, { passive: true });
+})();
 // ── 合作專案（2026-12-15）：從光之村 App 搬過來的品牌合作，一個專案一張卡，點開看條件、會議紀錄、交付進度 ──
 function collabView() {
   var l = (A.co || []).slice();

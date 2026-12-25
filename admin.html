@@ -4110,10 +4110,23 @@ function liftDate(l, today) {
   return '';
 }
 function liftCanon(n) { var t = String(n).replace(/^(?:器械|啞鈴|槓鈴|史密斯|cable|滑輪)\s*/i, '').trim(); var h = LIFT_SYN.filter(function (x) { var m = t.match(x[0]); return m && m[0].length === t.length; })[0]; return h ? h[1] : n; }
+// 重量欄：有數字 → 'wt'；沒負重 → 'bw'（自重）；一定要器材卻沒寫 → 'need'（還沒填）；看不出來 → ''（留空，不猜）
+var LIFT_LOADED = /下拉|划船|胸推|臥推|腿推|硬舉|RDL|彎舉|肩推|推舉|飛鳥|夾胸|腿彎|腿伸|哈克|史密斯|滑輪|器械|啞鈴|槓鈴|壺鈴|cable|面拉|三頭|二頭|平舉|臀推|髖推|聳肩/i;
+var LIFT_BWX = /棒式|平板|伏地挺身|徒手|分腿蹲|深蹲|橋式|引體|死蟲|鳥狗|捲腹|仰臥起坐|抬腿|蚌殼|登階|弓步|箭步|撐體|髖內外轉|開合跳|登山者|波比|超人/;
+function liftWtKind(e) {
+  if (!e) return '';
+  if (e.wt != null) return 'wt';
+  if (e.bw === true) return 'bw';
+  var n = (e.name || '') + ' ' + (e.canon || '');
+  if (LIFT_LOADED.test(n)) return 'need';
+  if (e.bw !== false && LIFT_BWX.test(n)) return 'bw'; // 編輯時取消「自重」就存 bw:false
+  return '';
+}
 function liftDose(o) {
-  var w = o.wt != null ? o.wt + (o.unit || 'kg') + (o.per === 'side' ? '/邊' : '') + ' ' : ''; // 2026-12-25 Kimi：重量寫「5kg/邊」
+  var k = liftWtKind(o), w = o.wt != null ? o.wt + (o.unit || 'kg') + (o.per === 'side' ? '/邊' : '') + ' ' : k === 'bw' ? '自重 ' : ''; // 2026-12-25 Kimi：重量寫「5kg/邊」；沒負重寫「自重」
+  var wmiss = k === 'need' ? '・重量還沒填' : '';
   var each = o.sec > 0 ? o.sec + '秒' : o.reps > 0 ? o.reps + '下' : '';
-  if (o.sets > 0 && each) return w + o.sets + '×' + each + (o.bi ? '・左右各' : '');
+  if (o.sets > 0 && each) return w + o.sets + '×' + each + (o.bi ? '・左右各' : '') + wmiss;
   var miss = [!(o.sets > 0) ? '組數' : '', !each ? '次數' : ''].filter(Boolean).join('、');
   return w + (o.sets > 0 ? o.sets + ' 組・' : '') + (each ? '每組 ' + each + '・' : '') + miss + '還沒填';
 }
@@ -4123,7 +4136,7 @@ function liftFmt(e) {
   var o = e;
   if (o.reps == null && o.sec == null && o.dose && !o.need) { var q = liftLine(liftNorm(o.dose)); o = { sets: q.sets || o.sets, reps: q.reps, sec: q.sec, wt: q.wt, unit: q.unit, per: q.per, bi: o.bi } ; if (q.reps == null && q.sec == null) return String(e.dose); }
   var each = o.sec > 0 ? o.sec + ' 秒' : o.reps > 0 ? o.reps + ' 下' : '';
-  var parts = [o.sets > 0 ? o.sets + ' 組' : '', each ? (o.bi ? '左右各 ' : '') + each : '', o.wt != null ? o.wt + (o.unit || 'kg') + (o.per === 'side' ? '/邊' : '') : ''].filter(Boolean);
+  var parts = [o.sets > 0 ? o.sets + ' 組' : '', each ? (o.bi ? '左右各 ' : '') + each : '', o.wt != null ? o.wt + (o.unit || 'kg') + (o.per === 'side' ? '/邊' : '') : liftWtKind(e) === 'bw' ? '自重' : liftWtKind(e) === 'need' ? '重量還沒填' : ''].filter(Boolean);
   if (e.need || !(o.sets > 0) || !each) parts.push((!(o.sets > 0) ? '組數' : '') + (!(o.sets > 0) && !each ? '、' : '') + (!each ? '次數' : '') + '還沒填');
   return parts.join('・');
 }
@@ -4133,17 +4146,19 @@ function liftCells(e) {
   var o = e;
   if (o.reps == null && o.sec == null && o.dose && !o.need) { var q = liftLine(liftNorm(o.dose)); o = { sets: q.sets || o.sets, reps: q.reps, sec: q.sec, wt: q.wt, unit: q.unit, per: q.per, bi: o.bi }; }
   var each = o.sec > 0 ? o.sec + ' 秒' : o.reps > 0 ? o.reps + ' 下' : '';
-  return { sets: o.sets > 0 ? o.sets + ' 組' : '', bi: o.bi ? '左右各' : '', each: each, wt: o.wt != null ? o.wt + (o.unit || 'kg') : '', side: o.wt != null && o.per === 'side' };
+  return { sets: o.sets > 0 ? o.sets + ' 組' : '', bi: o.bi ? '左右各' : '', each: each, wt: o.wt != null ? o.wt + (o.unit || 'kg') : '', side: o.wt != null && o.per === 'side', wtk: o.wt != null ? 'wt' : liftWtKind(e) };
 }
 function hbExRows(w) {
   if (!hbHasEx(w)) return '';
   var miss = '<i class="hbneed">還沒填</i>';
-  return '<div class="pwex">' + w.ex.map(function (e) { var c = liftCells(e); return '<span class="pxn">' + esc(e.name || '') + '</span><span class="pxw">' + esc(c.wt) + (c.wt ? '<i class="pxp">' + (c.side ? '/邊' : '') + '</i>' : '') + '</span><span class="pxb">' + esc(c.bi) + '</span><span class="pxe">' + (c.each ? esc(c.each) : miss) + '</span><span class="pxs">' + (c.sets ? esc(c.sets) : miss) + '</span>'; }).join('') + '</div>';
+  return '<div class="pwex">' + w.ex.map(function (e) { var c = liftCells(e); return '<span class="pxn">' + esc(e.name || '') + '</span><span class="pxw">' + (c.wt ? esc(c.wt) + '<i class="pxp">' + (c.side ? '/邊' : '') + '</i>' : c.wtk === 'bw' ? '自重<i class="pxp"></i>' : c.wtk === 'need' ? miss + '<i class="pxp"></i>' : '') + '</span><span class="pxb">' + esc(c.bi) + '</span><span class="pxe">' + (c.each ? esc(c.each) : miss) + '</span><span class="pxs">' + (c.sets ? esc(c.sets) : miss) + '</span>'; }).join('') + '</div>';
 }
 // 一行裡抓數字；回傳 {name, sets, reps, sec, wt, unit, per, has}
 function liftLine(l0) {
   var l = ' ' + l0 + ' ', o = { sets: null, reps: null, sec: null, wt: null, unit: '', per: '' }, m;
   function cut(re) { l = l.replace(re, ' '); }
+  // 2026-12-25 Kimi：沒負重寫「自重」；貼上時 自重/徒手/BW/無負重 都認得（徒手留在名稱裡，例：徒手深蹲）
+  if (/自重|徒手|無負重|bodyweight|\bBW\b/i.test(l)) { o.bw = true; cut(/自重|無負重|bodyweight|\bBW\b/ig); }
   // 重量：一邊 20 kg、各20kg、5kg/邊、5kg每邊
   if ((m = l.match(/(一邊|每邊|單邊|各)\s*(\d+(?:\.\d+)?)\s*(kg|公斤|lbs?|磅)?/i))) { o.wt = +m[2]; o.unit = /lb|磅/i.test(m[3] || '') ? 'lb' : 'kg'; o.per = 'side'; cut(m[0]); }
   else if ((m = l.match(/(\d+(?:\.\d+)?)\s*(kg|公斤|lbs?|磅)\s*(\/\s*邊|每邊|一邊|\/\s*side|each)?/i))) { o.wt = +m[1]; o.unit = /lb|磅/i.test(m[2]) ? 'lb' : 'kg'; if (m[3]) o.per = 'side'; cut(m[0]); }
@@ -4164,7 +4179,7 @@ function liftLine(l0) {
 function hbLift(text, today) {
   var out = { date: '', place: '', ex: [], lost: [], min: 0 }, pend = null;
   function add(name, d, raw) {
-    var o = { name: name, canon: liftCanon(name), sets: d ? d.sets : null, reps: d ? d.reps : null, sec: d ? d.sec : null, wt: d ? d.wt : null, unit: d ? d.unit : '', per: d ? d.per : '', raw: raw };
+    var o = { name: name, canon: liftCanon(name), sets: d ? d.sets : null, reps: d ? d.reps : null, sec: d ? d.sec : null, wt: d ? d.wt : null, unit: d ? d.unit : '', per: d ? d.per : '', bw: d && d.bw && d.wt == null ? true : undefined, raw: raw };
     o.bi = LIFT_UNI.some(function (k) { return name.indexOf(k) >= 0; });
     o.need = !(o.sets > 0) || !(o.reps > 0 || o.sec > 0);
     o.place = out.place || '';
@@ -5264,6 +5279,7 @@ function hbKindEditor(d) {
         '<label>每組<span class="lfv"><input id="lfV" inputmode="decimal" value="' + (e.sec > 0 ? e.sec : e.reps > 0 ? e.reps : '') + '"><select id="lfU"><option value="r"' + (e.sec > 0 ? '' : ' selected') + '>下</option><option value="s"' + (e.sec > 0 ? ' selected' : '') + '>秒</option></select></span></label>' +
         '<label>重量 kg<input id="lfW" inputmode="decimal" value="' + (e.wt != null ? e.wt : '') + '"></label>' +
         '<label class="lfc"><input type="checkbox" id="lfP"' + (e.per === 'side' ? ' checked' : '') + '>重量是一邊</label>' +
+        '<label class="lfc"><input type="checkbox" id="lfBw"' + (e.wt == null && liftWtKind(e) === 'bw' ? ' checked' : '') + '>自重（沒有負重）</label>' +
         '<label class="lfc"><input type="checkbox" id="lfB"' + (e.bi ? ' checked' : '') + '>左右各做</label>' +
         '<div class="lfb"><button class="btn sm gh" data-lfdel="' + i + '">刪掉這個動作</button><button class="btn sm" data-lfok="' + i + '">好了</button></div></div>';
       return x;
@@ -5276,7 +5292,7 @@ function hbKindEditor(d) {
     var n = g('lfN'), sv = g('lfS'), vv = g('lfV'), wv = g('lfW'), num = function (v) { v = v.replace(/[０-９．]/g, function (c) { return c === '．' ? '.' : String.fromCharCode(c.charCodeAt(0) - 65248); }); return v && !isNaN(+v) && +v > 0 ? +v : null; };
     if (n) e.name = n; e.canon = liftCanon(e.name);
     e.sets = num(sv) ? Math.round(num(sv)) : null; var v = num(vv); e.reps = null; e.sec = null; if (v) { if (g('lfU') === 's') e.sec = v; else e.reps = Math.round(v); }
-    e.wt = num(wv); e.unit = e.wt != null ? (e.unit || 'kg') : ''; var pp = document.getElementById('lfP'), bb = document.getElementById('lfB'); e.per = pp && pp.checked ? 'side' : ''; e.bi = !!(bb && bb.checked);
+    e.wt = num(wv); e.unit = e.wt != null ? (e.unit || 'kg') : ''; var pp = document.getElementById('lfP'), bb = document.getElementById('lfB'); e.per = pp && pp.checked ? 'side' : ''; e.bi = !!(bb && bb.checked); var bwx = document.getElementById('lfBw'); e.bw = e.wt == null ? !!(bwx && bwx.checked) : undefined; if (e.wt == null) e.per = '';
     e.need = !(e.sets > 0) || !(e.reps > 0 || e.sec > 0); e.dose = liftDose(e);
   }
   function keep() { if (document.getElementById('hkN')) { name = hbWoName('hk'); min = hbWoMin('hk') || ''; } var t = document.getElementById('hkT'); if (t) txt = t.value; }

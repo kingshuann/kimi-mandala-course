@@ -2094,7 +2094,9 @@ function bcDetail(row, inf, val) {
     ['狀態', st === 'accepted' ? (row.sent_count != null ? '已發送・送出 ' + row.sent_count + ' 位' : 'LINE 已接受') : st === 'sending' ? '送出中' : '還沒發', st === 'accepted' && inf.sent_at ? dt(inf.sent_at, 1) : val.ok ? '字卡格式 LINE 檢查通過' : val.status ? '字卡格式有問題' : '', st === 'accepted' ? '' : val.ok ? '' : 'w']];
   var over = n != null && left != null && n > left;
   var nc = inf.mode === 'narrowcast';
-  var act = st === 'accepted'
+  var act = st === 'accepted' && row.sent_count != null
+    ? '<p class="pgn">LINE 送完了：送出 ' + row.sent_count + ' 位。這則已經發過，不能再發。</p>'
+    : st === 'accepted'
     ? '<p class="pgn">LINE 已經收到這次群發的要求' + (inf.request_id ? '（編號 ' + esc(inf.request_id) + '）' : '') + '，這不代表大家都收到了。' + (nc ? '按下面看 LINE 實際送出幾位。' : '實際送出幾位，LINE 隔天才給數字。') + '</p><button class="btn gh" data-bc="' + (nc ? 'progress' : 'delivery') + '">' + (nc ? '查發送進度' : '查送出人數') + '</button>' + (A.bcDel ? '<p class="pgn">' + esc(A.bcDel) + '</p>' : '')
     : '<div class="bcact"><button class="btn gh" data-bc="test"' + (A.bcBusy ? ' disabled' : '') + '>先傳給我自己看</button><button class="btn" data-bc="send"' + (A.bcBusy || !val.ok || over || inf.hold || !audOk ? ' disabled' : '') + '>正式發送' + (ex ? '（排除 ' + ex.split('、').length + ' 位）' : '給全部好友') + '</button></div>' +
       (inf.hold ? '<p class="pgn ow">' + esc(inf.hold) + '，正式發送先停用。</p>' : '') +

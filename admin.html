@@ -2061,7 +2061,8 @@ document.addEventListener('click', function (e) {
     bcCall('test').then(function (d) { A.bcBusy = false; toast(d && d.ok ? '傳到妳的 LINE 了' : '沒傳成功：' + ((d && (d.detail || d.error)) || '')); A.bc = null; render(); });
   } else if (a === 'send') {
     var inf = (A.bc && A.bc.info) || {}, f = inf.followers, n = f ? (f.reach != null ? f.reach : f.followers) : null;
-    if (!confirm('確定要把這兩張字卡發給曼陀羅全部好友' + (n != null ? '（約 ' + n + ' 位）' : '') + '嗎？\n發出去就收不回來。')) return;
+    var exn = inf.exclude_names || ''; if (exn && n != null) n = Math.max(0, n - exn.split('、').length);
+    if (!confirm('確定要把這兩張字卡發給曼陀羅全部好友' + (exn ? '，不含' + exn : '') + (n != null ? '（約 ' + n + ' 位）' : '') + '嗎？\n發出去就收不回來。')) return;
     A.bcBusy = true; render();
     bcCall('send', { confirm: BC_ID }).then(function (d) {
       A.bcBusy = false;

@@ -2013,7 +2013,7 @@ function bcFx(o, dir) {
   }
   return '';
 }
-function bcBubble(m) { var c = m.contents || {}; return '<div class="bcb">' + (c.hero ? bcFx(c.hero, 'v') : '') + (c.body ? bcFx(c.body, 'v') : '') + (c.footer ? bcFx(c.footer, 'v') : '') + '</div>'; }
+function bcBubble(m) { var c = m.contents || {}; return '<div class="bcb" style="background:#fff">' + (c.hero ? bcFx(c.hero, 'v') : '') + (c.body ? bcFx(c.body, 'v') : '') + (c.footer ? bcFx(c.footer, 'v') : '') + '</div>'; }
 function bcPage() {
   if (!A.bc) { bcLoad(); return '<p class="muted pgn">讀取中…</p>'; }
   var row = A.bc.row, inf = A.bc.info || {}, val = A.bc.val || {};

@@ -1501,13 +1501,13 @@ body.dopen .fab{opacity:0;pointer-events:none}
 <body><div class="app">
 
 <section class="pg" data-pg="home"><div data-top></div>
-  <div class="hi"><b id="hiTxt">Hi，今天過得好嗎？</b><span>陪你從「畫畫」開始，創造自己喜歡的生活方式。</span></div>
+  <div class="hi"><b id="hiTxt">Hi，今天過得好嗎？</b><span data-st="home.hi" data-stg="首頁" data-stl="開頭那句">陪你從「畫畫」開始，創造自己喜歡的生活方式。</span></div>
   <div class="carw">
   <div class="car" id="car">
-    <div class="hero"><div class="tx"><span class="soon2">報名中</span><h2>初階班</h2><small>Beginner Class</small><p style="font-size:12px;margin-top:8px;color:var(--olive2)">一個下午茶的時間<br>完成你的第一幅作品</p><button class="btn" data-go="course:beginner">立即報名</button></div><img data-src="img/mandala-beige.jpg" alt=""></div>
-    <div class="hero"><div class="tx"><span class="soon2">報名中</span><h2>兩日進階班</h2><small>Advanced Class</small><p style="font-size:12px;margin-top:8px;color:var(--olive2)">兩天實體小班<br>畫出有質感的大幅作品</p><button class="btn" data-go="course:advanced">立即報名</button></div><img src="img_banner/teacher-43.jpg" alt="兩日進階班" style="object-position:50% 22%"></div>
-    <div class="hero"><div class="tx"><span class="soon2">即將登場</span><h2>能量蠟燭</h2><small>Energy Candle</small><p style="font-size:12px;margin-top:8px;color:var(--olive2)">手繪點點曼陀羅<br>點亮一盞療癒燭光</p><button class="csoon" data-soon>Coming Soon ...</button></div><img src="img_banner/energy-candle.jpg" alt="能量蠟燭" style="object-position:62% 55%"></div>
-    <div class="hero"><div class="tx"><span class="soon2">每日開放</span><h2>今日抽牌</h2><small>Magic Card</small><p style="font-size:12px;margin-top:8px;color:var(--olive2)">深呼吸，想著此刻的自己<br>抽一張今天的魔法訊息</p><button class="btn" data-deck>抽一張牌</button><button class="al-hero" data-album>我的收藏簿 ›</button></div><img src="img_banner/daily-card.jpg" alt="今日抽牌" style="object-position:72% 60%"></div>
+    <div class="hero"><div class="tx"><span class="soon2">報名中</span><h2>初階班</h2><small>Beginner Class</small><p style="font-size:12px;margin-top:8px;color:var(--olive2)" data-st="home.hero1" data-stg="首頁" data-stl="輪播 1 初階班">一個下午茶的時間<br>完成你的第一幅作品</p><button class="btn" data-go="course:beginner">立即報名</button></div><img data-src="img/mandala-beige.jpg" alt=""></div>
+    <div class="hero"><div class="tx"><span class="soon2">報名中</span><h2>兩日進階班</h2><small>Advanced Class</small><p style="font-size:12px;margin-top:8px;color:var(--olive2)" data-st="home.hero2" data-stg="首頁" data-stl="輪播 2 兩日進階班">兩天實體小班<br>畫出有質感的大幅作品</p><button class="btn" data-go="course:advanced">立即報名</button></div><img src="img_banner/teacher-43.jpg" alt="兩日進階班" style="object-position:50% 22%"></div>
+    <div class="hero"><div class="tx"><span class="soon2">即將登場</span><h2>能量蠟燭</h2><small>Energy Candle</small><p style="font-size:12px;margin-top:8px;color:var(--olive2)" data-st="home.hero3" data-stg="首頁" data-stl="輪播 3 能量蠟燭">手繪點點曼陀羅<br>點亮一盞療癒燭光</p><button class="csoon" data-soon>Coming Soon ...</button></div><img src="img_banner/energy-candle.jpg" alt="能量蠟燭" style="object-position:62% 55%"></div>
+    <div class="hero"><div class="tx"><span class="soon2">每日開放</span><h2>今日抽牌</h2><small>Magic Card</small><p style="font-size:12px;margin-top:8px;color:var(--olive2)" data-st="home.hero4" data-stg="首頁" data-stl="輪播 4 今日抽牌">深呼吸，想著此刻的自己<br>抽一張今天的魔法訊息</p><button class="btn" data-deck>抽一張牌</button><button class="al-hero" data-album>我的收藏簿 ›</button></div><img src="img_banner/daily-card.jpg" alt="今日抽牌" style="object-position:72% 60%"></div>
   </div>
   <button class="carr prev" id="carPrev" aria-label="上一頁"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="carr next" id="carNext" aria-label="下一頁"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
@@ -1528,9 +1528,9 @@ body.dopen .fab{opacity:0;pointer-events:none}
   <div class="sh"><h3>About<i>關於我</i></h3></div>
   <div class="hk">
     <div class="hk-top"><div class="hk-id"><b>Kimi<i>老師</i></b><hr><small>點點曼陀羅創作者・課程講師<br>美業教育品牌負責人<br>Podcaster・影片創作者</small></div><div class="hk-ph"><img data-src="img/kimi-portrait.jpg" alt="Kimi 老師" loading="lazy"></div></div>
-    <p class="hk-q">我不是美術系畢業，<br>小時候還常被說不會畫畫、沒有創意。</p>
-    <p class="t">商管碩士畢業後，我投入廣告行銷與電商產業，再轉身踏入美業 8 年。在最焦慮、最低潮的時候遇見點點曼陀羅，才發現原來我可以把專注力放回現在。</p>
-    <p class="t">現在，我想把這份平靜帶給你。</p>
+    <p class="hk-q" data-st="home.about.q" data-stg="首頁" data-stl="關於我・大字">我不是美術系畢業，<br>小時候還常被說不會畫畫、沒有創意。</p>
+    <p class="t" data-st="home.about.p1" data-stg="首頁" data-stl="關於我・第一段">商管碩士畢業後，我投入廣告行銷與電商產業，再轉身踏入美業 8 年。在最焦慮、最低潮的時候遇見點點曼陀羅，才發現原來我可以把專注力放回現在。</p>
+    <p class="t" data-st="home.about.p2" data-stg="首頁" data-stl="關於我・第二段">現在，我想把這份平靜帶給你。</p>
     <!-- 2026-12-08 Kimi：拿掉三格數字（8 年／100+／1 對 1）；按鈕改成「閱讀我的故事」，上方同名小連結拿掉避免重複 -->
     <div class="hk-b"><button class="btn" data-go="about">閱讀我的故事</button></div>
   </div>
@@ -1542,10 +1542,10 @@ body.dopen .fab{opacity:0;pointer-events:none}
     <img src="img_banner/teacher-43.jpg" alt="點點曼陀羅兩日進階班職人研修" loading="lazy">
     <div class="tx">
       <span class="ey">兩日進階班・ADVANCED CLASS</span>
-      <h3>想把作品畫得更美、更有質感嗎？</h3>
-      <p>兩天實體小班，學會大幅構圖、多種材質與進階技法。不一定要當老師，喜歡畫畫就可以來。</p>
+      <h3 data-st="home.adv.h" data-stg="首頁" data-stl="兩日進階班・標題">想把作品畫得更美、更有質感嗎？</h3>
+      <p data-st="home.adv.p" data-stg="首頁" data-stl="兩日進階班・說明">兩天實體小班，學會大幅構圖、多種材質與進階技法。不一定要當老師，喜歡畫畫就可以來。</p>
       <ul><li>每梯限定 4 人，材料全包</li><li>兩天完成 4 件不同材質的作品</li><li>想開課？加購 3 個月開課陪跑計劃</li></ul>
-      <p class="tc-more">想畫出更有質感的作品，可以來職人研修；想開始自己開課，還有開課陪跑計劃陪你走。</p>
+      <p class="tc-more" data-st="home.adv.more" data-stg="首頁" data-stl="兩日進階班・最後一句">想畫出更有質感的作品，可以來職人研修；想開始自己開課，還有開課陪跑計劃陪你走。</p>
       <div class="pr"><b>$26,800</b><small>可分期・兩日課程</small></div>
       <button class="btn" data-go="course:advanced">了解兩日進階班</button>
     </div>
@@ -1555,10 +1555,10 @@ body.dopen .fab{opacity:0;pointer-events:none}
   <div class="sh"><h3>Q&amp;A<i>常見問題</i></h3></div>
   <div class="hqa qa">
     <!-- 2026-12-07 Kimi：首頁只放 4 題最常被問的，其他在常見問題頁 -->
-    <details><summary>完全沒有基礎，3.5 小時真的學得會嗎？</summary><p>可以。初階班本來就是為沒有美術基礎的人設計的，不用會畫線稿，也不是照模板描。我會從怎麼點、怎麼排一步一步帶，3.5 小時剛好學會基本功，完成一幅 15cm 的作品帶回家。</p></details>
-    <details><summary>初階班有含材料嗎？要帶什麼？</summary><p>材料都包含在「工具大禮包」裡，講義、工具筆、顏料、卡紙、收納盒都有，下課後整組帶回家，還能再畫 10 件作品。所以什麼都不用帶，人來就好！</p></details>
+    <details><summary data-st="home.qa1.q" data-stg="首頁常見問題" data-stl="第 1 題・問題">完全沒有基礎，3.5 小時真的學得會嗎？</summary><p data-st="home.qa1.a" data-stg="首頁常見問題" data-stl="第 1 題・回答">可以。初階班本來就是為沒有美術基礎的人設計的，不用會畫線稿，也不是照模板描。我會從怎麼點、怎麼排一步一步帶，3.5 小時剛好學會基本功，完成一幅 15cm 的作品帶回家。</p></details>
+    <details><summary data-st="home.qa2.q" data-stg="首頁常見問題" data-stl="第 2 題・問題">初階班有含材料嗎？要帶什麼？</summary><p data-st="home.qa2.a" data-stg="首頁常見問題" data-stl="第 2 題・回答">材料都包含在「工具大禮包」裡，講義、工具筆、顏料、卡紙、收納盒都有，下課後整組帶回家，還能再畫 10 件作品。所以什麼都不用帶，人來就好！</p></details>
     <details><summary>幾個人才會開班？外縣市有課嗎？</summary><p>台中班和線上課 1 人就開班。外縣市（台北、新北、桃園、新竹、高雄）滿 3 人開班，每班最多 6 人。找不到適合的時間，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>許願，湊到人數就幫你開一班。</p></details>
-    <details><summary>兩日進階班可以分期嗎？</summary><p>可以，用中租零卡分期，不需要信用卡，可以分 3～24 期。也可以用 LINE Pay 刷卡，但 LINE Pay 要一次付清，想分期請自己跟發卡銀行申請。</p></details>
+    <details><summary data-st="home.qa4.q" data-stg="首頁常見問題" data-stl="第 4 題・問題">兩日進階班可以分期嗎？</summary><p data-st="home.qa4.a" data-stg="首頁常見問題" data-stl="第 4 題・回答">可以，用中租零卡分期，不需要信用卡，可以分 3～24 期。也可以用 LINE Pay 刷卡，但 LINE Pay 要一次付清，想分期請自己跟發卡銀行申請。</p></details>
     <button class="hqa-more" data-go="faq">看全部問題</button>
   </div>
   <!-- 2026-11-28 Kimi：首頁「還有問題嗎？LINE 私訊 Kimi」區塊拿掉（右下角已有 LINE 按鈕）-->
@@ -1740,30 +1740,30 @@ body.dopen .fab{opacity:0;pointer-events:none}
   <p class="zlk">PROFILE</p>
   <h2>Kimi 老師</h2>
   <p class="zhi">點點曼陀羅創作者<br>課程講師<br>美業教育品牌負責人<br>Podcaster<br>影片創作者</p>
-  <p>我不是美術系畢業，小時候還常被說不會畫畫、沒有創意。從廣告行銷、電商，到美業 8 年，再到點點曼陀羅，這是一個原本以為自己不會畫畫的人，一點一點畫出新生活的故事。</p>
+  <p data-st="about.intro" data-stg="關於我" data-stl="開頭介紹">我不是美術系畢業，小時候還常被說不會畫畫、沒有創意。從廣告行銷、電商，到美業 8 年，再到點點曼陀羅，這是一個原本以為自己不會畫畫的人，一點一點畫出新生活的故事。</p>
   <p class="zsig">— Kimi</p>
   <ol class="ztoc"><li><i>01</i>全年無休投入工作</li><li><i>02</i>為什麼是點點曼陀羅</li><li><i>03</i>把這份平靜帶給你</li></ol>
 </section><article class="zp">
   <p class="zarc">STORY 01 ・ ABOUT KIMI</p>
   <header class="zh"><div class="zlab"><small>Kimi's</small><b>BEFORE</b><i>01</i></div><p class="zt">365 DAYS × NON-STOP</p></header>
   <figure class="zbig"><img data-src="img/kimi-hero.jpg" alt="" loading="lazy"><figcaption class="zcap">BEFORE　那幾年，總是把自己排在最後</figcaption></figure>
-  <p class="zst">商管碩士畢業後，我先後投入廣告行銷業與電商產業，後來轉身踏入美業 8 年，當過美甲師、美睫師、紋繡師，之後更致力於美業教學。那幾年我把工作排得滿滿的，幾乎 365 天全年無休，直到事業和身心同時跌進低潮，整個人的狀態低到谷底。</p>
-  <div class="zmid"><p class="zv">全年無休投入工作</p><div><p class="zq">每天都在<br>照顧別人，<br>卻忘了自己。</p><p class="zs">事業和身心，同時跌進了低潮。</p></div></div>
+  <p class="zst" data-st="about.s1.zst" data-stg="關於我" data-stl="故事 1・內文">商管碩士畢業後，我先後投入廣告行銷業與電商產業，後來轉身踏入美業 8 年，當過美甲師、美睫師、紋繡師，之後更致力於美業教學。那幾年我把工作排得滿滿的，幾乎 365 天全年無休，直到事業和身心同時跌進低潮，整個人的狀態低到谷底。</p>
+  <div class="zmid"><p class="zv">全年無休投入工作</p><div><p class="zq" data-st="about.s1.zq" data-stg="關於我" data-stl="故事 1・大字">每天都在<br>照顧別人，<br>卻忘了自己。</p><p class="zs" data-st="about.s1.zs" data-stg="關於我" data-stl="故事 1・小字">事業和身心，同時跌進了低潮。</p></div></div>
   <p class="zcr"><b>STORY</b>About Kimi ｜ imikdots　1/3</p>
 </article><article class="zp mr">
   <p class="zarc">STORY 02 ・ MEET DOTS</p>
   <header class="zh"><div class="zlab"><small>Kimi's</small><b>MEET DOTS</b><i>02</i></div><p class="zt">ONE DOT × ONE BREATH</p></header>
   <figure class="zbig"><img data-src="img/mandala-navy.jpg" alt="" loading="lazy"><figcaption class="zcap">DOTS　看起來和諧又完整，其實只是點和線</figcaption></figure>
-  <p class="zst">那時的我總是焦慮、浮躁，心很難安定下來。第一次看見點點曼陀羅，我卻能靜靜地看著它好久，讓我想試試看。沒想到，一畫就停不下來。拿起筆的時候，我只需要專心在眼前這一點：點在哪裡、選什麼顏色。一點一點之間，紛亂的思緒慢慢安靜下來，我終於把專注力放回「現在」。</p>
-  <div class="zmid"><p class="zv">一畫就停不下來</p><div><p class="zq">只需要<br>想好<br>眼前這一點。</p><p class="zs">一點一點之間，找回了內心的平靜。</p></div></div>
+  <p class="zst" data-st="about.s2.zst" data-stg="關於我" data-stl="故事 2・內文">那時的我總是焦慮、浮躁，心很難安定下來。第一次看見點點曼陀羅，我卻能靜靜地看著它好久，讓我想試試看。沒想到，一畫就停不下來。拿起筆的時候，我只需要專心在眼前這一點：點在哪裡、選什麼顏色。一點一點之間，紛亂的思緒慢慢安靜下來，我終於把專注力放回「現在」。</p>
+  <div class="zmid"><p class="zv">一畫就停不下來</p><div><p class="zq" data-st="about.s2.zq" data-stg="關於我" data-stl="故事 2・大字">只需要<br>想好<br>眼前這一點。</p><p class="zs" data-st="about.s2.zs" data-stg="關於我" data-stl="故事 2・小字">一點一點之間，找回了內心的平靜。</p></div></div>
   <div class="zpair"><figure><img data-src="img/work6.jpg" alt="" loading="lazy"><figcaption>WORK　原創作品</figcaption></figure><figure><img data-src="img/work-blue.jpg" alt="Kimi 原創作品" loading="lazy"><figcaption>WORK　原創作品</figcaption></figure></div>
   <p class="zcr"><b>STORY</b>About Kimi ｜ imikdots　2/3</p>
 </article><article class="zp">
   <p class="zarc">STORY 03 ・ TODAY</p>
   <header class="zh"><div class="zlab"><small>Kimi's</small><b>TODAY</b><i>03</i></div><p class="zt">CLASS × TEACHER</p></header>
   <figure class="zbig wide"><img src="img_banner/upcoming.jpg" alt="" loading="lazy"><figcaption class="zcap">CLASS　學生們在課堂上完成的作品</figcaption></figure>
-  <p class="zst">現在我在全台各地都有開課據點，也開設線上課程。初階班，陪你留一段時間給自己，即使完全沒有繪畫經驗，或曾經被說不會畫畫，也能一點一點完成屬於你的作品。創作兩日進階班，陪你把作品畫得更美；想開課的話，還有 3 個月開課陪跑計劃，陪你開出自己的課。課堂之外，我也拍影片、做 Podcast，分享畫畫與生活。</p>
-  <div class="zmid"><p class="zv">把這份平靜帶給你</p><div><p class="zq">你願意開始，<br>就已經<br>很棒了。</p><p class="zs">初階班、兩日進階班，都歡迎你。</p></div></div>
+  <p class="zst" data-st="about.s3.zst" data-stg="關於我" data-stl="故事 3・內文">現在我在全台各地都有開課據點，也開設線上課程。初階班，陪你留一段時間給自己，即使完全沒有繪畫經驗，或曾經被說不會畫畫，也能一點一點完成屬於你的作品。創作兩日進階班，陪你把作品畫得更美；想開課的話，還有 3 個月開課陪跑計劃，陪你開出自己的課。課堂之外，我也拍影片、做 Podcast，分享畫畫與生活。</p>
+  <div class="zmid"><p class="zv">把這份平靜帶給你</p><div><p class="zq" data-st="about.s3.zq" data-stg="關於我" data-stl="故事 3・大字">你願意開始，<br>就已經<br>很棒了。</p><p class="zs" data-st="about.s3.zs" data-stg="關於我" data-stl="故事 3・小字">初階班、兩日進階班，都歡迎你。</p></div></div>
   <p class="zcr"><b>STORY</b>About Kimi ｜ imikdots　3/3</p>
 </article>
   <div class="zabt-cta"><button class="btn" data-go="shop">查看課程介紹</button><a class="hk-ig" href="https://www.instagram.com/imikdots" target="_blank" rel="noopener">在 IG 看更多作品 @imikdots</a></div>
@@ -1786,7 +1786,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
 </section>
 
 <section class="pg" data-pg="contact"><div data-top="sub"></div>
-  <div class="ttl"><span data-icon="leaf"></span><small class="ey">CONTACT</small><h1>聯繫我</h1><p>報名、包班、合作邀約，都歡迎找我聊聊。</p></div>
+  <div class="ttl"><span data-icon="leaf"></span><small class="ey">CONTACT</small><h1>聯繫我</h1><p data-st="contact.intro" data-stg="聯繫我" data-stl="開頭那句">報名、包班、合作邀約，都歡迎找我聊聊。</p></div>
   <div class="cts">
     <a class="ct" href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener"><b>官方 LINE</b><span>場次・報名・諮詢，回覆最快</span><i>→</i></a>
     <a class="ct" href="https://www.instagram.com/imikdots" target="_blank" rel="noopener"><b>Instagram</b><span>@imikdots・作品與課程日常</span><i>→</i></a>
@@ -1859,6 +1859,29 @@ body.dopen .fab{opacity:0;pointer-events:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=1208t"></script>
 <script src="member.js?v=1220a"></script>
+<script>
+// 2026-12-25 Kimi：後台「網站文字」改的字。只放純文字（換行變成換行），讀不到就照網頁原本的字
+(function () {
+  function apply() {
+    var m = window.__ST; if (!m) return;
+    document.querySelectorAll('[data-st]').forEach(function (el) {
+      var t = m[el.getAttribute('data-st')]; if (t == null) return;
+      el.textContent = '';
+      t.split('\n').forEach(function (line, i) { if (i) el.appendChild(document.createElement('br')); el.appendChild(document.createTextNode(line)); });
+    });
+  }
+  window.stApply = apply;
+  document.addEventListener('DOMContentLoaded', apply);
+  try {
+    if (!window.SB_URL || !window.SB_KEY || !window.fetch) return;
+    fetch(SB_URL + '/rest/v1/site_texts?select=key,text', { headers: { apikey: SB_KEY } }).then(function (x) { return x.ok ? x.json() : null; }).then(function (data) {
+      if (!Array.isArray(data)) return; var m = {};
+      data.forEach(function (z) { if (z && typeof z.key === 'string' && typeof z.text === 'string' && z.text.trim() && z.text.length <= 2000) m[z.key] = z.text; });
+      window.__ST = m; apply();
+    }, function () {});
+  } catch (e) {}
+})();
+</script>
 <script>
 // 橫幅輪播：無限循環。頭尾各放一張複製頁，滑到複製頁時瞬間跳回真的那頁，看起來就像一直轉下去
 (function () {

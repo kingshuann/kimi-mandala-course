@@ -830,6 +830,14 @@ body{background:#F1ECE4}
 .adr.tot .m b{font-weight:500}.adr .adc{width:62px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}.adr .adc.adup{color:var(--olive)}.adr .adc.adno{color:var(--muted)}
 .adn{font-size:11.5px;color:var(--muted);margin:6px 2px 12px;line-height:1.6}
 .adt{font-style:normal;display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:5px;margin-right:6px;vertical-align:1px;color:#fff}.adt.m{background:#7E8B6E}.adt.r{background:#A58A7A}.adt.u{background:#A9A39A}
+.stn{font-size:12px;color:var(--muted);margin:2px 2px 10px;line-height:1.6}
+.stbx{border:1px solid var(--box,#BFB5A5);border-radius:12px;padding:0 14px;margin:0 0 12px}
+.str{border-top:1px solid rgba(206,197,183,.55)}.str:first-child{border-top:0}
+.sth{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:11px 0;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}
+.sth>span{flex:1;min-width:0}.sth b{display:block;font-weight:500;font-size:13.5px}.sth small{display:block;font-size:12px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stc{font-style:normal;font-size:12px;color:var(--olive)}.stmk{font-style:normal;font-size:10.5px;color:#fff;background:#7E8B6E;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.ste{padding:0 0 12px}.ste textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.6;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.stb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.stl{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1217,6 +1225,8 @@ function render() {
     body = pwView();
   } else if (A.tab === 'soon:weekly' && A.wk && A.wk.length) {
     body = wkView();
+  } else if (A.tab === 'soon:site') {
+    body = siteView();
   } else if (A.tab === 'soon:ads' && A.ad) {
     body = adsView();
   } else if (A.tab === 'soon:invite') {
@@ -1397,6 +1407,7 @@ function navLive(k) {
   if (k === 'soon:rsvc') return !!A.ro; // 2026-12-20 浪人預購接上真訂單
   if (k === 'soon:tc') return !!(A.tc && A.tc.length);
   if (k === 'soon:ads') return !!A.ad;
+  if (k === 'soon:site') return true; // 2026-12-25 網站文字可以自己改
   if (k === 'soon:invite') return true; // 2026-12-25 LINE 群發已經能用
   if (k === 'soon:pweekly') return !!(A.pw && A.pw.length); // 2026-12-21 三個閱讀頁接上真資料
   if (k === 'soon:weekly') return !!(A.wk && A.wk.length);
@@ -2646,6 +2657,75 @@ function ctCopy(k) {
   var t = a[2] ? dr.prompt : dr.text;
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('已複製'); }, function () { prompt('複製下面這段：', t); });
 }
+// ── 2026-12-25 Kimi：網站文字。官網上標了 data-st 的字可以在這裡改（只放純文字，換行照打）；改了存進 site_texts，
+//    官網打開時換上新的字，讀不到就照原本的字。每次改都留紀錄（site_text_history），可以改回上一版。
+//    價格、日期、名額、優惠碼、上課地點這些跟報名或收費有關的字不放這裡，要請 Claude 改。
+function stLoad() {
+  if (A.stBusy) return; A.stBusy = true;
+  Promise.all([
+    fetch('/index.html?st=' + Date.now()).then(function (r) { return r.ok ? r.text() : ''; }),
+    sb.from('site_texts').select('*')
+  ]).then(function (r) {
+    A.stBusy = false;
+    var doc = new DOMParser().parseFromString(r[0] || '', 'text/html'), seen = {};
+    A.stDef = [];
+    doc.querySelectorAll('[data-st]').forEach(function (el) {
+      var k = el.getAttribute('data-st'); if (seen[k]) return; seen[k] = 1;
+      var c = el.cloneNode(true); c.querySelectorAll('br').forEach(function (b) { b.replaceWith('\n'); });
+      A.stDef.push({ k: k, g: el.getAttribute('data-stg') || '其他', l: el.getAttribute('data-stl') || k, d: c.textContent.split('\n').map(function (x) { return x.trim(); }).join('\n').trim() });
+    });
+    A.stOff = !!r[1].error; A.st = {}; (r[1].data || []).forEach(function (z) { A.st[z.key] = z; });
+    if (A.tab === 'soon:site') render();
+  }, function () { A.stBusy = false; A.stDef = []; A.stOff = true; if (A.tab === 'soon:site') render(); });
+}
+function stHist(k) {
+  A.stH = A.stH || {}; if (A.stH[k]) return;
+  A.stH[k] = 'load';
+  sb.from('site_text_history').select('*').eq('key', k).order('changed_at', { ascending: false }).limit(10).then(function (r) { A.stH[k] = r.error ? [] : (r.data || []); if (A.tab === 'soon:site') render(); });
+}
+function siteView() {
+  if (!A.stDef) { stLoad(); return '<p class="muted">讀取官網的字…</p>'; }
+  if (!A.stDef.length) return '<p class="muted">讀不到官網的字，等一下再重新整理一次。</p>';
+  var x = '<p class="stn">改完按存檔，官網重新整理就會看到。只能放文字，換行照打；網址、程式碼放進來不會變成連結。</p>', gs = [];
+  A.stDef.forEach(function (z) { if (gs.indexOf(z.g) < 0) gs.push(z.g); });
+  gs.forEach(function (g) {
+    x += '<p class="plb"><b>' + esc(g) + '</b></p><div class="stbx">';
+    A.stDef.filter(function (z) { return z.g === g; }).forEach(function (z) {
+      var o = A.st[z.k], cur = o ? o.text : z.d, op = A.stOpen === z.k;
+      x += '<div class="str' + (op ? ' op' : '') + '"><button class="sth" data-sto="' + esc(z.k) + '"><span><b>' + esc(z.l) + (o ? '<i class="stmk">改過</i>' : '') + '</b><small>' + esc(cur).replace(/\n/g, '　') + '</small></span><i class="stc">' + (op ? '收起' : '改') + '</i></button>';
+      if (op) {
+        stHist(z.k);
+        var h = A.stH && A.stH[z.k], last = Array.isArray(h) && h[0];
+        x += '<div class="ste"><textarea id="stTx" rows="' + Math.min(8, Math.max(2, Math.ceil(cur.length / 22) + cur.split('\n').length - 1)) + '" maxlength="2000">' + esc(cur) + '</textarea>' +
+          '<div class="stb"><button class="btn sm" data-sts="' + esc(z.k) + '">存檔</button>' +
+          (last ? '<button class="btn sm gh" data-stu="' + esc(z.k) + '">改回上一版</button>' : '') +
+          (o ? '<button class="btn sm gh" data-std="' + esc(z.k) + '">用網站原本的字</button>' : '') + '</div>' +
+          (last ? '<p class="stl">上一版：' + (last.old_text == null ? '網站原本的字' : esc(last.old_text).replace(/\n/g, '　')) + '</p>' : '') + '</div>';
+      }
+      x += '</div>';
+    });
+    x += '</div>';
+  });
+  x += '<p class="stn">價格、上課日期、名額、優惠碼、上課地點、課程頁和最新消息，跟報名或收費連在一起，不放在這裡，要改請跟 Claude 說。</p>';
+  return x;
+}
+function stSave(k, t) {
+  var z = A.stDef.filter(function (y) { return y.k === k; })[0]; if (!z) return;
+  t = String(t == null ? '' : t).replace(/\r/g, '').split('\n').map(function (x) { return x.replace(/\s+$/, ''); }).join('\n').trim();
+  if (!t) { toast('不能存空白'); return; }
+  if (t.length > 2000) { toast('字太多了，最多 2000 字'); return; }
+  var q = t === z.d ? sb.from('site_texts').delete().eq('key', k) : sb.from('site_texts').upsert({ key: k, text: t });
+  A.stBusy = true;
+  q.then(function (r) { A.stBusy = false; if (r.error) { toast('沒存到，網路好一點再按一次'); return; } if (A.stH) delete A.stH[k]; A.stDef = null; toast('存好了，官網重新整理就會看到'); render(); });
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-sto],[data-sts],[data-stu],[data-std]'); if (!b || A.stBusy) return;
+  if (b.dataset.sto != null) { A.stOpen = A.stOpen === b.dataset.sto ? '' : b.dataset.sto; render(); return; }
+  if (b.dataset.sts) { var ta = document.getElementById('stTx'); stSave(b.dataset.sts, ta ? ta.value : ''); return; }
+  if (b.dataset.std) { var z = A.stDef.filter(function (y) { return y.k === b.dataset.std; })[0]; if (z && confirm('改回網站原本的字？\n' + z.d)) stSave(z.k, z.d); return; }
+  if (b.dataset.stu) { var h = A.stH && A.stH[b.dataset.stu], last = Array.isArray(h) && h[0]; if (!last) return; var z2 = A.stDef.filter(function (y) { return y.k === b.dataset.stu; })[0]; if (!z2) return;
+    if (confirm('改回上一版？\n' + (last.old_text == null ? z2.d : last.old_text))) stSave(z2.k, last.old_text == null ? z2.d : last.old_text); }
+});
 // ── 2026-12-25 Kimi：廣告與粉絲（照 12/18 她說可以的樣子）：‹ 月份 ›，左右滑換月；一個月一個框＝各帳號當月廣告＋粉絲增加，下面列這個月的廣告
 var AD_IG = [['imikdots', '曼陀羅廣告'], ['ronin.piercing', '浪人廣告'], ['kimixbeauty', '紋繡']];
 function adIg(a) { return a === '金淑安' ? 'imikdots' : (a === '浪人廣告' || a === 'IG前台舊帳號') ? 'ronin.piercing' : ''; }

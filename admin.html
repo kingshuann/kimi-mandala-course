@@ -862,6 +862,7 @@ html.pp .hbpg .prl .prw .m b{font-size:13px;font-weight:400;color:#4A453E}html.p
 .pwex{display:grid;grid-template-columns:max-content auto auto auto auto;justify-content:space-between;column-gap:clamp(6px,2.2vw,12px);row-gap:3px;margin:6px 0 2px;font-size:clamp(10.5px,3.05vw,12px);line-height:1.45}.pwex>span{white-space:nowrap}.pwex .pxn{color:#4A453E}.pwex .pxs,.pwex .pxb,.pwex .pxe,.pwex .pxw{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.96em}.pwex i.hbneed{font-style:normal}
 html.pp .hbwkpg .plb{align-items:baseline;margin:34px 0 6px}html.pp .hbwkpg .plb b{font-family:inherit;font-weight:600;font-size:17px;letter-spacing:.08em;color:var(--olive)}html.pp .hbwkpg .plb span{line-height:1;color:var(--soft)}
 .pwexd{padding:0 30px 6px 0}.pwexd .pwex{margin-top:0}
+.pwex .pxp{display:inline-block;width:1.75em;text-align:left;font-style:normal}
 </style>
 </head>
 <body>
@@ -4110,7 +4111,7 @@ function liftDate(l, today) {
 }
 function liftCanon(n) { var t = String(n).replace(/^(?:器械|啞鈴|槓鈴|史密斯|cable|滑輪)\s*/i, '').trim(); var h = LIFT_SYN.filter(function (x) { var m = t.match(x[0]); return m && m[0].length === t.length; })[0]; return h ? h[1] : n; }
 function liftDose(o) {
-  var w = o.wt != null ? (o.per === 'side' ? '每邊 ' : '') + o.wt + (o.unit || 'kg') + ' ' : '';
+  var w = o.wt != null ? o.wt + (o.unit || 'kg') + (o.per === 'side' ? '/邊' : '') + ' ' : ''; // 2026-12-25 Kimi：重量寫「5kg/邊」
   var each = o.sec > 0 ? o.sec + '秒' : o.reps > 0 ? o.reps + '下' : '';
   if (o.sets > 0 && each) return w + o.sets + '×' + each + (o.bi ? '・左右各' : '');
   var miss = [!(o.sets > 0) ? '組數' : '', !each ? '次數' : ''].filter(Boolean).join('、');
@@ -4122,7 +4123,7 @@ function liftFmt(e) {
   var o = e;
   if (o.reps == null && o.sec == null && o.dose && !o.need) { var q = liftLine(liftNorm(o.dose)); o = { sets: q.sets || o.sets, reps: q.reps, sec: q.sec, wt: q.wt, unit: q.unit, per: q.per, bi: o.bi } ; if (q.reps == null && q.sec == null) return String(e.dose); }
   var each = o.sec > 0 ? o.sec + ' 秒' : o.reps > 0 ? o.reps + ' 下' : '';
-  var parts = [o.sets > 0 ? o.sets + ' 組' : '', each ? (o.bi ? '左右各 ' : '') + each : '', o.wt != null ? (o.per === 'side' ? '一邊 ' : '') + o.wt + (o.unit || 'kg') : ''].filter(Boolean);
+  var parts = [o.sets > 0 ? o.sets + ' 組' : '', each ? (o.bi ? '左右各 ' : '') + each : '', o.wt != null ? o.wt + (o.unit || 'kg') + (o.per === 'side' ? '/邊' : '') : ''].filter(Boolean);
   if (e.need || !(o.sets > 0) || !each) parts.push((!(o.sets > 0) ? '組數' : '') + (!(o.sets > 0) && !each ? '、' : '') + (!each ? '次數' : '') + '還沒填');
   return parts.join('・');
 }
@@ -4132,12 +4133,12 @@ function liftCells(e) {
   var o = e;
   if (o.reps == null && o.sec == null && o.dose && !o.need) { var q = liftLine(liftNorm(o.dose)); o = { sets: q.sets || o.sets, reps: q.reps, sec: q.sec, wt: q.wt, unit: q.unit, per: q.per, bi: o.bi }; }
   var each = o.sec > 0 ? o.sec + ' 秒' : o.reps > 0 ? o.reps + ' 下' : '';
-  return { sets: o.sets > 0 ? o.sets + ' 組' : '', bi: o.bi ? '左右各' : '', each: each, wt: o.wt != null ? (o.per === 'side' ? '一邊 ' : '') + o.wt + (o.unit || 'kg') : '' };
+  return { sets: o.sets > 0 ? o.sets + ' 組' : '', bi: o.bi ? '左右各' : '', each: each, wt: o.wt != null ? o.wt + (o.unit || 'kg') : '', side: o.wt != null && o.per === 'side' };
 }
 function hbExRows(w) {
   if (!hbHasEx(w)) return '';
   var miss = '<i class="hbneed">還沒填</i>';
-  return '<div class="pwex">' + w.ex.map(function (e) { var c = liftCells(e); return '<span class="pxn">' + esc(e.name || '') + '</span><span class="pxw">' + esc(c.wt) + '</span><span class="pxb">' + esc(c.bi) + '</span><span class="pxe">' + (c.each ? esc(c.each) : miss) + '</span><span class="pxs">' + (c.sets ? esc(c.sets) : miss) + '</span>'; }).join('') + '</div>';
+  return '<div class="pwex">' + w.ex.map(function (e) { var c = liftCells(e); return '<span class="pxn">' + esc(e.name || '') + '</span><span class="pxw">' + esc(c.wt) + (c.wt ? '<i class="pxp">' + (c.side ? '/邊' : '') + '</i>' : '') + '</span><span class="pxb">' + esc(c.bi) + '</span><span class="pxe">' + (c.each ? esc(c.each) : miss) + '</span><span class="pxs">' + (c.sets ? esc(c.sets) : miss) + '</span>'; }).join('') + '</div>';
 }
 // 一行裡抓數字；回傳 {name, sets, reps, sec, wt, unit, per, has}
 function liftLine(l0) {
@@ -5257,7 +5258,7 @@ function hbKindEditor(d) {
     var h = '<p class="hbpvt">我看懂的：' + r.ex.length + ' 個動作' + (r.place ? '・' + esc(r.place) : '') + (r.est ? '・' + r.est + ' 分鐘' : '') + '　點一行可以改</p>';
     if (r.date && r.date !== d) h += '<p class="hbpvt hbneed">課表上寫 ' + (+r.date.slice(5, 7)) + '/' + (+r.date.slice(8)) + '，會記到那一天（不是這頁的 ' + (+d.slice(5, 7)) + '/' + (+d.slice(8)) + '）</p>';
     h += '<div class="lfl">' + r.ex.map(function (e, i) {
-      var op = i === lfOpen, x = '<button class="lfr" data-lfi="' + i + '"><b>' + esc(e.name) + '</b><span class="' + (e.need ? 'hbneed' : '') + '">' + esc(e.dose) + '</span></button>';
+      var op = i === lfOpen, x = '<button class="lfr" data-lfi="' + i + '"><b>' + esc(e.name) + '</b><span class="' + (e.need ? 'hbneed' : '') + '">' + esc(liftDose(e)) + '</span></button>';
       if (op) x += '<div class="lfe"><label class="w">動作<input id="lfN" value="' + esc(e.name) + '"></label>' +
         '<label>組數<input id="lfS" inputmode="numeric" value="' + (e.sets > 0 ? e.sets : '') + '"></label>' +
         '<label>每組<span class="lfv"><input id="lfV" inputmode="decimal" value="' + (e.sec > 0 ? e.sec : e.reps > 0 ? e.reps : '') + '"><select id="lfU"><option value="r"' + (e.sec > 0 ? '' : ' selected') + '>下</option><option value="s"' + (e.sec > 0 ? ' selected' : '') + '>秒</option></select></span></label>' +

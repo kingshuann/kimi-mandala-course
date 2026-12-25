@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1223d">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=1225a">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -4012,7 +4012,8 @@ function ppHbWeek() {
     var fu = x.d > t, oid = 'move' + x.d, o = op[oid], st = x.info.steps;
     if (fu) return '<div class="prw pwd fu">' + wl(x) + '<div class="m"><small>—</small></div></div>';
     var l1 = x.wo.length ? x.wo.map(function (w) { return esc(w.name); }).join('、') : HB_KIND[x.kind], l2 = x.wo.length ? hbSum(x.wo, 'min') + ' 分鐘・' + hbK(x.wk) + ' kcal' + (st != null ? '・' + hbK(st) + ' 步' : '') : st != null ? hbK(st) + ' 步' : '';
-    var row = wl(x) + '<div class="m"><b>' + l1 + '<i class="pbu" data-hbkp="' + x.d + '">補登</i></b>' + (l2 ? '<small>' + l2 + '</small>' : '') + '</div>';
+    // 2026-12-25 Kimi：拿掉「補登」（統一在首頁點「休息日」記），有運動的日子字加粗，一眼看出一週動了幾次
+    var row = wl(x) + '<div class="m"><b' + (x.wo.length || x.kind === 'workout' ? ' class="hbwk"' : '') + '>' + l1 + '</b>' + (l2 ? '<small>' + l2 + '</small>' : '') + '</div>';
     if (!x.wo.length) return '<div class="prw pwd' + (x.d === t ? ' td' : '') + '">' + row + '</div>';
     return '<div class="pwg' + (o ? ' pwo' : '') + '"><button class="prw pwd' + (x.d === t ? ' td' : '') + '" data-hb="op:' + oid + '">' + row + '<i class="chv">›</i></button>' +
       (o ? '<div class="pwx">' + x.wo.map(function (w) { var ex = hbExList(w); return '<div class="prw"><div class="m"><b>' + esc(w.name) + '</b><small>' + w.min + ' 分鐘' + (ex.length ? '・' + esc(ex.map(function (e) { return e.name + ' ' + e.sets + ' 組'; }).join('、')) : '') + '</small></div><span class="r">' + hbK(w.kcal) + '</span><button class="px" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></div>'; }).join('') + '</div>' : '') + '</div>';

@@ -827,7 +827,7 @@ body{background:#F1ECE4}
 .adbx{border:1px solid var(--box,#BFB5A5);border-radius:12px;padding:0 14px;margin:0 0 8px;background:transparent}
 .adr{display:flex;align-items:center;gap:4px;padding:11px 0;border-top:1px solid rgba(206,197,183,.55)}.adr:first-child{border-top:0}
 .adr .m{flex:1;min-width:0}.adr .m b{display:block;font-weight:400;font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adr .m small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
-.adr.tot .m b{font-weight:500}.adr .c2{width:62px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}.adr .c2.up{color:var(--olive)}.adr .c2.no{color:var(--muted)}
+.adr.tot .m b{font-weight:500}.adr .adc{width:62px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}.adr .adc.adup{color:var(--olive)}.adr .adc.adno{color:var(--muted)}
 .adn{font-size:11.5px;color:var(--muted);margin:6px 2px 12px;line-height:1.6}
 .adt{font-style:normal;display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:5px;margin-right:6px;vertical-align:1px;color:#fff}.adt.m{background:#7E8B6E}.adt.r{background:#A58A7A}.adt.u{background:#A9A39A}
 </style>
@@ -2680,10 +2680,10 @@ function adsView() {
     var mine = rows.filter(function (z) { return adIg(z.account) === g[0]; }), amt = mine.reduce(function (a, z) { return a + (+z.amount || 0); }, 0);
     var un = mine.filter(function (z) { return z.business === 'untagged'; }).reduce(function (a, z) { return a + (+z.amount || 0); }, 0);
     var f = adFol(g[0], m); sumA += amt; if (f) { sumF += f.d; anyF = true; if (f.from && !notes.length) notes.push('粉絲從 ' + adMd(f.from) + ' 開始記'); }
-    var sub = (mine.length ? g[1] : g[0] === 'kimixbeauty' ? '沒有下廣告' : '這個月沒有廣告') + (f ? '・共 ' + ppNum(f.total) + ' 人' : '') + (un ? '・未分類 ' + ppNum(un) : '');
-    x += '<div class="adr"><div class="m"><b>@' + g[0] + '</b><small>' + sub + '</small></div><span class="c2' + (mine.length ? '' : ' no') + '">' + (mine.length ? ppNum(amt) : '—') + '</span><span class="c2 ' + (f ? (f.d > 0 ? 'up' : '') : 'no') + '">' + (f ? adSign(f.d) : '—') + '</span></div>';
+    var sub = (mine.length ? (g[0] === 'imikdots' ? '曼陀羅帳號' : g[1]) : g[0] === 'kimixbeauty' ? '沒有下廣告' : '這個月沒有廣告') + (f ? '・共 ' + ppNum(f.total) + ' 人' : '') + (un ? '・未分類 ' + ppNum(un) : '');
+    x += '<div class="adr"><div class="m"><b>@' + g[0] + '</b><small>' + sub + '</small></div><span class="adc' + (mine.length ? '' : ' adno') + '">' + (mine.length ? ppNum(amt) : '—') + '</span><span class="adc ' + (f ? (f.d > 0 ? 'adup' : '') : 'adno') + '">' + (f ? adSign(f.d) : '—') + '</span></div>';
   });
-  x += '<div class="adr tot"><div class="m"><b>合計</b></div><span class="c2">' + ppNum(sumA) + '</span><span class="c2 ' + (anyF ? (sumF > 0 ? 'up' : '') : 'no') + '">' + (anyF ? adSign(sumF) : '—') + '</span></div></div>';
+  x += '<div class="adr tot"><div class="m"><b>合計</b></div><span class="adc">' + ppNum(sumA) + '</span><span class="adc ' + (anyF ? (sumF > 0 ? 'adup' : '') : 'adno') + '">' + (anyF ? adSign(sumF) : '—') + '</span></div></div>';
   if (!anyF) notes.push('那時還沒開始記粉絲數');
   if (rows.some(function (z) { return z.account === 'IG前台舊帳號'; })) notes.push('浪人含舊 IG 帳號手動補登的 ' + ppNum(rows.filter(function (z) { return z.account === 'IG前台舊帳號'; }).reduce(function (a, z) { return a + (+z.amount || 0); }, 0)));
   if (notes.length) x += '<p class="adn">' + esc(notes.join('；')) + '</p>';
@@ -2694,10 +2694,10 @@ function adsView() {
   if (cs.length) {
     x += '<p class="plb"><b>這個月的廣告</b><span>CAMPAIGNS</span></p><div class="adbx">' + cs.map(function (o) {
       var tg = o.b === 'mandala' ? ['m', '曼陀羅'] : o.b === 'ronin' ? ['r', '浪人'] : ['u', '未分類'];
-      return '<div class="adr"><div class="m"><b><i class="adt ' + tg[0] + '">' + tg[1] + '</i>' + esc(o.c) + '</b><small>' + esc(o.a) + '・' + adMd(o.d0) + (o.d1 !== o.d0 ? '–' + adMd(o.d1) : '') + '</small></div><span class="c2">' + ppNum(o.s) + '</span></div>';
+      return '<div class="adr"><div class="m"><b><i class="adt ' + tg[0] + '">' + tg[1] + '</i>' + esc(o.c) + '</b><small>' + esc(o.a) + '・' + adMd(o.d0) + (o.d1 !== o.d0 ? '–' + adMd(o.d1) : '') + '</small></div><span class="adc">' + ppNum(o.s) + '</span></div>';
     }).join('') + '</div>';
   }
-  x += '<p class="adn">左右滑或按 ‹ › 換月份。廣告名稱沒標【浪人】【曼陀羅】的算「未分類」。粉絲數每天早上自動記一次。</p>';
+  x += '<p class="adn">左右滑或按 ‹ › 換月份。曼陀羅帳號的廣告名稱沒標【曼陀羅】【浪人】的算「未分類」。粉絲數每天早上自動記一次。</p>';
   return x;
 }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-adm]'); if (!b || b.disabled || !b.dataset.adm) return; A.adM = b.dataset.adm; render(); });

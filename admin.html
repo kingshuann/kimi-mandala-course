@@ -4179,7 +4179,8 @@ function hbWeight() { var b = (A.hb.body || []).filter(function (x) { return x.w
 function hbSum(l, k) { return l.reduce(function (a, x) { return a + (+x[k] || 0); }, 0); }
 function hbDay(d) {
   var H = A.hb, ml = (H.meals || []).filter(function (m) { return m.date === d; }), wo = (H.workouts || []).filter(function (w) { return w.date === d; });
-  var kind = (H.dayType || {})[d] || (wo.length ? 'workout' : 'rest'), wk = hbSum(wo, 'kcal'), tdee = HB_GOAL.tdee + wk, goal = HB_GOAL.kcal + wk;
+  var kind = (H.dayType || {})[d] || (wo.length ? 'workout' : 'rest'); if (kind !== 'rest' && kind !== 'workout') kind = wo.length ? 'workout' : 'rest'; // 2026-12-25 Kimi：輕活動日拿掉，舊的 light 有運動算運動日、沒有算休息日
+  var wk = hbSum(wo, 'kcal'), tdee = HB_GOAL.tdee + wk, goal = HB_GOAL.kcal + wk;
   var eat = hbSum(ml, 'kcal');
   return { d: d, ml: ml, wo: wo, kind: kind, wk: wk, tdee: tdee, goal: goal, eat: eat, p: hbSum(ml, 'protein'), c: hbSum(ml, 'carbs'), f: hbSum(ml, 'fat'), def: ml.length ? tdee - eat : null,
     mood: (H.mood || {})[d] || {}, info: (H.days || {})[d] || {} };
@@ -4284,7 +4285,7 @@ function ppHbWeek() {
   h += '<p class="plb"><b>總覽</b><span>WEEK</span></p><div class="pwt"><div class="pwh"><span>日期</span><span>睡眠</span><span>心情</span><span>體力</span><span>類型</span><span>赤／盈</span></div>' + days.map(function (x) {
     var fu = x.d > t, sl = x.info.sleep;
     return '<div class="pwr' + (fu ? ' fu' : '') + (x.d === t ? ' td' : '') + '"><span>' + hbDate(x.d).s + '</span>' + (fu ? '<span>—</span><span>—</span><span>—</span><span>—</span><span>—</span>' :
-      '<span>' + (sl != null ? sl + 'h' : '—') + '</span><span>' + (HB_LV[x.mood.mood] || '—') + '</span><span>' + (HB_LV[x.mood.energy] || '—') + '</span><span>' + (x.kind === 'workout' ? '運動' : x.kind === 'light' ? '輕動' : '休息') + '</span><span' + (x.def != null && x.def < 0 ? ' class="ow"' : '') + '>' + (x.def == null ? '—' : x.def >= 0 ? '−' + hbK(x.def) : '+' + hbK(-x.def)) + '</span>') + '</div>';
+      '<span>' + (sl != null ? sl + 'h' : '—') + '</span><span>' + (HB_LV[x.mood.mood] || '—') + '</span><span>' + (HB_LV[x.mood.energy] || '—') + '</span><span>' + (x.kind === 'workout' ? '運動' : '休息') + '</span><span' + (x.def != null && x.def < 0 ? ' class="ow"' : '') + '>' + (x.def == null ? '—' : x.def >= 0 ? '−' + hbK(x.def) : '+' + hbK(-x.def)) + '</span>') + '</div>';
   }).join('');
   // 這個月合計（週的最後一天或今天所在的月）
   var ref = we < t ? we : t, ms = ref.slice(0, 8) + '01', mn = +ref.slice(5, 7), md = [], d = ms;
@@ -5016,7 +5017,7 @@ function hbWeek() {
     '<table class="hbtb"><thead><tr><th>日期</th><th>睡眠</th><th>心情</th><th>體力</th><th>類型</th><th>赤／盈</th></tr></thead><tbody>' + days.map(function (x) {
       var fu = x.d > t, sl = x.info.sleep;
       return '<tr' + (fu ? ' class="fu"' : '') + '><td>' + hbDate(x.d).s + '</td>' + (fu ? '<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>' :
-        '<td>' + (sl != null ? sl + 'h' : '—') + '</td><td>' + (HB_LV[x.mood.mood] || '—') + '</td><td>' + (HB_LV[x.mood.energy] || '—') + '</td><td>' + (x.kind === 'workout' ? '運動' : x.kind === 'light' ? '輕動' : '休息') + '</td><td>' + (x.def == null ? '—' : x.def >= 0 ? '<span class="okt">−' + hbK(x.def) + '</span>' : '<span class="ow">+' + hbK(-x.def) + '</span>') + '</td>') + '</tr>';
+        '<td>' + (sl != null ? sl + 'h' : '—') + '</td><td>' + (HB_LV[x.mood.mood] || '—') + '</td><td>' + (HB_LV[x.mood.energy] || '—') + '</td><td>' + (x.kind === 'workout' ? '運動' : '休息') + '</td><td>' + (x.def == null ? '—' : x.def >= 0 ? '<span class="okt">−' + hbK(x.def) + '</span>' : '<span class="ow">+' + hbK(-x.def) + '</span>') + '</td>') + '</tr>';
     }).join('') + '</tbody></table></div>';
   // 本週總結
   var rec = past.filter(function (x) { return x.ml.length; }), wd = past.filter(function (x) { return x.kind === 'workout'; }).length, pOk = rec.filter(function (x) { return x.p >= G.p * 0.9; }).length;
@@ -5129,7 +5130,7 @@ function hbKindEditor(d) {
   function draw() {
     var ex = true;
     mdl.innerHTML = '<div class="mdl mc" id="mBg"><div class="mdl-b hbkm"><h3>' + (+d.slice(5, 7)) + ' 月 ' + (+d.slice(8, 10)) + ' 日的運動</h3>' +
-      '<div class="fld"><label>今天是</label><div class="seg">' + ['rest', 'light', 'workout'].map(function (k) { return '<button data-kk="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + HB_KIND[k] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="fld"><label>今天是</label><div class="seg">' + ['rest', 'workout'].map(function (k) { return '<button data-kk="' + k + '" class="' + (k === kind ? 'on' : '') + '">' + HB_KIND[k] + '</button>'; }).join('') + '</div></div>' +
       (ex ? hbWoSel('hk', name, min) +
         '<div class="fld"><label>動作（可以不填）</label>' + (editing && editing.ex && editing.ex.length ? '<p class="muted hkdone">已經寫了 ' + editing.ex.length + ' 個動作，貼新的會換掉</p>' : '') +
         '<textarea id="hkT" class="hbta" rows="2" placeholder="做了哪些動作">' + esc(txt) + '</textarea><div id="hkTPv"></div></div>' +

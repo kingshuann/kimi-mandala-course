@@ -859,7 +859,7 @@ html.pp .hbpg .prl .prw .m b{font-size:13px;font-weight:400;color:#4A453E}html.p
 .lfe{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 0 12px}.lfe label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}.lfe label.w{grid-column:1/-1}.lfe input:not([type=checkbox]),.lfe select{height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font:inherit;font-size:16px!important;color:var(--ink);width:100%;box-sizing:border-box}
 .lfv{display:flex;gap:6px}.lfv input{flex:1;min-width:0}.lfv select{flex:0 0 72px;padding:0 24px 0 12px!important;background-position:right 8px center!important}.lfe input[type=checkbox]{width:18px!important;height:18px!important;min-width:0;margin:0;flex:none}.lfe label.lfc{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink)}.lfb{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
 .hblost{font-size:11.5px;color:var(--wait,#B08A7A);margin:6px 0 0}
-.pwex{margin:6px 0 2px}.pwe1{display:flex;align-items:baseline;gap:10px;padding:2px 0}.pwe1 span{flex:1;min-width:0;font-size:12px;color:#4A453E;line-height:1.45}.pwe1 em{flex:none;max-width:60%;text-align:right;font-style:normal;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.45}
+.pwex{display:grid;grid-template-columns:max-content auto auto auto auto;justify-content:space-between;column-gap:clamp(6px,2.2vw,12px);row-gap:3px;margin:6px 0 2px;font-size:clamp(10.5px,3.05vw,12px);line-height:1.45}.pwex>span{white-space:nowrap}.pwex .pxn{color:#4A453E}.pwex .pxs,.pwex .pxb,.pwex .pxe,.pwex .pxw{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.96em}.pwex i.hbneed{font-style:normal}
 html.pp .hbwkpg .plb{align-items:baseline;margin:34px 0 6px}html.pp .hbwkpg .plb b{font-family:inherit;font-weight:600;font-size:17px;letter-spacing:.08em;color:var(--olive)}html.pp .hbwkpg .plb span{line-height:1;color:var(--soft)}
 .pwexd{padding:0 30px 6px 0}.pwexd .pwex{margin-top:0}
 </style>
@@ -4127,7 +4127,18 @@ function liftFmt(e) {
   return parts.join('・');
 }
 function hbHasEx(w) { return w && Array.isArray(w.ex) && w.ex.length && typeof w.ex[0] === 'object'; }
-function hbExRows(w) { return hbHasEx(w) ? '<div class="pwex">' + w.ex.map(function (e) { return '<div class="pwe1"><span>' + esc(e.name || '') + '</span><em' + (e.need ? ' class="hbneed"' : '') + '>' + esc(liftFmt(e)) + '</em></div>'; }).join('') + '</div>' : ''; }
+// 2026-12-25 Kimi：同類的放同一欄上下對齊：名稱｜組數｜左右各｜次數或秒數｜重量，沒有的留空
+function liftCells(e) {
+  var o = e;
+  if (o.reps == null && o.sec == null && o.dose && !o.need) { var q = liftLine(liftNorm(o.dose)); o = { sets: q.sets || o.sets, reps: q.reps, sec: q.sec, wt: q.wt, unit: q.unit, per: q.per, bi: o.bi }; }
+  var each = o.sec > 0 ? o.sec + ' 秒' : o.reps > 0 ? o.reps + ' 下' : '';
+  return { sets: o.sets > 0 ? o.sets + ' 組' : '', bi: o.bi ? '左右各' : '', each: each, wt: o.wt != null ? (o.per === 'side' ? '一邊 ' : '') + o.wt + (o.unit || 'kg') : '' };
+}
+function hbExRows(w) {
+  if (!hbHasEx(w)) return '';
+  var miss = '<i class="hbneed">還沒填</i>';
+  return '<div class="pwex">' + w.ex.map(function (e) { var c = liftCells(e); return '<span class="pxn">' + esc(e.name || '') + '</span><span class="pxs">' + (c.sets ? esc(c.sets) : miss) + '</span><span class="pxb">' + esc(c.bi) + '</span><span class="pxe">' + (c.each ? esc(c.each) : miss) + '</span><span class="pxw">' + esc(c.wt) + '</span>'; }).join('') + '</div>';
+}
 // 一行裡抓數字；回傳 {name, sets, reps, sec, wt, unit, per, has}
 function liftLine(l0) {
   var l = ' ' + l0 + ' ', o = { sets: null, reps: null, sec: null, wt: null, unit: '', per: '' }, m;

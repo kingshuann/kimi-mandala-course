@@ -849,6 +849,11 @@ html.pp .pmq .pbar,.pmq .pbar{flex:1;min-width:40px;margin-top:0}.pmq.ov .pbar u
 .bcbk{border:0;background:none;font:inherit;font-size:13px;color:var(--olive);padding:4px 0 10px;cursor:pointer}
 .bctx{white-space:pre-wrap;font-size:13.5px;line-height:1.6;padding:12px 14px;color:#111}
 .hbtabs+.bcc,.seg.bizs+.bcc{margin-top:12px}
+.hbmin{position:relative;display:block}.hbmin input{width:100%;box-sizing:border-box;height:36px;padding:0 46px 0 12px!important;font-size:16px!important}.hbmin i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--muted);pointer-events:none}
+html.pp .hbpg .plb{align-items:baseline;margin:34px 0 4px}html.pp .hbpg .plb b{font-family:'Noto Serif TC',serif;font-weight:600;font-size:17px;letter-spacing:.14em}
+html.pp .hbpg .plb.hbdv{margin-top:26px;padding-top:24px}html.pp .hbpg .plb span{line-height:1}
+html.pp .hbpg .pbx .plb{margin:0;align-items:baseline}html.pp .hbpg .pbx .plb b{font-family:inherit;font-weight:500;font-size:13px;letter-spacing:.12em}
+html.pp .hbpg .prw .m b{font-size:12.5px}html.pp .hbpg .prw .m small{font-size:10.5px}html.pp .hbpg .prw .r{font-size:12px}
 </style>
 </head>
 <body>
@@ -4112,13 +4117,14 @@ function hbWoNameGuess(t) { var hit = HB_MET.filter(function (x) { return String
 var HB_WO_NAMES = ['重訓', '皮拉提斯', '瑜珈', '羽球', '散步', '其他'], HB_WO_MINS = [15, 20, 30, 45, 60, 75, 90, 120];
 function hbWoSel(id, name, min) {
   var other = name && HB_WO_NAMES.indexOf(name) < 0, nv = other ? '其他' : (name || '');
-  var mins = HB_WO_MINS.slice(); if (+min > 0 && mins.indexOf(+min) < 0) { mins.push(+min); mins.sort(function (a, b) { return a - b; }); }
   return '<div class="hbpvf"><label>運動<select id="' + id + 'N" data-wosel>' + (nv ? '' : '<option value="">選一個</option>') + HB_WO_NAMES.map(function (q) { return '<option' + (q === nv ? ' selected' : '') + '>' + q + '</option>'; }).join('') + '</select>' +
     '<input id="' + id + 'X" class="hbwox" placeholder="寫運動名稱" value="' + esc(other ? name : '') + '"' + (other ? '' : ' hidden') + '></label>' +
-    '<label>做了多久<select id="' + id + 'M"><option value="">選時間</option>' + mins.map(function (q) { return '<option value="' + q + '"' + (+min === q ? ' selected' : '') + '>' + q + ' 分鐘</option>'; }).join('') + '</select></label></div>';
+    // 2026-12-25 Kimi：做了多久改成直接填分鐘（選單沒有 50 分鐘）
+    '<label>做了多久<span class="hbmin"><input id="' + id + 'M" data-womin type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="例如 50" value="' + (+min > 0 ? Math.round(+min) : '') + '"><i>分鐘</i></span></label></div>';
 }
 function hbWoName(id) { var n = document.getElementById(id + 'N'), x = document.getElementById(id + 'X'); if (!n) return ''; return n.value === '其他' ? (x ? x.value.trim() : '') : n.value; }
-function hbWoMin(id) { var m = document.getElementById(id + 'M'); return m ? +m.value || 0 : 0; }
+function hbWoMin(id) { var m = document.getElementById(id + 'M'), v = m ? String(m.value).trim() : ''; return /^\d{1,3}$/.test(v) && +v >= 1 && +v <= 600 ? +v : 0; }
+document.addEventListener('input', function (e) { var t = e.target; if (t.matches && t.matches('[data-womin]')) { var v = t.value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }).replace(/\D/g, ''); if (v !== t.value) t.value = v; } });
 document.addEventListener('change', function (e) { var t = e.target; if (t.matches && t.matches('[data-wosel]')) { var x = document.getElementById(t.id.slice(0, -1) + 'X'); if (x) { x.hidden = t.value !== '其他'; if (!x.hidden) x.focus(); } } });
 // 同一天同一種運動、原本沒寫動作的，補上動作就好，不另外記一筆
 function hbWoMerge(H, w) {
@@ -4136,11 +4142,12 @@ function hbWoPreview(id) {
   pv.innerHTML = '<p class="hbpvt">我看懂的：' + (rich.secs.length ? rich.secs.length + ' 段、' : '') + rich.ex.length + ' 個動作' + (rich.est ? '，大約 ' + rich.est + ' 分鐘' : '') + '</p>' +
     hbWoSel(id, nm, mn);
 }
-function hbWoRound(m) { if (!m) return ''; return HB_WO_MINS.reduce(function (a, b) { return Math.abs(b - m) < Math.abs(a - m) ? b : a; }); }
+function hbWoRound(m) { return m ? Math.round(m) : ''; }
 function hbWoFromBox(id) {
   var t = document.getElementById(id), txt = t && t.value, rich = hbRichWorkout(txt), simple = hbParseWorkout(txt);
   if (rich && (rich.ex.length >= 2 || !simple)) {
-    var n = document.getElementById(id + 'N'), m = document.getElementById(id + 'M'), name = (n && hbWoName(id)) || hbWoNameGuess(txt), min = +(m && m.value) || rich.est;
+    var n = document.getElementById(id + 'N'), m = document.getElementById(id + 'M'), name = (n && hbWoName(id)) || hbWoNameGuess(txt), min = (m ? hbWoMin(id) : 0) || rich.est;
+    if (m && String(m.value).trim() && !hbWoMin(id)) { toast('做了多久請填 1 到 600 之間的分鐘數'); return null; }
     if (!min) { toast('填一下大概做了幾分鐘'); return null; }
     var met = (HB_MET.filter(function (x) { return name.indexOf(x[0]) >= 0; })[0] || [0, 3.5])[1], kg = hbWeight() || 56;
     return { name: name, min: Math.round(min), kcal: Math.round((met - 1) * kg * min / 60), plan: rich.plan, secs: rich.secs, ex: rich.ex };
@@ -5142,7 +5149,9 @@ function hbKindEditor(d) {
     if (t.closest('[data-knew]')) { keep(); editing = null; name = ''; min = ''; txt = ''; return draw(); }
     if (t.closest('[data-kok]')) {
       keep();
-      if (name && !(+min > 0)) { toast('選一下做了多久'); return; }
+      var rawM = document.getElementById('hkM'); rawM = rawM ? String(rawM.value).trim() : '';
+      if (rawM && !(+min > 0)) { toast('做了多久請填 1 到 600 之間的分鐘數'); return; }
+      if (name && !(+min > 0)) { toast('填一下做了幾分鐘'); return; }
       if (+min > 0 && !name) { toast('選一下做了什麼運動'); return; }
       if (txt.trim() && !name) { toast('選一下做了什麼運動'); return; }
       H.dayType = H.dayType || {};

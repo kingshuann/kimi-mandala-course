@@ -2059,10 +2059,11 @@ function rsPg() {
   var qRows = function (q) { var r = []; L2.slice().sort(byName).forEach(function (p) { p.vars.forEach(function (v) { if ((+v.qty || 0) === q) r.push({ img: v.image || pimg(p), t: p.name, s: [vn(v), rsSoldTx(p, v)], r: '剩 ' + q + ' 件', no: 1 }); }); }); return r; };
   var r1 = qRows(1), r2 = qRows(2);
   // 2026-12-20 Kimi：每個商品只列 2 個月內有賣掉的規格（最近賣的先），沒賣的規格不列＝不進了；整個商品 2 個月都沒賣就收進下面，只寫名字
+  // 2026-12-25 Kimi：手機上規格被擠成直的 → 跟「剩 1 件」一樣，日期和賣了幾個放到規格下一行
   var oRow = function (p) {
     var nm = String(p.name).trim(), t = ls[nm] || '';
     var rv = p.vars.map(function (v) { return { v: v, t: ls[nm + '|' + String(v.variant || '').trim()] || '' }; }).filter(function (z) { return z.t >= cut; }).sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : 0; });
-    var s2 = rv.length ? rv.map(function (z) { return vn(z.v, roMD(z.t) + '・' + rsSoldTx(p, z.v)); }) : (t >= cut ? [roMD(t)] : [p.vars.length > 1 ? p.vars.length + ' 個規格' : vn(p.vars[0] || {})]);
+    var s2 = rv.length ? [].concat.apply([], rv.map(function (z) { return [vn(z.v), roMD(z.t) + '・' + rsSoldTx(p, z.v)]; })) : (t >= cut ? [roMD(t)] : [p.vars.length > 1 ? p.vars.length + ' 個規格' : vn(p.vars[0] || {})]);
     return { img: pimg(p), t: p.name, s: s2, r: '', no: 1, at: rv.length ? rv[0].t : t };
   };
   var outAll = out.map(oRow), outRows = outAll.filter(function (x) { return x.at >= cut; }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), outOld = outAll.filter(function (x) { return !(x.at >= cut); });

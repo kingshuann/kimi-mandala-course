@@ -205,7 +205,7 @@ body.dopen .dbg{opacity:1;visibility:visible;background:rgba(30,32,26,.4);pointe
 .mrow.m1{display:grid;grid-template-columns:64px 76px minmax(0,1fr) auto;column-gap:8px;padding:13px 2px}.mrow.m1>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mph,.mrow.m1 .mbd{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mrow.m1 .mpill{padding:3px 9px}
-a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,1.15fr) minmax(0,.55fr) repeat(2,minmax(0,1fr)) 34px;align-items:center;column-gap:4px;padding:12px 2px;text-align:center}.mrow.rmr>b{font-size:14px}.mrow.rmr>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rmr>span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.mrow.rmt{cursor:default;padding:4px 2px 8px}.rmsb{border:0;background:none;padding:0;margin:0;font:inherit;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;text-align:center}.rmsb.on{color:var(--ink);font-weight:600}.mrow.rmt>*,.mrow.rmt>b{font-size:12px;font-weight:500;color:var(--muted)}.rmck{display:flex;justify-content:center}.rmck i{width:20px;height:20px;border-radius:50%;background:#D9D2C6;display:flex;align-items:center;justify-content:center}.rmck i svg{width:12px;height:12px;fill:none;stroke:#F6F2EB;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.rmck.on i{background:#6F8068}.rmck.can{cursor:pointer}.rmck.can:hover i{background:#B9B0A2}.altag.rmtw{background:#EAD9C6}.alpk .mifb{display:flex;justify-content:flex-end;margin-top:12px}.alpk #rmQ{width:100%;margin-bottom:6px}.rmg{font-size:12px;color:var(--muted);margin:14px 2px 2px}.rmh{font-size:12px;margin:2px 2px 6px;line-height:1.6}
+a.mrow{text-decoration:none}.mrow.rmr{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,1.15fr) minmax(0,.55fr) repeat(2,minmax(0,1fr)) 34px;align-items:center;column-gap:4px;padding:12px 2px;text-align:center}.mrow.rmr>b{font-size:14px}.mrow.rmr>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.rmr>span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.mrow.rmt{cursor:default;padding:4px 2px 8px}.rmsb{border:0;background:none;padding:0;margin:0;font:inherit;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;text-align:center}.rmsb.on{color:var(--ink);font-weight:600}.mrow.rmt>*,.mrow.rmt>b{font-size:12px;font-weight:500;color:var(--muted)}.rmck{display:flex;justify-content:center}.rmck i{width:20px;height:20px;border-radius:50%;background:#D9D2C6;display:flex;align-items:center;justify-content:center}.rmck i svg{width:12px;height:12px;fill:none;stroke:#F6F2EB;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.rmck.on i{background:#6F8068}.bcpv{display:flex;flex-direction:column;align-items:center;gap:12px;margin:14px 0}.bcb{width:100%;max-width:330px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12);font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif}.bcact{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}.bcact .btn{flex:1;min-width:140px}.pgn.ow{color:var(--warn)}.rmck.can{cursor:pointer}.rmck.can:hover i{background:#B9B0A2}.altag.rmtw{background:#EAD9C6}.alpk .mifb{display:flex;justify-content:flex-end;margin-top:12px}.alpk #rmQ{width:100%;margin-bottom:6px}.rmg{font-size:12px;color:var(--muted);margin:14px 2px 2px}.rmh{font-size:12px;margin:2px 2px 6px;line-height:1.6}
 /* 2026-12-16 Kimi：庫存一行一個，商品照放最前面 */
 .mrow.rsr{padding:10px 2px;cursor:default}.mrow .rsi{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#EEE9E0;display:block}
 .mrow .rsi.e{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
@@ -1207,6 +1207,8 @@ function render() {
     body = pwView();
   } else if (A.tab === 'soon:weekly' && A.wk && A.wk.length) {
     body = wkView();
+  } else if (A.tab === 'soon:invite') {
+    body = bcPage();
   } else if (A.tab === 'soon:digest' && A.fr && A.fr.length) {
     body = frView();
   } else if (isSoon(A.tab) && A.pg && A.pg[A.tab.slice(5)]) {
@@ -1293,7 +1295,7 @@ var NAV_GROUPS = [
   ['電商管理', [['orders', '訂單'], ['soon:pre', '預購追蹤'], ['products', '商品庫存'], ['soon:supply', '耗材盤點'], ['soon:ticket', '優惠券']]],
   ['會員系統', [['members', '會員']]],
   ['課程與服務', [['sched', '排課'], ['soon:att', '上課點名'], ['soon:photo', '作品照'], ['soon:rsvc', '現場服務']]],
-  ['內容與行銷', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費'], ['soon:site', '網站內容'], ['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃']]],
+  ['內容與行銷', [['ct', '內容創作'], ['soon:post', '發文'], ['soon:fans', '粉絲數'], ['soon:ads', '廣告花費'], ['soon:site', '網站內容'], ['soon:collab', '合作專案'], ['soon:ipplan', 'IP 規劃'], ['soon:invite', 'LINE 群發']]],
   ['錢', [['soon:fin', '財報'], ['soon:vault', '現金'], ['soon:card', '信用卡'], ['soon:books', '記帳']]], // 2026-12-18 Kimi 定：錢＝財報、現金、信用卡、記帳（報表、金庫拿掉）
 ['資訊快報', [['soon:tc', '課程資訊'], ['soon:weekly', '一週回顧'], ['soon:digest', '新鮮貨'], ['soon:pweekly', '穿孔週報']]]]; // 2026-12-23 Kimi：閱讀改名資訊快報，加課程資訊
 // 兩個事業都有的頁：選單放曼陀羅那頁，頁面上面切到浪人那頁
@@ -1984,6 +1986,72 @@ function rmView() {
 }
 document.addEventListener('click', function (e) { var t = e.target.closest('[data-rmo]'); if (!t) return; var v = t.dataset.rmo; A.mfOpen = false; if (v === 'nobind') { A.rmf2 = A.rmf2 === 'nobind' ? 'all' : 'nobind'; } else { A.rmf2 = 'all'; A.rms = { k: v, d: -1 }; } render(); });
 document.addEventListener('click', function (e) { var t = e.target.closest('[data-rmf]'); if (!t) return; A.rmf = t.dataset.rmf; A.mfOpen = false; render(); });
+// ================= LINE 群發（曼陀羅全部好友） =================
+// 2026-12-25 Kimi：舊生進階班邀請改發給全部好友，用原本的字卡。內容在 line_broadcasts，送出走 edge function line-broadcast（金鑰不進前端）
+// 「先傳給我自己看」只到 Kimi 自己的 LINE；正式發送要她自己按、再確認一次；同一則只能成功送一次
+var BC_ID = '6e9d67ab-a3f6-44b1-8e7f-f87e5e1a86c5';
+function bcCall(action, extra) { return sb.functions.invoke('line-broadcast', { body: Object.assign({ id: BC_ID, action: action }, extra || {}) }).then(function (r) { var d = r.data; if (!d && r.error && r.error.context && r.error.context.json) return r.error.context.json().catch(function () { return { error: 'call_failed' }; }); return d || { error: (r.error && r.error.message) || 'call_failed' }; }); }
+function bcLoad() {
+  if (A.bcIng) return; A.bcIng = true;
+  Promise.all([sb.from('line_broadcasts').select('*').eq('id', BC_ID).maybeSingle(), bcCall('info'), bcCall('validate')]).then(function (r) {
+    A.bcIng = false; A.bc = { row: r[0].data, info: r[1], val: r[2] }; if (A.tab === 'soon:invite') render();
+  });
+}
+// 把 LINE 字卡（Flex）畫成看得到的預覽：只處理這兩張用到的元件
+var BC_SZ = { xxs: 10, xs: 11, sm: 13, md: 14, lg: 16, xl: 19, xxl: 22 }, BC_SP = { none: 0, xs: 2, sm: 4, md: 8, lg: 12, xl: 16, xxl: 20 };
+function bcFx(o, dir) {
+  if (!o) return '';
+  var m = o.margin != null ? 'margin-' + (dir === 'h' ? 'left' : 'top') + ':' + (BC_SP[o.margin] != null ? BC_SP[o.margin] : parseInt(o.margin, 10) || 0) + 'px;' : '';
+  var fl = dir === 'h' ? (o.flex === 0 ? 'flex:none;' : 'flex:' + (o.flex != null ? o.flex : 1) + ' 1 0;min-width:0;') : '';
+  if (o.type === 'text') return '<div style="' + m + fl + 'font-size:' + (BC_SZ[o.size] || 14) + 'px;color:' + (o.color || '#111') + ';font-weight:' + (o.weight === 'bold' ? 700 : 400) + ';' + (o.decoration === 'line-through' ? 'text-decoration:line-through;' : '') + (o.wrap ? 'white-space:pre-wrap;' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;') + 'line-height:1.45">' + esc(o.text) + '</div>';
+  if (o.type === 'separator') return '<div style="' + m + 'border-top:1px solid ' + (o.color || '#DDD') + '"></div>';
+  if (o.type === 'image') return '<img src="' + esc(o.url) + '" alt="" style="display:block;width:100%;aspect-ratio:' + String(o.aspectRatio || '1:1').replace(':', '/') + ';object-fit:cover">';
+  if (o.type === 'button') { var st = o.style || 'link'; return '<div style="' + m + fl + 'text-align:center;border-radius:6px;padding:8px 6px;font-size:14px;' + (st === 'primary' ? 'background:' + (o.color || '#06C755') + ';color:#fff' : st === 'secondary' ? 'background:#E8E8E8;color:#111' : 'color:#3B6FB6') + '">' + esc((o.action || {}).label || '') + '</div>'; }
+  if (o.type === 'box') {
+    var h = o.layout !== 'vertical', sp = BC_SP[o.spacing] || 0, pad = o.paddingAll ? 'padding:' + o.paddingAll + ';' : '';
+    return '<div style="' + m + fl + pad + 'display:flex;flex-direction:' + (h ? 'row' : 'column') + ';' + (o.layout === 'baseline' ? 'align-items:baseline;' : '') + 'gap:' + sp + 'px">' + (o.contents || []).map(function (c) { return bcFx(Object.assign({}, c, { margin: c.margin != null && sp ? null : c.margin }), h ? 'h' : 'v'); }).join('') + '</div>';
+  }
+  return '';
+}
+function bcBubble(m) { var c = m.contents || {}; return '<div class="bcb">' + (c.hero ? bcFx(c.hero, 'v') : '') + (c.body ? bcFx(c.body, 'v') : '') + (c.footer ? bcFx(c.footer, 'v') : '') + '</div>'; }
+function bcPage() {
+  if (!A.bc) { bcLoad(); return '<p class="muted pgn">讀取中…</p>'; }
+  var row = A.bc.row, inf = A.bc.info || {}, val = A.bc.val || {};
+  if (!row) return '<p class="muted pgn">找不到這則群發的內容。</p>';
+  var q = inf.quota || {}, left = q.limit != null && q.used != null ? q.limit - q.used : null, f = inf.followers, st = inf.status || row.status;
+  var n = f ? (f.reach != null ? f.reach : f.followers) : null;
+  var stats = [['對象', '全部好友', n != null ? '約 ' + n + ' 位（LINE ' + f.date.slice(4, 6).replace(/^0/, '') + '/' + f.date.slice(6).replace(/^0/, '') + ' 的數字）' : 'LINE 沒給人數'],
+    ['本月剩餘', left != null ? left + ' 則' : '—', q.limit != null ? '每月 ' + q.limit + ' 則' : ''],
+    ['狀態', st === 'accepted' ? 'LINE 已接受' : st === 'sending' ? '送出中' : '還沒發', st === 'accepted' && inf.sent_at ? dt(inf.sent_at, 1) : val.ok ? '字卡格式 LINE 檢查通過' : val.status ? '字卡格式有問題' : '', st === 'accepted' ? '' : val.ok ? '' : 'w']];
+  var over = n != null && left != null && n > left;
+  var act = st === 'accepted'
+    ? '<p class="pgn">LINE 已經接受這次群發' + (inf.request_id ? '（編號 ' + esc(inf.request_id) + '）' : '') + '。實際送出幾位，LINE 隔天才給數字。</p><button class="btn gh" data-bc="delivery">查送出人數</button>' + (A.bcDel ? '<p class="pgn">' + esc(A.bcDel) + '</p>' : '')
+    : '<div class="bcact"><button class="btn gh" data-bc="test"' + (A.bcBusy ? ' disabled' : '') + '>先傳給我自己看</button><button class="btn" data-bc="send"' + (A.bcBusy || !val.ok || over ? ' disabled' : '') + '>正式發送給全部好友</button></div>' +
+      (inf.test_count ? '<p class="muted pgn">已經傳給妳自己 ' + inf.test_count + ' 次，最後一次 ' + dt(inf.last_test_at, 1) + '。</p>' : '') +
+      (over ? '<p class="pgn ow">好友人數比這個月剩下的則數多，LINE 可能不會送出。</p>' : '') +
+      (inf.error ? '<p class="pgn ow">上次沒送出：' + esc(inf.error) + '（可以再按一次，不會重複發）</p>' : '') +
+      (!val.ok && val.status ? '<p class="pgn ow">LINE 說字卡格式有問題：' + esc(val.detail || '') + '</p>' : '');
+  return '<p class="pgn">' + esc(row.title) + '</p>' + pgStats(stats) + '<div class="bcpv">' + (row.messages || []).map(bcBubble).join('') + '</div>' + act;
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-bc]'); if (!b || b.disabled) return;
+  var a = b.getAttribute('data-bc');
+  if (a === 'test') {
+    A.bcBusy = true; render();
+    bcCall('test').then(function (d) { A.bcBusy = false; toast(d && d.ok ? '傳到妳的 LINE 了' : '沒傳成功：' + ((d && (d.detail || d.error)) || '')); A.bc = null; render(); });
+  } else if (a === 'send') {
+    var inf = (A.bc && A.bc.info) || {}, f = inf.followers, n = f ? (f.reach != null ? f.reach : f.followers) : null;
+    if (!confirm('確定要把這兩張字卡發給曼陀羅全部好友' + (n != null ? '（約 ' + n + ' 位）' : '') + '嗎？\n發出去就收不回來。')) return;
+    A.bcBusy = true; render();
+    bcCall('send', { confirm: BC_ID }).then(function (d) {
+      A.bcBusy = false;
+      toast(d && d.ok ? 'LINE 已接受，正在發送' : d && d.error === 'not_ready' ? '這則已經送過了，不會再發' : '沒送出：' + ((d && (d.error || '')) || ''));
+      A.bc = null; render();
+    });
+  } else if (a === 'delivery') {
+    bcCall('delivery').then(function (d) { A.bcDel = d && d.status === 'ready' ? 'LINE 說這天群發送出 ' + d.success + ' 則' : d && d.status === 'unready' ? 'LINE 還在統計，明天再看' : '還查不到'; render(); });
+  }
+});
 // ================= 浪人庫存（EasyStore） =================
 // 2026-12-16 Kimi：商品庫存只看「快賣完」「已完售」。以商品算：全部款式加起來剩 RS_LOW 個以下＝快賣完，每個款式都是 0＝已完售
 var RS_LOW = 1;

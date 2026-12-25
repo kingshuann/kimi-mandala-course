@@ -857,7 +857,7 @@ html.pp .hbpg .prl .prw .m b{font-size:13px;font-weight:400;color:#4A453E}html.p
 .lfl{border:1px solid var(--box,#BFB5A5);border-radius:12px;padding:0 12px;margin-top:6px}.lfr{display:flex;align-items:baseline;gap:8px;width:100%;border:0;border-top:1px solid rgba(206,197,183,.55);background:none;padding:9px 0;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}.lfl>.lfr:first-child{border-top:0}
 .lfr b{flex:1;min-width:0;font-weight:400;font-size:13.5px}.lfr span{flex:none;max-width:58%;text-align:right;font-size:12px;color:var(--muted)}.hbneed{color:var(--wait,#B08A7A)!important}
 .lfe{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 0 12px}.lfe label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}.lfe label.w{grid-column:1/-1}.lfe input:not([type=checkbox]),.lfe select{height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font:inherit;font-size:16px!important;color:var(--ink);width:100%;box-sizing:border-box}
-.lfv{display:flex;gap:6px}.lfv input{flex:1;min-width:0}.lfv select{flex:0 0 64px}.lfe label.lfc{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink)}.lfb{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+.lfv{display:flex;gap:6px}.lfv input{flex:1;min-width:0}.lfv select{flex:0 0 72px;padding:0 24px 0 12px!important;background-position:right 8px center!important}.lfe input[type=checkbox]{width:18px!important;height:18px!important;min-width:0;margin:0;flex:none}.lfe label.lfc{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink)}.lfb{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
 .hblost{font-size:11.5px;color:var(--wait,#B08A7A);margin:6px 0 0}
 </style>
 </head>
@@ -4110,8 +4110,8 @@ function liftDose(o) {
   var w = o.wt != null ? (o.per === 'side' ? '每邊 ' : '') + o.wt + (o.unit || 'kg') + ' ' : '';
   var each = o.sec > 0 ? o.sec + '秒' : o.reps > 0 ? o.reps + '下' : '';
   if (o.sets > 0 && each) return w + o.sets + '×' + each + (o.bi ? '・左右各' : '');
-  var miss = [!(o.sets > 0) ? '組數' : '', !each ? '次數或秒數' : ''].filter(Boolean).join('和');
-  return w + (o.sets > 0 ? o.sets + ' 組 ' : '') + (each ? '每組 ' + each + ' ' : '') + miss + '還沒填';
+  var miss = [!(o.sets > 0) ? '組數' : '', !each ? '次數' : ''].filter(Boolean).join('、');
+  return w + (o.sets > 0 ? o.sets + ' 組・' : '') + (each ? '每組 ' + each + '・' : '') + miss + '還沒填';
 }
 // 一行裡抓數字；回傳 {name, sets, reps, sec, wt, unit, per, has}
 function liftLine(l0) {
@@ -4163,7 +4163,6 @@ function hbLift(text, today) {
     add(d.name, d, raw);
   });
   if (pend) add(pend.n, null, pend.r);
-  out.ex.forEach(function (o) { if (!o.place && out.place) o.place = out.place; });
   return out;
 }
 // 2026-12-16 Kimi：記運動可以直接貼整份課表（ChatGPT 寫的分段課表、或老師寫的「動作 重量 組數×次數」），網站自己整理成分段清單

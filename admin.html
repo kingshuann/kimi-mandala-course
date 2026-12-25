@@ -4375,8 +4375,8 @@ function ppHbToday() {
   // 今天動的：運動和步數（點一下記運動）
   // 2026-12-25 Kimi：吃的、動的看不出是兩區 → 區裡面的分隔線拿掉，兩區中間放一條線
   h += '<div class="plb hbdv"><b>' + (d === t ? '今日運動' : '這天運動') + '</b><span>MOVE</span></div><div class="prl hbnl">' +
-    x.wo.map(function (w) { return '<div class="prw"><div class="m"><b>' + esc(w.name) + '</b><small>' + w.min + ' 分鐘</small></div><span class="r">' + hbK(w.kcal) + '</span><button class="px" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></div>' + (hbHasEx(w) ? '<div class="pwexd">' + hbExRows(w) + '</div>' : ''); }).join('') +
-    '<div class="prw"><div class="m"><b>步數</b></div><span class="r">' + (x.info.steps != null ? hbK(x.info.steps) + ' 步' : '—') + '</span></div></div>' +
+    '<div class="prw"><div class="m"><b>步數</b></div><span class="r">' + (x.info.steps != null ? hbK(x.info.steps) + ' 步' : '—') + '</span></div>' + // 2026-12-25 Kimi：步數放在額外的運動上面
+    x.wo.map(function (w) { return '<div class="prw"><div class="m"><b>' + esc(w.name) + '</b><small>' + w.min + ' 分鐘</small></div><span class="r">' + hbK(w.kcal) + '</span><button class="px" data-hb="wodel:' + esc(w.id) + '" aria-label="刪掉">×</button></div>' + (hbHasEx(w) ? '<div class="pwexd">' + hbExRows(w) + '</div>' : ''); }).join('') + '</div>' +
     '<button class="pad" data-hbkp="' + d + '">＋ 記運動</button>';
   // 身體：最近一次量的體重、體脂
   var bd = (A.hb.body || []).filter(function (z) { return z.date <= d; }).sort(function (a, c) { return a.date < c.date ? 1 : -1; });

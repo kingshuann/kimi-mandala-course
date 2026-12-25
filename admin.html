@@ -862,7 +862,6 @@ html.pp .hbpg .prl .prw .m b{font-size:13px;font-weight:400;color:#4A453E}html.p
 .pwex{display:grid;grid-template-columns:max-content auto auto auto auto;justify-content:space-between;column-gap:clamp(6px,2.2vw,12px);row-gap:3px;margin:6px 0 2px;font-size:clamp(10.5px,3.05vw,12px);line-height:1.45}.pwex>span{white-space:nowrap}.pwex .pxn{color:#4A453E}.pwex .pxs,.pwex .pxb,.pwex .pxe,.pwex .pxw{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.96em}.pwex i.hbneed{font-style:normal}
 html.pp .hbwkpg .plb{align-items:baseline;margin:34px 0 6px}html.pp .hbwkpg .plb b{font-family:inherit;font-weight:600;font-size:17px;letter-spacing:.08em;color:var(--olive)}html.pp .hbwkpg .plb span{line-height:1;color:var(--soft)}
 .pwexd{padding:0 30px 6px 0}.pwexd .pwex{margin-top:0}
-.pwex .pxp{display:inline-block;width:1.75em;text-align:left;font-style:normal}
 </style>
 </head>
 <body>
@@ -4080,7 +4079,7 @@ document.addEventListener('change', function (e) {
 // ================= 身心健康（2026-12-16 Kimi：照舊 CEO 監控台的身心頁做：每日總覽／一週總覽，一週裡有飲食、運動） =================
 // 資料放 A.hb = { meals:[{id,date,name,protein,carbs,fat,kcal}], workouts:[{id,date,name,min,kcal}], mood:{date:{mood,energy,note}}, dayType:{date:'rest'|'light'|'workout'}, days:{date:{steps,sleep}}, body:[{date,weight,fat}] }
 // 記一餐跟舊監控台一樣：貼營養師 Lulu 的回覆（抓「本餐紀錄｜品名｜蛋白質 28｜碳水 42｜脂肪 11｜熱量 380」），或自己填四個數字
-var HB_GOAL = { tdee: 1450, kcal: 1350, p: 90, c: 140, f: 50, fat: 23 };
+var HB_GOAL = { tdee: 1450, kcal: 1350, p: 90, c: 140, cw: 160, f: 50, fat: 23 }; // 碳水：休息日 140、運動日 160（舊監控台 140/160）
 var HB_KIND = { rest: '休息日', light: '輕活動日', workout: '運動日' };
 var HB_TIP = { rest: '放空也是一種能力，今天練習它', light: '走一走、伸展一下就很好', workout: '今天動起來，記得吃夠蛋白質' };
 var HB_LV = ['', '低', '普通', '好'];
@@ -4151,7 +4150,7 @@ function liftCells(e) {
 function hbExRows(w) {
   if (!hbHasEx(w)) return '';
   var miss = '<i class="hbneed">還沒填</i>';
-  return '<div class="pwex">' + w.ex.map(function (e) { var c = liftCells(e); return '<span class="pxn">' + esc(e.name || '') + '</span><span class="pxw">' + (c.wt ? esc(c.wt) + '<i class="pxp">' + (c.side ? '/邊' : '') + '</i>' : c.wtk === 'bw' ? '自重<i class="pxp"></i>' : c.wtk === 'need' ? miss + '<i class="pxp"></i>' : '') + '</span><span class="pxb">' + esc(c.bi) + '</span><span class="pxe">' + (c.each ? esc(c.each) : miss) + '</span><span class="pxs">' + (c.sets ? esc(c.sets) : miss) + '</span>'; }).join('') + '</div>';
+  return '<div class="pwex">' + w.ex.map(function (e) { var c = liftCells(e); return '<span class="pxn">' + esc(e.name || '') + '</span><span class="pxw">' + (c.wt ? esc(c.wt) + (c.side ? '/邊' : '') : c.wtk === 'bw' ? '自重' : c.wtk === 'need' ? miss : '') + '</span><span class="pxb">' + esc(c.bi) + '</span><span class="pxe">' + (c.each ? esc(c.each) : miss) + '</span><span class="pxs">' + (c.sets ? esc(c.sets) : miss) + '</span>'; }).join('') + '</div>';
 }
 // 一行裡抓數字；回傳 {name, sets, reps, sec, wt, unit, per, has}
 function liftLine(l0) {
@@ -4306,7 +4305,7 @@ function hbDay(d) {
   var kind = (H.dayType || {})[d] || (wo.length ? 'workout' : 'rest'); if (kind !== 'rest' && kind !== 'workout') kind = wo.length ? 'workout' : 'rest'; // 2026-12-25 Kimi：輕活動日拿掉，舊的 light 有運動算運動日、沒有算休息日
   var wk = hbSum(wo, 'kcal'), tdee = HB_GOAL.tdee + wk, goal = HB_GOAL.kcal + wk;
   var eat = hbSum(ml, 'kcal');
-  return { d: d, ml: ml, wo: wo, kind: kind, wk: wk, tdee: tdee, goal: goal, eat: eat, p: hbSum(ml, 'protein'), c: hbSum(ml, 'carbs'), f: hbSum(ml, 'fat'), def: ml.length ? tdee - eat : null,
+  return { d: d, ml: ml, wo: wo, kind: kind, cg: kind === 'workout' ? HB_GOAL.cw : HB_GOAL.c, wk: wk, tdee: tdee, goal: goal, eat: eat, p: hbSum(ml, 'protein'), c: hbSum(ml, 'carbs'), f: hbSum(ml, 'fat'), def: ml.length ? tdee - eat : null,
     mood: (H.mood || {})[d] || {}, info: (H.days || {})[d] || {} };
 }
 function hbK(n) { return n == null ? '—' : Math.round(n).toLocaleString('en-US'); }
@@ -4332,7 +4331,7 @@ function hbToday() {
   if (x.ml.length) h += '<div class="hbml">' + x.ml.map(function (m) { return hbMealRow(m); }).join('') + '</div>';
   h += '</div>';
   // 三大營養素
-  h += '<div class="co"><p class="hbcap">三大營養素</p>' + [['蛋白質', x.p, G.p, 'p'], ['碳水', x.c, G.c, 'c'], ['脂肪', x.f, G.f, 'f']].map(function (z) {
+  h += '<div class="co"><p class="hbcap">三大營養素</p>' + [['蛋白質', x.p, G.p, 'p'], ['碳水', x.c, x.cg, 'c'], ['脂肪', x.f, G.f, 'f']].map(function (z) {
     return '<div class="hbm"><p class="hbrow"><span>' + z[0] + '</span><span><b>' + (x.ml.length ? hbG(z[1]) : '—') + '</b> / ' + z[2] + 'g<small>' + (Math.round(z[2] - z[1]) >= 0 ? '還剩 ' + hbG(z[2] - z[1]) + 'g' : '超過 ' + hbG(z[1] - z[2]) + 'g') + '</small></span></p>' + hbBar(z[1], z[2], 'm' + z[3]) + '</div>';
   }).join('') + '<p class="hbrow hbleft"><span>還可以吃</span><b>' + hbK(Math.max(0, left)) + ' kcal</b></p></div>';
   // 步數、運動
@@ -4364,7 +4363,7 @@ function ppHbToday() {
   if (A.hbMo || A.hbParsed) h += '<div class="pme"><textarea id="hbMeal" class="hbta" placeholder="今天吃了什麼？貼上 Lulu 的回覆，或自己寫" rows="2">' + esc(A.hbDraft || '') + '</textarea>' + hbMealFields() +
     '<div class="pmf"><button data-hb="mclose">收起</button><button class="pmb" data-hb="meal">記錄</button></div></div>';
   // 三大營養素：一個框
-  h += '<div class="pbx"><div class="plb"><b>三大營養素</b><span>MACROS</span></div>' + [['蛋白質', x.p, G.p], ['碳水', x.c, G.c], ['脂肪', x.f, G.f]].map(function (z) {
+  h += '<div class="pbx"><div class="plb"><b>三大營養素</b><span>MACROS</span></div>' + [['蛋白質', x.p, G.p], ['碳水', x.c, x.cg], ['脂肪', x.f, G.f]].map(function (z) {
     var r = Math.round((z[2] - z[1]) * 10) / 10;
     // 2026-12-25 Kimi：一種一行，名稱、數字、線條排在同一行（還剩幾克放不下，拿掉；超過會變色）
     return '<div class="pmq' + (r < 0 ? ' ov' : '') + '"><b>' + z[0] + '</b><small>' + (x.ml.length ? g1(z[1]) : '—') + ' / ' + z[2] + 'g</small><i class="pbar"><u style="width:' + Math.min(100, Math.round(z[1] / z[2] * 100)) + '%"></u></i></div>';
@@ -4396,7 +4395,7 @@ function ppHbToday() {
   }).join('') + (A.hbNote || x.mood.note ? '<div class="pfr pfn"><textarea id="hbNote" class="hbta" rows="2" placeholder="今天想記下什麼？">' + esc(x.mood.note || '') + '</textarea><button data-hb="note">存備註</button></div>' : '') + '</div>' +
     (A.hbNote || x.mood.note ? '' : '<button class="pad" data-hb="noteopen">＋ 寫一句備註</button>') +
     (sl != null ? '<p class="pcap">昨晚睡了 ' + sl + ' 小時' + (sl >= 7 ? '，恢復得不錯' : sl < 6 ? '，今天動輕一點' : '') + '</p>' : '');
-  h += '<p class="pcap pft">目標：' + HB_KIND[x.kind] + ' ' + hbK(x.goal) + ' kcal、蛋白質 ' + G.p + 'g、碳水 ' + G.c + 'g、脂肪 ' + G.f + 'g</p>';
+  h += '<p class="pcap pft">目標：' + HB_KIND[x.kind] + ' ' + hbK(x.goal) + ' kcal、蛋白質 ' + G.p + 'g、碳水 ' + x.cg + 'g、脂肪 ' + G.f + 'g</p>';
   return h;
 }
 function ppHbWeek() {

@@ -2003,7 +2003,7 @@ function bcFx(o, dir) {
   if (!o) return '';
   var m = o.margin != null ? 'margin-' + (dir === 'h' ? 'left' : 'top') + ':' + (BC_SP[o.margin] != null ? BC_SP[o.margin] : parseInt(o.margin, 10) || 0) + 'px;' : '';
   var fl = dir === 'h' ? (o.flex === 0 ? 'flex:none;' : 'flex:' + (o.flex != null ? o.flex : 1) + ' 1 0;min-width:0;') : '';
-  if (o.type === 'text') return '<div style="' + m + fl + 'font-size:' + (BC_SZ[o.size] || 14) + 'px;color:' + (o.color || '#111') + ';font-weight:' + (o.weight === 'bold' ? 700 : 400) + ';' + (o.decoration === 'line-through' ? 'text-decoration:line-through;' : '') + (o.wrap ? 'white-space:pre-wrap;' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;') + 'line-height:1.45">' + esc(o.text) + '</div>';
+  if (o.type === 'text') return '<div style="' + m + fl + 'font-size:' + (BC_SZ[o.size] || parseInt(o.size, 10) || 14) + 'px;color:' + (o.color || '#111') + ';font-weight:' + (o.weight === 'bold' ? 700 : 400) + ';' + (o.decoration === 'line-through' ? 'text-decoration:line-through;' : '') + (o.wrap ? 'white-space:pre-wrap;' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;') + 'line-height:1.45">' + esc(o.text) + '</div>';
   if (o.type === 'separator') return '<div style="' + m + 'border-top:1px solid ' + (o.color || '#DDD') + '"></div>';
   if (o.type === 'image') return '<img src="' + esc(o.url) + '" alt="" style="display:block;width:100%;aspect-ratio:' + String(o.aspectRatio || '1:1').replace(':', '/') + ';object-fit:cover">';
   if (o.type === 'button') { var st = o.style || 'link'; return '<div style="' + m + fl + 'text-align:center;border-radius:6px;padding:8px 6px;font-size:14px;' + (st === 'primary' ? 'background:' + (o.color || '#06C755') + ';color:#fff' : st === 'secondary' ? 'background:#E8E8E8;color:#111' : 'color:#3B6FB6') + '">' + esc((o.action || {}).label || '') + '</div>'; }
@@ -2020,13 +2020,17 @@ function bcPage() {
   if (!row) return '<p class="muted pgn">找不到這則群發的內容。</p>';
   var q = inf.quota || {}, left = q.limit != null && q.used != null ? q.limit - q.used : null, f = inf.followers, st = inf.status || row.status;
   var n = f ? (f.reach != null ? f.reach : f.followers) : null;
-  var stats = [['對象', '全部好友', n != null ? '約 ' + n + ' 位（LINE ' + f.date.slice(4, 6).replace(/^0/, '') + '/' + f.date.slice(6).replace(/^0/, '') + ' 的數字）' : 'LINE 沒給人數'],
+  var ex = inf.mode === 'narrowcast' && inf.exclude_names ? inf.exclude_names : '';
+  var stats = [['對象', ex ? '全部好友，排除 ' + ex.split('、').length + ' 位' : '全部好友', n != null ? '約 ' + n + ' 位（LINE ' + f.date.slice(4, 6).replace(/^0/, '') + '/' + f.date.slice(6).replace(/^0/, '') + ' 的數字' + (ex ? '，還沒扣排除的' : '') + '）' : 'LINE 沒給人數'],
     ['本月剩餘', left != null ? left + ' 則' : '—', q.limit != null ? '每月 ' + q.limit + ' 則' : ''],
     ['狀態', st === 'accepted' ? 'LINE 已接受' : st === 'sending' ? '送出中' : '還沒發', st === 'accepted' && inf.sent_at ? dt(inf.sent_at, 1) : val.ok ? '字卡格式 LINE 檢查通過' : val.status ? '字卡格式有問題' : '', st === 'accepted' ? '' : val.ok ? '' : 'w']];
   var over = n != null && left != null && n > left;
+  var nc = inf.mode === 'narrowcast';
   var act = st === 'accepted'
-    ? '<p class="pgn">LINE 已經接受這次群發' + (inf.request_id ? '（編號 ' + esc(inf.request_id) + '）' : '') + '。實際送出幾位，LINE 隔天才給數字。</p><button class="btn gh" data-bc="delivery">查送出人數</button>' + (A.bcDel ? '<p class="pgn">' + esc(A.bcDel) + '</p>' : '')
-    : '<div class="bcact"><button class="btn gh" data-bc="test"' + (A.bcBusy ? ' disabled' : '') + '>先傳給我自己看</button><button class="btn" data-bc="send"' + (A.bcBusy || !val.ok || over ? ' disabled' : '') + '>正式發送給全部好友</button></div>' +
+    ? '<p class="pgn">LINE 已經收到這次群發的要求' + (inf.request_id ? '（編號 ' + esc(inf.request_id) + '）' : '') + '，這不代表大家都收到了。' + (nc ? '按下面看 LINE 實際送出幾位。' : '實際送出幾位，LINE 隔天才給數字。') + '</p><button class="btn gh" data-bc="' + (nc ? 'progress' : 'delivery') + '">' + (nc ? '查發送進度' : '查送出人數') + '</button>' + (A.bcDel ? '<p class="pgn">' + esc(A.bcDel) + '</p>' : '')
+    : '<div class="bcact"><button class="btn gh" data-bc="test"' + (A.bcBusy ? ' disabled' : '') + '>先傳給我自己看</button><button class="btn" data-bc="send"' + (A.bcBusy || !val.ok || over || inf.hold ? ' disabled' : '') + '>正式發送' + (ex ? '（排除 ' + ex.split('、').length + ' 位）' : '給全部好友') + '</button></div>' +
+      (inf.hold ? '<p class="pgn ow">' + esc(inf.hold) + '，正式發送先停用。</p>' : '') +
+      (ex ? '<p class="pgn">不會收到的人：' + esc(ex) + (inf.exclude ? '（LINE 排除名單 ' + (inf.exclude.count != null ? inf.exclude.count + ' 位' : '') + (inf.exclude.status === 'READY' ? '，可以用' : '，' + esc(inf.exclude.status || '')) + '）' : '') + '</p>' : '') +
       (inf.test_count ? '<p class="muted pgn">已經傳給妳自己 ' + inf.test_count + ' 次，最後一次 ' + dt(inf.last_test_at, 1) + '。</p>' : '') +
       (over ? '<p class="pgn ow">好友人數比這個月剩下的則數多，LINE 可能不會送出。</p>' : '') +
       (inf.error ? '<p class="pgn ow">上次沒送出：' + esc(inf.error) + '（可以再按一次，不會重複發）</p>' : '') +
@@ -2047,6 +2051,12 @@ document.addEventListener('click', function (e) {
       A.bcBusy = false;
       toast(d && d.ok ? 'LINE 已接受，正在發送' : d && d.error === 'not_ready' ? '這則已經送過了，不會再發' : '沒送出：' + ((d && (d.error || '')) || ''));
       A.bc = null; render();
+    });
+  } else if (a === 'progress') {
+    bcCall('progress').then(function (d) {
+      var E = { 1: 'LINE 內部錯誤', 2: '收件人不夠', 3: '條件設定有問題', 4: '用到的受眾少於 50 人', 5: '為了避免只送到一部分人，LINE 取消了' };
+      A.bcDel = !d || !d.phase ? '還查不到' : d.phase === 'waiting' ? 'LINE 還在準備，等一下再看' : d.phase === 'sending' ? 'LINE 正在送，目前送出 ' + (d.success || 0) + ' 位' : d.phase === 'succeeded' ? 'LINE 送完了：送出 ' + (d.success || 0) + ' 位' + (d.failure ? '，' + d.failure + ' 位沒送到' : '') : d.phase === 'failed' ? 'LINE 退回了，整批都沒送出：' + (E[d.errorCode] || d.failedDescription || '原因不明') : d.phase;
+      render();
     });
   } else if (a === 'delivery') {
     bcCall('delivery').then(function (d) { A.bcDel = d && d.status === 'ready' ? 'LINE 說這天群發送出 ' + d.success + ' 則' : d && d.status === 'unready' ? 'LINE 還在統計，明天再看' : '還查不到'; render(); });

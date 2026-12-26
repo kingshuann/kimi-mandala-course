@@ -3170,8 +3170,10 @@ function bkModal() {
   if (f.mode === 'tt') {
     ttl = '複製客人資訊';
     // 2026-12-26 Kimi：姓名、電話兩個輸入欄不要；只留 💎 那一行，點那一行就能改；缺的用淡字提示（不會複製進去）；兩邊資料不同時各列一行讓她點
-    var cands = (f.cands || []).length > 1 && f.custom == null ? '<p class="bkt">兩邊寫的不一樣，點你要的那一行：</p><div class="ttcs">' + f.cands.map(function (x, i) { var on = f.n === x.n && f.p === x.p; return '<button class="ttc' + (on ? ' on' : '') + '" data-ttc="' + i + '"><small>' + esc(x.src) + '</small>' + ttLineH({ at: f.at, n: x.n, p: x.p }) + '</button>'; }).join('') + '</div>' : '';
+    var cands = (f.cands || []).length > 1 && f.custom == null ? '<p class="bkt">兩邊寫的不一樣，點你要的那一行（再點一次可以改）：</p><div class="ttcs">' + f.cands.map(function (x, i) { var on = f.n === x.n && f.p === x.p; return '<button class="ttc' + (on ? ' on' : '') + '" data-ttc="' + i + '"><small>' + esc(x.src) + '</small>' + ttLineH({ at: f.at, n: x.n, p: x.p }) + '</button>'; }).join('') + '</div>' : '';
     var main = f.edit ? '<input class="ttl tte" id="ttE" value="' + esc(f.custom != null ? f.custom : ttLine(f)) + '" autocomplete="off">' : '<button class="ttl" data-ttedit title="點一下可以改">' + (f.custom != null ? esc(f.custom) : ttLineH(f)) + '</button>';
+    if (cands && !f.edit) main = ''; // 兩種寫法時只列兩行讓她點；點已選的那行再點一次就能改
+    else if (cands) cands = '';
     body = '<p class="bkt">' + bkDay(f.at) + ' ' + bkHm(f.at) + '（核對用，不會複製進去）</p>' + cands + main +
       (f.nickUsed && f.custom == null ? '<p class="bkw">姓名是 LINE 名字，不一定是本名</p>' : '') + (!f.n && f.nick && f.custom == null && !f.edit ? '<button class="ttlk" data-ttnick>先用 LINE 名字「' + esc(f.nick) + '」</button>' : '');
     foot = '<button class="btn" data-ttcopy>' + (f.copied ? '已複製 ✓' : '複製') + '</button><button class="btn gh" data-bkclose>關閉</button>';
@@ -3652,7 +3654,7 @@ document.addEventListener('click', function (e) {
   else if ('ttcopy' in d) ttCopy();
   else if ('ttedit' in d) { var fe = A.lm.bkm; if (fe) { fe.edit = 1; bkPaint(); var ie = document.getElementById('ttE'); if (ie) { ie.focus(); var nn = !String(fe.n || '').trim(), pp = !lmPh(fe.p); if (fe.custom == null && (nn || pp)) { var v = ie.value; ie.value = v + (v.slice(-1) === ' ' ? '' : ' '); } ie.setSelectionRange(ie.value.length, ie.value.length); } } }
   else if ('ttnick' in d) { var fz = A.lm.bkm; if (fz) { fz.n = fz.nick; fz.nickUsed = 1; fz.copied = 0; fz.custom = null; bkPaint(); } }
-  else if ('ttc' in d) { var fc = A.lm.bkm, cc = fc && fc.cands[+d.ttc]; if (cc) { fc.n = cc.n; fc.p = cc.p; fc.nickUsed = 0; fc.copied = 0; fc.custom = null; fc.edit = 0; bkPaint(); } }
+  else if ('ttc' in d) { var fc = A.lm.bkm, cc = fc && fc.cands[+d.ttc]; if (cc && fc.n === cc.n && fc.p === cc.p) { fc.edit = 1; bkPaint(); var ic = document.getElementById('ttE'); if (ic) { ic.focus(); ic.setSelectionRange(ic.value.length, ic.value.length); } } else if (cc) { fc.n = cc.n; fc.p = cc.p; fc.nickUsed = 0; fc.copied = 0; fc.custom = null; fc.edit = 0; bkPaint(); } }
   else if ('bkedit' in d) { if (A.lm.bkm) { A.lm.bkm.mode = 'edit'; if (!A.lm.bkm.date) A.lm.bkm.date = today(); bkPaint(); } }
   else if ('bkgo' in d) lmBkGo();
   else if (d.bkx) lmBkX(+d.bkx);

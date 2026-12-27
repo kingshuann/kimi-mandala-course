@@ -48,7 +48,7 @@ h1{font-size:17px;letter-spacing:.12em;color:var(--olive)}
 .stats small{display:block;color:var(--muted);font-size:12px}
 .stats b{font-size:18px;color:var(--olive)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.bar input{flex:1 1 220px;width:auto}
+.bar input{flex:1 1 220px;width:auto}.bar input[type=search]{-webkit-appearance:none;appearance:none}.bar input[type=search]::-webkit-search-decoration{display:none}
 .bar select{flex:0 0 auto;width:auto}
 .tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px}
 table{border-collapse:collapse;width:100%;min-width:760px}
@@ -1151,6 +1151,30 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
   document.addEventListener('touchcancel', function () { ok = false; if (rmode) { rmode = false; rowSet(row, rbase, 'transform .2s ease-out'); } clear(); }, { passive: true });
 })();
 
+// 2026-12-28 Kimi：搜尋欄打注音會跳掉（每次重畫都把輸入框換掉，iPhone 組到一半的字就沒了）
+// → 正在打字的搜尋欄、或任何正在組字的輸入框，重畫時原地留著，只換它旁邊的東西；組字中不搜尋，選好字再找
+var IME = false;
+document.addEventListener('compositionstart', function () { IME = true; }, true);
+document.addEventListener('compositionend', function (e) { IME = false; var t = e.target; if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName)) setTimeout(function () { if (t.isConnected && !IME) t.dispatchEvent(new Event('input', { bubbles: true })); }, 0); }, true);
+document.addEventListener('focusout', function () { IME = false; }, true);
+function paintKeep(root, html) {
+  var el = document.activeElement; if (!el || !el.id || !root.contains(el) || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || !(IME || /^(q|gq|gsm)$/.test(el.id))) return false;
+  var t = document.createElement('div'), oc = [], nc = [], x; t.innerHTML = html;
+  var ne = t.querySelector('#' + el.id); if (!ne || ne.tagName !== el.tagName) return false;
+  for (x = el; x !== root; x = x.parentNode) oc.unshift(x);
+  for (x = ne; x !== t; x = x.parentNode) nc.unshift(x);
+  if (oc.length !== nc.length || oc.some(function (o, i) { return o.tagName !== nc[i].tagName; })) return false;
+  var op = root, np = t;
+  oc.forEach(function (o, i) {
+    var n = nc[i], after = false;
+    [].slice.call(op.childNodes).forEach(function (c) { if (c !== o) op.removeChild(c); });
+    [].slice.call(np.childNodes).forEach(function (c) { if (c === n) { after = true; return; } if (after) op.appendChild(c); else op.insertBefore(c, o); });
+    if (o !== el) { if (n.className !== o.className) o.className = n.className; op = o; np = n; }
+  });
+  if (el.id === 'q' && !IME && !el._p && el.value !== ne.value) el.value = ne.value; // 換品牌、清掉搜尋時跟著清
+  if (el.id !== 'q' && el.value.trim() && el.parentNode.querySelector('.sr')) gsShow(el);
+  return true;
+}
 function render() {
   if (String(A.tab).indexOf('ct:') === 0) { A.ctId = A.tab.slice(3); A.ctCell = 0; A.tab = 'ct'; }
   navTrack(); markSeen();
@@ -1196,7 +1220,7 @@ function render() {
     // 2026-12-16 Kimi：曼陀羅、浪人的訂單頁最上面都放 待對帳／待出貨／這個月營業額
     var oS = mStats(os);
     body = pgStats([['待對帳', os.filter(function (o) { return o.status === '待對帳'; }).length + ' 筆', '', 'w'], ['待出貨', os.filter(function (o) { return o.kind === 'product' && o.status === '已對帳'; }).length + ' 筆'], [(+today().slice(5, 7)) + ' 月營業額', money(oS.mt), '']]) +
-      '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、訂單編號、後五碼、課程" value="' + esc(A.q) + '">' +
+      '<div class="bar"><input id="q" type="search" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="搜尋姓名、手機、訂單編號、後五碼、課程" value="' + esc(A.q) + '">' +
       '</div>' + ofBar() + orderTable(list); // 2026-12-17 Kimi：狀態和類別收進一個「篩選」，裡面打勾、可以複選；匯出移到右邊
   } else if (A.tab === 'members') {
     var cnt = {}; A.orders.forEach(function (o) { if (o.member_id && o.status !== '已取消') { cnt[o.member_id] = cnt[o.member_id] || [0, 0]; cnt[o.member_id][0]++; cnt[o.member_id][1] += o.total; } });
@@ -1206,7 +1230,7 @@ function render() {
     ml = ml.slice().sort(function (a, b) { return msrt === 'amt' ? cv(b, 1) - cv(a, 1) : msrt === 'cnt' ? cv(b, 0) - cv(a, 0) || cv(b, 1) - cv(a, 1) : msrt === 'old' ? ((a.created_at || '') < (b.created_at || '') ? -1 : 1) : (b.created_at || '') < (a.created_at || '') ? -1 : 1; });
     var mS = mStats(os); // 2026-12-16 Kimi：會員頁兩邊最上面都放 會員／本月新的／本月舊的回來
     body = pgStats([['會員', ms.length + ' 位'], ['本月新生', mS.n + ' 位'], ['本月舊生回來', mS.o + ' 位']]) +
-      '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
+      '<div class="bar"><input id="q" type="search" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
       // 2026-12-16 Kimi：會員一人一行（姓名、手機、訂單幾筆、消費多少），細線分開，點進去才看生日、Email 那些
       // 2026-12-16 Kimi：列表上面寫「會員資料」，排序收進右邊的篩選鈕
       mHead('會員資料', [['new', '加入日期新到舊'], ['old', '加入日期舊到新'], ['amt', '消費金額高到低'], ['cnt', '消費次數高到低']].map(function (z) { return [z[1], 'data-msort="' + z[0] + '"', msrt === z[0]]; })) +
@@ -1292,8 +1316,11 @@ function render() {
   // 2026-12-20 Kimi：電腦版問候、頁名出現兩次。紙感版每頁自己有置中的大標，電腦版就不再放上面那排標題，搜尋列放最上面
   var ownHd = PP && isDesk() && /class="(pph|khd)"/.test(head + body); // 頁面自己有大標的才拿掉；會員資料這種沒有的照舊
   // 2026-12-22 Kimi：iPhone 上客服回完訊息（或打字中畫面重畫）後，列表中間卡一條「上下箭頭＋打勾」的鍵盤橫條。原因是正在打字的框被重畫整頁時直接拿掉，iPhone 的鍵盤收了、橫條卻留著。重畫前先讓輸入框放開，鍵盤和橫條一起收
-  var ae = document.activeElement; if (ae && ae !== document.body && app.contains(ae) && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) ae.blur();
-  app.innerHTML = ownHd ? deskHead(cur, true) + head + '<div class="bzw ' + bzc + '">' + bseg + body + '</div>' : head + deskHead(cur) + '<div class="bzw ' + bzc + '">' + bseg + body + '</div>';
+  var pgH = ownHd ? deskHead(cur, true) + head + '<div class="bzw ' + bzc + '">' + bseg + body + '</div>' : head + deskHead(cur) + '<div class="bzw ' + bzc + '">' + bseg + body + '</div>';
+  if (!paintKeep(app, pgH)) {
+    var ae = document.activeElement; if (ae && ae !== document.body && app.contains(ae) && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) ae.blur();
+    app.innerHTML = pgH;
+  }
   app.classList.add('in');
   chrome();
   bind();
@@ -1614,10 +1641,10 @@ function gsShow(inp) {
   }).join('') : '<p class="no">找不到「' + esc(inp.value.trim()) + '」</p>';
 }
 function gsBind(inp) {
-  inp.oninput = function () { gsShow(inp); };
+  inp.oninput = function (e) { if (!e.isComposing) gsShow(inp); };
   inp.onfocus = function () { if (inp.value) gsShow(inp); };
   inp.onblur = function () { setTimeout(function () { var b = inp.parentNode && inp.parentNode.querySelector('.sr'); if (b) b.hidden = true; }, 200); };
-  inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var f = inp.parentNode.querySelector('[data-gtab]'); if (f) f.click(); } else if (e.key === 'Escape') { inp.value = ''; gsShow(inp); inp.blur(); } };
+  inp.onkeydown = function (e) { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); var f = inp.parentNode.querySelector('[data-gtab]'); if (f) f.click(); } else if (e.key === 'Escape') { inp.value = ''; gsShow(inp); inp.blur(); } };
 }
 // 2026-12-16 Kimi：晨報重做。上面「今天一眼看完」直接讀後台的數字，不靠排程；下面是當天的新聞卡（briefs 表，一天一份）
 // 2026-12-17 Mac 晨報（markdown）轉成晨報頁的格式
@@ -2008,7 +2035,7 @@ document.addEventListener('click', function (e) {
   else if (t.hasAttribute('data-rmx')) { closeM(); A.rmPk = null; }
   else { A.tab = 'rm:' + t.getAttribute('data-rmid'); A.q = ''; render(); window.scrollTo(0, 0); }
 }, true);
-document.addEventListener('input', function (e) { if (e.target.id !== 'rmQ' || !A.rmPk) return; A.rmPk.q = e.target.value.trim(); rmPkDraw(); });
+document.addEventListener('input', function (e) { if (e.target.id !== 'rmQ' || !A.rmPk || e.isComposing) return; A.rmPk.q = e.target.value.trim(); rmPkDraw(); });
 function rmLoad(from, acc) {
   sb.from('ronin_customers').select('id,name,phone,email,orders_count,total_spent,first_order_at,last_order_at,source,oa_chat_id,oa_name,line_user_id,note,bg_note,created_at').order('id').range(from, from + 999).then(function (b) {
     if (b.error) { A.rmOff = true; return; }
@@ -2066,7 +2093,7 @@ function rmView() {
   var hint = f === 'miss' ? '<p class="muted rmh">「沒對上」是官方 LINE 找不到這位；「名字重複」是 LINE 名字跟別人一樣，要妳看一下是哪一個。</p>' : '';
   var rows = f !== 'miss' ? l.map(rmRow).join('') : [['none', '沒對上'], ['dup', '名字重複']].map(function (g) { var x = l.filter(function (c) { return rmState(c) === g[0]; }); return x.length ? '<p class="rmg">' + g[1] + '・' + x.length + ' 位</p>' + x.map(rmRow).join('') : ''; }).join('');
   return pgStats([['會員', L.length + ' 位'], ['本月新客', nw.length + ' 位', '這個月第一次下單'], ['沒對上 LINE', miss.length + ' 位', '', miss.length ? 'w' : '']]) +
-    '<div class="bar"><input id="q" placeholder="搜尋姓名、手機、Email、LINE 名字" value="' + esc(A.q) + '"></div>' +
+    '<div class="bar"><input id="q" type="search" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="搜尋姓名、手機、Email、LINE 名字" value="' + esc(A.q) + '"></div>' +
     // 2026-12-20 Kimi：右上角也放篩選鈕，看得出可以排序（點欄位名稱一樣可以排）
     mHead('會員資料', [['最近加入', 'data-rmo="join"', so.k === 'join' && f === 'all'], ['消費次數多', 'data-rmo="cnt"', so.k === 'cnt' && f === 'all'], ['最近消費', 'data-rmo="last"', so.k === 'last' && f === 'all'], ['總金額高', 'data-rmo="amt"', so.k === 'amt' && f === 'all'], ['只看未綁定', 'data-rmo="nobind"', f === 'nobind']]) + hint +
     '<div class="mlist">' + (l.length ? rmHeadRow() + rows : '<p class="muted" style="padding:14px 2px">' + (q ? '找不到「' + esc(A.q) + '」' : '沒有') + '</p>') + '</div>' +
@@ -4105,7 +4132,7 @@ function lmSave() {
     toast('存好了，接著換 Webhook URL'); lmLoad().then(function () { render(); });
   });
 }
-document.addEventListener('input', function (e) { if (e.target.id === 'lmTx') { lmGrow(); lmDraftSave(e.target); } if (e.target.id === 'lmSq') { A.lm.sq = e.target.value; var el = document.getElementById('lmL'); if (el) el.innerHTML = lmList(); } });
+document.addEventListener('input', function (e) { if (e.target.id === 'lmTx') { lmGrow(); lmDraftSave(e.target); } if (e.target.id === 'lmSq' && !e.isComposing) { A.lm.sq = e.target.value; var el = document.getElementById('lmL'); if (el) el.innerHTML = lmList(); } });
 document.addEventListener('change', function (e) {
   if (e.target.id !== 'lmNote') return; var c = lmCur(); if (!c) return; var v = e.target.value.trim();
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
@@ -4304,7 +4331,7 @@ function bmView() {
   x += '<div id="bmL">' + bmList() + '</div>';
   return x + '<p class="muted" style="font-size:12px;margin:8px 2px">看到想留的網頁，在 LINE 私訊光之村小精靈就會存進來。分類放錯：跟小精靈說「改成○○」，或直接改試算表的分類欄。</p>';
 }
-document.addEventListener('input', function (e) { if (e.target.id === 'bmq') { A.bmq = e.target.value; var el = document.getElementById('bmL'); if (el) el.innerHTML = bmList(); } });
+document.addEventListener('input', function (e) { if (e.target.id === 'bmq' && !e.isComposing) { A.bmq = e.target.value; var el = document.getElementById('bmL'); if (el) el.innerHTML = bmList(); } });
 // ── 代辦：妳自己的代辦都在這（todos 表），打勾就結案 ──
 var AREAS = ['曼陀羅', '浪人', '紋繡', '錢', '生活'];
 // 2026-12-16 Kimi：代辦照光之村 App 分種類（要做／要妳決定／要妳回答／問 Lucas／等別人），掛專案，大項可展開細項（parent_id）
@@ -4488,7 +4515,7 @@ function todoAdd() {
 }
 document.addEventListener('input', function (e) { if (e.target.id === 'tdT') A.tdDraft = e.target.value; else if (e.target.id === 'tdD') A.tdDue = e.target.value; });
 document.addEventListener('change', function (e) { if (e.target.id === 'tdA') A.tdArea = e.target.value; else if (e.target.id === 'tdD') A.tdDue = e.target.value; });
-document.addEventListener('keydown', function (e) { if (e.target.id === 'tdT' && e.key === 'Enter') todoAdd(); });
+document.addEventListener('keydown', function (e) { if (e.target.id === 'tdT' && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) todoAdd(); });
 function mealsToday() { var t = today(); return (A.meals || []).filter(function (m) { return ymd(new Date(m.at)) === t; }); }
 // 2026-12-15 Kimi「全部都放」：參考騏藝後台首頁，加月份切換、接下來兩週的課、最新訂單（課程＋商品合併）、今天賣了多少、客人在等回覆
 function rvRange(p) {
@@ -5743,7 +5770,7 @@ var HB_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 function hbId(p) { return p + Date.now() + Math.floor(Math.random() * 1000); }
 function hbReparse() { var t = document.getElementById('hbMeal'), v = t ? t.value : ''; A.hbDraft = v; var o = v.trim() ? hbParseMeal(v) : null; if (o && !o.name && !/[｜|]/.test(v) && v.trim().length <= 40) o.name = v.trim(); A.hbParsed = o; }
 document.addEventListener('input', function (e) {
-  if (e.target.id === 'hbMeal') { var had = !!A.hbParsed; hbReparse(); if (!!A.hbParsed !== had || (A.hbParsed && /\n|[｜|]/.test(e.target.value))) { var pos = e.target.selectionStart; render(); var t = document.getElementById('hbMeal'); if (t) { t.focus(); try { t.setSelectionRange(pos, pos); } catch (er) {} } } }
+  if (e.target.id === 'hbMeal' && !e.isComposing) { var had = !!A.hbParsed; hbReparse(); if (!!A.hbParsed !== had || (A.hbParsed && /\n|[｜|]/.test(e.target.value))) { var pos = e.target.selectionStart; render(); var t = document.getElementById('hbMeal'); if (t) { t.focus(); try { t.setSelectionRange(pos, pos); } catch (er) {} } } }
   var f = e.target.getAttribute && e.target.getAttribute('data-hbf'); if (f && A.hbParsed) A.hbParsed[f] = e.target.value;
 });
 document.addEventListener('change', function (e) {
@@ -5840,7 +5867,7 @@ function hbKindEditor(d) {
   }
   function keep() { if (document.getElementById('hkN')) { name = hbWoName('hk'); min = hbWoMin('hk') || ''; } var t = document.getElementById('hkT'); if (t) txt = t.value; }
   draw();
-  mdl.oninput = function (ev) { if (ev.target.id === 'hkT') { hkPv(); var r = hbRichWorkout(ev.target.value), m = document.getElementById('hkM'); if (r && r.est && m && !m.value) { keep(); min = hbWoRound(r.est); draw(); var t2 = document.getElementById('hkT'); t2.focus(); t2.selectionStart = t2.value.length; } } };
+  mdl.oninput = function (ev) { if (ev.target.id === 'hkT' && !ev.isComposing) { hkPv(); var r = hbRichWorkout(ev.target.value), m = document.getElementById('hkM'); if (r && r.est && m && !m.value) { keep(); min = hbWoRound(r.est); draw(); var t2 = document.getElementById('hkT'); t2.focus(); t2.selectionStart = t2.value.length; } } };
   mdl.onchange = function (ev) { if (ev.target.id === 'hkN' && ev.target.value && kind === 'rest') { kind = 'workout'; mdl.querySelectorAll('[data-kk]').forEach(function (b) { b.classList.toggle('on', b.dataset.kk === kind); }); } };
   mdl.onclick = function (ev) {
     var t = ev.target, z;
@@ -6736,7 +6763,7 @@ function bind() {
   ['gq', 'gsm'].forEach(function (id) { if ($(id)) gsBind($(id)); });
   if ($('st')) $('st').onchange = function () { A.st = this.value; render(); };
   if ($('kd')) $('kd').onchange = function () { A.kind = this.value; render(); };
-  if ($('q')) { var qi = $('q'); qi.oninput = function () { A.q = this.value; clearTimeout(qi._t); qi._t = setTimeout(function () { var still = document.activeElement === qi; render(); var n = $('q'); if (still && n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 300); }; } // 2026-12-26 Kimi：iPhone 收起鍵盤後不要再自己抓回焦點，不然底部會卡一條 ︿﹀✓ 的列
+  if ($('q')) { var qi = $('q'); qi.oninput = function (e) { clearTimeout(qi._t); qi._p = 1; if (IME || e.isComposing) return; qi._t = setTimeout(function () { if (IME) return; qi._p = 0; if (A.q === qi.value) return; A.q = qi.value; render(); }, 300); }; } // 2026-12-26 Kimi：iPhone 收起鍵盤後不要自己抓回焦點；2026-12-28 重畫時輸入框原地留著（paintKeep），不用再抓焦點
   document.querySelectorAll('[data-mid]').forEach(function (r) { r.onclick = function () { A.tab = r.dataset.mid; A.q = ''; render(); window.scrollTo(0, 0); }; });
   document.querySelectorAll('[data-bf]').forEach(function (b) { b.onclick = function () { backfillEditor(b.dataset.bf); }; });
   document.querySelectorAll('[data-med]').forEach(function (b) { b.onclick = function () { A.mEdit = b.dataset.med; render(); }; });

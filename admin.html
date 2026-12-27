@@ -793,6 +793,7 @@ select:not([class*="st-"]){background-color:#ECE6DB!important}
 /* 2026-12-28 Kimi：iPhone 的日期格會撐得比框寬、蓋到旁邊的時間 → 日期／時間格一律跟著框縮；預約視窗的日期長得跟時間一樣 */
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box}input::-webkit-date-and-time-value{text-align:left;margin:0}
 .bkfm.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bkfm label{min-width:0}.bkfm input,.bkfm select{width:100%;box-sizing:border-box}
+html .bkm .bkdy{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}html .bkm .bkdy span{display:flex;align-items:baseline;gap:10px;width:100%;box-sizing:border-box;padding:8px 12px;white-space:nowrap}.bkdy b{flex:none;width:74px;font-weight:500;font-size:14px}.bkdy em{flex:none;min-width:3.2em;max-width:34%;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:14px}.bkdy small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}.bkdy .nr small{color:inherit}
 html .bkfm input[type=date]{height:40px;border:0;border-radius:99px;padding:0 12px 0 16px;background:#ECE6DB;box-shadow:inset 0 1px 2px rgba(110,92,72,.14);font-weight:500}
 select:focus{outline:none;box-shadow:inset 0 1px 2px rgba(110,92,72,.14),0 0 0 2px rgba(111,127,140,.25)!important}
 td select,.ocard .c-st select,.hbkind select{height:32px!important;line-height:32px;padding:0 30px 0 12px!important;font-size:12.5px;background-position:right 11px center!important}
@@ -3493,7 +3494,7 @@ function bkGuess() { // 從客人最近兩週的話猜來做什麼，她可以�
 function bkWho(k) { if (k.name) return k.name; var c = (A.lm.cts || []).filter(function (x) { return x.acct === 'ronin' && x.user_id === k.user_id; })[0]; return c ? lmNP(c)[0] : (k.phone || '沒寫姓名'); }
 function bkDayLoad(date) { // 那天已經登記的預約（只有後台登記過的才看得到）
   if (!date) return; A.lm.bkD = A.lm.bkD || {};
-  sb.from('ronin_bookings').select('id,at,user_id,name,phone').eq('acct', 'ronin').eq('status', 'booked').gte('at', new Date(date + 'T00:00:00+08:00').toISOString()).lte('at', new Date(date + 'T23:59:59+08:00').toISOString()).order('at').then(function (r) {
+  sb.from('ronin_bookings').select('id,at,user_id,name,phone,purpose,item').eq('acct', 'ronin').eq('status', 'booked').gte('at', new Date(date + 'T00:00:00+08:00').toISOString()).lte('at', new Date(date + 'T23:59:59+08:00').toISOString()).order('at').then(function (r) {
     A.lm.bkD[date] = r.error ? null : (r.data || []); var w = document.getElementById('bkDayW'); if (w) w.innerHTML = bkDayH();
   });
 }
@@ -3501,10 +3502,10 @@ function bkDayH() {
   var f = A.lm.bkm; if (!f || !f.date) return ''; var l = (A.lm.bkD || {})[f.date]; if (l === undefined) return '';
   if (l === null) return '<p class="bkw">沒讀到那天的其他預約，請先看一下 TimeTree。</p>';
   l = l.filter(function (k) { return !f.k || k.id !== f.k.id; });
-  if (!l.length) return '<p class="bkt">那天後台還沒有其他預約。</p>';
+  if (!l.length) return '<p class="bkt">當日還沒有其他預約。</p>';
   var me = f.time ? new Date(f.date + 'T' + f.time + ':00+08:00').getTime() : 0, near = [];
-  var h = l.map(function (k) { var gap = Math.round(Math.abs(new Date(k.at).getTime() - me) / 6e4), n = me && gap < 60; if (n) near.push(bkHm(k.at) + ' ' + bkWho(k) + (gap ? '（差 ' + gap + ' 分鐘）' : '（同一個時間）')); return '<span' + (n ? ' class="nr"' : '') + '>' + bkHm(k.at) + ' ' + esc(bkWho(k)) + '</span>'; }).join('');
-  return '<span class="bklb">那天已經有（只列後台登記過的）</span><div class="bkdy">' + h + '</div>' + (near.length ? '<p class="bkw">時間很近：' + esc(near.join('、')) + '，確定要約嗎？</p>' : '');
+  var h = l.map(function (k) { var gap = Math.round(Math.abs(new Date(k.at).getTime() - me) / 6e4), n = me && gap < 60; if (n) near.push(bkHm(k.at) + ' ' + bkWho(k) + (gap ? '（差 ' + gap + ' 分鐘）' : '（同一個時間）')); return '<span' + (n ? ' class="nr"' : '') + '><b>' + bkHm(k.at) + '</b><em>' + esc(bkWho(k)) + '</em><small>' + esc(bkNote(k.purpose, k.item) || '未填項目') + '</small></span>'; }).join(''); // 2026-12-28 Kimi：一位一條，寫幾點、名字、項目，讓老闆判斷空檔怎麼留（只是戴回飾品就不會太久）
+  return '<span class="bklb">當日預約情況</span><div class="bkdy">' + h + '</div>' + (near.length ? '<p class="bkw">時間很近：' + esc(near.join('、')) + '，確定要約嗎？</p>' : '');
 }
 function bkPuH(f) { return '<span class="bklb">來做什麼（TimeTree 備註也寫這個）</span><div class="bkpu">' + BK_PU.map(function (x) { return '<button data-bkpu="' + x + '"' + (f.pu === x ? ' class="on"' : '') + '>' + x + '</button>'; }).join('') + '</div>' + (f.mode === 'ask' && f.item ? '<p class="bkt">' + (f.pu === '穿洞' ? '部位：' : '備註：') + esc(f.item) + '</p>' : ''); }
 function bkNpH(n, p) { n = String(n || '').trim(); p = lmPh(p); return (n ? esc(n) : '<i class="tth">缺姓名</i>') + ' ' + (p ? esc(p) : '<i class="tth">缺電話</i>'); }

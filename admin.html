@@ -3970,6 +3970,8 @@ function cvTt(z) { var t = bkNote(z.purpose, z.item), x = z.st === 'cancel' ? '�
 // 2026-12-28 Kimi 07:31：TimeTree 上貼過的照片也要在客人背景看得到。後台開始記錄之前的日子沒有服務紀錄，就用照片自己記的「那天做了什麼」補一列
 function lmBgDays(c, cv) {
   var h = {}, o = []; cv.forEach(function (z) { h[z.day] = 1; });
+  var w = {}; lmRv(c).p.forEach(function (p) { if (p.what && !w[p.day]) w[p.day] = p.what; });
+  cv = cv.map(function (z) { return w[z.day] && !bkNote(z.purpose, z.item) ? Object.assign({}, z, { item: w[z.day] }) : z; });
   lmRv(c).p.forEach(function (p) { if (!h[p.day]) { h[p.day] = 1; o.push({ day: p.day, item: p.what || '', st: 'none', ph: 1 }); } });
   return o.length ? cv.concat(o).sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : 0; }) : cv;
 }

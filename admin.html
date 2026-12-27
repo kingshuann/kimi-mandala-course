@@ -723,6 +723,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .ngh{margin:4px 12px 4px;font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
 .prs{font-size:13px;color:var(--muted);margin:2px 2px 12px}.prs b{color:var(--ink);font-size:15px}.cos.ok{color:var(--olive)}.cos.mu{color:var(--muted)}.ow{color:var(--warn)}.prb{display:block;width:100%;margin-top:10px;padding:9px 12px;border-radius:99px;border:0;background:var(--olive);color:#fff;font-size:13.5px;font-weight:500;text-align:center}.pri2{padding:6px 0;border-top:1px dashed var(--line);margin-top:6px}.pri{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}.pri .con{margin-top:6px}.prp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 0}.prp i{height:4px;border-radius:2px;background:var(--line)}.prp i.on{background:var(--olive2)}
 .pgst{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}.pgst div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 15px}.pgst small{display:block;font-size:12.5px;color:var(--muted)}.pgst b{display:block;font-size:19px;font-weight:500;color:var(--ink);line-height:1.3}.pgst b.ow{color:var(--warn)}.pgst b.okt{color:var(--olive)}.pgst em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.vsd{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 12px}.vsd>button{width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;color:var(--ink);padding:0}.vsd label{position:relative;min-width:150px;text-align:center;cursor:pointer}.vsd label b{font-size:18px;font-weight:600;color:var(--ink)}.vsd label small{font-size:12px;color:var(--olive);margin-left:4px}.vsd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}.vsn{display:block;margin:-4px auto 10px}.vsl{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:#EFE3D8;color:var(--ink);font:inherit;font-size:13px;padding:10px 12px;margin:0 0 10px}.vsc{display:flex;gap:8px;margin:0 0 12px}.vsc>div{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 6px;text-align:center}.vsc small{display:block;font-size:11.5px;color:var(--muted)}.vsc b{font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}.vsc b.ow{color:var(--warn)}.vsr .coh>span:nth-child(2){flex:1;min-width:0}.vsr .coh small{display:block}.vst{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap;min-width:64px;padding-top:2px}.vsr.vsdm b{font-weight:400;color:var(--muted)}html .vsr .cos{color:var(--muted)}.vsm{border:0;background:none;font-family:inherit;padding:2px 0}.vsq{margin:10px 0 0;font-size:14px;color:var(--warn)}.vsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.vsb button{border:0;border-radius:99px;background:#D9D6C8;color:var(--olive);font:inherit;font-size:13.5px;padding:9px 14px}.vsb button.on{background:var(--olive);color:#fff}html .vsr .vsb,html .vsr .vsq{padding:0 2px}html .vsr .vsb{margin-bottom:12px}html .vsr .ttlk{display:block;margin:8px 2px 12px;padding:4px 0;font-size:13px;text-align:left;color:var(--muted)}
 .pgh{font-size:13px;letter-spacing:.12em;color:var(--olive2);margin:18px 2px 8px}.pgh small{display:block;letter-spacing:0;font-size:12px;color:var(--muted);margin-top:2px}.pgt{font-size:14px;line-height:1.8;margin:0 2px 12px}.pgn{font-size:12px;margin:10px 2px}.pgsg{margin-bottom:12px}
 .pgb p{display:grid;grid-template-columns:92px 1fr 74px;align-items:center;gap:10px;font-size:13px;margin:6px 0}.pgb i{height:8px;background:var(--sage);border-radius:9px;overflow:hidden}.pgb u{display:block;height:100%;background:var(--olive2);border-radius:9px}.pgb b{text-align:right;font-weight:500}
 .pgc>div{display:flex;align-items:flex-end;gap:3px;height:120px}.pgc span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.pgc i{width:100%;max-width:22px;background:var(--olive2);border-radius:4px 4px 0 0}.pgc i.z{background:var(--line)}.pgc small{font-size:9.5px;color:var(--muted);margin-top:3px}.pgc p{font-size:12px;margin-top:8px}
@@ -1846,6 +1847,7 @@ function pgView(k, P0) {
     if (b.seg) return '<div class="seg pgsg">' + b.seg.map(function (x) { return '<button data-pgs="' + k + '|' + esc(x) + '" class="' + (x === sg ? 'on' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div>';
     if (b.stats) return '<div class="pgst">' + b.stats.map(function (x) { return '<div><small>' + esc(x[0]) + '</small><b' + tn(x[3]) + '>' + esc(x[1]) + '</b>' + (x[2] ? '<em>' + esc(x[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>';
     if (b.h) return '<p class="pgh">' + esc(b.h) + (b.sub ? '<small>' + esc(b.sub) + '</small>' : '') + '</p>';
+    if (b.html) return b.html;
     if (b.text) return '<p class="pgt">' + esc(b.text) + '</p>';
     if (b.note) return '<p class="muted pgn">' + esc(b.note) + '</p>';
     if (b.btn) return '<button class="prb" data-pgb="' + esc(b.btn) + '">' + esc(b.btn) + ' ›</button>';
@@ -2385,12 +2387,83 @@ function roPg() {
 }
 function rsvcPg() {
   var L = (A.ro || []).filter(function (o) { return roKind(o) === 'svc' && !o.cancelled; }), t = today(), mon = t.slice(0, 7), last = roLast();
-  var td = L.filter(function (o) { return ymd(new Date(o.created_at)) === t; }), mo = L.filter(function (o) { return ymd(new Date(o.created_at)).slice(0, 7) === mon; });
-  var P = [{ stats: [['今天', td.length + ' 位'], ['本月', mo.length + ' 位'], [(+mon.slice(5)) + ' 月現場金額', money(Math.round(roMonthAmt(L)))]] }];
-  P.push(L.length ? { rows: L.map(roRow) } : { note: '還沒有現場服務的紀錄。' });
-  P.push({ note: '店裡 POS 結帳的都在這裡：穿洞費、當場買的飾品。EasyStore 每小時更新一次。' + (last ? '上次更新 ' + dt(last, 1) + '。' : '') });
+  var mo = L.filter(function (o) { return ymd(new Date(o.created_at)).slice(0, 7) === mon; });
+  var P = [{ seg: ['看一天', '全部結帳紀錄'] }, { in: '看一天', html: '<div id="vsW">' + vsView() + '</div>' }];
+  P.push({ in: '全部結帳紀錄', stats: [['本月', mo.length + ' 筆'], [(+mon.slice(5)) + ' 月現場金額', money(Math.round(roMonthAmt(L)))]] });
+  P.push(L.length ? { in: '全部結帳紀錄', rows: L.map(roRow) } : { in: '全部結帳紀錄', note: '還沒有現場服務的紀錄。' });
+  P.push({ note: '店裡 POS 結帳的會自動進來。EasyStore 每小時更新一次。' + (last ? '上次更新 ' + dt(last, 1) + '。' : '') });
   return P;
 }
+// ================= 現場服務：看一天（2026-12-28 Kimi「現在先做」） =================
+// 當天的客人＝後台登記的預約＋店裡 POS 結帳＋手動補的。對帳都在資料庫 ronin_day：結過帳＝有來；晚上 10 點後還沒結帳的才問「今天有來嗎」；晚點結帳會自動變有來
+// 看傷口、戴回自家飾品這種通常不收費的，淡淡一行，不問。老闆標的狀態存 ronin_visits，不傳任何訊息給客人
+var VS_ST = { paid: ['有來', 'ok'], came: ['有來', 'ok'], noshow: ['沒來', 'mu'], cancel: ['取消或改期', 'mu'], free: ['通常不用結帳', 'mu'], wait: ['還沒結帳', 'mu'] };
+function vsS() { return A.vs = A.vs || { day: today(), d: {} }; }
+function vsPaint() { var w = document.getElementById('vsW'); if (w) w.innerHTML = vsView(); }
+function vsLoad(day) {
+  var V = vsS(), c = V.d[day] = V.d[day] || {}; if (c.ing) return; c.ing = true;
+  sb.rpc('ronin_day', { p_day: day }).then(function (r) {
+    c.ing = false; c.at = Date.now(); c.err = !!r.error; if (!r.error) { c.rows = (r.data && r.data.rows) || []; V.left = (r.data && r.data.left) || []; }
+    if (V.day === day) vsPaint();
+  });
+}
+function vsDayL(d) { var x = new Date(d + 'T12:00:00'); return (x.getMonth() + 1) + '/' + x.getDate() + '（' + WEEK[x.getDay()] + '）'; }
+function vsBtns(r, i) {
+  var h = (r.cand || []).map(function (c) { return '<button data-vss="' + i + ':came:' + esc(c.id) + '">' + (c.taken ? '跟 ' + esc(c.name) + ' 一起結的' : esc(c.number || '') + ' ' + esc(c.name) + ' 這筆') + '</button>'; }).join('');
+  return '<div class="vsb">' + h + '<button data-vss="' + i + ':came">有來，沒消費</button><button data-vss="' + i + ':noshow">沒來</button><button data-vss="' + i + ':cancel">取消或改期</button></div>';
+}
+function vsRow(r, i) {
+  var V = vsS(), st = r.st, x = VS_ST[st], os = r.orders || [], today_ = V.day === today() ? '今天' : '這天', key = V.day + '|' + i, dim = st === 'free' || st === 'noshow' || st === 'cancel';
+  var its = []; os.forEach(function (o) { (o.items || []).forEach(function (z) { its.push(z.name + (z.variant ? '（' + z.variant + '）' : '') + (z.qty > 1 ? ' ×' + z.qty : '')); }); });
+  var sub = r.k === 'b' ? bkNote(r.purpose, r.item) : r.k === 'm' ? '手動補的' : '';
+  var h = '<div class="co vsr' + (dim ? ' vsdm' : '') + '"><div class="coh"><em class="vst">' + (r.at ? bkHm(r.at) : '') + '</em><span><b>' + esc(r.name) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') +
+    (os.length ? '<small>' + (r.with ? '跟 ' + esc(r.with) + ' 一起結帳，' : '') + os.map(function (o) { return esc(o.number || ''); }).join('、') + (r.with ? '' : '　' + money(Math.round(+r.amt || 0))) + '</small>' : '') +
+    (r.with ? '' : its.map(function (z) { return '<small class="coi">' + esc(z) + '</small>'; }).join('')) + (r.note ? '<small>備註：' + esc(r.note) + '</small>' : '') + '</span>';
+  var can = r.k === 'b' && st !== 'paid' && V.day <= today();
+  h += st === 'ask' ? '' : can ? '<button class="cos vsm ' + x[1] + '" data-vso="' + key + '">' + (x[0]) + ' ›</button>' : '<span class="cos ' + x[1] + '">' + (st === 'wait' ? '約好了' : x[0]) + '</span>';
+  h += '</div>';
+  if (st === 'ask') h += '<p class="vsq">' + today_ + '有來嗎？</p>' + vsBtns(r, i);
+  else if (can && V.open === key) h += vsBtns(r, i) + (r.st === 'came' || dim && st !== 'free' ? '<button class="ttlk" data-vsx="' + i + '">清掉，改回還沒確認</button>' : '');
+  if (r.k === 'm') h += '<button class="ttlk" data-vsx="' + i + '">刪掉這位</button>';
+  if (r.k === 'b' && r.linked && st === 'paid') h += '<button class="ttlk" data-vsx="' + i + '">' + (r.with ? '不是一起結的' : '不是這筆') + '</button>';
+  return h + '</div>';
+}
+function vsView() {
+  var V = vsS(), t = today(), c = V.d[V.day] || {}, fut = V.day > t;
+  if (!c.ing && (!c.at || Date.now() - c.at > 6e4)) { vsLoad(V.day); c = V.d[V.day]; }
+  var h = '<div class="vsd"><button data-vsd="-1" aria-label="前一天">‹</button><label><b>' + vsDayL(V.day) + '</b>' + (V.day === t ? '<small>今天</small>' : '') + '<input type="date" id="vsDate" value="' + V.day + '" aria-label="選日期"></label><button data-vsd="1" aria-label="後一天">›</button></div>';
+  if (V.day !== t) h += '<button class="ttlk vsn" data-vsgo="' + t + '">回到今天</button>';
+  h += (V.left || []).filter(function (z) { return z.day !== V.day; }).map(function (z) { return '<button class="vsl" data-vsgo="' + z.day + '">' + vsDayL(z.day) + '還有 ' + z.n + ' 位沒確認有沒有來 ›</button>'; }).join('');
+  if (!c.rows) return h + '<p class="muted pgn">' + (c.err ? '沒讀到，等一下再打開看看。' : '讀取中…') + '</p>';
+  var R = c.rows, live = R.filter(function (r) { return r.st !== 'cancel'; }), came = R.filter(function (r) { return r.st === 'paid' || r.st === 'came'; }), un = R.filter(function (r) { return r.st === 'ask' || r.st === 'wait'; }), ask = R.some(function (r) { return r.st === 'ask'; });
+  var amt = R.reduce(function (a, r) { return a + (+r.amt || 0); }, 0);
+  h += '<div class="vsc">' + (fut ? [['約好', live.length + ' 位']] : [[V.day === t ? '今天' : '這天', live.length + ' 位'], ['有來', came.length + ' 位'], [ask ? '還沒確認' : '還沒結帳', un.length + ' 位', ask], ['金額', money(Math.round(amt))]]).map(function (z) { return '<div><small>' + z[0] + '</small><b' + (z[2] ? ' class="ow"' : '') + '>' + z[1] + '</b></div>'; }).join('') + '</div>';
+  h += R.length ? R.map(vsRow).join('') : '<p class="muted pgn">' + (fut ? '後台還沒有登記這天的預約。' : '這天後台沒有預約，也沒有結帳。') + '</p>';
+  if (!fut) h += V.add ? '<div class="co"><div class="bkfm two"><label>姓名<input data-vsf="name" autocomplete="off" value="' + esc(V.add.name || '') + '"></label><label>電話（可不填）<input data-vsf="phone" type="tel" inputmode="tel" autocomplete="off" value="' + esc(V.add.phone || '') + '"></label></div><div class="bkfm"><label>來做什麼<input data-vsf="note" autocomplete="off" value="' + esc(V.add.note || '') + '" placeholder="例如看傷口"></label></div><div class="vsb"><button class="on" data-vsadd="save">存好</button><button data-vsadd="no">取消</button></div></div>' : '<button class="prb" data-vsadd="new">＋ 補一位</button>';
+  return h;
+}
+function vsDone(msg) { return function (r) { if (r.error) return toast('沒存到，請再試一次'); toast(msg); var V = vsS(); V.open = ''; (V.d[V.day] || {}).at = 0; vsLoad(V.day); }; }
+function vsGo(d) { var V = vsS(); if (!d) return; V.day = d; V.open = ''; V.add = null; if (V.d[d]) V.d[d].at = 0; vsPaint(); }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-vsd],[data-vsgo],[data-vso],[data-vss],[data-vsx],[data-vsadd]'); if (!b) return;
+  var d = b.dataset, V = vsS(), R = (V.d[V.day] || {}).rows || [];
+  if (d.vsd) return vsGo(addDays(V.day, +d.vsd));
+  if (d.vsgo) return vsGo(d.vsgo);
+  if (d.vso) { V.open = V.open === d.vso ? '' : d.vso; return vsPaint(); }
+  if (d.vss) {
+    var q = d.vss.split(':'), r = R[+q[0]]; if (!r || !r.id) return;
+    return sb.from('ronin_visits').upsert({ day: V.day, booking_id: r.id, state: q[1], order_id: q.slice(2).join(':') || null, by_who: whoName(), updated_at: new Date().toISOString() }, { onConflict: 'booking_id' }).then(vsDone(r.name + '：' + (q[2] ? '有來，結帳對好了' : { came: '有來，沒消費', noshow: '沒來', cancel: '取消或改期' }[q[1]])));
+  }
+  if (d.vsx) { var x = R[+d.vsx]; if (!x) return; var dq = sb.from('ronin_visits').delete(); return (x.vid ? dq.eq('id', x.vid) : dq.eq('booking_id', x.id)).then(vsDone(x.vid ? '刪掉了' : '清掉了')); }
+  if (d.vsadd === 'new') { V.add = {}; vsPaint(); var f = document.querySelector('[data-vsf="name"]'); if (f) f.focus(); return; }
+  if (d.vsadd === 'no') { V.add = null; return vsPaint(); }
+  if (d.vsadd === 'save') {
+    var n = String(V.add.name || '').trim(); if (!n) return toast('先寫客人姓名');
+    return sb.from('ronin_visits').insert({ day: V.day, name: n, phone: lmPh(V.add.phone) || null, note: String(V.add.note || '').trim() || null, state: 'came', by_who: whoName() }).then(function (r) { if (!r.error) V.add = null; vsDone('補好 ' + n + ' 了')(r); });
+  }
+});
+document.addEventListener('input', function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute('data-vsf'); if (k && vsS().add) A.vs.add[k] = e.target.value; });
+document.addEventListener('change', function (e) { if (e.target && e.target.id === 'vsDate') vsGo(e.target.value); });
 function pgStats(a) { // 跟測試頁的數字格一樣：[說明, 數字, 小字, 'w' 標橘色]
   return '<div class="pgst">' + a.map(function (x) { return '<div><small>' + esc(x[0]) + '</small><b' + (x[3] === 'w' && parseInt(x[1], 10) ? ' class="ow"' : '') + '>' + x[1] + '</b>' + (x[2] ? '<em>' + esc(x[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>';
 }

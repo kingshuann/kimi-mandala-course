@@ -3436,6 +3436,12 @@ function lmCard(t, img) {
   if (ok) bt += '<span>我想改時間</span>'; // 這顆是給客人按的，後台只是照樣顯示
   return '<div class="lcd">' + (img ? '<img src="' + esc(img) + '" alt="門口照">' : '') + '<div class="lcb"><b class="tt' + (ok ? ' xl' : '') + '">' + esc(hd[0]) + '</b>' + h + '</div>' + (bt ? '<div class="lcf">' + bt + '</div>' : '') + '</div>';
 }
+// 2026-12-28 Kimi：AI 轉給老闆那條只寫一句重點（文字第一行＝重點，第二行起是給手機通知和群組看的詳細內容）；本來就以 Kiki／Yui 開頭的，前面不再重複名字
+function lmNote(m, aiw) {
+  var t = String(m.text || ''), i = t.indexOf('\n');
+  if (aiw && / 轉給老[闆師]：/.test(t.slice(0, 14))) t = i > 0 ? t.slice(0, i) : t.length > 40 ? t.slice(0, 38) + '…' : t;
+  return (aiw && t.indexOf(aiw + ' ') !== 0 ? '<b>' + esc(aiw) + '：</b>' : '') + esc(t);
+}
 function lmBubbles() {
   var od = lmOldMsgs();
   if (A.lm.got !== A.lm.cur) return od + '<p class="muted lme">讀取中…</p>';
@@ -3448,7 +3454,7 @@ function lmBubbles() {
   return lmTopHtml() + od + A.lm.msgs.filter(function (m) { return !hd[m.id]; }).map(function (m) {
     var d = lmDay(m.at), h = d !== last ? '<p class="lmd"><span>' + d + '</span></p>' : ''; if (h) prev = ''; last = d;
     var aiw = m.src === 'yui' || m.src === 'kiki' ? (m.by_who || (m.src === 'kiki' ? 'Kiki' : 'Yui')) : '';
-    if (m.dir === 'note') { prev = ''; return h + '<p class="lmn' + (aiw ? ' ai' : '') + '"><span>' + (aiw ? '<b>' + esc(aiw) + '：</b>' : '') + esc(m.text) + '・' + lmHm(m.at) + '</span></p>'; }
+    if (m.dir === 'note') { prev = ''; return h + '<p class="lmn' + (aiw ? ' ai' : '') + '"><span>' + lmNote(m, aiw) + '・' + lmHm(m.at) + '</span></p>'; }
     var u = m.media ? (/^https?:/.test(m.media) ? m.media : A.lm.surl[m.media]) : '';
     var inner = m.kind === 'sticker' && u ? '<img class="lst" src="' + esc(u) + '" alt="貼圖">' : m.kind === 'image' && u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img class="lim" src="' + esc(u) + '" alt="照片"></a>' : esc(m.text || '').replace(/\n/g, '<br>');
     var out = m.dir === 'out', meta = (out ? esc(aiw || m.by_who || '後台') + '<br>' : '') + (m.status === 'fail' ? '沒送出<br>' : m.src === 'gmail' ? '補的<br>' : '') + lmHm(m.at);
@@ -3939,7 +3945,8 @@ function lmRvOne(c, z, seen) { // 同一天有兩筆，回顧和照片只放第�
   if (z.day > today() || seen[z.day]) return ''; seen[z.day] = 1;
   var v = lmRv(c), o = v.t[z.day], t = o ? o.text : '', ph = v.p.filter(function (p) { return p.day === z.day; });
   if (A.lm.rvEd === z.day) return '<textarea id="lmRvTx" rows="3" placeholder="那天發生什麼事">' + esc(t) + '</textarea><div class="lmbga"><button class="btn gh" data-lmrvx>取消</button><button class="btn" data-lmrvs="' + z.day + '">存</button></div>';
-  return '<p' + (t ? '' : ' class="mu"') + '>' + (t ? esc(t) : !o && v.ing && z.st !== 'wait' && z.st !== 'ask' ? '整理中…' : '') + '<button class="ttlk" data-lmrve="' + z.day + '">' + (t ? '改' : '＋ 寫一句') + '</button></p>' +
+  var ing = !o && v.ing && z.st !== 'wait' && z.st !== 'ask';
+  return (t ? '<p>' + esc(t) + '<button class="ttlk" data-lmrve="' + z.day + '">改</button></p>' : ing ? '<p class="mu">整理中…</p>' : '') +
     (ph.length ? '<div class="vpr">' + ph.map(function (p) { return '<button class="vpt" data-vpv="' + p.id + '" aria-label="看照片">' + (vpU(p.thumb) ? '<img src="' + esc(vpU(p.thumb)) + '" alt="" loading="lazy">' : '') + (p.sent_at ? '<i>已傳</i>' : '') + '</button>'; }).join('') + '</div>' : '');
 }
 // 展開客人背景時點一下對話＝收起來（正在改字的時候不收）
@@ -3957,7 +3964,7 @@ function lmBg(c) {
   var hd = [n ? '消費 ' + n + ' 次' : '', came ? '上次 ' + md(came.day) : '', nx ? md(nx.day) + ' ' + cvSt(nx) : ''].filter(Boolean).join('・') || (v ? '有備註' : '');
   if (on) setTimeout(function () { lmRvLoad(c); }, 0);
   return '<div class="lmbgw' + (on ? ' on' : '') + '" id="lmBg"><div class="lmbgc"><button class="lmbgh" data-lmbgo aria-expanded="' + !!on + '"><b>客人背景</b><span>' + hd + '</span><svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg></button>' + (on ? '<div class="lmbgp">' +
-    '<div class="lmbgn"><p>' + (v ? esc(v) : '<span class="muted">還沒有備註</span>') + '</p><button class="ttlk" data-lmbg>' + (v ? '改' : '寫備註') + '</button></div>' +
+    (v || !cv.length ? '<div class="lmbgn"><p>' + (v ? esc(v) : '<span class="muted">還沒有紀錄</span>') + '</p></div>' : '') + // 2026-12-28 Kimi 07:24：取消自己寫備註，以前寫的照樣顯示
     cv.map(function (z) { return '<div class="co cvr"><div class="coh"><em class="vst">' + md(z.day) + '</em><span><b>' + esc(bkNote(z.purpose, z.item) || '現場') + '</b></span><span class="lmbgs">' + cvSt(z) + '</span></div>' + lmRvOne(c, z, seen) + '</div>'; }).join('') + '</div>' : '') + '</div></div>';
 }
 // 2026-12-17 Kimi：客人背景按換行，新的一行自動加「・」（打中文選字時按 Enter 不算）

@@ -3316,6 +3316,7 @@ function lmOldBar(c) {
   var o = lmOld(c); if (!o) return '';
   // 2026-12-17 Kimi：同名的就問我「這位上次對話是哪天」，我去 LINE 官方帳號 App 看完點對的那天，就綁上去
   if (o.many) return '<div class="lmold"><b>舊帳號？</b><span>以前有 ' + o.many.length + ' 位也叫這個名字。這位上次對話是哪一天？到 LINE 官方帳號 App 看一下，再點對的那天</span><div class="lmoldc">' + o.many.slice().sort(function (a, b) { return String(b.last_talked_at).localeCompare(String(a.last_talked_at)); }).map(function (x) { return '<button data-lmoldp="' + esc(x.chat_id) + '">' + lmOldD(x.last_talked_at) + (x.nickname && x.nickname !== x.name ? '（' + esc(x.nickname) + '）' : '') + '</button>'; }).join('') + '<button data-lmoldp="">都不是</button></div></div>';
+  return ''; // 2026-12-27 Kimi：往上滑就會接上以前的對話，「舊帳號／收起以前的對話」那條不要了（同名對到好幾位的才留上面那個選日期的入口）
   var x = o.one, on = A.lm.oldOn === x.chat_id, bs = lmBgSrc(c), bv = bs.o[bs.f] || '';
   // 2026-12-17 Kimi：備註第一行就寫「上次對話 2024/1/14」，備註有寫就不再重複日期
   return '<div class="lmold"><b>舊帳號</b><span>' + (bv.indexOf('上次對話') >= 0 ? '' : '上次對話 ' + lmOldD(x.last_talked_at)) + '</span><button data-lmoldv="' + esc(x.chat_id) + '">' + (on ? '收起以前的對話' : '看以前的對話') + '</button>' + (o.set ? '<button data-lmoldu>選錯了</button>' : '') + '</div>';

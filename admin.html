@@ -863,6 +863,7 @@ html.pp .hbpg .prl .prw .m b{font-size:13px;font-weight:400;color:#4A453E}html.p
 html.pp .hbwkpg .plb{align-items:baseline;margin:34px 0 6px}html.pp .hbwkpg .plb b{font-family:inherit;font-weight:600;font-size:17px;letter-spacing:.08em;color:var(--olive)}html.pp .hbwkpg .plb span{line-height:1;color:var(--soft)}
 .pwexd{padding:0 30px 6px 0}.pwexd .pwex{margin-top:0}
 .lmq .bktt{margin-left:8px}.bkm .ttl{display:block;width:100%;box-sizing:border-box;text-align:left;border:1px solid transparent;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:#F7F6F2;border-radius:10px;padding:10px 12px;margin:10px 0 0!important;word-break:break-all;cursor:text}.bkm .tte{border-color:var(--olive);outline:0}.bkm .tth{font-style:normal;font-weight:400;color:var(--soft,#A9A193);-webkit-user-select:none;user-select:none}.bkm .ttc .tth{font-size:13px}.bkm .ttlk{background:none;border:0;padding:6px 0 0;font-size:13px;color:var(--olive);text-decoration:underline}.bkm .ttcs{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}.bkm .ttc{text-align:left;border:1px solid var(--line,#CEC5B7);background:none;border-radius:10px;padding:8px 10px;font-size:14px;color:var(--ink)}.bkm .ttc.on{border-color:var(--olive);box-shadow:inset 0 0 0 1px var(--olive)}.bkm .ttc small{display:block;font-size:11px;color:var(--muted)}
+.lmr em{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.lmr em .lvt{font-style:normal;font-size:11px;line-height:1;padding:4px 7px;border-radius:6px;white-space:nowrap;letter-spacing:.02em}.lvt.vo{background:#E3E8DC;color:#3D4936}.lvt.vf{background:#F1E6D8;color:#8A5A2B}.lvt.vn{background:#EFEDE8;color:#8C857A}.lvt.vb{background:#E6E9F0;color:#4A5A7A}.lvt.vq{background:none;color:#A9A193;border:1px dashed #CEC5B7}
 </style>
 </head>
 <body>
@@ -3022,12 +3023,28 @@ function lmHm(at) { var d = new Date(at); return ('0' + d.getHours()).slice(-2) 
 function lmDay(at) { var d = ymd(new Date(at)), t = today(); return d === t ? '今天' : d === addDays(t, -1) ? '昨天' : md(d); }
 function lmT(at) { if (!at) return ''; var d = ymd(new Date(at)), t = today(); return d === t ? lmHm(at) : d === addDays(t, -1) ? '昨天' : (+d.slice(5, 7)) + '/' + (+d.slice(8)); }
 function lmAv(c) { return c.pic ? '<img class="lav" src="' + esc(c.pic) + '" alt="">' : '<span class="lav">' + esc(lmName(c).slice(0, 1)) + '</span>'; }
+// 2026-12-27 Kimi：浪人名單拿掉「Lucas」「舊帳號」，最右邊改標有沒有來過店裡：舊客／第一次預約／沒來過／買過（只在網路買過）。判斷在資料庫 ronin_visit_tags()
+function lmVisitLoad(force) {
+  var V = A.lm.vt; if (!force && V && (V.ing || Date.now() - V.at < 5 * 60e3)) return;
+  A.lm.vt = { ing: 1, at: Date.now(), m: V ? V.m : {} };
+  sb.rpc('ronin_visit_tags').then(function (r) {
+    var m = {}; (r.data || []).forEach(function (x) { m[x.user_id] = x; });
+    A.lm.vt = { at: Date.now(), m: r.error ? (V ? V.m : {}) : m };
+    if (A.tab === 'soon:msg' && A.lm.acct === 'ronin') { var el = document.getElementById('lmL'); if (el) el.innerHTML = lmList(); }
+  });
+}
+function lmVisitTag(c) {
+  lmVisitLoad();
+  var x = A.lm.vt && A.lm.vt.m[c.user_id]; if (!x) return '';
+  var cls = { '舊客': 'vo', '第一次預約': 'vf', '沒來過': 'vn', '買過': 'vb', '不確定': 'vq' }[x.tag] || 'vn';
+  return '<i class="lvt ' + cls + '"' + (x.why ? ' title="' + esc(x.why) + '"' : '') + '>' + esc(x.tag) + '</i>';
+}
 function lmList() {
   var q = (A.lm.sq || '').trim().toLowerCase();
   var l = A.lm.cts.filter(function (c) { return c.acct === A.lm.acct && !lmHid(c) && (A.lm.f === 'all' || c.status === A.lm.f) && (!A.lm.mine || lmOwner(c) === lmMe()) && (!q || [c.name, c.nick, lmName(c), c.note, c.last_text, c.acct === 'ronin' ? ((lmRc(c) || lmLc(c) || {}).bg_note || '') : ''].join(' ').toLowerCase().indexOf(q) >= 0); });
   if (!l.length) return '<p class="muted lme">' + (q ? '找不到「' + esc(A.lm.sq) + '」' : A.lm.mine && A.lm.f === 'all' ? '沒有交給妳的對話' : A.lm.f === 'wait' ? '沒有在等妳回的客人 👍' : A.lm.f === 'check' ? '沒有要檢查的 👍' : '還沒有客人訊息') + '</p>';
   return l.map(function (c) {
-    return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + lmNameH(c) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmMode(c).mode === 'me' ? '<i class="lwo lwme">我自己回</i>' : '') + (lmHasOld(c.acct) && lmOld(c) ? '<i class="lwo lwold">舊帳號</i>' : '') + (lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + '</em></button>';
+    return '<button class="lmr' + (c.user_id === A.lm.cur ? ' on' : '') + '" data-lmc="' + esc(c.user_id) + '">' + lmAv(c) + '<span><b>' + lmNameH(c) + (c.status === 'wait' ? '<i class="lwt">要回</i>' : c.status === 'check' ? '<i class="lwt">要檢查</i>' : '') + (lmMode(c).mode === 'me' ? '<i class="lwo lwme">我自己回</i>' : '') + (c.acct !== 'ronin' && lmHasOld(c.acct) && lmOld(c) ? '<i class="lwo lwold">舊帳號</i>' : '') + (c.acct !== 'ronin' && lmOwner(c) !== lmMe() ? '<i class="lwo">' + esc(lmOwner(c)) + '</i>' : '') + '</b><small>' + esc(c.last_text || '') + '</small></span><em>' + lmT(c.last_at) + (c.acct === 'ronin' ? lmVisitTag(c) : '') + '</em></button>';
   }).join('');
 }
 function lmBubbles() {

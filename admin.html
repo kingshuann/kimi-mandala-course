@@ -3071,9 +3071,9 @@ function lmBkLoad(u) {
   var now = new Date().toISOString();
   return Promise.all([
     sb.from('ronin_bookings').select('*').eq('user_id', u).eq('status', 'booked').gte('at', now).order('at').limit(5),
-    A.lm.bkLive == null ? sb.from('booking_cfg').select('acct,live').eq('acct', 'ronin').maybeSingle() : Promise.resolve(null)
+    A.lm.bkLive == null ? sb.from('booking_cfg').select('acct,live,off_dates').eq('acct', 'ronin').maybeSingle() : Promise.resolve(null)
   ]).then(function (r) {
-    if (r[1] && r[1].data) A.lm.bkLive = !!r[1].data.live;
+    if (r[1] && r[1].data) { A.lm.bkLive = !!r[1].data.live; A.lm.bkOff = r[1].data.off_dates || []; }
     A.lm.bk = A.lm.bk || {}; A.lm.bk[u] = r[0].error ? [] : (r[0].data || []);
     if (A.lm.cur === u) bkPaint();
   });
@@ -3101,7 +3101,7 @@ function bkFindTime(tx) {
 }
 // 2026-12-22 Kimi：要抓「最後一次講定」的日期（客人原本約 12/22，因為公休改 12/23，要抓 12/23）。
 // 從最新的訊息往回找；同一則裡越後面講的越優先；說「公休／不行／沒辦法／約滿…」的那一句裡的日期、時間不算，而且比它早講到的同一天也跳過。
-var BK_NO = /公休|店休|不行|沒辦法|没办法|不方便|沒空|没空|客滿|額滿|約滿|滿了|排滿|休息/;
+var BK_NO = /公休|店休|臨時休假|我們休假|不開放|不行|沒辦法|没办法|不方便|沒空|没空|客滿|額滿|約滿|滿了|排滿|休息/;
 function bkDates(tx, at) {
   var base = new Date(at || Date.now()); base.setHours(12, 0, 0, 0);
   var out = [], m, re;
@@ -3164,6 +3164,12 @@ function lmBkChip(c) {
   return '<button class="bkc" data-bkopen>傳送預約成功訊息</button>';
 }
 function lmBk(c) { return lmBkChip(c); }
+// 2026-12-27 Kimi：選到臨時休假日也要提醒（日期在 booking_cfg.off_dates，每個月底更新）；從對話抓到的日期那一頁也一樣提醒，週二也是
+function bkOffW(date) {
+  if (!date) return '';
+  if ((A.lm.bkOff || []).indexOf(date) >= 0) return '<p class="bkw">這天是臨時休假日，確定要約這天嗎？</p>';
+  return new Date(date + 'T12:00:00+08:00').getDay() === 2 ? '<p class="bkw">這天是週二公休日，確定要約這天嗎？</p>' : '';
+}
 function bkModal() {
   var f = A.lm.bkm, c = lmCur(); if (!f || !c || f.u !== c.user_id) return '';
   var live = A.lm.bkLive ? '' : '<p class="bkt">測試中：只會傳給 Kimi、Lucas 的私人 LINE。</p>', body, foot, ttl = '傳送預約成功訊息';
@@ -3182,15 +3188,14 @@ function bkModal() {
     body = '<p class="bkbig">' + bkDay(k.at) + ' ' + bkHm(k.at) + '</p>' + (k.item ? '<p class="bkt">' + esc(k.item) + '</p>' : '') + '<p class="bkt">取消預約不會傳訊息給客人。</p>';
     foot = '<button class="btn gh" data-bkx="' + k.id + '">' + (A.lm.bkxq === k.id ? '確定取消預約？' : '取消預約') + '</button><button class="btn" data-bkclose>關閉</button>';
   } else if (f.mode === 'ask') {
-    body = '<p class="bkt">從對話抓到的預約時間，對嗎？</p><p class="bkbig">' + bkLabel(f.date, f.time) + '</p>' + (f.src || []).map(function (s) { return '<p class="bksrc">「' + esc(s) + '」</p>'; }).join('') + live;
+    body = '<p class="bkt">從對話抓到的預約時間，對嗎？</p><p class="bkbig">' + bkLabel(f.date, f.time) + '</p>' + (f.src || []).map(function (s) { return '<p class="bksrc">「' + esc(s) + '」</p>'; }).join('') + bkOffW(f.date) + live;
     foot = '<button class="btn" data-bkgo' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '確認') + '</button><button class="btn gh" data-bkedit>修改</button><button class="btn gh" data-bkclose>取消</button>';
   } else if (f.mode === 'none') {
     body = '<p class="bkbig">沒有抓取到預約訊息</p><p class="bkt">對話裡找不到約好的日期和時間。</p>';
     foot = '<button class="btn" data-bkedit>＋ 手動新增</button><button class="btn gh" data-bkclose>取消</button>';
   } else {
-    var tue = f.date && new Date(f.date + 'T12:00:00+08:00').getDay() === 2;
     body = '<div class="bkfm"><label>日期<input type="date" id="bkDate" value="' + esc(f.date || '') + '" min="' + today() + '"></label><label>時間<select id="bkTime">' + bkTimes().concat(f.time && bkTimes().indexOf(f.time) < 0 ? [f.time] : []).sort().map(function (t) { return '<option value="' + t + '"' + (t === f.time ? ' selected' : '') + '>' + bkTl(t) + '</option>'; }).join('') + '</select></label><label>備註（只有後台看得到，可不填）<input id="bkItem" autocomplete="off" value="' + esc(f.item || '') + '"></label></div>' +
-      (tue ? '<p class="bkw">這天是週二公休日，確定要約這天嗎？</p>' : '') + live;
+      bkOffW(f.date) + live;
     foot = '<button class="btn" data-bkgo' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '確認') + '</button><button class="btn gh" data-bkclose>取消</button>';
   }
   return '<div class="skm bkm" data-bkbg><div class="skmw"><div class="skmh"><div><b>' + ttl + '</b></div><button class="skmx" data-bkclose aria-label="關閉">×</button></div><div class="skmb">' + body + '</div><div class="skmf">' + foot + '</div></div></div>';

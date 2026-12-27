@@ -3323,7 +3323,7 @@ function lmModeBar(c) {
 // 2026-12-17 Kimi：開關放在名字和「回好了」中間、靠近回好了；像 iPhone 的滑動開關，綠色＝Yui 自動回覆，灰色＝我自己回
 function lmModeSw(c) {
   var on = lmMode(c).mode !== 'me', ai = lmAi(c.acct);
-  return '<label class="lmsw"><span>' + ai + ' 自動回覆</span><button class="tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + ai + ' 自動回覆" data-lmmode="' + (on ? 'me' : 'ai') + '"><i></i></button></label>';
+  return '<label class="lmsw"><span>' + ai + '</span><button class="tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + ai + ' 自動回覆" data-lmmode="' + (on ? 'me' : 'ai') + '"><i></i></button></label>';
 }
 function lmModeSet(v) {
   var c = lmCur(); if (!c || (lmMode(c).mode === v)) return;

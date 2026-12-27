@@ -3023,7 +3023,7 @@ function lmHm(at) { var d = new Date(at); return ('0' + d.getHours()).slice(-2) 
 function lmDay(at) { var d = ymd(new Date(at)), t = today(); return d === t ? '今天' : d === addDays(t, -1) ? '昨天' : md(d); }
 function lmT(at) { if (!at) return ''; var d = ymd(new Date(at)), t = today(); return d === t ? lmHm(at) : d === addDays(t, -1) ? '昨天' : (+d.slice(5, 7)) + '/' + (+d.slice(8)); }
 function lmAv(c) { return c.pic ? '<img class="lav" src="' + esc(c.pic) + '" alt="">' : '<span class="lav">' + esc(lmName(c).slice(0, 1)) + '</span>'; }
-// 2026-12-27 Kimi：浪人名單拿掉「Lucas」「舊帳號」，最右邊改標有沒有來過店裡：舊客／首次預約／沒來過／買過（只在網路買過）／不確定；格子一樣大、只換顏色。判斷在資料庫 ronin_visit_tags()
+// 2026-12-27 Kimi：浪人名單拿掉「Lucas」「舊帳號」，最右邊改標有沒有來過店裡：舊客／首次預約／沒來過／網路客（只在網路買過）／不確定；格子一樣大、只換顏色。判斷在資料庫 ronin_visit_tags()
 function lmVisitLoad(force) {
   var V = A.lm.vt; if (!force && V && (V.ing || Date.now() - V.at < 5 * 60e3)) return;
   A.lm.vt = { ing: 1, at: Date.now(), m: V ? V.m : {} };
@@ -3036,7 +3036,7 @@ function lmVisitLoad(force) {
 function lmVisitTag(c) {
   lmVisitLoad();
   var x = A.lm.vt && A.lm.vt.m[c.user_id]; if (!x) return '';
-  var cls = { '舊客': 'vo', '首次預約': 'vf', '第一次預約': 'vf', '沒來過': 'vn', '買過': 'vb', '不確定': 'vq' }[x.tag] || 'vn';
+  var cls = { '舊客': 'vo', '首次預約': 'vf', '第一次預約': 'vf', '沒來過': 'vn', '網路客': 'vb', '買過': 'vb', '不確定': 'vq' }[x.tag] || 'vn';
   return '<i class="lvt ' + cls + '"' + (x.why ? ' title="' + esc(x.why) + '"' : '') + '>' + esc(x.tag) + '</i>';
 }
 function lmList() {

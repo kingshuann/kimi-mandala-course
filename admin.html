@@ -2566,7 +2566,7 @@ function vsRow(r, i) {
 }
 // ── 2026-12-28 Kimi 第三步：客人照片。選好就存進後台（只有登入後台看得到）；按「傳給客人」、再確認一次才會傳到 LINE ──
 // 存三份：1920（平常看、傳客人，重畫過所以沒有拍攝地點）、480 小圖、原檔（之後搬到 Dropbox）
-var VP_CAP = 500 * 1048576; // 原檔還沒搬到 Dropbox 前，後台最多先放 500 MB 原檔
+var VP_CAP = 200 * 1048576; // 原檔還沒搬到 Dropbox 前，後台最多先放 200 MB 原檔（12/28 TimeTree 照片搬進來後共用 1 GB，從 500 調低）
 function vpKey(r) { return r.k === 'b' ? 'b:' + r.id : r.k === 'm' ? 'm:' + r.vid : 'w:' + (r.phone || r.name); }
 function vpOf(r) { var c = vsS().d[vsS().day] || {}, k = vpKey(r); return (c.ph || []).filter(function (p) { return p.vkey === k || (r.k !== 'b' && p.vkey.slice(0, 2) !== 'b:' && ((p.phone && p.phone === r.phone) || p.name === r.name)); }); }
 function vpLoad(day) {

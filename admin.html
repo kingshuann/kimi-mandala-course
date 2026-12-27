@@ -676,8 +676,8 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmbk{border:0;background:none;font-size:32px;line-height:1;color:var(--olive);padding:0 8px 4px;flex:none}
 .lmok{flex:none;border:0;border-radius:99px;background:var(--olive);color:#fff;font-size:13px;padding:7px 13px}.lmok.gh{background:#EFEDE6;color:var(--olive)}
 .bzw{display:contents}.bz-md{--olive:#74826A;--olive2:#A6B29D}.bz-rn{--olive:#9E7A6F;--olive2:#C6A699}
-.lmyui{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:8px 2px 2px;font-size:12.5px;color:var(--muted)}.lmyui b{color:var(--ink);font-size:14px}.lmyui small{font-size:11px;margin-left:auto}
-.lmns{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:5px 16px;font-size:12px;color:var(--muted)}.lmns #lmQt{flex:none;margin-left:auto}.lmns:has(.lmne) #lmQt{display:none}
+.lmyui{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:8px 2px 2px;font-size:12.5px;color:var(--muted)}.lmyui+.lmqb{margin-top:2px;margin-bottom:8px}.lmyui b{color:var(--ink);font-size:14px}.lmyui small{font-size:11px;margin-left:auto}
+.lmns{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:5px 16px;font-size:12px;color:var(--muted)}
 .lmold{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#EEF1F6;border-bottom:1px solid var(--line);padding:7px 16px;font-size:13px;color:var(--ink)}.lmold>b{font-size:12px;font-weight:600;color:#4A5A7A}.lmold>span{flex:1;min-width:0}.lmold>button{border:1px solid #C9D1DF;background:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;color:#4A5A7A}.lmoldc{width:100%;display:flex;flex-wrap:wrap;gap:6px}.lmoldc button{text-align:left;border:1px solid #C9D1DF;background:#fff;border-radius:99px;padding:4px 12px;font-size:13px;color:var(--ink)}.lmoldc button small{display:block;white-space:pre-line;font-size:12px;color:var(--muted);margin-top:2px}.lmb.old .lbx{opacity:.72}.lmb.old.pic .lbx{opacity:1}.lmb.old .lim{width:180px;height:180px;object-fit:cover;background:#e9e4dc}.lwold{background:#E9E4F2;color:#5B4A7A}
 .lmq .bkc{background:var(--olive);color:#fff;border-color:transparent;max-width:none}.lmq .bkc.on{background:#E6E3D9;color:var(--olive)}.bkm .skmw{max-width:420px}.bkm .skmb p{margin:0 0 8px}.bkm .bkbig{font-size:20px;font-weight:600;color:var(--ink);margin:4px 0 10px!important}.bkm .bkt{font-size:13px;color:var(--muted)}.bkm .bksrc{font-size:13px;color:var(--muted);background:#F7F6F2;border-radius:10px;padding:6px 10px}.bkm .bkw{font-size:13px;color:#A0522D}.bkfm{display:grid;gap:10px;margin-bottom:10px}.bkfm label{display:grid;gap:4px;font-size:13px;color:var(--muted)}.bkfm input,.bkfm select{font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}.bkm .skmf .btn.gh{background:#E6E3D9;color:var(--olive)}
 .lmbkb{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F3F1EA;border-bottom:1px solid var(--line);padding:6px 16px;font-size:13px;color:var(--ink)}.lmbkb small{color:var(--muted);font-size:12px}.lmbkb button{flex:none;border:0;border-radius:99px;font-size:13px;padding:6px 13px;background:var(--olive);color:#fff}.lmbkb button.gh{background:#E6E3D9;color:var(--olive)}.lmbkb .bkx{margin-left:auto}.lmbkf{flex:none;background:#F3F1EA;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-direction:column;gap:8px}.lmbkf .r{display:flex;gap:8px;flex-wrap:wrap}.lmbkf input,.lmbkf select{height:38px;margin:0;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-size:15px;width:auto}.lmbkf #bkItem{flex:1;min-width:160px}.lmbkf p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}.lmbkf p.w{color:#A0583C}.lmbkf button{border:0;border-radius:99px;font-size:14px;padding:8px 16px;background:var(--olive);color:#fff}.lmbkf button.gh{background:#E6E3D9;color:var(--olive)}.lmbkf button:disabled{opacity:.5}
@@ -3436,7 +3436,7 @@ function lmConv() {
   // 2026-12-16 Kimi：要像手機常見的聊天畫面。手機上整頁蓋滿：上面一條是客人，中間是對話，最下面是打字框
   return '<div class="lmc noswipe"><div class="lmh"><button class="lmbk" data-lmc="" aria-label="回到名單">‹</button>' + lmAv(c) + '<span class="lmhn"><b>' + esc(lmName(c)) + '</b><small>' + (c.name && lmName(c) !== c.name ? 'LINE：' + esc(c.name) + '・' : '') + (c.status === 'wait' ? '在等回覆' : c.status === 'check' ? 'AI 回好了，等妳檢查' : '回好了') + '・<a class="lmown" data-lmown>' + esc(lmOwner(c)) + ' 負責</a></small></span>' + lmModeSw(c) +
     (c.status !== 'done' ? '<button class="lmok" data-lmdone="1">' + (c.status === 'check' ? '檢查好了' : '回好了') + '</button>' : '<button class="lmok gh" data-lmdone="0">改成要回</button>') + '</div>' + lmModeBar(c) +
-    (c.acct === 'ronin' ? lmOldBar(c) + lmBg(c) : lmHasOld(c.acct) ? lmOldBar(c) : '') + '<div class="lmns">' + note + '<span id="lmQt"></span></div>' +
+    (c.acct === 'ronin' ? lmOldBar(c) + lmBg(c) : lmHasOld(c.acct) ? lmOldBar(c) : '') + (note ? '<div class="lmns">' + note + '</div>' : '') +
     '<div class="lmm" id="lmM">' + lmBubbles() + '</div>' +
     '<div class="lmcp">' + (ok && (qs.length || c.acct === 'ronin') ? '<div class="lmq">' + (c.acct === 'ronin' ? '<span id="lmBkW" style="display:contents">' + lmBkChip(c) + '</span>' : '') + qs.map(function (q) { return '<button data-lmq="' + esc(q.id) + '" title="' + esc(q.text) + '">' + esc(q.text) + '</button>'; }).join('') + '</div>' : '') +
     (A.lm.pic ? '<div class="lmpk"><img src="' + esc(A.lm.pic.pv) + '" alt=""><span>' + esc(A.lm.pic.name || '照片') + '</span><button data-lmpicx aria-label="不傳這張">×</button></div>' : '') +
@@ -3923,7 +3923,7 @@ function msgView() {
   var x = '<div class="lmo"><div class="seg tseg lma hbtabs">' + LM_ACCTS.map(function (z) { var lb = z[1] + (lmReady(z[0]) ? '' : '・還沒接'); return z[0] === a ? '<button class="on">' + lb + '</button>' : '<button data-lmacct="' + z[0] + '">' + lb + '</button>'; }).join('') + '</div>' + lmSetup() + '</div>';
   x += '<div class="lmw' + (A.lm.cur ? ' has' : '') + '"><div class="lml"><div class="seg tseg lmf"><button data-lmf="wait" class="' + (A.lm.f === 'wait' ? 'on' : '') + '">要回的 ' + w + '</button><button data-lmf="all" class="' + (A.lm.f === 'all' ? 'on' : '') + '">全部</button><button data-lmf="check" class="' + (A.lm.f === 'check' ? 'on' : '') + '">要檢查 ' + lmCount('check') + '</button>' +
     '</div>' +
-    lmYui(a) +
+    lmYui(a) + '<p class="lmyui lmqb" id="lmQt"' + (lmQtT() ? '' : ' hidden') + '>' + lmQtT() + '</p>' + // 2026-12-28 Kimi：本月已傳幾則放在名單這一層，對話裡不要出現
     (A.lm.sOpen ? '<input id="lmSq" class="lmsq" type="search" autocomplete="off" placeholder="搜尋客人名字、備註、訊息" value="' + esc(A.lm.sq || '') + '">' : '') +
     '<div id="lmTT">' + ttTodoH() + '</div><div id="lmL">' + lmList() + '</div></div>' +
     '<div class="lmv">' + (A.lm.cur ? lmConv() : '<div class="lmpc"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>點左邊的客人看對話</div>') + '</div></div>';
@@ -3953,12 +3953,16 @@ function lmAfter() {
   lmGrow();
   lmFit();
   var m = document.getElementById('lmM'); if (m) m.scrollTop = m.scrollHeight;
-  var q = document.getElementById('lmQt');
-  if (q && A.lm.quota && A.lm.quota.used != null) q.textContent = '本月已傳 ' + A.lm.quota.used + (A.lm.quota.limit ? '／' + A.lm.quota.limit : '') + ' 則';
-  if (q && lmReady() && A.lm.quota == null) {
-    A.lm.quota = {};
-    sb.functions.invoke('line-send', { body: { acct: A.lm.acct, action: 'quota' } }).then(function (r) { if (r.data) { A.lm.quota = r.data; var e = document.getElementById('lmQt'); if (e && r.data.used != null) e.textContent = '本月已傳 ' + r.data.used + (r.data.limit ? '／' + r.data.limit : '') + ' 則'; } });
-  }
+  lmQtLoad();
+}
+function lmQtT() { var q = A.lm.quota; return q && q.a === A.lm.acct && q.used != null ? '<span>本月已傳</span><b>' + esc(String(q.used)) + (q.limit ? '／' + esc(String(q.limit)) : '') + '</b><span>則</span>' : ''; }
+function lmQtLoad() {
+  var a = A.lm.acct; if (!lmReady() || (A.lm.quota && A.lm.quota.a === a)) return;
+  A.lm.quota = { a: a };
+  sb.functions.invoke('line-send', { body: { acct: a, action: 'quota' } }).then(function (r) {
+    if (!r.data || A.lm.acct !== a) return; A.lm.quota = { a: a, used: r.data.used, limit: r.data.limit };
+    var e = document.getElementById('lmQt'), h = lmQtT(); if (e) { e.innerHTML = h; e.hidden = !h; }
+  });
 }
 function lmFit() { var w = document.querySelector('.lmw'); if (!w) return; if (!window.matchMedia('(min-width:820px)').matches) { w.style.height = ''; return; } w.style.height = Math.max(440, window.innerHeight - (w.getBoundingClientRect().top + window.scrollY) - 28) + 'px'; }
 window.addEventListener('resize', function () { if (A.tab === 'soon:msg') lmFit(); });

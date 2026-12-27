@@ -795,7 +795,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 .bkfm.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bkfm label{min-width:0}.bkfm input,.bkfm select{width:100%;box-sizing:border-box}
 .vsw{position:relative;display:inline-flex;flex:none}.vsk svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}.vsk.on svg{transform:rotate(180deg)}html.pp .vsw .vsk{padding:7px 9px 7px 12px!important}html.pp .vsw .vsk.un{background:none!important;box-shadow:inset 0 0 0 1px rgba(158,101,87,.65);color:#9E6557;font-weight:500}html.pp .vsw .vsk.st{background:none!important;color:var(--muted)}html.pp .vsm button{padding:10px 12px!important;font-size:13.5px}
 html .vsm{top:calc(100% + 5px);min-width:128px;width:max-content;max-width:250px;box-shadow:0 10px 24px -8px rgba(80,66,50,.35)!important;transform-origin:calc(100% - 30px) 0}html .vsm.vup{top:auto;bottom:calc(100% + 5px);transform-origin:calc(100% - 30px) 100%}.vsm.in{animation:vsIn .18s cubic-bezier(.2,.8,.3,1)}.vsm.bye{animation:vsIn .13s ease-in reverse forwards;pointer-events:none}@keyframes vsIn{from{opacity:0;transform:scale(.7,.2)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.vsm,.vsk svg{animation:none!important;transition:none!important}}
-html.pp .krow.vshr,[data-vsn]{cursor:pointer}html.pp .vsrt>.vsk.ok,html.pp .vshr>.vsk.ok{padding:0!important;background:#7E9079!important;box-shadow:none!important;color:#F6F2EB!important}html.pp .vsk.ok svg{width:16px!important;height:16px!important;stroke:currentColor;stroke-width:2;margin:0!important}html.pp .krow.vshr .kt,html.pp .vsr .coh .vst{font-size:16px!important;font-weight:400!important;line-height:1.3;color:var(--ink)!important;letter-spacing:0}html.pp .krow.vshr .km b,html.pp .vsr .coh b{font-size:14.5px!important;font-weight:500!important;line-height:1.35}html.pp .vsrt .vsw,html.pp .vsrt>.vsk,html.pp .vshr .vsw,html.pp .vshr>.vsk{width:89px;box-sizing:border-box}html.pp .vsw .vsk{width:100%;box-sizing:border-box;justify-content:center;letter-spacing:0}html.pp .vsrt>.vsk,html.pp .vshr>.vsk{justify-content:center;letter-spacing:0}html.pp .vsrt .vsk,html.pp .vshr .vsk{height:30px!important;min-height:0!important;padding:0 9px 0 12px!important;line-height:1}
+html.pp .krow.vshr,[data-vsn]{cursor:pointer}.vshr,.vsr .coh{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.cbm{z-index:290}.cbm .skmw{max-width:420px;max-height:78%;background:#FBF8EF;animation:lmbgd .2s ease-out}.cbm.still .skmw{animation:none}.cbm .skmb.lmbgp{max-height:none;padding:2px 0 10px;animation:none}html.pp .vsrt>.vsk.ok,html.pp .vshr>.vsk.ok{padding:0!important;background:#7E9079!important;box-shadow:none!important;color:#F6F2EB!important}html.pp .vsk.ok svg{width:16px!important;height:16px!important;stroke:currentColor;stroke-width:2;margin:0!important}html.pp .krow.vshr .kt,html.pp .vsr .coh .vst{font-size:16px!important;font-weight:400!important;line-height:1.3;color:var(--ink)!important;letter-spacing:0}html.pp .krow.vshr .km b,html.pp .vsr .coh b{font-size:14.5px!important;font-weight:500!important;line-height:1.35}html.pp .vsrt .vsw,html.pp .vsrt>.vsk,html.pp .vshr .vsw,html.pp .vshr>.vsk{width:89px;box-sizing:border-box}html.pp .vsw .vsk{width:100%;box-sizing:border-box;justify-content:center;letter-spacing:0}html.pp .vsrt>.vsk,html.pp .vshr>.vsk{justify-content:center;letter-spacing:0}html.pp .vsrt .vsk,html.pp .vshr .vsk{height:30px!important;min-height:0!important;padding:0 9px 0 12px!important;line-height:1}
 html .bkm .bkdy{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}html .bkm .bkdy span{display:flex;align-items:baseline;gap:10px;width:100%;box-sizing:border-box;padding:8px 12px;white-space:nowrap}.bkdy b{flex:none;width:74px;font-weight:500;font-size:14px}.bkdy em{flex:none;min-width:3.2em;max-width:34%;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:14px}.bkdy small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}.bkdy .nr small{color:inherit}
 html .bkfm input[type=date]{height:40px;border:0;border-radius:99px;padding:0 12px 0 16px;font-weight:500}html .bkfm input:not([type=date]):not([type=checkbox]),html .bkfm textarea{border:0!important;border-radius:20px;padding:9px 16px;min-height:40px;outline:0}html .bkfm input:not([type=checkbox]),html .bkfm select,html .bkfm textarea{background-color:rgba(206,203,197,.6)!important;box-shadow:none!important;border:0!important}html .bkfm input:not([type=checkbox]):focus,html .bkfm select:focus,html .bkfm textarea:focus{background-color:rgba(196,193,186,.6)!important}
 select:focus{outline:none;box-shadow:inset 0 1px 2px rgba(110,92,72,.14),0 0 0 2px rgba(111,127,140,.25)!important}
@@ -2623,8 +2623,8 @@ function vpSave(day, r, files) {
     });
   });
 }
-function vpFind(id) { var c = vsS().d[vsS().day] || {}; return (c.ph || []).concat(A.rmPh && A.rmPh.l || []).filter(function (p) { return String(p.id) === String(id); })[0]; }
-function vpMod(h) { var b = document.getElementById('vpMod'); if (!b) { b = document.createElement('div'); b.id = 'vpMod'; document.body.appendChild(b); } b.innerHTML = h; document.body.classList.toggle('skon', !!h); }
+function vpFind(id) { var c = vsS().d[vsS().day] || {}, rv = A.lm && A.lm.rv || {}; return (c.ph || []).concat(A.rmPh && A.rmPh.l || [], Object.keys(rv).reduce(function (a, k) { return a.concat(rv[k].p || []); }, [])).filter(function (p) { return String(p.id) === String(id); })[0]; }
+function vpMod(h) { var b = document.getElementById('vpMod'); if (!b) { b = document.createElement('div'); b.id = 'vpMod'; document.body.appendChild(b); } b.innerHTML = h; document.body.classList.toggle('skon', !!h || !!document.querySelector('#cbW .skm')); }
 function vpBox(t, body, foot) { return '<div class="skm bkm" data-vpbg><div class="skmw"><div class="skmh"><div><b>' + t + '</b></div><button class="skmx" data-vpx aria-label="關閉">×</button></div><div class="skmb">' + body + '</div><div class="skmf">' + foot + '</div></div></div>'; }
 function vpView(id) {
   var p = vpFind(id); if (!p) return;
@@ -3840,6 +3840,7 @@ document.addEventListener('input', function (e) { var f = A.lm && A.lm.bkm; if (
 document.addEventListener('change', function (e) { var f = A.lm && A.lm.bkm; if (!f) return; if (e.target.id === 'bkDate') { f.date = e.target.value; bkPaint(); bkDayLoad(f.date); } if (e.target.id === 'bkTime') { f.time = e.target.value; var w = document.getElementById('bkDayW'); if (w) w.innerHTML = bkDayH(); } });
 // 2026-12-17 Kimi：浪人每個聊天最上面放「客人背景」，AI 先從舊對話寫好，Kimi 和 Lucas 都可以直接改（存在 ronin_customers.bg_note，AI 之後不會蓋掉）
 function lmRc(c) {
+  if (c && c.rmr) return c.rmr;
   var L = A.rm || [], r = L.filter(function (x) { return x.line_user_id && x.line_user_id === c.user_id; })[0]; if (r) return r;
   var nm = String(c.name || '').trim(); if (!nm) return null;
   var m = L.filter(function (x) { return String(x.oa_name || '').trim() === nm; }); return m.length === 1 ? m[0] : null;
@@ -3926,6 +3927,7 @@ function lmBgSrc(c) {
 function lmRvKey(c) { var ph = lmPh((lmRc(c) || {}).phone); return { ph: /^09\d{8}$/.test(ph) ? ph : '', uid: c.user_id }; }
 function lmRv(c) { return (A.lm.rv || {})[c.user_id] || { t: {}, p: [] }; }
 function lmRvPaint(uid) {
+  if (A.cb && A.cb.c.user_id === uid) cbPaint();
   var c = lmCur(), el = document.getElementById('lmBg'); if (!el || !c || c.user_id !== uid || A.lm.bgEd || A.lm.rvEd) return;
   var o = el.querySelector('.lmbgp'), y = o ? o.scrollTop : 0; el.outerHTML = lmBg(c); o = document.querySelector('#lmBg .lmbgp'); if (o) { o.classList.add('still'); o.scrollTop = y; }
 }
@@ -3941,12 +3943,12 @@ function lmRvSave(day) {
   var c = lmCur(), tx = document.getElementById('lmRvTx'); if (!c || !tx) return; var K = lmRvKey(c), v = lmRv(c), o = v.t[day], x = { ckey: o ? o.ckey : K.ph || K.uid, day: day, text: tx.value.trim().slice(0, 500), manual: true, by_who: whoName(), updated_at: new Date().toISOString() };
   sb.from('ronin_visit_reviews').upsert(x, { onConflict: 'ckey,day' }).then(function (b) { if (b.error) return toast('沒存成功，再按一次'); v.t[day] = x; A.lm.rvEd = ''; toast('存好了'); lmRvPaint(c.user_id); });
 }
-function lmRvOne(c, z, seen) { // 同一天有兩筆，回顧和照片只放第一筆
+function lmRvOne(c, z, seen, ro) { // 同一天有兩筆，回顧和照片只放第一筆
   if (z.day > today() || seen[z.day]) return ''; seen[z.day] = 1;
   var v = lmRv(c), o = v.t[z.day], t = o ? o.text : '', ph = v.p.filter(function (p) { return p.day === z.day; });
-  if (A.lm.rvEd === z.day) return '<textarea id="lmRvTx" rows="3" placeholder="那天發生什麼事">' + esc(t) + '</textarea><div class="lmbga"><button class="btn gh" data-lmrvx>取消</button><button class="btn" data-lmrvs="' + z.day + '">存</button></div>';
+  if (!ro && A.lm.rvEd === z.day) return '<textarea id="lmRvTx" rows="3" placeholder="那天發生什麼事">' + esc(t) + '</textarea><div class="lmbga"><button class="btn gh" data-lmrvx>取消</button><button class="btn" data-lmrvs="' + z.day + '">存</button></div>';
   var ing = !o && v.ing && z.st !== 'wait' && z.st !== 'ask';
-  return (t ? '<p class="lmrl">' + t.split('\n').map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '<button class="ttlk" data-lmrve="' + z.day + '">改</button></p>' : ing ? '<p class="mu">整理中…</p>' : '') +
+  return (t ? '<p class="lmrl">' + t.split('\n').map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + (ro ? '' : '<button class="ttlk" data-lmrve="' + z.day + '">改</button>') + '</p>' : ing ? '<p class="mu">整理中…</p>' : '') +
     (ph.length ? '<div class="vpr">' + ph.map(function (p) { return '<button class="vpt" data-vpv="' + p.id + '" aria-label="看照片">' + (vpU(p.thumb) ? '<img src="' + esc(vpU(p.thumb)) + '" alt="" loading="lazy">' : '') + (p.sent_at ? '<i>已傳</i>' : '') + '</button>'; }).join('') + '</div>' : '');
 }
 // 展開客人背景時點一下對話＝收起來（正在改字的時候不收）
@@ -3958,15 +3960,50 @@ function lmBg(c) {
   var s = lmBgSrc(c), v = s.o[s.f] || '';
   if (A.lm.bgEd && !v) { var lo = lmLc(c); if (lo && lo.last_talked_at) v = '上次對話 ' + lmOldD(lo.last_talked_at) + '\n・'; }
   if (A.lm.bgEd) return '<div class="lmbgw on" id="lmBg"><div class="lmbgc"><div class="lmbgh"><b>客人背景</b></div><div class="lmbgp still"><div class="lmbg ed"><textarea id="lmBgTx" rows="5" placeholder="上次對話 2024/1/14&#10;・只來拆過耳環&#10;・改約過 3 次">' + esc(v) + '</textarea><div class="lmbga"><button class="btn gh" data-lmbgx>取消</button><button class="btn" data-lmbgs>存</button></div></div></div></div></div>'; // 2026-12-28 Kimi 07:20：像 LINE 公告，圓角卡片浮在對話上面，展開也不把對話擠下去
-  var cv = cvGet(c.user_id, (lmRc(c) || {}).phone, function () { if (A.tab === 'soon:msg' && !A.lm.bgEd && lmCur() && lmCur().user_id === c.user_id) { var el = document.getElementById('lmBg'); if (el) el.outerHTML = lmBg(c); } }); // 來店結果自動帶進來，不用手寫
-  var on = A.lm.bgOn, T = today(), md = function (d) { return (Math.abs(new Date(d) - new Date(T)) < 2e10 ? '' : d.slice(0, 4) + '/') + mcMD(d); }, n = +(lmRc(c) || {}).orders_count || 0;
+  var B = lmBgIn(c, function () { if (A.tab === 'soon:msg' && !A.lm.bgEd && lmCur() && lmCur().user_id === c.user_id) { var el = document.getElementById('lmBg'); if (el) el.outerHTML = lmBg(c); } }), on = A.lm.bgOn;
+  if (on) setTimeout(function () { lmRvLoad(c); }, 0);
+  return '<div class="lmbgw' + (on ? ' on' : '') + '" id="lmBg"><div class="lmbgc"><button class="lmbgh" data-lmbgo aria-expanded="' + !!on + '"><b>客人背景</b><span>' + B.hd + '</span><svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg></button>' + (on ? '<div class="lmbgp">' + B.body + '</div>' : '') + '</div></div>';
+}
+// 客人背景的內容：客服對話上面那張卡片、現場服務長按彈出的視窗共用（ro＝只看不改）
+function lmBgIn(c, done, ro) {
+  var s = lmBgSrc(c), v = s.o[s.f] || '', cv = cvGet(/^U/.test(c.user_id) ? c.user_id : '', (lmRc(c) || {}).phone, done); // 來店結果自動帶進來，不用手寫
+  var T = today(), md = function (d) { return (Math.abs(new Date(d) - new Date(T)) < 2e10 ? '' : d.slice(0, 4) + '/') + mcMD(d); }, n = +(lmRc(c) || {}).orders_count || 0;
   var came = cv.filter(function (z) { return z.st === 'paid' || z.st === 'came' || z.st === 'none'; })[0], nx = cv.filter(function (z) { return z.day >= T && z !== came; }).pop(), seen = {};
   var hd = [n ? '消費 ' + n + ' 次' : '', came ? '上次 ' + md(came.day) : '', nx ? md(nx.day) + ' ' + cvSt(nx) : ''].filter(Boolean).join('・') || (v ? '有備註' : '');
-  if (on) setTimeout(function () { lmRvLoad(c); }, 0);
-  return '<div class="lmbgw' + (on ? ' on' : '') + '" id="lmBg"><div class="lmbgc"><button class="lmbgh" data-lmbgo aria-expanded="' + !!on + '"><b>客人背景</b><span>' + hd + '</span><svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg></button>' + (on ? '<div class="lmbgp">' +
+  return { hd: hd, body:
     (v || !cv.length ? '<div class="lmbgn"><p>' + (v ? esc(v) : '<span class="muted">還沒有紀錄</span>') + '</p></div>' : '') + // 2026-12-28 Kimi 07:24：取消自己寫備註，以前寫的照樣顯示
-    cv.map(function (z) { return '<div class="co cvr"><div class="coh"><em class="vst">' + md(z.day) + '</em><span><b>' + esc(bkNote(z.purpose, z.item) || '現場') + '</b></span><span class="lmbgs">' + cvSt(z) + '</span></div>' + lmRvOne(c, z, seen) + '</div>'; }).join('') + '</div>' : '') + '</div></div>';
+    cv.map(function (z) { return '<div class="co cvr"><div class="coh"><em class="vst">' + md(z.day) + '</em><span><b>' + esc(bkNote(z.purpose, z.item) || '現場') + '</b></span><span class="lmbgs">' + cvSt(z) + '</span></div>' + lmRvOne(c, z, seen, ro) + '</div>'; }).join('') };
 }
+// 2026-12-28 Kimi 07:30：現場服務（首頁和整頁）長按客人 → 彈出視窗看客人背景；輕點一樣去客服對話
+function cbC(r) {
+  var c = r.luid && (A.lm.cts || []).filter(function (x) { return x.acct === 'ronin' && x.user_id === r.luid; })[0]; if (c) return c;
+  var m = r.cid && rmById(r.cid); return m ? { acct: 'ronin', user_id: m.line_user_id || 'rm:' + m.id, name: m.name, nick: m.name, rmr: m } : null;
+}
+function cbOpen(r) { var c = cbC(r); if (!c) return; A.cb = { c: c, name: r.name }; lmRvLoad(c); cbPaint(); }
+function cbPaint() {
+  var w = document.getElementById('cbW'); if (!A.cb) { if (w) w.innerHTML = ''; if (!document.querySelector('#vpMod .skm')) document.body.classList.remove('skon'); return; }
+  if (!w) { w = document.createElement('div'); w.id = 'cbW'; document.body.appendChild(w); }
+  var c = A.cb.c, o = w.querySelector('.skmb'), y = o ? o.scrollTop : 0, B = lmBgIn(c, function () { if (A.cb && A.cb.c === c) cbPaint(); }, true), x = lmNP(c), ph = lmPh(x[1] || (lmRc(c) || {}).phone);
+  w.innerHTML = '<div class="skm cbm' + (o ? ' still' : '') + '" data-cbx><div class="skmw" role="dialog" aria-label="客人背景"><div class="skmh"><div><b>' + esc(A.cb.name || x[0]) + '</b><small>' + [ph, B.hd].filter(Boolean).join('・') + '</small></div><button class="skmx" data-cbx aria-label="關閉">×</button></div><div class="skmb lmbgp">' + B.body + '</div></div></div>';
+  o = w.querySelector('.skmb'); if (o) o.scrollTop = y; document.body.classList.add('skon');
+}
+document.addEventListener('click', function (e) { var t = e.target; if (A.cb && t.hasAttribute && t.hasAttribute('data-cbx')) { A.cb = null; cbPaint(); } });
+(function () {
+  var tm = 0, sx = 0, sy = 0, fired = 0;
+  function clr() { if (tm) { clearTimeout(tm); tm = 0; } }
+  function row(e) { // 按在狀態、相機上的不算
+    var t = e.target; if (!t.closest || t.closest('.vsw,.vsk,.vsm,.vpa,.vpr,.vpsb,.ttlk')) return null; var w = t.closest('.vshr,.vsr'), b = w && w.querySelector('[data-vsn]'); if (!b) return null;
+    var q = b.getAttribute('data-vsn').split('|'); return ((vsS().d[q[0]] || {}).rows || [])[+q[1]] || null;
+  }
+  function go(r) { fired = Date.now(); var s = window.getSelection && window.getSelection(); if (s) s.removeAllRanges(); cbOpen(r); }
+  document.addEventListener('pointerdown', function (e) { clr(); fired = 0; if (e.button > 0) return; var r = row(e); if (!r) return; sx = e.clientX; sy = e.clientY; tm = setTimeout(function () { tm = 0; go(r); }, 480); }, true);
+  document.addEventListener('pointermove', function (e) { if (tm && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) clr(); }, true);
+  ['pointerup', 'pointercancel'].forEach(function (k) { document.addEventListener(k, clr, true); });
+  document.addEventListener('scroll', clr, true);
+  // 長按放開的那一下不要當成點（不要跳去對話、也不要把視窗關掉）
+  document.addEventListener('click', function (e) { if (fired) { fired = 0; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('contextmenu', function (e) { var r = row(e); if (!r) return; e.preventDefault(); if (!fired && !A.cb) { clr(); go(r); fired = 0; } });
+})();
 // 2026-12-17 Kimi：客人背景按換行，新的一行自動加「・」（打中文選字時按 Enter 不算）
 document.addEventListener('keydown', function (e) {
   var t = e.target; if (!t || t.id !== 'lmBgTx' || e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;

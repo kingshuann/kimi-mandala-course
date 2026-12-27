@@ -863,6 +863,7 @@ html.pp .hbpg .prl .prw .m b{font-size:13px;font-weight:400;color:#4A453E}html.p
 html.pp .hbwkpg .plb{align-items:baseline;margin:34px 0 6px}html.pp .hbwkpg .plb b{font-family:inherit;font-weight:600;font-size:17px;letter-spacing:.08em;color:var(--olive)}html.pp .hbwkpg .plb span{line-height:1;color:var(--soft)}
 .pwexd{padding:0 30px 6px 0}.pwexd .pwex{margin-top:0}
 .lmq .bktt{margin-left:8px}.bkm .ttl{display:block;width:100%;box-sizing:border-box;text-align:left;border:1px solid transparent;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:#F7F6F2;border-radius:10px;padding:10px 12px;margin:10px 0 0!important;word-break:break-all;cursor:text}.bkm .tte{border-color:var(--olive);outline:0}.bkm .tth{font-style:normal;font-weight:400;color:var(--soft,#A9A193);-webkit-user-select:none;user-select:none}.bkm .ttc .tth{font-size:13px}.bkm .ttlk{background:none;border:0;padding:6px 0 0;font-size:13px;color:var(--olive);text-decoration:underline}.bkm .ttcs{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}.bkm .ttc{text-align:left;border:1px solid var(--line,#CEC5B7);background:none;border-radius:10px;padding:8px 10px;font-size:14px;color:var(--ink)}.bkm .ttc.on{border-color:var(--olive);box-shadow:inset 0 0 0 1px var(--olive)}.bkm .ttc small{display:block;font-size:11px;color:var(--muted)}
+.bkm .skmf{flex-wrap:wrap}.bkfm.two{grid-template-columns:1fr 1fr}.bkfm.two input,.bkfm.two select{min-width:0;width:100%;box-sizing:border-box}.bkm .skmf .btn.fw{flex:1 0 100%}.bkm .bkwho{display:block;width:100%;box-sizing:border-box;text-align:left;border:0;font:inherit;font-size:15px;color:var(--ink);background:#F7F6F2;border-radius:10px;padding:8px 10px;margin:0 0 8px}.bkm .bkwho .tth,.bkm .bkwc .tth{font-size:13px}.bkm .bklb{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}.bkpu{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.bkpu button{border:1px solid var(--line,#CEC5B7);background:none;border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;color:var(--muted)}.bkpu button.on{background:var(--olive);border-color:var(--olive);color:#fff}.bkdy{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.bkdy span{background:#E6E3D9;border-radius:8px;padding:4px 9px;font-size:13px;color:var(--ink)}.bkdy span.nr{background:rgba(160,82,45,.14);color:#A0522D}.bkm .bkok{font-size:14px;color:var(--olive);margin:0 0 4px}.bkm .bkok.no{color:#A0522D}
 .lmr em{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.lmr em .lvt{font-style:normal;font-size:11px;line-height:1;padding:4px 0;width:5.2em;box-sizing:border-box;text-align:center;border-radius:6px;white-space:nowrap;letter-spacing:.02em}.lvt.vo{background:#E3E8DC;color:#3D4936}.lvt.vf{background:#F1E6D8;color:#8A5A2B}.lvt.vn{background:#EFEDE8;color:#8C857A}.lvt.vb{background:#E6E9F0;color:#4A5A7A}.lvt.vq{background:#F3EFE6;color:#A08C6A}
 </style>
 </head>
@@ -3174,6 +3175,40 @@ function bkDetect() {
   if (!t) return null;
   return { date: d.v, time: t.v, src: [ms[d.k], t.m].filter(function (m, i, a) { return a.indexOf(m) === i; }).map(function (m) { return m.text.replace(/\s+/g, ' ').slice(0, 60); }) };
 }
+// 2026-12-27 Kimi「現在先做」：按一次就在後台登記好（姓名、電話、來做什麼），可以「只登記，不傳」、可以「改時間」，同一天有別的預約會先提醒
+var BK_PU = ['穿洞', '買飾品', '戴回去', '拆耳環', '看傷口'];
+function bkGuess() { // 從客人最近兩週的話猜來做什麼，她可以改
+  var t = (A.lm.msgs || []).filter(function (m) { return m.dir === 'in' && m.kind === 'text' && m.text && Date.now() - new Date(m.at).getTime() < 14 * 864e5; }).slice(-15).map(function (m) { return m.text; }).join('\n');
+  if (/戴回|裝回|代戴|幫.{0,3}戴|掉了|掉出/.test(t)) return '戴回去';
+  if (/(拆|拿掉|取下|卸).{0,4}(耳環|飾品|下來)?/.test(t) && /拆|拿掉|取下/.test(t) && !/想穿|要穿|穿洞|打洞/.test(t)) return '拆耳環';
+  if (/想穿|要穿|穿洞|打洞|穿孔|耳骨|耳垂|肚臍|鼻翼|部位\s*[:：]\s*\S/.test(t)) return '穿洞';
+  if (/發炎|流膿|紅腫|肉芽|傷口/.test(t)) return '看傷口';
+  if (/買|挑|選購|看(一下)?(飾品|耳環)/.test(t)) return '買飾品';
+  return '';
+}
+function bkWho(k) { if (k.name) return k.name; var c = (A.lm.cts || []).filter(function (x) { return x.acct === 'ronin' && x.user_id === k.user_id; })[0]; return c ? lmNP(c)[0] : (k.phone || '沒寫姓名'); }
+function bkDayLoad(date) { // 那天已經登記的預約（只有後台登記過的才看得到）
+  if (!date) return; A.lm.bkD = A.lm.bkD || {};
+  sb.from('ronin_bookings').select('id,at,user_id,name,phone').eq('acct', 'ronin').eq('status', 'booked').gte('at', new Date(date + 'T00:00:00+08:00').toISOString()).lte('at', new Date(date + 'T23:59:59+08:00').toISOString()).order('at').then(function (r) {
+    A.lm.bkD[date] = r.error ? null : (r.data || []); var w = document.getElementById('bkDayW'); if (w) w.innerHTML = bkDayH();
+  });
+}
+function bkDayH() {
+  var f = A.lm.bkm; if (!f || !f.date) return ''; var l = (A.lm.bkD || {})[f.date]; if (l === undefined) return '';
+  if (l === null) return '<p class="bkw">沒讀到那天的其他預約，請先看一下 TimeTree。</p>';
+  l = l.filter(function (k) { return !f.k || k.id !== f.k.id; });
+  if (!l.length) return '<p class="bkt">那天後台還沒有其他預約。</p>';
+  var me = f.time ? new Date(f.date + 'T' + f.time + ':00+08:00').getTime() : 0, near = [];
+  var h = l.map(function (k) { var gap = Math.round(Math.abs(new Date(k.at).getTime() - me) / 6e4), n = me && gap < 60; if (n) near.push(bkHm(k.at) + ' ' + bkWho(k) + (gap ? '（差 ' + gap + ' 分鐘）' : '（同一個時間）')); return '<span' + (n ? ' class="nr"' : '') + '>' + bkHm(k.at) + ' ' + esc(bkWho(k)) + '</span>'; }).join('');
+  return '<span class="bklb">那天已經有（只列後台登記過的）</span><div class="bkdy">' + h + '</div>' + (near.length ? '<p class="bkw">時間很近：' + esc(near.join('、')) + '，確定要約嗎？</p>' : '');
+}
+function bkPuH(f) { return '<span class="bklb">來做什麼（可不選）</span><div class="bkpu">' + BK_PU.map(function (x) { return '<button data-bkpu="' + x + '"' + (f.pu === x ? ' class="on"' : '') + '>' + x + '</button>'; }).join('') + '</div>'; }
+function bkNpH(n, p) { n = String(n || '').trim(); p = lmPh(p); return (n ? esc(n) : '<i class="tth">缺姓名</i>') + ' ' + (p ? esc(p) : '<i class="tth">缺電話</i>'); }
+function bkWhoH(f) {
+  if ((f.cands || []).length > 1 && !f.npEd) return '<span class="bklb">客人資料兩邊寫的不一樣，點對的那個</span><div class="ttcs">' + f.cands.map(function (x, i) { return '<button class="ttc bkwc' + (f.n === x.n && f.p === x.p ? ' on' : '') + '" data-bkc="' + i + '"><small>' + esc(x.src) + '</small>' + bkNpH(x.n, x.p) + '</button>'; }).join('') + '</div>';
+  return '<span class="bklb">客人（點一下可以改）</span><button class="bkwho" data-bkedit title="點一下可以改">' + bkNpH(f.n, f.p) + '</button>';
+}
+function bkNew(c, g) { var cs = ttCands(c); return { u: c.user_id, mode: g ? 'ask' : 'none', date: g ? g.date : '', time: g ? g.time : '14:00', src: g ? g.src : [], item: '', cands: cs, n: cs[0] ? cs[0].n : '', p: cs[0] ? cs[0].p : '', pu: bkGuess() }; }
 function bkLabel(date, time) { return bkDay(date + 'T' + time + ':00+08:00') + ' ' + bkHm(date + 'T' + time + ':00+08:00'); }
 function lmBkChip(c) {
   var l = ((A.lm.bk || {})[c.user_id] || []).filter(function (k) { return new Date(k.at).getTime() > Date.now(); });
@@ -3187,33 +3222,45 @@ function bkOffW(date) {
   if ((A.lm.bkOff || []).indexOf(date) >= 0) return '<p class="bkw">這天是臨時休假日，確定要約這天嗎？</p>';
   return new Date(date + 'T12:00:00+08:00').getDay() === 2 ? '<p class="bkw">這天是週二公休日，確定要約這天嗎？</p>' : '';
 }
+function bkDtH(f) { return '<label>日期<input type="date" id="bkDate" value="' + esc(f.date || '') + '" min="' + today() + '"></label><label>時間<select id="bkTime">' + bkTimes().concat(f.time && bkTimes().indexOf(f.time) < 0 ? [f.time] : []).sort().map(function (t) { return '<option value="' + t + '"' + (t === f.time ? ' selected' : '') + '>' + bkTl(t) + '</option>'; }).join('') + '</select></label>'; }
+function bkGoH(f, rest) { var x = f.ing ? ' disabled' : ''; return '<button class="btn" data-bkgo' + x + '>' + (f.ing === 1 ? '傳送中…' : '確認') + '</button>' + rest + '<button class="btn gh fw" data-bkq' + x + '>' + (f.ing === 2 ? '登記中…' : '只登記，不傳訊息') + '</button>'; }
 function bkModal() {
   var f = A.lm.bkm, c = lmCur(); if (!f || !c || f.u !== c.user_id) return '';
   var live = A.lm.bkLive ? '' : '<p class="bkt">測試中：只會傳給 Kimi、Lucas 的私人 LINE。</p>', body, foot, ttl = '傳送預約成功訊息';
   if (f.mode === 'tt') {
-    ttl = '複製客人資訊';
+    ttl = f.ttl || '複製客人資訊';
     // 2026-12-26 Kimi：姓名、電話兩個輸入欄不要；只留 💎 那一行，點那一行就能改；缺的用淡字提示（不會複製進去）；兩邊資料不同時各列一行讓她點
     var cands = (f.cands || []).length > 1 && f.custom == null ? '<p class="bkt">兩邊寫的不一樣，點你要的那一行（再點一次可以改）：</p><div class="ttcs">' + f.cands.map(function (x, i) { var on = f.n === x.n && f.p === x.p; return '<button class="ttc' + (on ? ' on' : '') + '" data-ttc="' + i + '"><small>' + esc(x.src) + '</small>' + ttLineH({ at: f.at, n: x.n, p: x.p }) + '</button>'; }).join('') + '</div>' : '';
     var main = f.edit ? '<input class="ttl tte" id="ttE" value="' + esc(f.custom != null ? f.custom : ttLine(f)) + '" autocomplete="off">' : '<button class="ttl" data-ttedit title="點一下可以改">' + (f.custom != null ? esc(f.custom) : ttLineH(f)) + '</button>';
     if (cands && !f.edit) main = ''; // 兩種寫法時只列兩行讓她點；點已選的那行再點一次就能改
     else if (cands) cands = '';
-    body = '<p class="bkt">' + bkDay(f.at) + ' ' + bkHm(f.at) + '（核對用，不會複製進去）</p>' + cands + main +
+    body = (f.ok || []).map(function (x) { return '<p class="bkok' + (x[0] ? '' : ' no') + '">' + (x[0] ? '✓ ' : '！ ') + esc(x[1]) + '</p>'; }).join('') + bkEsH(f) + (f.tip ? '<p class="bkw" style="margin-top:8px">' + esc(f.tip) + '</p>' : '') + (f.ok ? '<span class="bklb">貼到 TimeTree 的那一行</span>' : '') +
+      '<p class="bkt">' + bkDay(f.at) + ' ' + bkHm(f.at) + '（核對用，不會複製進去）</p>' + cands + main +
       (f.nickUsed && f.custom == null ? '<p class="bkw">姓名是 LINE 名字，不一定是本名</p>' : '') + (!f.n && f.nick && f.custom == null && !f.edit ? '<button class="ttlk" data-ttnick>先用 LINE 名字「' + esc(f.nick) + '」</button>' : '');
     foot = '<button class="btn" data-ttcopy>' + (f.copied ? '已複製 ✓' : '複製') + '</button><button class="btn gh" data-bkclose>關閉</button>';
   } else if (f.mode === 'booked') {
     var k = f.k; ttl = '已預約';
-    body = '<p class="bkbig">' + bkDay(k.at) + ' ' + bkHm(k.at) + '</p>' + (k.item ? '<p class="bkt">' + esc(k.item) + '</p>' : '') + '<p class="bkt">取消預約不會傳訊息給客人。</p>';
-    foot = '<button class="btn gh" data-bkx="' + k.id + '">' + (A.lm.bkxq === k.id ? '確定取消預約？' : '取消預約') + '</button><button class="btn" data-bkclose>關閉</button>';
+    var more = ((A.lm.bk || {})[c.user_id] || []).filter(function (x) { return x.id !== k.id && new Date(x.at).getTime() > Date.now(); });
+    body = '<p class="bkbig">' + bkDay(k.at) + ' ' + bkHm(k.at) + '</p>' + (k.name || k.phone ? '<p class="bkt">' + esc([k.name, k.phone].filter(Boolean).join(' ')) + '</p>' : '') + (k.purpose || k.item ? '<p class="bkt">' + esc([k.purpose, k.item].filter(Boolean).join('・')) + '</p>' : '') +
+      (k.confirm_at ? '' : '<p class="bkw">只有登記，還沒傳預約成功訊息給客人。</p>') +
+      more.map(function (x) { return '<button class="ttlk" data-bkpick="' + x.id + '">另一筆：' + bkDay(x.at) + ' ' + bkHm(x.at) + '</button>'; }).join('<br>') +
+      '<p class="bkt" style="margin-top:8px">取消預約不會傳訊息給客人。</p><button class="ttlk" data-bkmore>＋ 幫這位客人再約一筆</button>';
+    foot = (k.confirm_at ? '' : '<button class="btn fw" data-bksend' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '傳預約成功訊息給客人') + '</button>') +
+      '<button class="btn' + (k.confirm_at ? '' : ' gh') + '" data-bkmove>改時間</button><button class="btn gh" data-bkx="' + k.id + '">' + (A.lm.bkxq === k.id ? '確定取消？' : '取消預約') + '</button><button class="btn gh" data-bkclose>關閉</button>';
+  } else if (f.mode === 'move') {
+    ttl = '改時間';
+    body = '<p class="bkt">原本：' + bkDay(f.k.at) + ' ' + bkHm(f.k.at) + '</p>' + '<div class="bkfm two">' + bkDtH(f) + '</div>' + bkOffW(f.date) + '<div id="bkDayW">' + bkDayH() + '</div>' + live;
+    foot = '<button class="btn fw" data-bkmgo="1"' + (f.ing ? ' disabled' : '') + '>' + (f.ing === 1 ? '傳送中…' : '改好，並傳新的時間給客人') + '</button><button class="btn gh" data-bkmgo="0"' + (f.ing ? ' disabled' : '') + '>' + (f.ing === 2 ? '改時間中…' : '只改時間，不傳') + '</button><button class="btn gh" data-bkclose>取消</button>';
   } else if (f.mode === 'ask') {
-    body = '<p class="bkt">從對話抓到的預約時間，對嗎？</p><p class="bkbig">' + bkLabel(f.date, f.time) + '</p>' + (f.src || []).map(function (s) { return '<p class="bksrc">「' + esc(s) + '」</p>'; }).join('') + bkOffW(f.date) + live;
-    foot = '<button class="btn" data-bkgo' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '確認') + '</button><button class="btn gh" data-bkedit>修改</button><button class="btn gh" data-bkclose>取消</button>';
+    body = '<p class="bkt">從對話抓到的預約時間，對嗎？</p><p class="bkbig">' + bkLabel(f.date, f.time) + '</p>' + (f.src || []).map(function (s) { return '<p class="bksrc">「' + esc(s) + '」</p>'; }).join('') + bkOffW(f.date) + '<div id="bkDayW">' + bkDayH() + '</div>' + bkWhoH(f) + bkPuH(f) + live;
+    foot = bkGoH(f, '<button class="btn gh" data-bkedit>修改</button><button class="btn gh" data-bkclose>取消</button>');
   } else if (f.mode === 'none') {
     body = '<p class="bkbig">沒有抓取到預約訊息</p><p class="bkt">對話裡找不到約好的日期和時間。</p>';
     foot = '<button class="btn" data-bkedit>＋ 手動新增</button><button class="btn gh" data-bkclose>取消</button>';
   } else {
-    body = '<div class="bkfm"><label>日期<input type="date" id="bkDate" value="' + esc(f.date || '') + '" min="' + today() + '"></label><label>時間<select id="bkTime">' + bkTimes().concat(f.time && bkTimes().indexOf(f.time) < 0 ? [f.time] : []).sort().map(function (t) { return '<option value="' + t + '"' + (t === f.time ? ' selected' : '') + '>' + bkTl(t) + '</option>'; }).join('') + '</select></label><label>備註（只有後台看得到，可不填）<input id="bkItem" autocomplete="off" value="' + esc(f.item || '') + '"></label></div>' +
-      bkOffW(f.date) + live;
-    foot = '<button class="btn" data-bkgo' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '確認') + '</button><button class="btn gh" data-bkclose>取消</button>';
+    body = '<div class="bkfm two">' + bkDtH(f) + '</div>' + bkOffW(f.date) + '<div id="bkDayW">' + bkDayH() + '</div><div class="bkfm two"><label>姓名<input id="bkN" autocomplete="off" value="' + esc(f.n || '') + '"></label><label>電話<input id="bkP" type="tel" inputmode="tel" autocomplete="off" value="' + esc(f.p || '') + '"></label></div>' + bkPuH(f) +
+      '<div class="bkfm"><label>備註（只有後台看得到，可不填）<input id="bkItem" autocomplete="off" value="' + esc(f.item || '') + '"></label></div>' + live;
+    foot = bkGoH(f, '<button class="btn gh" data-bkclose>取消</button>');
   }
   return '<div class="skm bkm" data-bkbg><div class="skmw"><div class="skmh"><div><b>' + ttl + '</b></div><button class="skmx" data-bkclose aria-label="關閉">×</button></div><div class="skmb">' + body + '</div><div class="skmf">' + foot + '</div></div></div>';
 }
@@ -3230,10 +3277,20 @@ function ttCands(c) {
   if (c.nick) { var s2 = ttSplit(c.nick); add('後台名稱', s2.n, s2.p); }
   return out;
 }
-function ttOpen(at) {
+var BK_ES = { 'had': [1, 'EasyStore 本來就有這位客人'], 'new': [1, 'EasyStore 建好這位客人了'], nophone: [0, 'EasyStore 沒建：缺電話'], noname: [0, 'EasyStore 沒建：缺姓名'], fail: [0, 'EasyStore 沒建成功'] };
+function bkEsH(f) { var x = BK_ES[f.es]; return x ? '<p class="bkok' + (x[0] ? '' : ' no') + '">' + (x[0] ? '✓ ' : '！ ') + x[1] + '</p>' + (x[0] ? '' : '<button class="ttlk" data-bkes' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '建立中…' : f.es === 'fail' ? '再試一次' : '下面那行補好後，按這裡建立') + '</button>') : ''; }
+function bkEsGo() {
+  var f = A.lm.bkm; if (!f || !f.id || f.ing) return;
+  var e = document.getElementById('ttE'); if (e) f.custom = e.value;
+  var sp = f.custom != null ? ttSplit(f.custom.replace(/^\s*💎?\s*\d{1,2}\.\d{0,2}\s*/, '')) : { n: f.n, p: f.p };
+  f.ing = 1; f.edit = 0; bkPaint();
+  sb.functions.invoke('booking', { body: { action: 'es_retry', id: f.id, name: sp.n, phone: sp.p, by: whoName() } }).then(function (r) { f.ing = 0; if (r.error) toast('沒建成功，請再試一次'); else f.es = r.data && r.data.es; if (A.lm.bkm === f) bkPaint(); });
+}
+function ttOpen(at, o) {
   var c = lmCur(); if (!c) return;
-  if (!at) { var l = ((A.lm.bk || {})[c.user_id] || []).filter(function (k) { return new Date(k.at).getTime() > Date.now(); }); if (!l.length) return; at = l[0].at; }
-  var cs = ttCands(c), f = { u: c.user_id, mode: 'tt', at: at, cands: cs, n: cs[0] ? cs[0].n : '', p: cs[0] ? cs[0].p : '', nick: String(c.name || '').trim() };
+  if (!at) { var l = ((A.lm.bk || {})[c.user_id] || []).filter(function (k) { return new Date(k.at).getTime() > Date.now(); }); if (!l.length) return; at = l[0].at; if (l[0].name || l[0].phone) o = { n: l[0].name, p: l[0].phone }; }
+  var cs = o && (o.n || o.p) ? [{ src: '登記的', n: String(o.n || '').trim(), p: lmPh(o.p) }] : ttCands(c), f = { u: c.user_id, mode: 'tt', at: at, cands: cs, n: cs[0] ? cs[0].n : '', p: cs[0] ? cs[0].p : '', nick: String(c.name || '').trim() };
+  if (o) ['ok', 'es', 'id', 'tip', 'ttl'].forEach(function (x) { f[x] = o[x]; });
   A.lm.bkm = f; bkPaint();
 }
 document.addEventListener('input', function (e) {
@@ -3255,22 +3312,46 @@ function bkPaint() {
 function bkOpen() {
   var c = lmCur(); if (!c) return;
   var l = ((A.lm.bk || {})[c.user_id] || []).filter(function (k) { return new Date(k.at).getTime() > Date.now(); });
+  A.lm.bkD = {};
   if (l.length) A.lm.bkm = { u: c.user_id, mode: 'booked', k: l[0] };
-  else { var g = bkDetect(); A.lm.bkm = g ? { u: c.user_id, mode: 'ask', date: g.date, time: g.time, src: g.src, item: '' } : { u: c.user_id, mode: 'none', date: '', time: '14:00', item: '' }; }
+  else { A.lm.bkm = bkNew(c, bkDetect()); bkDayLoad(A.lm.bkm.date); }
   bkPaint();
 }
-function lmBkGo() {
+function bkErr(r, cb) { return r.error.context && r.error.context.json ? r.error.context.json().then(function (j) { cb((j && j.error) || ''); }, function () { cb(''); }) : cb(''); }
+var BK_WHY = { test_only: '測試中，只能傳給 Kimi、Lucas 的私人 LINE', past: '這個時間已經過了', same: '時間沒有改', quota: '這個月的免費則數用完了，沒傳出去', not_found: '這筆預約已經取消了，請重新整理' };
+function bkAfter(c) { return Promise.all([lmBkLoad(c.user_id), lmMsgs()]).then(function () { render(); }); }
+function lmBkGo(quiet) {
   var f = A.lm.bkm, c = lmCur(); if (!f || !c || f.ing) return;
   if (!f.date || !f.time) return toast('先選日期和時間');
-  f.ing = 1; bkPaint();
-  sb.functions.invoke('booking', { body: { action: 'create', user_id: c.user_id, date: f.date, time: f.time, item: f.item || '', by: whoName() } }).then(function (r) {
+  f.ing = quiet ? 2 : 1; bkPaint();
+  sb.functions.invoke('booking', { body: { action: 'create', quiet: !!quiet, user_id: c.user_id, date: f.date, time: f.time, item: f.item || '', name: f.n || '', phone: f.p || '', purpose: f.pu || '', by: whoName() } }).then(function (r) {
     f.ing = 0;
-    if (r.error) {
-      var why = function (e) { toast(e === 'test_only' ? '測試中，只能傳給 Kimi、Lucas 的私人 LINE' : e === 'past' ? '這個時間已經過了' : e === 'quota' ? '這個月的免費則數用完了，沒傳出去' : '沒傳出去，請再試一次'); bkPaint(); };
-      return r.error.context && r.error.context.json ? r.error.context.json().then(function (j) { why(j && j.error); }, function () { why(''); }) : why('');
+    if (r.error) return bkErr(r, function (e) {
+      if (e === 'dup') { toast('這位客人這個時間已經登記過了'); return lmBkLoad(c.user_id).then(function () { if (A.lm.bkm === f) { A.lm.bkm = null; bkOpen(); } }); }
+      toast(BK_WHY[e] || (quiet ? '沒登記成功，請再試一次' : '沒傳出去，請再試一次')); bkPaint();
+    });
+    var d = r.data || {}, cc = lmCur(); toast(quiet ? '登記好了（沒有傳訊息給客人）' : '預約成功訊息傳好了');
+    if (cc && cc.user_id === c.user_id) { A.lm.bkm = null; ttOpen(f.date + 'T' + f.time + ':00+08:00', { n: f.n, p: f.p, id: d.id, es: d.es, ttl: quiet ? '登記好了' : '預約好了', ok: (quiet ? [] : [[1, '預約成功訊息傳給客人了']]).concat([[1, '後台登記好了' + (quiet ? '，沒有傳訊息給客人' : '')]]) }); }
+    return bkAfter(c);
+  });
+}
+function lmBkMove(send) { // 改時間；booked 頁「傳預約成功訊息」也走這裡（時間不變、只傳）
+  var f = A.lm.bkm, c = lmCur(); if (!f || !c || !f.k || f.ing) return;
+  var old = f.k.at, mv = f.mode === 'move', dt = new Date(new Date(old).getTime() + 8 * 36e5).toISOString();
+  var date = mv ? f.date : dt.slice(0, 10), time = mv ? f.time : dt.slice(11, 16);
+  if (!date || !time) return toast('先選日期和時間');
+  f.ing = send ? 1 : 2; bkPaint();
+  sb.functions.invoke('booking', { body: { action: 'change', id: f.k.id, date: date, time: time, send: !!send, by: whoName() } }).then(function (r) {
+    f.ing = 0;
+    if (r.error) return bkErr(r, function (e) { toast(BK_WHY[e] || (mv ? '沒改成功，請再試一次' : '沒傳出去，請再試一次')); bkPaint(); });
+    var d = r.data || {}, cc = lmCur(), at = date + 'T' + time + ':00+08:00', diff = new Date(at).getTime() !== new Date(old).getTime();
+    toast(!send ? '時間改好了（沒有傳訊息給客人）' : d.sent ? '預約成功訊息傳好了' : '訊息沒傳出去');
+    if (cc && cc.user_id === c.user_id) {
+      A.lm.bkm = null;
+      ttOpen(at, { n: f.k.name, p: f.k.phone, id: f.k.id, ttl: diff ? '時間改好了' : '傳好了', tip: diff ? 'TimeTree 上 ' + bkDay(old) + ' ' + bkHm(old) + ' 那一筆，記得也要改。' : '',
+        ok: (diff ? [[1, '後台改成 ' + bkDay(at) + ' ' + bkHm(at)]] : []).concat(send ? [d.sent ? [1, '預約成功訊息傳給客人了'] : [0, d.send_err === 'quota' ? '這個月的免費則數用完了，訊息沒傳出去' : '訊息沒傳出去，請再跟客人說一聲']] : []) });
     }
-    A.lm.bkm = null; toast('預約成功訊息傳好了'); ttOpen(f.date + 'T' + f.time + ':00+08:00');
-    return Promise.all([lmBkLoad(c.user_id), lmMsgs()]).then(function () { render(); });
+    return bkAfter(c);
   });
 }
 function lmBkX(id) {
@@ -3278,12 +3359,12 @@ function lmBkX(id) {
   A.lm.bkxq = null; var c = lmCur();
   sb.functions.invoke('booking', { body: { action: 'cancel', id: id, by: whoName() } }).then(function (r) {
     if (r.error) return toast('沒取消成功，再試一次');
-    A.lm.bkm = null; bkPaint(); toast('預約取消了（沒有傳訊息給客人）');
+    A.lm.bkm = null; bkPaint(); toast('預約取消了（沒有傳訊息給客人），記過 TimeTree 的話也要刪');
     if (c) Promise.all([lmBkLoad(c.user_id), lmMsgs()]).then(function () { render(); });
   });
 }
-document.addEventListener('input', function (e) { var f = A.lm && A.lm.bkm; if (!f) return; if (e.target.id === 'bkItem') f.item = e.target.value; });
-document.addEventListener('change', function (e) { var f = A.lm && A.lm.bkm; if (!f) return; if (e.target.id === 'bkDate') { f.date = e.target.value; bkPaint(); } if (e.target.id === 'bkTime') f.time = e.target.value; });
+document.addEventListener('input', function (e) { var f = A.lm && A.lm.bkm; if (!f) return; var t = e.target; if (t.id === 'bkItem') f.item = t.value; if (t.id === 'bkN') { f.n = t.value; f.npEd = 1; } if (t.id === 'bkP') { f.p = t.value; f.npEd = 1; } });
+document.addEventListener('change', function (e) { var f = A.lm && A.lm.bkm; if (!f) return; if (e.target.id === 'bkDate') { f.date = e.target.value; bkPaint(); bkDayLoad(f.date); } if (e.target.id === 'bkTime') { f.time = e.target.value; var w = document.getElementById('bkDayW'); if (w) w.innerHTML = bkDayH(); } });
 // 2026-12-17 Kimi：浪人每個聊天最上面放「客人背景」，AI 先從舊對話寫好，Kimi 和 Lucas 都可以直接改（存在 ronin_customers.bg_note，AI 之後不會蓋掉）
 function lmRc(c) {
   var L = A.rm || [], r = L.filter(function (x) { return x.line_user_id && x.line_user_id === c.user_id; })[0]; if (r) return r;
@@ -3653,7 +3734,7 @@ document.addEventListener('change', function (e) {
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
 });
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-lmmode],[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmpic],[data-lmpicx],[data-lmrqx],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct],[data-bkopen],[data-bkclose],[data-bkgo],[data-bkx],[data-bkedit],[data-ttopen],[data-ttcopy],[data-ttnick],[data-ttc],[data-ttedit]'); if (!t) return;
+  var t = e.target.closest('[data-lmmode],[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmpic],[data-lmpicx],[data-lmrqx],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct],[data-bkopen],[data-bkclose],[data-bkgo],[data-bkx],[data-bkedit],[data-ttopen],[data-ttcopy],[data-ttnick],[data-ttc],[data-ttedit],[data-bkq],[data-bkc],[data-bkpu],[data-bkpick],[data-bkmore],[data-bkmove],[data-bkmgo],[data-bksend],[data-bkes]'); if (!t) return;
   var d = t.dataset;
   if (d.lmmode) lmModeSet(d.lmmode);
   else if ('lmoldv' in d) lmOldLoad(d.lmoldv);
@@ -3678,8 +3759,17 @@ document.addEventListener('click', function (e) {
   else if ('ttedit' in d) { var fe = A.lm.bkm; if (fe) { fe.edit = 1; bkPaint(); var ie = document.getElementById('ttE'); if (ie) { ie.focus(); var nn = !String(fe.n || '').trim(), pp = !lmPh(fe.p); if (fe.custom == null && (nn || pp)) { var v = ie.value; ie.value = v + (v.slice(-1) === ' ' ? '' : ' '); } ie.setSelectionRange(ie.value.length, ie.value.length); } } }
   else if ('ttnick' in d) { var fz = A.lm.bkm; if (fz) { fz.n = fz.nick; fz.nickUsed = 1; fz.copied = 0; fz.custom = null; bkPaint(); } }
   else if ('ttc' in d) { var fc = A.lm.bkm, cc = fc && fc.cands[+d.ttc]; if (cc && fc.n === cc.n && fc.p === cc.p) { fc.edit = 1; bkPaint(); var ic = document.getElementById('ttE'); if (ic) { ic.focus(); ic.setSelectionRange(ic.value.length, ic.value.length); } } else if (cc) { fc.n = cc.n; fc.p = cc.p; fc.nickUsed = 0; fc.copied = 0; fc.custom = null; fc.edit = 0; bkPaint(); } }
-  else if ('bkedit' in d) { if (A.lm.bkm) { A.lm.bkm.mode = 'edit'; if (!A.lm.bkm.date) A.lm.bkm.date = today(); bkPaint(); } }
+  else if ('bkedit' in d) { if (A.lm.bkm) { A.lm.bkm.mode = 'edit'; if (!A.lm.bkm.date) A.lm.bkm.date = today(); bkPaint(); bkDayLoad(A.lm.bkm.date); } }
   else if ('bkgo' in d) lmBkGo();
+  else if ('bkq' in d) lmBkGo(1);
+  else if ('bkc' in d) { var fw = A.lm.bkm, cw = fw && fw.cands[+d.bkc]; if (cw) { fw.n = cw.n; fw.p = cw.p; bkPaint(); } }
+  else if (d.bkpu) { var fp = A.lm.bkm; if (fp) { fp.pu = fp.pu === d.bkpu ? '' : d.bkpu; bkPaint(); } }
+  else if (d.bkpick) { var cp = lmCur(), kp = cp && ((A.lm.bk || {})[cp.user_id] || []).filter(function (x) { return x.id === +d.bkpick; })[0]; if (kp) { A.lm.bkm = { u: cp.user_id, mode: 'booked', k: kp }; bkPaint(); } }
+  else if ('bkmore' in d) { var cm = lmCur(); if (cm) { var fm = bkNew(cm, null); fm.mode = 'edit'; fm.date = today(); A.lm.bkm = fm; bkPaint(); bkDayLoad(fm.date); } }
+  else if ('bkmove' in d) { var fv = A.lm.bkm; if (fv && fv.k) { var gv = bkDetect(), ov = new Date(new Date(fv.k.at).getTime() + 8 * 36e5).toISOString(); A.lm.bkm = { u: fv.u, mode: 'move', k: fv.k, date: gv ? gv.date : ov.slice(0, 10), time: gv ? gv.time : ov.slice(11, 16) }; bkPaint(); bkDayLoad(A.lm.bkm.date); } }
+  else if (d.bkmgo) lmBkMove(d.bkmgo === '1');
+  else if ('bksend' in d) lmBkMove(true);
+  else if ('bkes' in d) bkEsGo();
   else if (d.bkx) lmBkX(+d.bkx);
   else if ('lmpic' in d) lmPickMenu();
   else if ('lmpicx' in d) { A.lm.pic = null; render(); }

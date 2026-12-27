@@ -3947,7 +3947,7 @@ function lmRvOne(c, z, seen, ro) { // 同一天有兩筆，回顧和照片只放
   if (z.day > today() || seen[z.day]) return ''; seen[z.day] = 1;
   var v = lmRv(c), o = v.t[z.day], t = o ? o.text : '', ph = v.p.filter(function (p) { return p.day === z.day; });
   if (!ro && A.lm.rvEd === z.day) return '<textarea id="lmRvTx" rows="3" placeholder="那天發生什麼事">' + esc(t) + '</textarea><div class="lmbga"><button class="btn gh" data-lmrvx>取消</button><button class="btn" data-lmrvs="' + z.day + '">存</button></div>';
-  var ing = !o && v.ing && z.st !== 'wait' && z.st !== 'ask';
+  var ing = !o && v.ing && !z.ph && z.st !== 'wait' && z.st !== 'ask';
   return (t ? '<p class="lmrl">' + t.split('\n').map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + (ro ? '' : '<button class="ttlk" data-lmrve="' + z.day + '">改</button>') + '</p>' : ing ? '<p class="mu">整理中…</p>' : '') +
     (ph.length ? '<div class="vpr">' + ph.map(function (p) { return '<button class="vpt" data-vpv="' + p.id + '" aria-label="看照片">' + (vpU(p.thumb) ? '<img src="' + esc(vpU(p.thumb)) + '" alt="" loading="lazy">' : '') + (p.sent_at ? '<i>已傳</i>' : '') + '</button>'; }).join('') + '</div>' : '');
 }
@@ -3967,14 +3967,20 @@ function lmBg(c) {
 // 客人背景的內容：客服對話上面那張卡片、現場服務長按彈出的視窗共用（ro＝只看不改）
 // 2026-12-28 Kimi 07:35「太多了」：每次服務右邊不寫結帳狀態；改期、沒到的寫在標題，才不會看成有來
 function cvTt(z) { var t = bkNote(z.purpose, z.item), x = z.st === 'cancel' ? '客人改期' : z.st === 'noshow' ? '客人沒到' : ''; return x ? (t ? t + '（' + x.slice(2) + '）' : x) : t || '現場'; }
+// 2026-12-28 Kimi 07:31：TimeTree 上貼過的照片也要在客人背景看得到。後台開始記錄之前的日子沒有服務紀錄，就用照片自己記的「那天做了什麼」補一列
+function lmBgDays(c, cv) {
+  var h = {}, o = []; cv.forEach(function (z) { h[z.day] = 1; });
+  lmRv(c).p.forEach(function (p) { if (!h[p.day]) { h[p.day] = 1; o.push({ day: p.day, item: p.what || '', st: 'none', ph: 1 }); } });
+  return o.length ? cv.concat(o).sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : 0; }) : cv;
+}
 function lmBgIn(c, done, ro) {
   var s = lmBgSrc(c), v = s.o[s.f] || '', cv = cvGet(/^U/.test(c.user_id) ? c.user_id : '', (lmRc(c) || {}).phone, done); // 來店結果自動帶進來，不用手寫
   var T = today(), md = function (d) { return (Math.abs(new Date(d) - new Date(T)) < 2e10 ? '' : d.slice(0, 4) + '/') + mcMD(d); }, n = +(lmRc(c) || {}).orders_count || 0;
   var came = cv.filter(function (z) { return z.st === 'paid' || z.st === 'came' || z.st === 'none'; })[0], nx = cv.filter(function (z) { return z.day >= T && z !== came; }).pop(), seen = {};
   var hd = [n ? '消費 ' + n + ' 次' : '', came ? '上次 ' + md(came.day) : '', nx ? md(nx.day) + ' ' + cvSt(nx) : ''].filter(Boolean).join('・') || (v ? '有備註' : '');
   return { hd: hd, body:
-    (v || !cv.length ? '<div class="lmbgn"><p>' + (v ? esc(v) : '<span class="muted">還沒有紀錄</span>') + '</p></div>' : '') + // 2026-12-28 Kimi 07:24：取消自己寫備註，以前寫的照樣顯示
-    cv.map(function (z) { return '<div class="co cvr"><div class="coh"><em class="vst">' + md(z.day) + '</em><span><b>' + esc(cvTt(z)) + '</b></span></div>' + lmRvOne(c, z, seen, ro) + '</div>'; }).join('') };
+    (v || !lmBgDays(c, cv).length ? '<div class="lmbgn"><p>' + (v ? esc(v) : '<span class="muted">還沒有紀錄</span>') + '</p></div>' : '') + // 2026-12-28 Kimi 07:24：取消自己寫備註，以前寫的照樣顯示
+    lmBgDays(c, cv).map(function (z) { return '<div class="co cvr"><div class="coh"><em class="vst">' + md(z.day) + '</em><span><b>' + esc(cvTt(z)) + '</b></span></div>' + lmRvOne(c, z, seen, ro) + '</div>'; }).join('') };
 }
 // 2026-12-28 Kimi 07:30：現場服務（首頁和整頁）長按客人 → 彈出視窗看客人背景；輕點一樣去客服對話
 function cbC(r) {

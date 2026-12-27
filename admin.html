@@ -797,7 +797,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 html .vsm{top:calc(100% + 5px);min-width:128px;width:max-content;max-width:250px;box-shadow:0 10px 24px -8px rgba(80,66,50,.35)!important;transform-origin:calc(100% - 30px) 0}html .vsm.vup{top:auto;bottom:calc(100% + 5px);transform-origin:calc(100% - 30px) 100%}.vsm.in{animation:vsIn .18s cubic-bezier(.2,.8,.3,1)}.vsm.bye{animation:vsIn .13s ease-in reverse forwards;pointer-events:none}@keyframes vsIn{from{opacity:0;transform:scale(.7,.2)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.vsm,.vsk svg{animation:none!important;transition:none!important}}
 html.pp .krow.vshr,[data-vsn]{cursor:pointer}html.pp .krow.vshr .kt,html.pp .vsr .coh .vst{font-size:16px!important;line-height:1.3;color:var(--ink)!important;letter-spacing:0}html.pp .krow.vshr .km b,html.pp .vsr .coh b{font-size:16.5px!important;font-weight:700!important;line-height:1.35}html.pp .vsrt .vsw,html.pp .vsrt>.vsk,html.pp .vshr .vsw,html.pp .vshr>.vsk{width:89px;box-sizing:border-box}html.pp .vsw .vsk{width:100%;box-sizing:border-box;justify-content:center;letter-spacing:0}html.pp .vsrt>.vsk,html.pp .vshr>.vsk{justify-content:center;letter-spacing:0}html.pp .vsrt .vsk,html.pp .vshr .vsk{height:30px!important;min-height:0!important;padding:0 9px 0 12px!important;line-height:1}
 html .bkm .bkdy{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}html .bkm .bkdy span{display:flex;align-items:baseline;gap:10px;width:100%;box-sizing:border-box;padding:8px 12px;white-space:nowrap}.bkdy b{flex:none;width:74px;font-weight:500;font-size:14px}.bkdy em{flex:none;min-width:3.2em;max-width:34%;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:14px}.bkdy small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}.bkdy .nr small{color:inherit}
-html .bkfm input[type=date]{height:40px;border:0;border-radius:99px;padding:0 12px 0 16px;background:#ECE6DB;box-shadow:inset 0 1px 2px rgba(110,92,72,.14);font-weight:500}
+html .bkfm input[type=date]{height:40px;border:0;border-radius:99px;padding:0 12px 0 16px;background:#ECE6DB;box-shadow:inset 0 1px 2px rgba(110,92,72,.14);font-weight:500}html .bkfm input:not([type=date]):not([type=checkbox]),html .bkfm textarea{border:0!important;border-radius:20px;padding:9px 16px;min-height:40px;background:#ECE6DB!important;box-shadow:inset 0 1px 2px rgba(110,92,72,.14)!important;outline:0}html .bkfm input:not([type=date]):focus,html .bkfm textarea:focus{background:#E5DED1!important}
 select:focus{outline:none;box-shadow:inset 0 1px 2px rgba(110,92,72,.14),0 0 0 2px rgba(111,127,140,.25)!important}
 td select,.ocard .c-st select,.hbkind select{height:32px!important;line-height:32px;padding:0 30px 0 12px!important;font-size:12.5px;background-position:right 11px center!important}
 .tadd select{flex:1;width:auto}
@@ -1941,7 +1941,7 @@ function rmLineBlk(c) {
   var oa = c.oa_chat_id ? '<a class="btn ghost sm" href="' + esc(RM_OA + c.oa_chat_id) + '" target="_blank" rel="noopener">開官方 LINE</a>' : '';
   if (st === 'bound' || st === 'ok') {
     var nm = ct ? rmCtNm(ct) : (c.oa_name || 'LINE');
-    return '<div class="alblk"><small>LINE</small><div class="alrow">' + rmAv(ct && ct.pic, nm) + '<span class="alnm"><b>' + esc(nm) + '</b><i>' + (c.line_manual ? '妳綁的' : st === 'bound' ? '自動對上（LINE 名字一樣）' : '自動對上（手機一樣）') + '</i></span>' + oa +
+    return '<div class="alblk"><small>LINE</small><div class="alrow">' + rmAv(ct && ct.pic, nm) + '<span class="alnm"><b>' + esc(nm) + '</b><i>' + (c.line_manual ? '妳綁的' : st === 'bound' ? (c.oa_chat_id ? '自動對上（LINE 名字一樣）' : '自動綁好（預約時留的手機）') : '自動對上（手機一樣）') + '</i></span>' + oa +
       '<button class="btn ghost sm" data-rmlk="' + esc(c.id) + '">換一個</button><button class="btn ghost sm" data-rmun="' + esc(c.id) + '">解除</button></div></div>';
   }
   return '<div class="alblk"><small>LINE</small><div class="alrow"><span class="alnm"><b class="muted">未綁定</b>' + (st === 'dup' ? '<i>LINE 名字「' + esc(c.oa_name) + '」跟別人一樣，要妳挑是哪一個</i>' : '') + '</span>' + oa +
@@ -3562,7 +3562,7 @@ function bkDetect() {
   return { date: d.v, time: t.v, src: [ms[d.k], t.m].filter(function (m, i, a) { return a.indexOf(m) === i; }).map(function (m) { return m.text.replace(/\s+/g, ' ').slice(0, 60); }) };
 }
 // 2026-12-27 Kimi「現在先做」：按一次就在後台登記好（姓名、電話、來做什麼），可以「只登記，不傳」、可以「改時間」，同一天有別的預約會先提醒
-var BK_PU = ['穿洞', '購買飾品', '戴耳環', '拆耳環', '看傷口'], BK_PU0 = { '戴回飾品': '戴耳環', '拆除耳環': '拆耳環' }; // 2026-12-28 Kimi：改短、五個排同一行；舊的登記顯示時換成新字（資料不動）
+var BK_PU = ['穿洞', '購買飾品', '戴飾品', '拆飾品', '看傷口'], BK_PU0 = { '戴回飾品': '戴飾品', '戴耳環': '戴飾品', '拆除耳環': '拆飾品', '拆耳環': '拆飾品' }; // 2026-12-28 Kimi：改短、五個排同一行；舊的登記顯示時換成新字（資料不動）
 // // 2026-12-27 Kimi：TimeTree 備註第一個就要看得出有沒有穿洞；沒穿洞就寫戴回飾品、購買飾品…，選項用一樣的字
 function bkNote(pu, item) { return [BK_PU0[pu] || pu, item].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join('／'); }
 function bkPart() { // 客人預約表單寫的部位
@@ -3571,8 +3571,8 @@ function bkPart() { // 客人預約表單寫的部位
 }
 function bkGuess() { // 從客人最近兩週的話猜來做什麼，她可以改
   var t = (A.lm.msgs || []).filter(function (m) { return m.dir === 'in' && m.kind === 'text' && m.text && Date.now() - new Date(m.at).getTime() < 14 * 864e5; }).slice(-15).map(function (m) { return m.text; }).join('\n');
-  if (/戴回|裝回|代戴|戴耳環|幫.{0,3}戴|掉了|掉出/.test(t)) return '戴耳環';
-  if (/(拆|拿掉|取下|卸).{0,4}(耳環|飾品|下來)?/.test(t) && /拆|拿掉|取下/.test(t) && !/想穿|要穿|穿洞|打洞/.test(t)) return '拆耳環';
+  if (/戴回|裝回|代戴|戴耳環|戴飾品|幫.{0,3}戴|掉了|掉出/.test(t)) return '戴飾品';
+  if (/(拆|拿掉|取下|卸).{0,4}(耳環|飾品|下來)?/.test(t) && /拆|拿掉|取下/.test(t) && !/想穿|要穿|穿洞|打洞/.test(t)) return '拆飾品';
   if (/想穿|要穿|穿洞|打洞|穿孔|耳骨|耳垂|肚臍|鼻翼|部位\s*[:：]\s*\S/.test(t)) return '穿洞';
   if (/發炎|流膿|紅腫|肉芽|傷口/.test(t)) return '看傷口';
   if (/買|挑|選購|看(一下)?(飾品|耳環)/.test(t)) return '購買飾品';

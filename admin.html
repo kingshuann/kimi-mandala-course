@@ -665,7 +665,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmf button{flex:none}.lmic{width:38px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}.lmic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}.lmsq{width:100%;border:1px solid var(--line);border-radius:99px;padding:8px 12px;margin:0 0 6px;background:#fff;font-size:15px}.lmhint{font-size:12px;margin:0 2px 4px}.lwo{font-style:normal;font-size:11px;background:#E3E7EF;color:#4A5A7A;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}.lmown{color:var(--olive);cursor:pointer;text-decoration:none}
 .lav{width:38px;height:38px;min-width:38px;max-width:38px;border-radius:50%;flex:none;object-fit:cover;background:var(--sage);color:var(--olive);display:inline-flex;align-items:center;justify-content:center;font-size:15px}.lwt{font-style:normal;font-size:11px;background:#F6E1DC;color:#A0473A;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 .lmset{margin-bottom:12px}.lmset ol{margin:8px 0 8px 18px;font-size:13px;line-height:1.75}.lmset input{display:block;width:100%;border:1px solid var(--line);border-radius:99px;padding:8px 10px;margin:6px 0;background:#fff}.lmset code{display:block;word-break:break-all;background:rgba(47,51,40,.05);padding:7px 9px;border-radius:8px;font-size:12px;margin:10px 0 6px}.lmset .btn{margin-top:4px}
-.lmpg.has .lmo{display:none}body.lmopen{overflow:hidden}
+.lmpg.has .lmo{display:none}body.lmopen{overflow:hidden}body.lmswp .lmc{box-shadow:-6px 0 18px rgba(60,50,40,.12)}body.lmvia .lml,body.lmvia .pph,body.lmvia .ptl{visibility:hidden}
 .lmc{position:fixed;inset:0;z-index:100;background:#F5F3EE;display:flex;flex-direction:column}.lmh,.lmns,.lmcp{flex:none}
 .lmph{flex:none;width:38px;height:38px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}.lmph svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.lmph:disabled{opacity:.35}
 .lmpk{display:flex;align-items:center;gap:10px;margin:0 2px 8px;padding:6px 8px;border-radius:10px;background:rgba(191,181,165,.14)}.lmpk img{width:44px;height:44px;object-fit:cover;border-radius:6px}.lmpk span{flex:1;min-width:0;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmpk button{border:0;background:none;font-size:20px;color:var(--muted);padding:0 4px}
@@ -1082,7 +1082,7 @@ function navGo(dir) {
 // 左右滑時頁面跟著手指移動，放開後整頁滑出去、上一頁從另一邊滑進來
 function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
 (function () {
-  var sx = 0, sy = 0, lx = 0, st = 0, ok = false, lock = 0, el = null, busy = false, day = false;
+  var sx = 0, sy = 0, lx = 0, st = 0, ok = false, lock = 0, el = null, busy = false, day = false, chat = false; // chat：在客服對話上滑（2026-12-28 Kimi：跟 LINE 一樣往右滑回剛剛那頁）
   // 2026-12-20 Kimi：代辦框框往左滑，右邊露出編輯（鉛筆）和刪除（垃圾桶）
   var row = null, rmode = false, rbase = 0, TDW = 112;
   function rowSet(r, x, tr) { r.style.transition = tr || 'none'; r.style.transform = x ? 'translateX(' + x + 'px)' : ''; r.classList.toggle('tdsw', !!x); } // 2026-12-21 不能叫 sw：跟開關按鈕的 .sw 樣式撞名，代辦會縮成一條
@@ -1093,11 +1093,11 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
   function hint(dx) {
     if (!lab) { lab = document.createElement('div'); lab.className = 'swl'; document.body.appendChild(lab); }
     var dir = dx < 0 ? 1 : -1;
-    if (!dx || !can(dir)) { lab.style.opacity = 0; return; }
+    if (!dx || !can(dir) || (chat && !lmVia())) { lab.style.opacity = 0; return; }
     lab.textContent = dir < 0 ? '‹ ' + (day ? '前一天' : '上一頁') : (day ? '後一天' : '下一頁') + ' ›';
     lab.className = 'swl ' + (dir < 0 ? 'l' : 'r'); lab.style.opacity = Math.min(1, Math.abs(dx) / 70);
   }
-  function can(dir) { return day ? (dir < 0 || (A.hbd || today()) < today()) : navCan(dir); }
+  function can(dir) { return chat ? dir < 0 : day ? (dir < 0 || (A.hbd || today()) < today()) : navCan(dir); }
   // 2026-12-20 Kimi：身心健康換天要整塊（日期＋下面的資料）一起跟著手指滑，旁邊同時看得到前一天／後一天的內容
   function nbMake(dir) {
     if (!day || !el || el.querySelector(':scope>.hbnb.' + (dir < 0 ? 'l' : 'r')) || !can(dir)) return;
@@ -1108,7 +1108,7 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
     var nb = document.createElement('div'); nb.className = 'hbnb ' + (dir < 0 ? 'l' : 'r'); nb.innerHTML = h; el.appendChild(nb);
   }
   function set(x, tr) { if (!el) return; el.style.transition = tr || 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; if (day) { if (x) nbMake(x < 0 ? 1 : -1); hint(0); } else hint(x); }
-  function clear() { if (el) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.querySelectorAll(':scope>.hbnb').forEach(function (n) { n.remove(); }); } hint(0); }
+  function clear() { document.body.classList.remove('lmswp', 'lmvia'); if (el) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.querySelectorAll(':scope>.hbnb').forEach(function (n) { n.remove(); }); } hint(0); }
   function done() {
     if (!ok) return; ok = false;
     if (rmode) { rmode = false; var rx = rbase + (lx - sx); rowSet(row, rx < -TDW / 2 ? -TDW : 0, 'transform .2s ease-out'); return; }
@@ -1116,7 +1116,7 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
     var dx = lx - sx, dir = dx < 0 ? 1 : -1, fast = Date.now() - st < 300 && Math.abs(dx) > 30;
     if ((Math.abs(dx) < 70 && !fast) || !can(dir)) {
       set(0, 'transform .22s ease-out'); setTimeout(clear, 240);
-      if (Math.abs(dx) >= 70 && !can(dir)) toast(day ? '還沒到那一天' : dir < 0 ? '沒有上一頁' : '沒有下一頁');
+      if (Math.abs(dx) >= 70 && !can(dir) && !chat) toast(day ? '還沒到那一天' : dir < 0 ? '沒有上一頁' : '沒有下一頁');
       return;
     }
     busy = true; var w = window.innerWidth, isDay = day;
@@ -1127,11 +1127,11 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
       return;
     }
     el.style.transition = 'transform .17s ease-in, opacity .17s ease-in'; el.style.transform = 'translateX(' + (-dir * w) + 'px)'; el.style.opacity = '.3'; hint(0);
-    setTimeout(function () { clear(); navGo(dir); busy = false; }, 170);
+    setTimeout(function () { clear(); if (chat) lmBack(); else navGo(dir); busy = false; }, 170);
   }
   document.addEventListener('touchstart', function (e) {
     if (busy) { ok = false; return; }
-    var t = e.touches[0]; ok = e.touches.length === 1 && !DESK_MQ.matches && !e.target.closest('input,textarea,select,.tw,.seg,.noswipe,.drw,#mdl,.bnav,.skm,.rask') && !document.body.classList.contains('dopen');
+    var t = e.touches[0]; ok = e.touches.length === 1 && !DESK_MQ.matches && !e.target.closest('input,textarea,select,.tw,.seg,.noswipe,.drw,#mdl,.bnav,.skm,.rask,.lmq,.lmpop') && !document.body.classList.contains('dopen');
     // 最邊邊留給瀏覽器自己的返回手勢；加到主畫面的 App 沒有那個手勢，就從最邊邊也能滑
     if (!navigator.standalone && (t.clientX < 16 || t.clientX > window.innerWidth - 16)) ok = false;
     // 身心健康「今日」：中間那塊（日期、熱量、營養素…）左右滑是換天；最邊邊 40px 還是上一頁／下一頁
@@ -1139,7 +1139,8 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
     row = e.target.closest('div.tdr:not(.tdk)'); if (row && !row.querySelector(':scope>.tdact')) row = null;
     rmode = false; rbase = row && row.classList.contains('tdsw') ? -TDW : 0;
     if (!e.target.closest('.tdact')) rowCloseAll(row);
-    sx = lx = t.clientX; sy = t.clientY; st = Date.now(); lock = 0; el = day ? document.querySelector('.hbpg') : document.getElementById('app');
+    chat = !!e.target.closest('.lmc');
+    sx = lx = t.clientX; sy = t.clientY; st = Date.now(); lock = 0; el = chat ? document.querySelector('.lmc') : day ? document.querySelector('.hbpg') : document.getElementById('app');
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!ok) return; var t = e.touches[0]; if (!t) return; lx = t.clientX;
@@ -1148,7 +1149,8 @@ function navCan(dir) { return !!(dir < 0 ? HST.back : HST.fwd).length; }
     if (lock !== 1) return;
     if (e.cancelable) e.preventDefault();
     if (row && (rmode || dx < 0 || rbase)) { rmode = true; rowSet(row, Math.max(-TDW - 30, Math.min(0, rbase + dx))); return; }
-    var dir = dx < 0 ? 1 : -1; set(can(dir) ? dx : dx * 0.25); // 到底了就只動一點點
+    if (chat) { document.body.classList.add('lmswp'); document.body.classList.toggle('lmvia', lmVia()); }
+    var dir = dx < 0 ? 1 : -1; set(can(dir) ? dx : chat ? 0 : dx * 0.25); // 到底了就只動一點點
   }, { passive: false });
   document.addEventListener('touchend', function (e) { var t = e.changedTouches[0]; if (t) lx = t.clientX; done(); }, { passive: true });
   document.addEventListener('touchcancel', function () { ok = false; if (rmode) { rmode = false; rowSet(row, rbase, 'transform .2s ease-out'); } clear(); }, { passive: true });
@@ -3434,7 +3436,7 @@ function lmConv() {
   var note = c.acct === 'ronin' ? '' : A.lm.noteEd ? '<div class="lmne"><input id="lmNote" autocomplete="off" placeholder="例：住新竹、想上初階班" value="' + esc(c.note || '') + '"><button class="btn" data-lmnsave>存</button></div>'
     : '<button class="lmnt" data-lmnote>' + (c.note ? '📝 ' + esc(c.note) : '＋ 加備註（只有妳看得到）') + '</button>';
   // 2026-12-16 Kimi：要像手機常見的聊天畫面。手機上整頁蓋滿：上面一條是客人，中間是對話，最下面是打字框
-  return '<div class="lmc noswipe"><div class="lmh"><button class="lmbk" data-lmc="" aria-label="回到名單">‹</button>' + lmAv(c) + '<span class="lmhn"><b>' + esc(lmName(c)) + '</b><small>' + (c.name && lmName(c) !== c.name ? 'LINE：' + esc(c.name) + '・' : '') + (c.status === 'wait' ? '在等回覆' : c.status === 'check' ? 'AI 回好了，等妳檢查' : '回好了') + '・<a class="lmown" data-lmown>' + esc(lmOwner(c)) + ' 負責</a></small></span>' + lmModeSw(c) +
+  return '<div class="lmc"><div class="lmh"><button class="lmbk" data-lmbk aria-label="回到剛剛那頁">‹</button>' + lmAv(c) + '<span class="lmhn"><b>' + esc(lmName(c)) + '</b><small>' + (c.name && lmName(c) !== c.name ? 'LINE：' + esc(c.name) + '・' : '') + (c.status === 'wait' ? '在等回覆' : c.status === 'check' ? 'AI 回好了，等妳檢查' : '回好了') + '・<a class="lmown" data-lmown>' + esc(lmOwner(c)) + ' 負責</a></small></span>' + lmModeSw(c) +
     (c.status !== 'done' ? '<button class="lmok" data-lmdone="1">' + (c.status === 'check' ? '檢查好了' : '回好了') + '</button>' : '<button class="lmok gh" data-lmdone="0">改成要回</button>') + '</div>' + lmModeBar(c) +
     (c.acct === 'ronin' ? lmOldBar(c) + lmBg(c) : lmHasOld(c.acct) ? lmOldBar(c) : '') + (note ? '<div class="lmns">' + note + '</div>' : '') +
     '<div class="lmm" id="lmM">' + lmBubbles() + '</div>' +
@@ -3978,6 +3980,13 @@ function lmGrow() {
 function lmDk() { return 'lmDraft:' + A.lm.acct + '|' + A.lm.cur; }
 function lmDraftSave(t) { try { if (!t || t.disabled || !A.lm.cur) return; if (t.value) localStorage.setItem(lmDk(), t.value); else localStorage.removeItem(lmDk()); } catch (e) { } }
 function lmDraftLoad(t) { try { if (!t || t.disabled || !A.lm.cur || t.value) return; var v = localStorage.getItem(lmDk()); if (v) t.value = v; } catch (e) { } }
+// 2026-12-28 Kimi：對話左上角 ‹ 和往右滑＝回剛剛那頁。從首頁、現場服務、會員資料點進來的回那一頁；從客服名單（或手機通知）進來的回名單
+function lmVia() { return !!A.lm.via && HST.back.length > 0; }
+function lmBack() {
+  var y = A.lm.y || 0, v = lmVia(); A.lm.via = 0; A.lm.y = 0;
+  if (v) { A.lm.cur = ''; navGo(-1); vwBeat(true); } else lmOpen('');
+  window.scrollTo(0, y);
+}
 function lmOpen(uid) {
   A.lm.cur = uid; A.lm.noteEd = 0; A.lm.bgEd = 0; A.lm.oldOn = 0; A.lm.oldX = ''; A.lm.pg = null; A.lm.moreIng = 0; render(); window.scrollTo(0, 0); vwBeat(true);
   if (uid) lmMsgs().then(function () { var m = document.getElementById('lmM'); if (m) { m.innerHTML = lmBubbles(); m.scrollTop = m.scrollHeight; lmTopChk(); } });
@@ -4176,7 +4185,7 @@ document.addEventListener('change', function (e) {
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
 });
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-lmmode],[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmpic],[data-lmpicx],[data-lmrqx],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct],[data-bkopen],[data-bkclose],[data-bkgo],[data-bkck],[data-bkx],[data-bkedit],[data-ttopen],[data-ttcopy],[data-ttnick],[data-ttc],[data-ttedit],[data-bkq],[data-bkc],[data-bkpu],[data-bkpick],[data-bkmore],[data-bkmove],[data-bkmgo],[data-bksend],[data-bkes],[data-bknp],[data-bknps],[data-ttn],[data-ttc],[data-ttok]'); if (!t) return;
+  var t = e.target.closest('[data-lmbk],[data-lmmode],[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmpic],[data-lmpicx],[data-lmrqx],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct],[data-bkopen],[data-bkclose],[data-bkgo],[data-bkck],[data-bkx],[data-bkedit],[data-ttopen],[data-ttcopy],[data-ttnick],[data-ttc],[data-ttedit],[data-bkq],[data-bkc],[data-bkpu],[data-bkpick],[data-bkmore],[data-bkmove],[data-bkmgo],[data-bksend],[data-bkes],[data-bknp],[data-bknps],[data-ttn],[data-ttc],[data-ttok]'); if (!t) return;
   var d = t.dataset;
   if (d.lmmode) lmModeSet(d.lmmode);
   else if ('lmoldv' in d) lmOldLoad(d.lmoldv);
@@ -4190,7 +4199,8 @@ document.addEventListener('click', function (e) {
   else if ('lmmine' in d) { A.lm.mine = !A.lm.mine; render(); }
   else if ('lmsrch' in d) { A.lm.sOpen = !A.lm.sOpen; if (!A.lm.sOpen) A.lm.sq = ''; render(); var si = document.getElementById('lmSq'); if (si) si.focus(); }
   else if ('lmown' in d) { var oc = lmCur(); if (oc) { var nw = lmOwner(oc) === 'Kimi' ? 'Lucas' : 'Kimi'; sb.from('line_contacts').update({ owner: nw }).eq('acct', oc.acct).eq('user_id', oc.user_id).then(function (r) { if (r.error) return toast('沒改成功'); oc.owner = nw; toast('改成 ' + nw + ' 負責'); render(); }); } }
-  else if (d.lmc != null) lmOpen(d.lmc);
+  else if (d.lmbk != null) lmBack();
+  else if (d.lmc != null) { A.lm.via = 0; A.lm.y = window.scrollY; lmOpen(d.lmc); }
   else if (d.lmf) { A.lm.f = d.lmf; render(); }
   else if (d.lmdone != null) lmSet(d.lmdone === '1' ? 'done' : 'wait');
   else if ('lmsend' in d) lmSend();
@@ -4324,17 +4334,18 @@ function pushToggle() {
   }).catch(function (e) { if (e !== 0) toast('通知沒開成功，再試一次'); });
 }
 // 點通知 → 直接打開那位客人的對話
-function goMsgUrl(u) { try { var q = new URL(u, location.href).searchParams; if (q.get('go') === 'msg') goMsg({ acct: q.get('acct') || 'ronin', uid: q.get('uid') || '' }); } catch (e) { } }
+function goMsgUrl(u) { try { var q = new URL(u, location.href).searchParams; if (q.get('go') === 'msg') goMsg({ acct: q.get('acct') || 'ronin', uid: q.get('uid') || '', list: 1 }); } catch (e) { } }
 function goMsg(g) {
+  A.lm.via = A.tab !== 'soon:msg' && !g.list ? 1 : 0; A.lm.y = A.lm.via ? window.scrollY : 0;
   document.body.classList.remove('dopen'); A.tab = 'soon:msg';
   if (A.lm.acct !== g.acct) { A.lm.acct = g.acct; A.lm.cur = ''; A.lm.got = ''; A.lm.msgs = []; }
   if (g.uid) lmOpen(g.uid); else render();
 }
-(function () { try { var q = new URLSearchParams(location.search); if (q.get('go') === 'msg') { A.goMsg = { acct: q.get('acct') || 'ronin', uid: q.get('uid') || '' }; history.replaceState(null, '', location.pathname); } } catch (e) { } })();
+(function () { try { var q = new URLSearchParams(location.search); if (q.get('go') === 'msg') { A.goMsg = { acct: q.get('acct') || 'ronin', uid: q.get('uid') || '', list: 1 }; history.replaceState(null, '', location.pathname); } } catch (e) { } })();
 // 2026-12-23 Kimi：往下拉重新整理後留在原本那一頁，不要跳回首頁（只有往下拉那次記住，平常打開還是首頁）
 (function () { try { var r = JSON.parse(sessionStorage.getItem('imk_rt') || 'null'); sessionStorage.removeItem('imk_rt'); if (!r || !r.tab || A.goMsg) return;
   if (r.brand) A.brand = r.brand; if (r.ctId != null) A.ctId = r.ctId;
-  if (r.lm) A.goMsg = { acct: r.lm.acct || 'ronin', uid: r.lm.uid || '' }; else A.tab = r.tab;
+  if (r.lm) A.goMsg = { acct: r.lm.acct || 'ronin', uid: r.lm.uid || '', list: 1 }; else A.tab = r.tab;
   if (r.hbv) A.hbv = r.hbv;
 } catch (e) { } })();
 function bmRow(b) {

@@ -3338,14 +3338,19 @@ function ttCopy(nt) {
 }
 // 2026-12-27 Kimi「可以」：每晚把漏記的預約補進 TimeTree。要補什麼、怎麼寫都由這裡算好，負責打字的（現在是 Mac 的 Chrome，之後可能是 TimeTree 直接連）只照抄
 // ttNightDays()：要看 TimeTree 哪幾天；ttNight(tt)：給它 TimeTree 讀到的 [{date,start,title}]，回傳 要補／要人工看／已經有；ttNightDone(id)：補好、重看確認過才記
-function ttNightRows() { return sb.from('ronin_bookings').select('id,at,user_id,name,phone,purpose,item,tt_seen_at,tt_added_at').eq('acct', 'ronin').eq('status', 'booked').gte('at', new Date().toISOString()).order('at').limit(200).then(function (r) { if (r.error) throw new Error('後台讀不到預約'); return r.data || []; }); }
+function ttNightRows() { return sb.from('ronin_bookings').select('id,at,user_id,name,phone,purpose,item,tt_seen_at,tt_added_at,created_at,updated_at').eq('acct', 'ronin').eq('status', 'booked').gte('at', new Date().toISOString()).order('at').limit(200).then(function (r) { if (r.error) throw new Error('後台讀不到預約'); return r.data || []; }); }
 function ttDate(at) { return new Date(new Date(at).getTime() + 8 * 36e5).toISOString(); }
 function ttNightDays() { return ttNightRows().then(function (l) { var o = {}; for (var i = 0; i < 14; i++) o[ttDate(Date.now() + i * 864e5).slice(0, 10)] = 1; l.forEach(function (k) { o[ttDate(k.at).slice(0, 10)] = 1; }); return Object.keys(o).sort(); }); }
-function ttNight(tt) {
+// 2026-12-28 Kimi：白天每小時補一次。只看一天內新登記、TimeTree 還沒看到的，沒有就回空的（不用開 TimeTree）
+function ttIsNew(k) { var t = Math.max(new Date(k.created_at || 0).getTime(), new Date(k.updated_at || 0).getTime()); return !k.tt_seen_at && !k.tt_added_at && k.name && lmPh(k.phone) && Date.now() - t < 864e5; }
+function ttNewDays() { return ttNightRows().then(function (l) { var o = {}; l.filter(ttIsNew).forEach(function (k) { o[ttDate(k.at).slice(0, 10)] = 1; }); return Object.keys(o).sort(); }); }
+function ttNew(tt, days) { return ttNight(tt, days || []); }
+function ttNight(tt, days) {
   if (!Array.isArray(tt)) return Promise.reject(new Error('要先給 TimeTree 讀到的行程'));
   var now = Date.now(), T = tt.filter(function (x) { return /💎/.test(x.title || ''); }).map(function (x) { var s = ttSplit(String(x.title).replace(/^\s*💎\s*\d{1,2}(?:[.:：]\d{0,2})?\s*/, '')); return { date: x.date, start: x.start, title: x.title, n: s.n, p: s.p }; });
   return ttNightRows().then(function (l) {
     var o = { add: [], ask: [], has: [] }, used = [], seen = [];
+    if (days) l = l.filter(function (k) { return ttIsNew(k) && days.indexOf(ttDate(k.at).slice(0, 10)) >= 0; });
     var same = function (k, x) { var n = String(k.name || '').trim(), p = lmPh(k.phone); return (p && x.p === p) || (n && x.n && (x.n === n || x.n.indexOf(n) >= 0 || (x.n.length > 1 && n.indexOf(x.n) >= 0))); };
     l.forEach(function (k) {
       var d = ttDate(k.at), date = d.slice(0, 10), start = d.slice(11, 16), who = bkWho(k), tag = bkDay(k.at) + ' ' + bkHm(k.at) + ' ' + who;
@@ -3356,13 +3361,13 @@ function ttNight(tt) {
       var slot = T.filter(function (x) { return x.date === date && x.start === start; });
       if (!k.name && !k.phone && slot.length) { used.push(slot[0]); seen.push(k.id); return o.has.push(tag + '（同一個時間有「' + slot[0].title + '」）'); }
       if (!k.name || !lmPh(k.phone)) return ask('TimeTree 沒有，後台缺' + (!k.name ? '姓名' : '') + (!lmPh(k.phone) ? '電話' : '') + '，補好再登記');
-      if (k.tt_seen_at || k.tt_added_at) return ask('之前 TimeTree 有，現在不見了，可能是刪掉了');
       if (me.length) { used.push(me[0]); return ask('TimeTree 記在 ' + me[0].date + ' ' + me[0].start + '，日期不一樣'); }
+      if (k.tt_seen_at || k.tt_added_at) return ask('之前 TimeTree 有，現在不見了，可能是刪掉了');
       var e = ttDate(new Date(k.at).getTime() + 36e5);
       o.add.push({ id: k.id, date: date, start: start, end: e.slice(11, 16), title: ttLine({ at: k.at, n: k.name, p: k.phone }), label: '穿環工作', note: bkNote(k.purpose, k.item) });
       if (!k.purpose && !k.item) ask('補了，但後台沒選來做什麼，TimeTree 備註要自己補');
     });
-    T.forEach(function (x) { if (used.indexOf(x) < 0 && new Date(x.date + 'T' + x.start + ':00+08:00').getTime() > now) o.ask.push(x.date.slice(5).replace('-', '/') + ' ' + x.title + '：TimeTree 有，後台沒有'); });
+    if (!days) T.forEach(function (x) { if (used.indexOf(x) < 0 && new Date(x.date + 'T' + x.start + ':00+08:00').getTime() > now) o.ask.push(x.date.slice(5).replace('-', '/') + ' ' + x.title + '：TimeTree 有，後台沒有'); });
     return (seen.length ? sb.from('ronin_bookings').update({ tt_seen_at: new Date().toISOString() }).in('id', seen) : Promise.resolve({})).then(function () { return o; });
   });
 }

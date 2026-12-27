@@ -200,8 +200,9 @@ html.pp .pday .ss{position:relative;background:none!important;border:1px solid v
 html.pp .sstab{position:absolute;left:-1px;top:-1px;bottom:-1px;width:22px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:10.5px;letter-spacing:2px;line-height:1;color:#fff;border-radius:0 8px 8px 0;background:#A6B29D}
 html.pp .ss.k-teacher .sstab{background:#BF8A7E}
 html.pp .ss.cx .sstab{background:#AAA39A}
-/* 代辦：老大 12/28 外框四個角改成跟店舖提醒一樣的弧度（取代 12/19 的直角），左邊色條照外框切圓，色條右邊帶弧度 */
-html.pp .todo{border-radius:12px!important;overflow:hidden}
+/* 代辦：老大 12/19、12/28 左邊直角、色條像頁籤（標籤感不要動）；12/28 右邊兩個角跟店舖提醒一樣的弧度。沒有色條的清單四個角都圓 */
+html.pp .todo{border-radius:0 12px 12px 0!important;overflow:hidden}
+html.pp .todo:not(:has(.tdtab)){border-radius:12px!important}
 html.pp .tdtab{border-radius:0 8px 8px 0!important}
 /* 排課開課那塊：老大 12/19 要整塊框起來（直角，跟代辦一樣） */
 html.pp .pqk{border:1px solid var(--box);border-radius:12px;padding:14px 8px 12px;margin:16px 0 4px}

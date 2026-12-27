@@ -3243,10 +3243,15 @@ function bkModal() {
     var more = ((A.lm.bk || {})[c.user_id] || []).filter(function (x) { return x.id !== k.id && new Date(x.at).getTime() > Date.now(); });
     body = '<p class="bkbig">' + bkDay(k.at) + ' ' + bkHm(k.at) + '</p>' + (k.name || k.phone ? '<p class="bkt">' + esc([k.name, k.phone].filter(Boolean).join(' ')) + '</p>' : '') + (k.purpose || k.item ? '<p class="bkt">' + esc([k.purpose, k.item].filter(Boolean).join('・')) + '</p>' : '') +
       (k.confirm_at ? '' : k.src === 'backfill' ? '<p class="bkt">從 TimeTree 補進來的。</p>' : '<p class="bkw">只有登記，還沒傳預約成功訊息給客人。</p>') +
+      bkBkEs(k, f) +
       more.map(function (x) { return '<button class="ttlk" data-bkpick="' + x.id + '">另一筆：' + bkDay(x.at) + ' ' + bkHm(x.at) + '</button>'; }).join('<br>') +
       '<p class="bkt" style="margin-top:8px">取消預約不會傳訊息給客人。</p><button class="ttlk" data-bkmore>＋ 幫這位客人再約一筆</button>';
     foot = (k.confirm_at || k.src === 'backfill' ? '' : '<button class="btn fw" data-bksend' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '傳送中…' : '傳預約成功訊息給客人') + '</button>') +
       '<button class="btn' + (k.confirm_at || k.src === 'backfill' ? '' : ' gh') + '" data-bkmove>改時間</button><button class="btn gh" data-bkx="' + k.id + '">' + (A.lm.bkxq === k.id ? '確定取消？' : '取消預約') + '</button><button class="btn gh" data-bkclose>關閉</button>';
+  } else if (f.mode === 'np') {
+    ttl = '補姓名、電話';
+    body = '<p class="bkt">' + bkDay(f.k.at) + ' ' + bkHm(f.k.at) + '</p><div class="bkfm two"><label>姓名<input id="bkN" autocomplete="off" value="' + esc(f.n || '') + '"></label><label>電話<input id="bkP" type="tel" inputmode="tel" autocomplete="off" value="' + esc(f.p || '') + '"></label></div><p class="bkt">存好後，EasyStore 沒有這位客人會自動建。不會傳訊息給客人。</p>';
+    foot = '<button class="btn" data-bknps' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '儲存中…' : '儲存') + '</button><button class="btn gh" data-bkclose>取消</button>';
   } else if (f.mode === 'move') {
     ttl = '改時間';
     body = '<p class="bkt">原本：' + bkDay(f.k.at) + ' ' + bkHm(f.k.at) + '</p>' + '<div class="bkfm two">' + bkDtH(f) + '</div>' + bkOffW(f.date) + '<div id="bkDayW">' + bkDayH() + '</div>' + live;
@@ -3279,6 +3284,26 @@ function ttCands(c) {
 }
 var BK_ES = { 'had': [1, 'EasyStore 本來就有這位客人'], 'new': [1, 'EasyStore 建好這位客人了'], nophone: [0, 'EasyStore 沒建：缺電話'], noname: [0, 'EasyStore 沒建：缺姓名'], fail: [0, 'EasyStore 沒建成功'] };
 function bkEsH(f) { var x = BK_ES[f.es]; return x ? '<p class="bkok' + (x[0] ? '' : ' no') + '">' + (x[0] ? '✓ ' : '！ ') + x[1] + '</p>' + (x[0] ? '' : '<button class="ttlk" data-bkes' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '建立中…' : f.es === 'fail' ? '再試一次' : '下面那行補好後，按這裡建立') + '</button>') : ''; }
+function bkBkEs(k, f) { // 已預約那一頁：EasyStore 有沒有這位；缺姓名電話可以事後補
+  if (k.es_state === 'had' || k.es_state === 'new') return '<p class="bkok">✓ EasyStore 有這位客人</p>';
+  if (!k.name || !lmPh(k.phone)) return '<button class="ttlk" data-bknp>補' + [!k.name ? '姓名' : '', !lmPh(k.phone) ? '電話' : ''].filter(Boolean).join('、') + '，EasyStore 才能建檔</button><br>';
+  return '<button class="ttlk" data-bknps' + (f.ing ? ' disabled' : '') + '>' + (f.ing ? '建立中…' : '建進 EasyStore') + '</button><br>';
+}
+function bkNpOpen() { var f = A.lm.bkm, c = lmCur(); if (!f || !f.k || !c) return; var x = ttCands(c)[0] || {}; A.lm.bkm = { u: f.u, mode: 'np', k: f.k, n: f.k.name || x.n || '', p: f.k.phone || x.p || '' }; bkPaint(); }
+function bkNpGo() {
+  var f = A.lm.bkm, c = lmCur(); if (!f || !f.k || !c || f.ing) return;
+  var n = String(f.mode === 'np' ? f.n : f.k.name || '').trim(), p = lmPh(f.mode === 'np' ? f.p : f.k.phone);
+  if (f.mode === 'np' && !n && !p) return toast('先填姓名或電話');
+  if (p && !/^09\d{8}$/.test(p)) return toast('電話要是 09 開頭的 10 個數字');
+  f.ing = 1; bkPaint();
+  sb.functions.invoke('booking', { body: { action: 'es_retry', id: f.k.id, name: n, phone: p, by: whoName() } }).then(function (r) {
+    f.ing = 0; if (r.error) { toast('沒存成功，請再試一次'); if (A.lm.bkm === f) bkPaint(); return; }
+    var es = r.data && r.data.es; toast(BK_ES[es] ? BK_ES[es][1] : '存好了');
+    f.k.name = n; f.k.phone = p; f.k.es_state = es;
+    if (A.lm.bkm === f) { A.lm.bkm = { u: f.u, mode: 'booked', k: f.k }; bkPaint(); }
+    lmBkLoad(c.user_id);
+  });
+}
 function bkEsGo() {
   var f = A.lm.bkm; if (!f || !f.id || f.ing) return;
   var e = document.getElementById('ttE'); if (e) f.custom = e.value;
@@ -3764,7 +3789,7 @@ document.addEventListener('change', function (e) {
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
 });
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-lmmode],[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmpic],[data-lmpicx],[data-lmrqx],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct],[data-bkopen],[data-bkclose],[data-bkgo],[data-bkx],[data-bkedit],[data-ttopen],[data-ttcopy],[data-ttnick],[data-ttc],[data-ttedit],[data-bkq],[data-bkc],[data-bkpu],[data-bkpick],[data-bkmore],[data-bkmove],[data-bkmgo],[data-bksend],[data-bkes]'); if (!t) return;
+  var t = e.target.closest('[data-lmmode],[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmpic],[data-lmpicx],[data-lmrqx],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct],[data-bkopen],[data-bkclose],[data-bkgo],[data-bkx],[data-bkedit],[data-ttopen],[data-ttcopy],[data-ttnick],[data-ttc],[data-ttedit],[data-bkq],[data-bkc],[data-bkpu],[data-bkpick],[data-bkmore],[data-bkmove],[data-bkmgo],[data-bksend],[data-bkes],[data-bknp],[data-bknps]'); if (!t) return;
   var d = t.dataset;
   if (d.lmmode) lmModeSet(d.lmmode);
   else if ('lmoldv' in d) lmOldLoad(d.lmoldv);
@@ -3800,6 +3825,8 @@ document.addEventListener('click', function (e) {
   else if (d.bkmgo) lmBkMove(d.bkmgo === '1');
   else if ('bksend' in d) lmBkMove(true);
   else if ('bkes' in d) bkEsGo();
+  else if ('bknp' in d) bkNpOpen();
+  else if ('bknps' in d) bkNpGo();
   else if (d.bkx) lmBkX(+d.bkx);
   else if ('lmpic' in d) lmPickMenu();
   else if ('lmpicx' in d) { A.lm.pic = null; render(); }

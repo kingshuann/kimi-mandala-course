@@ -3176,14 +3176,19 @@ function bkDetect() {
   return { date: d.v, time: t.v, src: [ms[d.k], t.m].filter(function (m, i, a) { return a.indexOf(m) === i; }).map(function (m) { return m.text.replace(/\s+/g, ' ').slice(0, 60); }) };
 }
 // 2026-12-27 Kimi「現在先做」：按一次就在後台登記好（姓名、電話、來做什麼），可以「只登記，不傳」、可以「改時間」，同一天有別的預約會先提醒
-var BK_PU = ['穿洞', '買飾品', '戴回去', '拆耳環', '看傷口'];
+var BK_PU = ['穿洞', '購買飾品', '戴回飾品', '拆除耳環', '看傷口']; // 2026-12-27 Kimi：TimeTree 備註第一個就要看得出有沒有穿洞；沒穿洞就寫戴回飾品、購買飾品…，選項用一樣的字
+function bkNote(pu, item) { return [pu, item].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join('／'); }
+function bkPart() { // 客人預約表單寫的部位
+  var ms = (A.lm.msgs || []).filter(function (m) { return m.dir === 'in' && m.kind === 'text' && /部位\s*[:：][^\S\n]*\S/.test(m.text || '') && Date.now() - new Date(m.at).getTime() < 30 * 864e5; }), t = ms.length ? ms[ms.length - 1].text : '';
+  return ((t.match(/部位\s*[:：][^\S\n]*([^\n]*)/) || [])[1] || '').trim().slice(0, 40);
+}
 function bkGuess() { // 從客人最近兩週的話猜來做什麼，她可以改
   var t = (A.lm.msgs || []).filter(function (m) { return m.dir === 'in' && m.kind === 'text' && m.text && Date.now() - new Date(m.at).getTime() < 14 * 864e5; }).slice(-15).map(function (m) { return m.text; }).join('\n');
-  if (/戴回|裝回|代戴|幫.{0,3}戴|掉了|掉出/.test(t)) return '戴回去';
-  if (/(拆|拿掉|取下|卸).{0,4}(耳環|飾品|下來)?/.test(t) && /拆|拿掉|取下/.test(t) && !/想穿|要穿|穿洞|打洞/.test(t)) return '拆耳環';
+  if (/戴回|裝回|代戴|幫.{0,3}戴|掉了|掉出/.test(t)) return '戴回飾品';
+  if (/(拆|拿掉|取下|卸).{0,4}(耳環|飾品|下來)?/.test(t) && /拆|拿掉|取下/.test(t) && !/想穿|要穿|穿洞|打洞/.test(t)) return '拆除耳環';
   if (/想穿|要穿|穿洞|打洞|穿孔|耳骨|耳垂|肚臍|鼻翼|部位\s*[:：]\s*\S/.test(t)) return '穿洞';
   if (/發炎|流膿|紅腫|肉芽|傷口/.test(t)) return '看傷口';
-  if (/買|挑|選購|看(一下)?(飾品|耳環)/.test(t)) return '買飾品';
+  if (/買|挑|選購|看(一下)?(飾品|耳環)/.test(t)) return '購買飾品';
   return '';
 }
 function bkWho(k) { if (k.name) return k.name; var c = (A.lm.cts || []).filter(function (x) { return x.acct === 'ronin' && x.user_id === k.user_id; })[0]; return c ? lmNP(c)[0] : (k.phone || '沒寫姓名'); }
@@ -3202,13 +3207,13 @@ function bkDayH() {
   var h = l.map(function (k) { var gap = Math.round(Math.abs(new Date(k.at).getTime() - me) / 6e4), n = me && gap < 60; if (n) near.push(bkHm(k.at) + ' ' + bkWho(k) + (gap ? '（差 ' + gap + ' 分鐘）' : '（同一個時間）')); return '<span' + (n ? ' class="nr"' : '') + '>' + bkHm(k.at) + ' ' + esc(bkWho(k)) + '</span>'; }).join('');
   return '<span class="bklb">那天已經有（只列後台登記過的）</span><div class="bkdy">' + h + '</div>' + (near.length ? '<p class="bkw">時間很近：' + esc(near.join('、')) + '，確定要約嗎？</p>' : '');
 }
-function bkPuH(f) { return '<span class="bklb">來做什麼（可不選）</span><div class="bkpu">' + BK_PU.map(function (x) { return '<button data-bkpu="' + x + '"' + (f.pu === x ? ' class="on"' : '') + '>' + x + '</button>'; }).join('') + '</div>'; }
+function bkPuH(f) { return '<span class="bklb">來做什麼（TimeTree 備註也寫這個）</span><div class="bkpu">' + BK_PU.map(function (x) { return '<button data-bkpu="' + x + '"' + (f.pu === x ? ' class="on"' : '') + '>' + x + '</button>'; }).join('') + '</div>' + (f.mode === 'ask' && f.item ? '<p class="bkt">' + (f.pu === '穿洞' ? '部位：' : '備註：') + esc(f.item) + '</p>' : ''); }
 function bkNpH(n, p) { n = String(n || '').trim(); p = lmPh(p); return (n ? esc(n) : '<i class="tth">缺姓名</i>') + ' ' + (p ? esc(p) : '<i class="tth">缺電話</i>'); }
 function bkWhoH(f) {
   if ((f.cands || []).length > 1 && !f.npEd) return '<span class="bklb">客人資料兩邊寫的不一樣，點對的那個</span><div class="ttcs">' + f.cands.map(function (x, i) { return '<button class="ttc bkwc' + (f.n === x.n && f.p === x.p ? ' on' : '') + '" data-bkc="' + i + '"><small>' + esc(x.src) + '</small>' + bkNpH(x.n, x.p) + '</button>'; }).join('') + '</div>';
   return '<span class="bklb">客人（點一下可以改）</span><button class="bkwho" data-bkedit title="點一下可以改">' + bkNpH(f.n, f.p) + '</button>';
 }
-function bkNew(c, g) { var cs = ttCands(c); return { u: c.user_id, mode: g ? 'ask' : 'none', date: g ? g.date : '', time: g ? g.time : '14:00', src: g ? g.src : [], item: '', cands: cs, n: cs[0] ? cs[0].n : '', p: cs[0] ? cs[0].p : '', pu: bkGuess() }; }
+function bkNew(c, g) { var cs = ttCands(c), pu = bkGuess(); return { u: c.user_id, mode: g ? 'ask' : 'none', date: g ? g.date : '', time: g ? g.time : '14:00', src: g ? g.src : [], item: pu === '穿洞' ? bkPart() : '', cands: cs, n: cs[0] ? cs[0].n : '', p: cs[0] ? cs[0].p : '', pu: pu }; }
 function bkLabel(date, time) { return bkDay(date + 'T' + time + ':00+08:00') + ' ' + bkHm(date + 'T' + time + ':00+08:00'); }
 function lmBkChip(c) {
   var l = ((A.lm.bk || {})[c.user_id] || []).filter(function (k) { return new Date(k.at).getTime() > Date.now(); });
@@ -3237,11 +3242,12 @@ function bkModal() {
     body = (f.ok || []).map(function (x) { return '<p class="bkok' + (x[0] ? '' : ' no') + '">' + (x[0] ? '✓ ' : '！ ') + esc(x[1]) + '</p>'; }).join('') + bkEsH(f) + (f.tip ? '<p class="bkw" style="margin-top:8px">' + esc(f.tip) + '</p>' : '') + (f.ok ? '<span class="bklb">貼到 TimeTree 的那一行</span>' : '') +
       '<p class="bkt">' + bkDay(f.at) + ' ' + bkHm(f.at) + '（核對用，不會複製進去）</p>' + cands + main +
       (f.nickUsed && f.custom == null ? '<p class="bkw">姓名是 LINE 名字，不一定是本名</p>' : '') + (!f.n && f.nick && f.custom == null && !f.edit ? '<button class="ttlk" data-ttnick>先用 LINE 名字「' + esc(f.nick) + '」</button>' : '');
+    if (f.note) body += '<span class="bklb">TimeTree 備註，點一下複製</span><button class="bkwho" data-ttn>' + esc(f.note) + '</button>';
     foot = '<button class="btn" data-ttcopy>' + (f.copied ? '已複製 ✓' : '複製') + '</button><button class="btn gh" data-bkclose>關閉</button>';
   } else if (f.mode === 'booked') {
     var k = f.k; ttl = '已預約';
     var more = ((A.lm.bk || {})[c.user_id] || []).filter(function (x) { return x.id !== k.id && new Date(x.at).getTime() > Date.now(); });
-    body = '<p class="bkbig">' + bkDay(k.at) + ' ' + bkHm(k.at) + '</p>' + (k.name || k.phone ? '<p class="bkt">' + esc([k.name, k.phone].filter(Boolean).join(' ')) + '</p>' : '') + (k.purpose || k.item ? '<p class="bkt">' + esc([k.purpose, k.item].filter(Boolean).join('・')) + '</p>' : '') +
+    body = '<p class="bkbig">' + bkDay(k.at) + ' ' + bkHm(k.at) + '</p>' + (k.name || k.phone ? '<p class="bkt">' + esc([k.name, k.phone].filter(Boolean).join(' ')) + '</p>' : '') + (k.purpose || k.item ? '<p class="bkt">' + esc(bkNote(k.purpose, k.item)) + '</p>' : '') +
       (k.confirm_at ? '' : k.src === 'backfill' ? '<p class="bkt">從 TimeTree 補進來的。</p>' : '<p class="bkw">只有登記，還沒傳預約成功訊息給客人。</p>') +
       bkBkEs(k, f) +
       more.map(function (x) { return '<button class="ttlk" data-bkpick="' + x.id + '">另一筆：' + bkDay(x.at) + ' ' + bkHm(x.at) + '</button>'; }).join('<br>') +
@@ -3264,7 +3270,7 @@ function bkModal() {
     foot = '<button class="btn" data-bkedit>＋ 手動新增</button><button class="btn gh" data-bkclose>取消</button>';
   } else {
     body = '<div class="bkfm two">' + bkDtH(f) + '</div>' + bkOffW(f.date) + '<div id="bkDayW">' + bkDayH() + '</div><div class="bkfm two"><label>姓名<input id="bkN" autocomplete="off" value="' + esc(f.n || '') + '"></label><label>電話<input id="bkP" type="tel" inputmode="tel" autocomplete="off" value="' + esc(f.p || '') + '"></label></div>' + bkPuH(f) +
-      '<div class="bkfm"><label>備註（只有後台看得到，可不填）<input id="bkItem" autocomplete="off" value="' + esc(f.item || '') + '"></label></div>' + live;
+      '<div class="bkfm"><label>部位或備註（客人看不到，可不填）<input id="bkItem" autocomplete="off" value="' + esc(f.item || '') + '"></label></div>' + live;
     foot = bkGoH(f, '<button class="btn gh" data-bkclose>取消</button>');
   }
   return '<div class="skm bkm" data-bkbg><div class="skmw"><div class="skmh"><div><b>' + ttl + '</b></div><button class="skmx" data-bkclose aria-label="關閉">×</button></div><div class="skmb">' + body + '</div><div class="skmf">' + foot + '</div></div></div>';
@@ -3313,20 +3319,20 @@ function bkEsGo() {
 }
 function ttOpen(at, o) {
   var c = lmCur(); if (!c) return;
-  if (!at) { var l = ((A.lm.bk || {})[c.user_id] || []).filter(function (k) { return new Date(k.at).getTime() > Date.now(); }); if (!l.length) return; at = l[0].at; if (l[0].name || l[0].phone) o = { n: l[0].name, p: l[0].phone }; }
+  if (!at) { var l = ((A.lm.bk || {})[c.user_id] || []).filter(function (k) { return new Date(k.at).getTime() > Date.now(); }); if (!l.length) return; at = l[0].at; o = { n: l[0].name, p: l[0].phone, note: bkNote(l[0].purpose, l[0].item) }; }
   var cs = o && (o.n || o.p) ? [{ src: '登記的', n: String(o.n || '').trim(), p: lmPh(o.p) }] : ttCands(c), f = { u: c.user_id, mode: 'tt', at: at, cands: cs, n: cs[0] ? cs[0].n : '', p: cs[0] ? cs[0].p : '', nick: String(c.name || '').trim() };
-  if (o) ['ok', 'es', 'id', 'tip', 'ttl'].forEach(function (x) { f[x] = o[x]; });
+  if (o) ['ok', 'es', 'id', 'tip', 'ttl', 'note'].forEach(function (x) { f[x] = o[x]; });
   A.lm.bkm = f; bkPaint();
 }
 document.addEventListener('input', function (e) {
   var t = e.target, f = A.lm && A.lm.bkm; if (!f || f.mode !== 'tt' || t.id !== 'ttE') return;
   f.custom = t.value; f.copied = 0; var b = document.querySelector('[data-ttcopy]'); if (b) b.textContent = '複製';
 });
-function ttCopy() {
+function ttCopy(nt) {
   var f = A.lm.bkm; if (!f || f.mode !== 'tt') return;
   var e = document.getElementById('ttE'); if (e) f.custom = e.value;
-  var line = String(f.custom != null ? f.custom : ttLine(f)).trim(), done = function () { f.copied = 1; f.edit = 0; bkPaint(); toast('已複製：' + line); };
-  var fb = function () { var ta = document.createElement('textarea'); ta.value = line; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, line.length); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); if (ok) done(); else toast('沒複製到，請長按上面那行自己複製'); };
+  var line = nt ? f.note : String(f.custom != null ? f.custom : ttLine(f)).trim(), done = function () { if (!nt) { f.copied = 1; f.edit = 0; bkPaint(); } toast('已複製：' + line); };
+  var fb = function () { var ta = document.createElement('textarea'); ta.value = line; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, line.length); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); if (ok) done(); else toast('沒複製到，請長按那行自己複製'); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(line).then(done, fb); else fb();
 }
 // 2026-12-27 Kimi「可以」：每晚把漏記的預約補進 TimeTree。要補什麼、怎麼寫都由這裡算好，負責打字的（現在是 Mac 的 Chrome，之後可能是 TimeTree 直接連）只照抄
@@ -3352,7 +3358,8 @@ function ttNight(tt) {
       if (k.tt_seen_at || k.tt_added_at) return ask('之前 TimeTree 有，現在不見了，可能是刪掉了');
       if (me.length) { used.push(me[0]); return ask('TimeTree 記在 ' + me[0].date + ' ' + me[0].start + '，日期不一樣'); }
       var e = ttDate(new Date(k.at).getTime() + 36e5);
-      o.add.push({ id: k.id, date: date, start: start, end: e.slice(11, 16), title: ttLine({ at: k.at, n: k.name, p: k.phone }), label: '穿環工作', note: [k.purpose, k.item].filter(Boolean).join('／') });
+      o.add.push({ id: k.id, date: date, start: start, end: e.slice(11, 16), title: ttLine({ at: k.at, n: k.name, p: k.phone }), label: '穿環工作', note: bkNote(k.purpose, k.item) });
+      if (!k.purpose && !k.item) ask('補了，但後台沒選來做什麼，TimeTree 備註要自己補');
     });
     T.forEach(function (x) { if (used.indexOf(x) < 0 && new Date(x.date + 'T' + x.start + ':00+08:00').getTime() > now) o.ask.push(x.date.slice(5).replace('-', '/') + ' ' + x.title + '：TimeTree 有，後台沒有'); });
     return (seen.length ? sb.from('ronin_bookings').update({ tt_seen_at: new Date().toISOString() }).in('id', seen) : Promise.resolve({})).then(function () { return o; });
@@ -3386,7 +3393,7 @@ function lmBkGo(quiet) {
       toast(BK_WHY[e] || (quiet ? '沒登記成功，請再試一次' : '沒傳出去，請再試一次')); bkPaint();
     });
     var d = r.data || {}, cc = lmCur(); toast(quiet ? '登記好了（沒有傳訊息給客人）' : '預約成功訊息傳好了');
-    if (cc && cc.user_id === c.user_id) { A.lm.bkm = null; ttOpen(f.date + 'T' + f.time + ':00+08:00', { n: f.n, p: f.p, id: d.id, es: d.es, ttl: quiet ? '登記好了' : '預約好了', ok: (quiet ? [] : [[1, '預約成功訊息傳給客人了']]).concat([[1, '後台登記好了' + (quiet ? '，沒有傳訊息給客人' : '')]]) }); }
+    if (cc && cc.user_id === c.user_id) { A.lm.bkm = null; ttOpen(f.date + 'T' + f.time + ':00+08:00', { n: f.n, p: f.p, note: bkNote(f.pu, f.item), id: d.id, es: d.es, ttl: quiet ? '登記好了' : '預約好了', ok: (quiet ? [] : [[1, '預約成功訊息傳給客人了']]).concat([[1, '後台登記好了' + (quiet ? '，沒有傳訊息給客人' : '')]]) }); }
     return bkAfter(c);
   });
 }
@@ -3403,7 +3410,7 @@ function lmBkMove(send) { // 改時間；booked 頁「傳預約成功訊息」�
     toast(!send ? '時間改好了（沒有傳訊息給客人）' : d.sent ? '預約成功訊息傳好了' : '訊息沒傳出去');
     if (cc && cc.user_id === c.user_id) {
       A.lm.bkm = null;
-      ttOpen(at, { n: f.k.name, p: f.k.phone, id: f.k.id, ttl: diff ? '時間改好了' : '傳好了', tip: diff ? 'TimeTree 上 ' + bkDay(old) + ' ' + bkHm(old) + ' 那一筆，記得也要改。' : '',
+      ttOpen(at, { n: f.k.name, p: f.k.phone, note: bkNote(f.k.purpose, f.k.item), id: f.k.id, ttl: diff ? '時間改好了' : '傳好了', tip: diff ? 'TimeTree 上 ' + bkDay(old) + ' ' + bkHm(old) + ' 那一筆，記得也要改。' : '',
         ok: (diff ? [[1, '後台改成 ' + bkDay(at) + ' ' + bkHm(at)]] : []).concat(send ? [d.sent ? [1, '預約成功訊息傳給客人了'] : [0, d.send_err === 'quota' ? '這個月的免費則數用完了，訊息沒傳出去' : '訊息沒傳出去，請再跟客人說一聲']] : []) });
     }
     return bkAfter(c);
@@ -3789,7 +3796,7 @@ document.addEventListener('change', function (e) {
   sb.from('line_contacts').update({ note: v || null }).eq('acct', c.acct).eq('user_id', c.user_id).then(function (r) { if (r.error) return toast('備註沒存成功'); c.note = v || null; A.lm.noteEd = 0; toast('備註存好了'); render(); });
 });
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-lmmode],[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmpic],[data-lmpicx],[data-lmrqx],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct],[data-bkopen],[data-bkclose],[data-bkgo],[data-bkx],[data-bkedit],[data-ttopen],[data-ttcopy],[data-ttnick],[data-ttc],[data-ttedit],[data-bkq],[data-bkc],[data-bkpu],[data-bkpick],[data-bkmore],[data-bkmove],[data-bkmgo],[data-bksend],[data-bkes],[data-bknp],[data-bknps]'); if (!t) return;
+  var t = e.target.closest('[data-lmmode],[data-lmoldv],[data-lmoldp],[data-lmoldu],[data-lmbg],[data-lmbgx],[data-lmbgs],[data-lmnote],[data-lmnsave],[data-lmmine],[data-lmsrch],[data-lmown],[data-lmc],[data-lmf],[data-lmdone],[data-lmsend],[data-lmpic],[data-lmpicx],[data-lmrqx],[data-lmq],[data-lmset],[data-lmsave],[data-lmcopy],[data-lmacct],[data-bkopen],[data-bkclose],[data-bkgo],[data-bkx],[data-bkedit],[data-ttopen],[data-ttcopy],[data-ttnick],[data-ttc],[data-ttedit],[data-bkq],[data-bkc],[data-bkpu],[data-bkpick],[data-bkmore],[data-bkmove],[data-bkmgo],[data-bksend],[data-bkes],[data-bknp],[data-bknps],[data-ttn]'); if (!t) return;
   var d = t.dataset;
   if (d.lmmode) lmModeSet(d.lmmode);
   else if ('lmoldv' in d) lmOldLoad(d.lmoldv);
@@ -3811,6 +3818,7 @@ document.addEventListener('click', function (e) {
   else if ('bkclose' in d) { A.lm.bkm = null; A.lm.bkxq = null; bkPaint(); }
   else if ('ttopen' in d) ttOpen();
   else if ('ttcopy' in d) ttCopy();
+  else if ('ttn' in d) ttCopy(1);
   else if ('ttedit' in d) { var fe = A.lm.bkm; if (fe) { fe.edit = 1; bkPaint(); var ie = document.getElementById('ttE'); if (ie) { ie.focus(); var nn = !String(fe.n || '').trim(), pp = !lmPh(fe.p); if (fe.custom == null && (nn || pp)) { var v = ie.value; ie.value = v + (v.slice(-1) === ' ' ? '' : ' '); } ie.setSelectionRange(ie.value.length, ie.value.length); } } }
   else if ('ttnick' in d) { var fz = A.lm.bkm; if (fz) { fz.n = fz.nick; fz.nickUsed = 1; fz.copied = 0; fz.custom = null; bkPaint(); } }
   else if ('ttc' in d) { var fc = A.lm.bkm, cc = fc && fc.cands[+d.ttc]; if (cc && fc.n === cc.n && fc.p === cc.p) { fc.edit = 1; bkPaint(); var ic = document.getElementById('ttE'); if (ic) { ic.focus(); ic.setSelectionRange(ic.value.length, ic.value.length); } } else if (cc) { fc.n = cc.n; fc.p = cc.p; fc.nickUsed = 0; fc.copied = 0; fc.custom = null; fc.edit = 0; bkPaint(); } }

@@ -33,7 +33,7 @@
       t = cur === 'soon:rsvc' ? '現場<em>服務</em>' : esc(A.tab === cur ? pageLabel(cur) || '會員' : stuOrMemberName());
       var m = BIZ[cur] ? cur : RBIZ[cur];
       if (m && !/supply/.test(cur)) seg = '<div class="seg hbtabs dkseg"><button data-tab="' + m + '" class="' + (cur === m ? 'on' : '') + '">曼陀羅</button><button data-tab="' + BIZ[m] + '" class="' + (cur === m ? '' : 'on') + '">浪人</button></div>';
-      if (cur === 'soon:msg' && !A.lm.off) { seg = '<div class="seg hbtabs dkseg">' + LM_ACCTS.map(function (z) { var w = lmWait(z[0]); return '<button' + (z[0] === A.lm.acct ? ' class="on"' : ' data-lmacct="' + z[0] + '"') + '>' + z[1] + (w ? '<i class="dkn">' + w + '</i>' : '') + '</button>'; }).join('') + '</div>'; act = lmSrchBtn(); }
+      if (cur === 'soon:msg' && !A.lm.off) { seg = '<div class="seg hbtabs dkseg">' + LM_ACCTS.map(function (z) { var w = lmWait(z[0]); return '<button' + (z[0] === A.lm.acct ? ' class="on"' : ' data-lmacct="' + z[0] + '"') + '>' + z[1] + (w ? '<i class="dkn">' + w + '</i>' : '') + '</button>'; }).join('') + '</div>'; }
       if (cur === 'sched') act = '<button class="btn" data-home="today">＋ 開課</button>';
       if (cur === 'shop') act = '<button class="btn" data-home="unpaid">去對帳</button>';
     }
@@ -155,7 +155,7 @@
   function moPane(o) {
     if (!o) return '<p class="dke">點左邊的訂單，明細會顯示在這裡</p>';
     var m = A.members.filter(function (x) { return x.id === o.member_id || (o.phone && x.phone === o.phone); })[0], oth = A.orders.filter(function (x) { return x.id !== o.id && (x.phone && x.phone === o.phone); });
-    return '<div class="dkph"><div><b>' + esc(o.name || '') + '</b><small>' + esc(o.order_no || '') + '</small></div><span class="s' + (o.status === '待對帳' ? ' w' : '') + '">' + esc(o.status || '') + '</span></div>' +
+    return '<div class="dkph"><div><b>' + esc(o.order_no || '') + '　' + esc(o.name || '') + '</b></div><span class="s' + (o.status === '待對帳' ? ' w' : '') + '">' + esc(o.status || '') + '</span></div>' +
       '<div class="moa">' + (o.backfill ? '<button class="btn sm gh" data-bfdel="' + o.id + '">刪除補登</button>' : '<select data-oid="' + o.id + '" class="st-' + esc(o.status) + '">' + STATUS.map(function (s) { return '<option' + (o.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>') + '<input class="note pnt" data-nid="' + o.id + '" value="' + esc(o.admin_note || '') + '" placeholder="寫備註"></div>' +
       '<p class="dkh">訂單明細</p><div class="dkit">' + (o.items || []).map(function (i) { return '<p><span>' + esc(i.name) + (i.detail ? '<small>' + esc(i.detail) + '</small>' : '') + '</span><em>×' + (i.qty || 1) + '</em></p>'; }).join('') + '<p class="t"><span>合計</span><em>' + money(o.total) + '</em></p></div>' +
       '<div class="dkkv">' + kv([['下單', dt(o.created_at, 1)], ['付款', esc((o.pay_method || '') + (o.last5 ? ' 後五碼 ' + o.last5 : ''))], ['會員折', o.discount ? money(o.discount) : ''], ['運費', o.ship_fee ? money(o.ship_fee) : ''], ['電話', esc(o.phone || '')], ['LINE', esc(o.line_name || '')], ['寄給', o.kind === 'product' && o.ship_name ? esc([o.ship_name, o.ship_phone, o.ship_method, o.ship_address].filter(Boolean).join('　')) : '']]) + '</div>' +
@@ -225,6 +225,8 @@
   var pt = 0; function poll() { clearTimeout(pt); pt = setTimeout(function () { var p = document.getElementById('dkP'); if (!p || !on()) return; var ae = document.activeElement; if (ae && p.contains(ae)) return; var h = paneNow(), y = p.scrollTop; if (h != null && p._h !== h) { p.innerHTML = p._h = h; p.scrollTop = y; } }, 60); }
 
   /* ── 客服：名單、對話、客人背景三欄，背景一直開著 ── */
+  // 找客人的放大鏡放在名單上面；沒有人在等回覆時，一進來先看全部
+  wrap('msgView', function (o) { return o().replace(/(<button data-lmf="check"[^>]*>[^<]*<\/button>)/, function (m) { return m + lmSrchBtn(); }); });
   wrap('lmBg', function (o, c) {
     if (A.tab !== 'soon:msg' || A.lm.bgEd) return o(c);
     A.lm.bgOn = 1; var h = o(c); A.lm.bgOn = 0; var r = lmRc(c);
@@ -242,7 +244,7 @@
     return h.replace(/<p class="muted" style="margin-top:12px">點月曆上的日期[^<]*<\/p>/, hd(navIc('sched'), '接下來的課', '點日期後，這裡換成那天的報名') + (L.length ? L.map(function (s) { var n = heads(enrOf(s.id)); return '<button class="krow" data-home="' + s.date + '"><span class="kt">' + mcMD(s.date) + '</span><span class="km"><b>' + CNAME[s.course] + '・' + sTime(s) + '</b><small>' + esc(s.location) + '・週' + WK[new Date(s.date + 'T00:00:00').getDay()] + '</small></span><span class="kr">' + (n ? n + ' 人' : '還沒有人') + ' ›</span></button>'; }).join('') : '<p class="kempty">還沒有排課</p>') + '');
   });
 
-  wrap('render', function (o) { document.documentElement.classList.add('dk'); app.dataset.lmf = A.lm.f; app.dataset.pg = String(A.tab).replace(/[^a-z]/gi, ''); return o(); });
+  wrap('render', function (o) { if (A.tab !== 'soon:msg') S.lmIn = 0; else if (!S.lmIn && (A.lm.cts || []).length) { S.lmIn = 1; if (A.lm.f === 'wait' && !lmWait(A.lm.acct)) A.lm.f = 'all'; } document.documentElement.classList.add('dk'); app.dataset.lmf = A.lm.f; app.dataset.pg = String(A.tab).replace(/[^a-z]/gi, ''); return o(); });
   var r1 = window.render; window.render = function () { if (!on()) document.documentElement.classList.remove('dk'); return r1.apply(this, arguments); };
 
   /* ── 點清單：右邊換內容，不跳頁 ── */

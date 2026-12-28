@@ -6948,7 +6948,7 @@ function bind() {
   if ($('st')) $('st').onchange = function () { A.st = this.value; render(); };
   if ($('kd')) $('kd').onchange = function () { A.kind = this.value; render(); };
   if ($('q')) { var qi = $('q'); qi.oninput = function (e) { clearTimeout(qi._t); qi._p = 1; if (IME || e.isComposing) return; qi._t = setTimeout(function () { if (IME) return; qi._p = 0; if (A.q === qi.value) return; A.q = qi.value; render(); }, 300); }; } // 2026-12-26 Kimi：iPhone 收起鍵盤後不要自己抓回焦點；2026-12-28 重畫時輸入框原地留著（paintKeep），不用再抓焦點
-  document.querySelectorAll('[data-mid]').forEach(function (r) { r.onclick = function () { A.tab = r.dataset.mid; A.q = ''; render(); window.scrollTo(0, 0); }; });
+  document.querySelectorAll('[data-mid]:not(.lmb)').forEach(function (r) { r.onclick = function () { A.tab = r.dataset.mid; A.q = ''; render(); window.scrollTo(0, 0); }; });
   document.querySelectorAll('[data-bf]').forEach(function (b) { b.onclick = function () { backfillEditor(b.dataset.bf); }; });
   document.querySelectorAll('[data-med]').forEach(function (b) { b.onclick = function () { A.mEdit = b.dataset.med; render(); }; });
   document.querySelectorAll('[data-medx]').forEach(function (b) { b.onclick = function () { A.mEdit = null; render(); }; });

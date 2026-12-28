@@ -4231,6 +4231,7 @@ function lmShrink(file, max, q) {
   });
 }
 function lmPickMenu() {
+  if (A.lm.acct === 'ronin') { var f0 = document.getElementById('lmFile'); if (f0) { f0.value = ''; f0.click(); } return; } // 2026-12-28 Kimi 23:22：選色表是曼陀羅的，浪人不要出現，點照片直接選手機裡的
   var w = document.createElement('div'); w.className = 'rask';
   w.innerHTML = '<div class="raskb lmpm"><p>要傳哪張照片？</p>' + LM_PICS.map(function (z, i) { return '<button data-lpm="' + i + '"><img src="' + esc(lmPicUrl(z[1])) + '" alt="">' + esc(z[0]) + '</button>'; }).join('') + '<button data-lpm="file">從手機選一張</button><div><button data-rk="0">取消</button></div></div>';
   w.onclick = function (e) {

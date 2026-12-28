@@ -1955,7 +1955,7 @@ function rmPage(id) {
   var info = '<div class="mif"><div class="mifh"><h2>' + esc(roName(c.name) || c.oa_name || '沒有名字') + '</h2></div><div class="mifg">' +
     f('手機', esc(c.phone || '—')) + f('第一次消費', n ? rmD(c.first_order_at) : '—') + f('最近消費', n ? rmD(c.last_order_at) : '—') +
     '<div class="mife"><small>Email</small><b>' + esc(c.email || '—') + '</b></div>' + f('消費次數', n ? n + ' 次' : '—') + f('總金額', n ? money(+c.total_spent || 0) : '—') + f('來源', esc(src)) +
-    (lmBgTx(c.bg_note) ? '<div class="mife"><small>背景備註</small><b>' + esc(lmBgTx(c.bg_note)) + '</b></div>' : '') + '</div></div>';
+    (cvTr(c) ? '<div class="mife"><small>客人總覽</small><b>' + esc(cvTr(c)).replace(/\n/g, '<br>') + '</b></div>' : '') + '</div></div>';
   var L = rmOrders(c).slice().sort(function (a, b) { return (b.created_at || '') < (a.created_at || '') ? -1 : 1; });
   var ord = '<p class="pgh">消費紀錄' + (L.length ? '<small>' + L.length + ' 筆</small>' : '') + '</p>' +
     (L.length ? pgView('rmo', [{ rows: L.map(function (o) { var r = roRow(o); r.tg = ''; return r; }) }]) : '<p class="muted pgn">後台沒有這位客人的訂單。</p>') +
@@ -1963,24 +1963,37 @@ function rmPage(id) {
   return back + info + rmLineBlk(c) + rmVisits(c) + rmPhotos(c) + ord;
 }
 // 2026-12-28 Kimi：現場服務標的結果（已結帳／未消費／客人沒到／客人改期）要記在那位客人的背景資料。即時算，改了狀態這裡就跟著變
-function cvGet(uid, phone, done) {
-  var k = (uid || '') + '|' + (phone || ''), C = A.cv = A.cv || {}, c = C[k]; if (!uid && !phone) return [];
+// cid＝會員編號：不在來店紀錄裡的日子（來店、網購、取消、詢問）存在 ronin_cust_events，一起抓
+function cvGet(uid, phone, done, cid) {
+  var k = (uid || '') + '|' + (phone || '') + (uid || phone ? '' : cid || ''), C = A.cv = A.cv || {}, c = C[k]; if (!uid && !phone && !cid) return [];
   if (!c || (!c.ing && Date.now() - c.at > 12e4)) {
-    c = C[k] = { ing: true, at: Date.now(), l: c && c.l };
+    c = C[k] = { ing: true, at: Date.now(), l: c && c.l, ev: c && c.ev, lv: c && c.lv };
     var q = { p_uid: uid || null, p_phone: phone || null };
-    Promise.all([sb.rpc('ronin_cust_visits', q), sb.rpc('ronin_last_visit', q)]).then(function (b) { c.ing = false; if (!b[1].error) c.lv = b[1].data || ''; c.l = b[0].error ? c.l : b[0].data || []; if (!b[0].error || !b[1].error) done(); });
+    var no = { data: null }; Promise.all([uid || phone ? sb.rpc('ronin_cust_visits', q) : no, uid || phone ? sb.rpc('ronin_last_visit', q) : no, cid ? sb.from('ronin_cust_events').select('date,kind,text').eq('cid', cid) : no]).then(function (b) { c.ing = false; if (b[2].data) c.ev = b[2].data; if (!b[1].error) c.lv = b[1].data || ''; c.l = b[0].error ? c.l : b[0].data || []; if (!b[0].error || !b[1].error) done(); });
   }
   return c.l || [];
 }
 // 2026-12-28 Kimi 21:27：總覽右上角改「上次來店」，資料庫從有來的紀錄即時算（現場服務、門市結帳、TimeTree、照片），線上買和沒到不算；查不到就不寫日期
+function cvEv(uid, phone, cid) { return ((A.cv || {})[(uid || '') + '|' + (phone || '') + (uid || phone ? '' : cid || '')] || {}).ev || []; }
 function cvLast(uid, phone) { return ((A.cv || {})[(uid || '') + '|' + (phone || '')] || {}).lv || ''; }
 // 存的總覽第一行「上次對話 日期」不再顯示（原文留著）
 function lmBgTx(v) { return String(v || '').split('\n').filter(function (l) { return !/^\s*上次對話[：:]?\s*\d{4}\/\d{1,2}\/\d{1,2}\s*$/.test(l); }).join('\n').trim(); }
+// 2026-12-28 Kimi 21:43：總覽只寫常發炎、常取消這類跨次的特徵（ronin_customers.traits）；單次的事寫在那一次。還沒整理過的才顯示舊備註
+function cvTr(r) { return lmBgTx(r.traits_at ? r.traits : r.bg_note); }
+var CV_EV = { visit: '來店', online: '網購', cancel: '取消預約', ask: '詢問' };
+function cvD(d) { return d.length === 7 ? d.slice(0, 4) + '/' + (+d.slice(5)) : (Math.abs(new Date(d) - new Date(today())) < 2e10 ? '' : d.slice(0, 4) + '/') + mcMD(d); } // 只知道年月的寫 2025/2
+function cvEvAdd(cv, ev) { // 把不在來店紀錄裡的日子排進去；同一天已經有一列的不重複列
+  var h = {}; cv.forEach(function (z) { h[z.day] = 1; }); var o = [];
+  ev.forEach(function (e) { if (h[e.date]) return; h[e.date] = 1; o.push({ day: e.date, item: CV_EV[e.kind] || '', st: 'none', ph: 1, ev: e.kind, tx: e.text || '' }); });
+  return o.length ? cv.concat(o).sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : 0; }) : cv;
+}
 function cvSt(v) { return v.st === 'paid' ? '已結帳' : VS_ST[v.st] || (v.day > today() ? '已約好' : '未結帳'); }
 function cvWhat(v) { return [bkNote(v.purpose, v.item), v.st === 'paid' && !v.with && +v.amt ? money(Math.round(+v.amt)) : '', v.with ? '跟 ' + v.with + ' 一起結' : '', v.note || ''].filter(Boolean).join('・'); }
 function rmVisits(c) {
-  var L = cvGet(c.line_user_id, c.phone, function () { if (A.tab === 'rm:' + c.id) render(); }); if (!L.length) return '';
-  return '<p class="pgh">來店紀錄<small>' + L.length + ' 筆</small></p>' + L.map(function (v) { return '<div class="co cvr"><div class="coh"><em class="vst">' + v.day.slice(0, 4) + '/' + mcMD(v.day) + '</em><span><small>' + esc(cvWhat(v) || '現場') + '</small></span><span class="vsk">' + cvSt(v) + '</span></div></div>'; }).join('');
+  var on = function () { if (A.tab === 'rm:' + c.id) render(); }, L = cvEvAdd(cvGet(c.line_user_id, c.phone, on, c.id), cvEv(c.line_user_id, c.phone, c.id)), ks = [lmPh(c.phone), c.line_user_id, 'rm:' + c.id].filter(Boolean); if (!L.length) return '';
+  if (!A.rmRv || A.rmRv.id !== c.id) { var me = A.rmRv = { id: c.id, t: {} }; sb.from('ronin_visit_reviews').select('day,text').in('ckey', ks).then(function (b) { (b.data || []).forEach(function (x) { me.t[x.day] = x.text; }); if (A.rmRv === me) on(); }); }
+  var seen = {}, n = L.filter(function (v) { return !v.ev || v.ev === 'visit'; }).length;
+  return '<p class="pgh">來店紀錄' + (n ? '<small>' + n + ' 筆</small>' : '') + '</p>' + L.map(function (v) { var t = seen[v.day] ? '' : v.tx || A.rmRv.t[v.day] || ''; seen[v.day] = 1; return '<div class="co cvr"><div class="coh"><em class="vst">' + (v.day.length === 7 ? cvD(v.day) : v.day.slice(0, 4) + '/' + mcMD(v.day)) + '</em><span><small>' + esc(v.ev ? v.item : cvWhat(v) || '現場') + '</small></span>' + (v.ev ? '' : '<span class="vsk">' + cvSt(v) + '</span>') + '</div>' + (t ? '<p class="lmrl">' + t.split('\n').map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</p>' : '') + '</div>'; }).join('');
 }
 function rmPhotos(c) { // 2026-12-28 這位客人在現場服務存過的照片，照日期排，點一下看大張、下載原檔
   var ph = lmPh(c.phone);
@@ -2046,7 +2059,7 @@ document.addEventListener('click', function (e) {
 }, true);
 document.addEventListener('input', function (e) { if (e.target.id !== 'rmQ' || !A.rmPk || e.isComposing) return; A.rmPk.q = e.target.value.trim(); rmPkDraw(); });
 function rmLoad(from, acc) {
-  sb.from('ronin_customers').select('id,name,phone,email,orders_count,total_spent,first_order_at,last_order_at,source,oa_chat_id,oa_name,line_user_id,note,bg_note,created_at').order('id').range(from, from + 999).then(function (b) {
+  sb.from('ronin_customers').select('id,name,phone,email,orders_count,total_spent,first_order_at,last_order_at,source,oa_chat_id,oa_name,line_user_id,note,bg_note,traits,traits_at,created_at').order('id').range(from, from + 999).then(function (b) {
     if (b.error) { A.rmOff = true; return; }
     var d = b.data || []; acc = acc.concat(d);
     if (d.length === 1000) return rmLoad(from + 1000, acc);
@@ -4037,10 +4050,10 @@ function lmRvSave(day) {
 }
 function lmRvOne(c, z, seen, ro) { // 同一天有兩筆，回顧和照片只放第一筆
   if (z.day > today() || seen[z.day]) return ''; seen[z.day] = 1;
-  var v = lmRv(c), o = v.t[z.day], t = o ? o.text : '', ph = v.p.filter(function (p) { return p.day === z.day; });
+  var v = lmRv(c), o = v.t[z.day], t = o ? o.text : z.tx || '', ph = v.p.filter(function (p) { return p.day === z.day; });
   if (!ro && A.lm.rvEd === z.day) return '<textarea id="lmRvTx" rows="3" placeholder="那天發生什麼事">' + esc(t) + '</textarea><div class="lmbga"><button class="btn gh" data-lmrvx>取消</button><button class="btn" data-lmrvs="' + z.day + '">存</button></div>';
   var ing = !o && v.ing && !z.ph && z.st !== 'wait' && z.st !== 'ask';
-  return (t ? '<p class="lmrl">' + t.split('\n').map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + (ro ? '' : '<button class="ttlk" data-lmrve="' + z.day + '">改</button>') + '</p>' : ing ? '<p class="mu">整理中…</p>' : '') +
+  return (t ? '<p class="lmrl">' + t.split('\n').map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + (ro || z.day.length === 7 ? '' : '<button class="ttlk" data-lmrve="' + z.day + '">改</button>') + '</p>' : ing ? '<p class="mu">整理中…</p>' : '') +
     (ph.length ? '<div class="vpr">' + ph.map(function (p) { return '<button class="vpt" data-vpv="' + p.id + '" aria-label="看照片">' + (vpU(p.thumb) ? '<img src="' + esc(vpU(p.thumb)) + '" alt="" loading="lazy">' : '') + (p.sent_at ? '<i>已傳</i>' : '') + '</button>'; }).join('') + '</div>' : '');
 }
 // 展開客人背景時點一下對話＝收起來（正在改字的時候不收）
@@ -4065,16 +4078,18 @@ function lmBgDays(c, cv) {
   var w = {}; lmRv(c).p.forEach(function (p) { if (p.what && !w[p.day]) w[p.day] = p.what; });
   cv = cv.map(function (z) { return w[z.day] && !bkNote(z.purpose, z.item) ? Object.assign({}, z, { item: w[z.day] }) : z; });
   lmRv(c).p.forEach(function (p) { if (!h[p.day]) { h[p.day] = 1; o.push({ day: p.day, item: p.what || '', st: 'none', ph: 1 }); } });
-  return o.length ? cv.concat(o).sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : 0; }) : cv;
+  cv = o.length ? cv.concat(o).sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : 0; }) : cv;
+  return cvEvAdd(cv, lmBgEv(c));
 }
+function lmBgEv(c) { var r = lmRc(c) || {}; return cvEv(/^U/.test(c.user_id) ? c.user_id : '', r.phone, r.id); }
 // 2026-12-28 Kimi 21:10：總覽要跟下面每次來店的紀錄分得出來 → 淡綠底的框、小標題「客人總覽」，上次來店的日期放右邊
 function lmBgSum(v, lv) {
   var d = lv ? lv.slice(0, 4) + '/' + (+lv.slice(5, 7)) + '/' + (+lv.slice(8, 10)) : '', L = lmBgTx(v).split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
   return '<div class="lmbgv"><div><b>客人總覽</b>' + (d ? '<small>上次來店 ' + d + '</small>' : '') + '</div>' + (L.length ? '<p class="lmrl">' + L.map(function (l) { return '<span' + (/^・/.test(l) ? '' : ' class="nb"') + '>' + esc(l) + '</span>'; }).join('') + '</p>' : '') + '</div>';
 }
 function lmBgIn(c, done, ro) {
-  var s = lmBgSrc(c), v = s.o[s.f] || '', cv = cvGet(/^U/.test(c.user_id) ? c.user_id : '', (lmRc(c) || {}).phone, done), lv = cvLast(/^U/.test(c.user_id) ? c.user_id : '', (lmRc(c) || {}).phone); // 來店結果自動帶進來，不用手寫
-  var T = today(), md = function (d) { return (Math.abs(new Date(d) - new Date(T)) < 2e10 ? '' : d.slice(0, 4) + '/') + mcMD(d); }, n = +(lmRc(c) || {}).orders_count || 0;
+  var r = lmRc(c) || {}, s = lmBgSrc(c), v = r.traits_at ? r.traits || '' : s.o[s.f] || '', cv = cvGet(/^U/.test(c.user_id) ? c.user_id : '', r.phone, done, r.id), lv = cvLast(/^U/.test(c.user_id) ? c.user_id : '', (lmRc(c) || {}).phone); // 來店結果自動帶進來，不用手寫
+  var T = today(), md = cvD, n = +(lmRc(c) || {}).orders_count || 0;
   var came = cv.filter(function (z) { return z.st === 'paid' || z.st === 'came' || z.st === 'none'; })[0], nx = cv.filter(function (z) { return z.day >= T && z !== came; }).pop(), seen = {};
   var hd = [n ? '消費 ' + n + ' 次' : '', lv ? '上次 ' + md(lv) : '', nx ? md(nx.day) + ' ' + cvSt(nx) : ''].filter(Boolean).join('・') || (v ? '有備註' : '');
   return { hd: hd, body:

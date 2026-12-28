@@ -3380,7 +3380,7 @@ function lmVisitTag(c) {
   var cls = { '舊客': 'vo', '首次預約': 'vf', '第一次預約': 'vf', '沒來過': 'vn', '網路客': 'vb', '買過': 'vb', '不確定': 'vq' }[x.tag] || 'vn';
   return '<i class="lvt ' + cls + '"' + (x.why ? ' title="' + esc(x.why) + '"' : '') + '>' + esc(x.tag) + '</i>';
 }
-// 2026-12-28 Kimi「沒登記到會忘記」：浪人客服名單最上面一直列著還沒進 TimeTree 的預約，填好才消失（Lucas 一登記她手機也會跳通知）
+// 2026-12-28 Kimi「沒登記到會忘記」：浪人客服名單最上面一直列著還沒進 TimeTree 的預約，填好才消失。20:29 Kimi：小精靈私訊不用了，只看這裡
 function ttTodoLoad() {
   var now = new Date().toISOString(), F = 'id,at,prev_at,user_id,name,phone,purpose,item,status,tt_seen_at,tt_added_at';
   return Promise.all([
@@ -3394,9 +3394,9 @@ function ttTodoLoad() {
 }
 function ttTodoH() {
   var l = A.lm.acct === 'ronin' && A.lm.ttl || []; if (!l.length) return '';
-  return '<div class="ttt"><p><b>還沒進 TimeTree ' + l.length + ' 筆</b><small>跟 Claude 說「幫我填」，或自己貼好再按「填好了」</small></p>' + l.map(function (k) {
+  return '<div class="ttt"><p><b>尚未登記 TimeTree ' + l.length + ' 筆</b><small>跟 Claude 說「幫我填」，或自己貼好再按「填好了」</small></p>' + l.map(function (k) {
     var x = k.status === 'cancelled', nt = bkNote(k.purpose, k.item);
-    return '<div><span><b>' + esc(bkWho(k)) + '</b><small class="ttw">' + bkDay(k.at) + ' ' + bkHm(k.at) + '</small><small>' + (x ? '取消了，TimeTree 那筆要刪掉' : k.prev_at ? '改過時間，原本是 ' + bkDay(k.prev_at) + ' ' + bkHm(k.prev_at) : esc(nt) || '新預約') + '</small></span>' +
+    return '<div><span><b>' + esc(bkWho(k)) + '</b><small class="ttw">' + bkDay(k.at) + ' ' + bkHm(k.at) + '</small><small>' + (x ? '取消了，TimeTree 那筆要刪掉' : k.prev_at ? (nt ? esc(nt) + '<br>' : '') + '改過時間，原本是 ' + bkDay(k.prev_at) + ' ' + bkHm(k.prev_at) : esc(nt) || '沒寫項目') + '</small></span>' +
       (x ? '' : '<button class="btn gh" data-ttc="' + k.id + '">複製</button>') + '<button class="btn gh" data-ttok="' + k.id + '">' + (x ? '刪好了' : '填好了') + '</button></div>';
   }).join('') + '</div>';
 }

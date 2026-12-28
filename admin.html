@@ -4074,7 +4074,7 @@ function lmBg(c) {
 }
 // 客人背景的內容：客服對話上面那張卡片、現場服務長按彈出的視窗共用（ro＝只看不改）
 // 2026-12-28 Kimi 07:35「太多了」：每次服務右邊不寫結帳狀態；改期、沒到的寫在標題，才不會看成有來
-function cvTt(z, ti) { var t = ti || bkNote(z.purpose, z.item), x = z.st === 'cancel' ? '客人改期' : z.st === 'noshow' ? '客人沒到' : ''; return x ? (t ? t + '（' + x.slice(2) + '）' : x) : t || (z.mail ? '線上購買' : '現場'); }
+function cvTt(z, ti) { var t = ti || bkNote(z.purpose, z.item), x = z.st === 'cancel' ? '客人改期' : z.st === 'noshow' ? '客人沒到' : ''; return x ? (t ? t + '（' + x.slice(2) + '）' : x) : t || (z.mail ? '線上購買' : '來店'); }
 // 2026-12-28 Kimi 07:31：TimeTree 上貼過的照片也要在客人背景看得到。後台開始記錄之前的日子沒有服務紀錄，就用照片自己記的「那天做了什麼」補一列
 function lmBgDays(c, cv) {
   var h = {}, o = []; cv.forEach(function (z) { h[z.day] = 1; });

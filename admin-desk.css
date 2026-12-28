@@ -63,7 +63,7 @@ html.dk .dk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px
 html.pp.dk .dk2 .dkc>.plb:first-child,html.pp.dk .dk2 .dkc>.sec:first-child{margin:0 0 6px!important;border:0!important;font-size:15px!important}html.dk .dk2 .plb>span{display:none}
 html.pp.dk .dk2 .pbx,html.pp.dk .dk2 .psp,html.pp.dk .dk2 .pq4{border:0;padding-left:0;padding-right:0;margin-top:0}
 html.pp.dk .dkpre .ptc,html.pp.dk .dkpre .pgst,html.pp.dk .dkl .psp,html.pp.dk .bzw>.pgst,html.pp.dk .dktop .pgst{background:var(--dkc);border:1px solid rgba(255,255,255,.6);border-radius:18px}
-html.dk .dkpre{margin-bottom:12px}
+html.dk .dkpre{margin-bottom:12px}html.pp.dk .bzw>.psp,html.pp.dk .bzw>.pgst{background:var(--dkc);border:1px solid rgba(255,255,255,.6);border-radius:18px}
 html.dk .dk1 .todo{columns:2;column-gap:26px}html.pp.dk .dk1 .tdr{break-inside:avoid}html.pp.dk .dk1>.sec{margin:0 0 8px!important;font-size:15px!important}
 /* 小色塊標籤 */
 html.dk .dkb{font-style:normal;font-size:11px;line-height:18px;padding:0 7px;border-radius:5px;flex:none;letter-spacing:.02em;white-space:nowrap;justify-self:start}

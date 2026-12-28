@@ -249,7 +249,7 @@
     var pop = document.querySelector('.dkpop'); if (pop && !t.closest('.dkadd')) pop.remove();
     if ((b = t.closest('[data-dkadd]'))) { stop(); if (pop) return pop.remove(); return b.insertAdjacentHTML('afterend', '<div class="dkpop"><button data-dkq="meal">記一餐</button><button data-dkq="cls">開一堂課</button><button data-dkq="vs">現場補一位客人</button><button data-dkq="mc">新的客製畫</button></div>'); }
     if ((b = t.closest('[data-dkq]'))) { stop(); pop.remove(); var k = b.dataset.dkq; if (k === 'meal') { A.tab = 'meal'; render(); } else if (k === 'cls') { A.tab = 'sched'; A.day = today(); A.ym = A.day.slice(0, 7); render(); } else if (k === 'vs') { var vv = vsS(); vv.day = today(); vv.add = {}; A.tab = 'soon:rsvc'; render(); } else { A.tab = 'soon:pre'; mcOpen(null); A.mcEdit = 'new'; render(); } return window.scrollTo(0, 0); }
-    if ((b = t.closest('[data-dkday]'))) { stop(); vsS().day = b.dataset.dkday; A.tab = 'soon:rsvc'; render(); return window.scrollTo(0, 0); }
+    if ((b = t.closest('[data-dkday]'))) { stop(); vsS().day = b.dataset.dkday; vsS().add = null; A.tab = 'soon:rsvc'; render(); return window.scrollTo(0, 0); }
     if ((b = t.closest('[data-dkmsg]'))) { stop(); var q = b.dataset.dkmsg.split('|'); return goMsg({ acct: q[0], uid: q[1], list: 1 }); }
     if ((b = t.closest('[data-dko]'))) { stop(); S.ro = b.dataset.dko; if (A.tab !== 'soon:rorders') { A.tab = 'soon:rorders'; A.roF = null; if (A.pgSeg) A.pgSeg.rorders = '全部'; render(); return window.scrollTo(0, 0); } return sel(b, '[data-dko]', '.dkl [data-dko="' + S.ro + '"]'); }
     if ((b = t.closest('[data-dkmo]'))) { stop(); S.mo = b.dataset.dkmo; A.tab = 'orders'; return keep(render); }

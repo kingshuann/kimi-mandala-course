@@ -108,10 +108,12 @@
   function custOf(c) { return A.lm.cts.filter(function (x) { return x.acct === 'ronin' && x.user_id === c.line_user_id; })[0] || { acct: 'ronin', user_id: c.line_user_id || 'rm:' + c.id, name: c.name, nick: c.name, rmr: c }; }
   function rvRead(c) { // 只讀整理好的回顧和照片（不叫 AI）
     var K = lmRvKey(c), uid = c.user_id, R = A.lm.rv = A.lm.rv || {}; if (R[uid]) return;
-    var v = R[uid] = { t: {}, p: [], at: 0 }, ks = [K.ph, K.uid].filter(Boolean), ors = []; if (K.ph) ors.push('phone.eq.' + K.ph); if (/^U[0-9a-f]{32}$/.test(uid)) ors.push('user_id.eq.' + uid);
-    sb.from('ronin_visit_reviews').select('ckey,day,text,manual').in('ckey', ks).then(function (b) { (b.data || []).forEach(function (x) { v.t[x.day] = x; }); poll(); });
-    if (ors.length) sb.from('ronin_photos').select('*').or(ors.join(',')).order('id').limit(200).then(function (b) { v.p = b.data || []; return vpSign(vpPaths(v.p)); }).then(poll, function () { });
+    var dn = function () { poll(); if (A.tab === 'soon:msg') lmRvPaint(uid); }, v = R[uid] = { t: {}, p: [], at: 0 }, ks = [K.ph, K.uid].filter(Boolean), ors = []; if (K.ph) ors.push('phone.eq.' + K.ph); if (/^U[0-9a-f]{32}$/.test(uid)) ors.push('user_id.eq.' + uid);
+    sb.from('ronin_visit_reviews').select('ckey,day,text,manual').in('ckey', ks).then(function (b) { (b.data || []).forEach(function (x) { v.t[x.day] = x; }); dn(); });
+    if (ors.length) sb.from('ronin_photos').select('*').or(ors.join(',')).order('id').limit(200).then(function (b) { v.p = b.data || []; return vpSign(vpPaths(v.p)); }).then(dn, function () { });
   }
+  // 客服的客人背景現在一直開著：先讀整理好的，停在這位 5 秒以上才請 AI 補整理，快速切換不會一直花錢
+  var rt = 0; wrap('lmRvLoad', function (o, c) { if (A.tab !== 'soon:msg') return o(c); rvRead(c); clearTimeout(rt); rt = setTimeout(function () { var n = lmCur(); if (A.tab === 'soon:msg' && n && n.user_id === c.user_id) o(c); }, 5000); });
   function custBg(c) { var x = custOf(c); rvRead(x); return '<div class="lmbgp still">' + lmBgIn(x, poll, true).body + '</div>'; }
   var srcT = { pos: ['現場', 'a'], cp: ['代寄', 'b'] };
   function src(o) { var z = srcT[o.channel] || ['網路', 'c']; return '<i class="dkb o' + z[1] + '">' + z[0] + '</i>'; }

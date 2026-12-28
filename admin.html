@@ -3659,6 +3659,8 @@ function bkDtH(f) { return '<label>日期<input type="date" id="bkDate" value="'
 var BK_CARDS = [['time', '預約成功'], ['notice', '穿洞須知&注意事項']];
 function bkCards(f) { return BK_CARDS.map(function (z) { return z[0]; }).filter(function (k) { return !(f.off || {})[k]; }); }
 function bkCkH(f) { var on = bkCards(f); return '<div class="bkck"><small>傳給客人</small>' + BK_CARDS.map(function (z) { var o = on.indexOf(z[0]) >= 0; return '<button class="pgk' + (o ? ' on' : '') + '" data-bkck="' + z[0] + '" role="checkbox" aria-checked="' + o + '"' + (f.ing ? ' disabled' : '') + '><i>' + (o ? IC3.ok : '') + '</i><span>' + esc(z[1]) + '</span></button>'; }).join('') + '</div>'; } // 放在按鈕上面那一排，不用捲就看得到
+// 2026-12-28 Kimi 18:43：改時間時兩個勾勾預設都不勾，傳送按鈕先不能按；勾了哪張，按鈕就寫會傳什麼
+function bkMvT(cs) { return cs.length > 1 ? '傳送預約成功&須知' : cs[0] === 'time' ? '只傳送預約資訊' : cs[0] === 'notice' ? '只傳送須知' : '傳送給客人'; }
 function bkSent(cs) { return cs.length > 1 ? '預約成功訊息傳給客人了' : cs[0] === 'time' ? '預約成功傳給客人了，注意事項沒有傳' : '穿洞須知&注意事項傳給客人了'; }
 function bkGoH(f, rest) { var x = f.ing ? ' disabled' : ''; if (!bkCards(f).length) return '<button class="btn" data-bkq' + x + '>' + (f.ing ? '登記中…' : '只登記') + '</button>' + rest; return '<button class="btn" data-bkgo' + x + '>' + (f.ing === 1 ? '傳送中…' : '確認') + '</button>' + rest + '<button class="btn gh fw" data-bkq' + x + '>' + (f.ing === 2 ? '登記中…' : '只登記，不傳訊息') + '</button>'; }
 function bkModal() {
@@ -3693,8 +3695,8 @@ function bkModal() {
   } else if (f.mode === 'move') {
     ttl = '改時間';
     body = '<p class="bkt">原本：' + bkDay(f.k.at) + ' ' + bkHm(f.k.at) + '</p>' + '<div class="bkfm two">' + bkDtH(f) + '</div>' + bkOffW(f.date) + '<div id="bkDayW">' + bkDayH() + '</div>' + live;
-    var snd = bkCards(f).length;
-    foot = bkCkH(f) + (snd ? '<button class="btn fw" data-bkmgo="1"' + (f.ing ? ' disabled' : '') + '>' + (f.ing === 1 ? '傳送中…' : '改好，並傳給客人') + '</button>' : '') + '<button class="btn' + (snd ? ' gh' : '') + '" data-bkmgo="0"' + (f.ing ? ' disabled' : '') + '>' + (f.ing === 2 ? '改時間中…' : '只改時間，不傳') + '</button><button class="btn gh" data-bkclose>取消</button>';
+    var snd = bkCards(f);
+    foot = bkCkH(f) + '<button class="btn fw" data-bkmgo="1"' + (f.ing || !snd.length ? ' disabled' : '') + '>' + (f.ing === 1 ? '傳送中…' : esc(bkMvT(snd))) + '</button><button class="btn gh" data-bkmgo="0"' + (f.ing ? ' disabled' : '') + '>' + (f.ing === 2 ? '改時間中…' : '只改時間，不傳') + '</button><button class="btn gh" data-bkclose>取消</button>';
   } else if (f.mode === 'ask') {
     body = '<p class="bkt">從對話抓到的預約時間，對嗎？</p><p class="bkbig">' + bkLabel(f.date, f.time) + '</p>' + (f.src || []).map(function (s) { return '<p class="bksrc">「' + esc(s) + '」</p>'; }).join('') + '<div id="bkTwW">' + bkTwH(f) + '</div>' + bkOffW(f.date) + '<div id="bkDayW">' + bkDayH() + '</div>' + bkWhoH(f) + '<div id="bkPuW">' + bkPuH(f) + '</div>' + live;
     foot = bkCkH(f) + bkGoH(f, '<button class="btn gh" data-bkedit>修改</button><button class="btn gh" data-bkclose>取消</button>');
@@ -4488,7 +4490,7 @@ document.addEventListener('click', function (e) {
   else if (d.bkpick) { var cp = lmCur(), kp = cp && ((A.lm.bk || {})[cp.user_id] || []).filter(function (x) { return x.id === +d.bkpick; })[0]; if (kp) { A.lm.bkm = { u: cp.user_id, mode: 'booked', k: kp }; bkPaint(); } }
   else if ('bkmore' in d) { var cm = lmCur(); if (cm) { var fm = bkNew(cm, null); fm.mode = 'edit'; fm.date = today(); A.lm.bkm = fm; bkPaint(); bkDayLoad(fm.date); } }
   else if ('bkuse' in d) { var fu = A.lm.bkm; if (fu && fu.ai && fu.ai.settled) { fu.date = fu.ai.date; fu.time = fu.ai.time; fu.src = []; bkPaint(); bkDayLoad(fu.date); } }
-  else if ('bkmove' in d) { var fv = A.lm.bkm; if (fv && fv.k) { var gv = bkDetect(), ov = new Date(new Date(fv.k.at).getTime() + 8 * 36e5).toISOString(); A.lm.bkm = { u: fv.u, mode: 'move', k: fv.k, date: gv ? gv.date : ov.slice(0, 10), time: gv ? gv.time : ov.slice(11, 16) }; bkPaint(); bkDayLoad(A.lm.bkm.date); } }
+  else if ('bkmove' in d) { var fv = A.lm.bkm; if (fv && fv.k) { var gv = bkDetect(), ov = new Date(new Date(fv.k.at).getTime() + 8 * 36e5).toISOString(); A.lm.bkm = { u: fv.u, mode: 'move', k: fv.k, off: { time: true, notice: true }, date: gv ? gv.date : ov.slice(0, 10), time: gv ? gv.time : ov.slice(11, 16) }; bkPaint(); bkDayLoad(A.lm.bkm.date); } }
   else if (d.bkmgo) lmBkMove(d.bkmgo === '1');
   else if ('bksend' in d) lmBkMove(true);
   else if ('bkes' in d) bkEsGo();

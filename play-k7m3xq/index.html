@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#d93a2b"><meta name="format-detection" content="telephone=no">
+<title>頭上猜數字</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#d93a2b;color:#fff;font:700 20px/1.5 "Noto Sans TC",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));text-align:center}
+main[data-p=num]{background:#fff;color:#17100e}
+#big{font:400 88px/1.1 "Dela Gothic One","Noto Sans TC",sans-serif}
+[data-p=start] #big{font-size:clamp(34px,12vmin,72px)}
+[data-p=count] #big{font-size:min(60vw,60vh);line-height:1;color:#ffd23f}
+[data-p=num]{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+[data-p=num] #big{font-size:min(50vw,60vh);line-height:1;border-bottom:min(4vw,4vh) solid #d93a2b}
+#go{min-height:64px;border:0;background:#ffd23f;color:#2a0d0a;border-radius:32px;padding:0 44px;font:700 24px/1 "Noto Sans TC",sans-serif}
+#again{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));min-height:48px;min-width:190px;border:0;border-radius:24px;background:#eee7e5;color:#6b5c58;font:700 16px/1 "Noto Sans TC",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#again::before{content:"";position:absolute;inset:0;background:#ffd23f;transform:scaleX(0);transform-origin:left}
+#again.h::before{transform:scaleX(1);transition:transform 1s linear}
+#again b{position:relative}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="s" data-p="start"><div id="big">頭上猜數字</div><div id="msg">按下去就把手機放到頭上，倒數完數字才會出現</div><button id="go">點一下開始</button></main>
+<button id="again" hidden><b>長按換下一個</b></button>
+<script>
+{
+const U='https://tgnivqigsdkmdfphdtxq.supabase.co/rest/v1/rpc/guess_next',K='sb_publishable_YLuD1H4NzOgXS_k7Evjb9A_75C1ylvP';
+const $=i=>document.getElementById(i),s=$('s'),big=$('big'),msg=$('msg'),go=$('go'),again=$('again'),HINT=msg.textContent;
+const wait=t=>new Promise(r=>setTimeout(r,t));
+let p='start',t=0;
+const awake=async()=>{try{await navigator.wakeLock.request('screen')}catch{}}; // 螢幕不要自己暗掉
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&p!=='start')awake()});
+// 所有手機共用同一份抽號，所以不會重複；連不上時用手機自己抽，遊戲照樣能玩
+async function draw(){
+  const c=new AbortController(),x=setTimeout(()=>c.abort(),2800);
+  try{const r=await fetch(U,{method:'POST',headers:{apikey:K,'content-type':'application/json'},body:'{}',signal:c.signal});const n=await r.json();if(r.ok&&n>=1&&n<=99)return n}
+  catch{}finally{clearTimeout(x)}
+  return 1+Math.floor(Math.random()*99);
+}
+function show(np,b,m){p=np;s.dataset.p=np;big.textContent=b;msg.textContent=m;msg.hidden=!m;go.hidden=np!=='start';again.hidden=np!=='num'}
+s.onclick=async()=>{ // 點畫面任何地方都可以開始
+  if(p!=='start')return;
+  p='count';awake();const n=draw();
+  for(const i of[3,2,1]){show('count',i,'放到頭上，不要偷看！');await wait(1000)}
+  show('num',await n,'');
+};
+// 要按住 1 秒才換，免得手碰到就不見
+const off=()=>{clearTimeout(t);again.classList.remove('h')};
+again.onpointerdown=()=>{off();again.classList.add('h');t=setTimeout(()=>{off();show('start','頭上猜數字',HINT)},1000)};
+again.onpointerup=again.onpointerleave=again.onpointercancel=off;
+again.onkeydown=e=>{if(e.key==='Enter')show('start','頭上猜數字',HINT)};
+again.oncontextmenu=e=>e.preventDefault();
+}
+</script></body></html>

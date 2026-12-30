@@ -3725,15 +3725,17 @@ function lmBkChip(c) {
   if (l.length) return '<button class="bkc on" data-bkopen>📅 已預約 ' + bkDay(l[0].at) + ' ' + bkHm(l[0].at) + '</button>' + LM_AC + '<button class="bkc on bktt" data-ttopen>複製客人資訊</button>'; // 2026-12-26 Kimi：旁邊放「複製客人資訊」
   return '<button class="bkc" data-bkopen>傳送預約成功訊息</button>' + LM_AC;
 }
-// 2026-12-28 Kimi 23:24：穿洞後照護須知做成卡片，點一下、確認後傳給這位客人（卡片內容在 ronin-card）
-var LM_AC = '<button class="bkc on" data-lmac>照護須知</button>';
+// 2026-12-28 Kimi 23:24：穿洞後照護須知做成卡片，點一下、確認後傳給這位客人（卡片內容在 ronin-card）；2026-12-30 23:02 多一張預購規則
+var LM_ACS = { aftercare: ['照護須知', '穿洞後照護須知'], preorder: ['預購規則', '預購商品購買規則'] };
+var LM_AC = Object.keys(LM_ACS).map(function (k) { return '<button class="bkc on" data-lmac="' + k + '">' + LM_ACS[k][0] + '</button>'; }).join('');
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-lmac]'); if (!b || b.disabled) return; var c = lmCur(); if (!c || c.acct !== 'ronin') return;
-  roAsk('要傳「穿洞後照護須知」給 ' + lmNP(c)[0] + ' 嗎？', function () {
+  var k = b.dataset.lmac, w = LM_ACS[k]; if (!w) return;
+  roAsk('要傳「' + w[1] + '」給 ' + lmNP(c)[0] + ' 嗎？', function () {
     var rid = crypto.randomUUID ? crypto.randomUUID() : null, uid = c.user_id; toast('傳送中…');
-    sb.functions.invoke('ronin-card', { body: { action: 'aftercare', user_id: uid, by: whoName(), rid: rid } }).then(function (r) {
+    sb.functions.invoke('ronin-card', { body: { action: k, user_id: uid, by: whoName(), rid: rid } }).then(function (r) {
       if (r.error) { var x = r.error.context; return (x && x.json ? x.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (j) { toast(j.error === 'quota' ? '這個月的免費則數用完了，沒有傳出去' : '沒傳出去，請再按一次'); }); }
-      A.lm.quota = null; toast('照護須知傳出去了'); return lmLoad().then(function () { lmPaint(); });
+      A.lm.quota = null; toast(w[0] + '傳出去了'); return lmLoad().then(function () { lmPaint(); });
     });
   });
 });

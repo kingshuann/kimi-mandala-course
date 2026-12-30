@@ -3499,6 +3499,7 @@ function lmIsCard(m) { return !!m && m.dir === 'out' && m.kind === 'text' && LM_
 var LM_CDON = {};
 function lmCard(t, img, id, full) {
   var bs = String(t).replace(LM_CARD, '').trim().split(/\n\s*\n/), hd = bs[0].split('\n'), ok = /^預約成功/.test(hd[0]), bt = '', h = '', first = true;
+  var bl = /^按鈕：/.test(bs[bs.length - 1]) ? bs.pop().slice(3).split('｜') : []; // 2026-12-31 預購規則的「我同意預購規則／先不預購」：給客人按的，後台只是照樣顯示
   var on = full || !!LM_CDON[id], hb = '<button class="lcdh' + (ok ? ' xl' : '') + '" data-lmcd="' + esc(id) + '" aria-expanded="' + on + '"><span>' + esc(hd[0]) + '</span><svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg></button>';
   if (!on) return '<div class="lcd off">' + hb + '</div>';
   bs[0] = hd.slice(1).join('\n'); 
@@ -3515,6 +3516,7 @@ function lmCard(t, img, id, full) {
     });
   });
   if (ok) bt += '<span>我想改時間</span>'; // 這顆是給客人按的，後台只是照樣顯示
+  bl.forEach(function (x) { bt += '<span>' + esc(x) + '</span>'; });
   return '<div class="lcd">' + (img ? '<img src="' + esc(img) + '" alt="門口照" data-lmcd="' + esc(id) + '">' : '') + hb + '<div class="lcb">' + h + '</div>' + (bt ? '<div class="lcf">' + bt + '</div>' : '') + '</div>';
 }
 function lmCdTog(b) {

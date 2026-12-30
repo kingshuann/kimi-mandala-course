@@ -3693,7 +3693,7 @@ function bkDayH() {
 }
 // 2026-12-28 Kimi 17:09：來做什麼可以複選，由我們讀對話先勾好（edge function bk-read）；對話看不出來才要她們選。存的時候照固定順序用「＋」接起來，例「穿洞＋戴飾品」
 function bkPuL(pu) { return String(pu || '').split('＋').map(function (x) { return BK_PU0[x] || x; }).filter(Boolean); }
-function bkPuS(l) { return BK_PU.filter(function (x) { return l.indexOf(x) >= 0; }).join('＋'); }
+function bkPuS(l) { return BK_PU.filter(function (x) { return l.indexOf(x) >= 0; }).concat(l.filter(function (x) { return x && BK_PU.indexOf(x) < 0; })).join('＋'); } // 2026-12-30：畫面還沒更新、不認得的新項目也要留著，不能變成沒寫
 function bkPuH(f) { var on = bkPuL(f.pu); if (f.mode === 'ask') return '<span class="bklb">預約項目</span><p class="bkit">' + (f.rd ? '<i class="bkrd">讀對話中…</i>' : on.length || f.item ? esc(bkNote(f.pu, f.item)) : '<i class="tth">客人還沒說</i>') + '</p>'; return '<span class="bklb">來做什麼' + (f.rd ? '　<i class="bkrd">讀對話中…</i>' : !on.length && !f.puT ? '（對話裡看不出來，請選一下）' : '（可以複選）') + '</span><div class="bkpu">' + BK_PU.map(function (x) { return '<button data-bkpu="' + x + '"' + (on.indexOf(x) >= 0 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + x + '</button>'; }).join('') + '</div>'; }
 function bkTwH(f) { // 時間是照字面抓的，跟對話對一下：還沒說定、或說定的是別的時間，要先提醒
   var x = f.ai; if (!x || f.mode !== 'ask') return ''; if (!x.settled) return '<p class="bkw">對話裡還沒說定時間，上面的時間確認過再按。</p>';

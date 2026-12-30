@@ -1,0 +1,22 @@
+{
+ "name": "我的每日",
+ "short_name": "我的每日",
+ "id": "/daily/",
+ "start_url": "/daily/",
+ "scope": "/daily/",
+ "display": "standalone",
+ "background_color": "#F2EEE5",
+ "theme_color": "#F2EEE5",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

@@ -144,3 +144,4 @@ html.dk .wrap.in>.bzw>.co:not(.ceoCard){border-radius:18px}
 @media (min-width:1440px){html.dk .bzw:has(>.dkp),html.dk #vsW:has(>.dkp){grid-template-columns:minmax(0,1fr) 420px}html.dk .lmw{grid-template-columns:300px minmax(0,1fr)}html.dk .lmc:has(>.dkbg){padding-right:364px}html.dk .dkbg{width:350px}html.pp.dk .dko{grid-template-columns:58px 74px 46px 48px minmax(0,1fr) 62px 52px}}
 @media (min-width:1080px){html.pp.dk .dkc .tdr:not(.tdsw) .tdact{display:none}}
 html.dk .lmr .lwt~.lwme{display:none}
+@media (min-width:1080px) and (max-height:805px){html.dk .side .sn button,html.dk .side .sn a{height:24px}html.dk .side .dkg button{height:22px}html.pp.dk .side .ngh{margin:4px 6px 0}html.dk .side .lg{padding-bottom:8px}html.dk .side .sb{padding-top:3px}}

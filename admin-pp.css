@@ -197,7 +197,7 @@ html.pp .pqf button{background:none;border:0;padding:2px 0;font-size:12px;letter
 /* 那天的每堂課：不要一張一張卡片，用細線一堂一堂分開 */
 html.pp .pday .ss{position:relative;background:none!important;border:1px solid var(--box)!important;border-radius:0!important;padding:12px 12px 12px 36px!important;margin:0 0 10px!important}
 /* 一班一個頁籤（老大 12/19）：左邊直角、右邊圓角，初階班綠、進階班紅 */
-html.pp .sstab{position:absolute;left:-1px;top:-1px;bottom:-1px;width:22px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:10.5px;letter-spacing:2px;line-height:1;color:#fff;border-radius:0 8px 8px 0;background:#A6B29D}
+html.pp .sstab{position:absolute;left:-1px;top:-1px;bottom:-1px;width:22px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:10.5px;letter-spacing:2px;line-height:1;color:#fff;border-radius:0 8px 8px 0;background:var(--olive)}
 html.pp .ss.k-teacher .sstab{background:#BF8A7E}
 html.pp .ss.cx .sstab{background:#AAA39A}
 /* 代辦：老大 12/19、12/28 左邊直角、色條像頁籤（標籤感不要動）；12/28 右邊兩個角跟店舖提醒一樣的弧度。沒有色條的清單四個角都圓 */
@@ -208,17 +208,19 @@ html.pp .tdtab{border-radius:0 8px 8px 0!important}
 html.pp .pqk{border:1px solid var(--box);border-radius:12px;padding:14px 8px 12px;margin:16px 0 4px}
 /* 圖例跟頁籤同色：初階綠、進階紅、取消灰，小頁籤形狀 */
 html.pp .legend i{width:10px!important;height:10px!important;border-radius:3px!important}
-html.pp .legend i[style*="sage"]{background:#A6B29D!important}html.pp .legend i[style="background:var(--olive)"]{background:#BF8A7E!important}html.pp .legend i[style*="e3ddd2"]{background:#CFC8BD!important}
+html.pp .legend i[style*="sage"]{background:#3D4936!important}html.pp .legend i[style="background:var(--olive)"]{background:#BF8A7E!important}html.pp .legend i[style*="e3ddd2"]{background:#CFC8BD!important}
 
 /* 月曆早午晚（老大 12/19）：圓角方形寫「早 09:00」；還沒開成只有框線、確定開班填底色；初階綠、進階紅（寫「進」）、取消灰 */
-html.pp .cal .chip{display:block!important;width:fit-content!important;margin:3px 0 0;padding:1px 3px!important;background:none!important;border:1px solid #A6B29D!important;border-radius:5px!important;color:#6F7F62!important;overflow:visible!important;text-decoration:none!important;line-height:1.3}
+html.pp .cal .chip{display:block!important;width:fit-content!important;margin:3px 0 0;padding:1px 3px!important;background:none!important;border:1px solid var(--olive)!important;border-radius:5px!important;color:var(--olive)!important;overflow:visible!important;text-decoration:none!important;line-height:1.3}
 html.pp .cal .chip .cm{display:flex;align-items:center;gap:2px;white-space:nowrap}
 html.pp .cal .chip b{font-size:9.5px!important;font-weight:500!important;color:inherit}
 html.pp .cal .chip small.ctm{font-size:9.5px!important;color:inherit;font-variant-numeric:tabular-nums;letter-spacing:0}
 html.pp .cal .chip i.ok,html.pp .cal .chip em,html.pp .cal .chip.t i.cn{display:none!important}
-html.pp .cal .chip.t{border-color:#BF8A7E!important;color:#A0675B!important}html.pp .cal .chip.t b::after{content:'進'}
-html.pp .cal .chip:has(i.ok){background:#A6B29D!important;color:#fff!important}
-html.pp .cal .chip.t:has(i.ok){background:#BF8A7E!important}
+html.pp .cal .chip.t{border-color:#BF8A7E!important;color:#A0675B!important}html.pp .cal .chip.t b::after{content:'進'}html.pp .cal .chip.t .cd b::after{content:none}
+/* 2027-01-01 Kimi：初階班的淡綠改成後台標準墨綠；實心格上的字一律淺色 */
+html.pp .cal .chip:has(i.ok){background:var(--olive)!important;color:var(--cream)!important}
+html.pp .cal .chip:has(i.ok) :is(.c2,.cr,.sl){color:inherit!important}html.pp .cal .chip:has(i.ok) .ck{background:var(--cream)!important;color:var(--olive)!important}html.pp .cal .chip.t:has(i.ok) .ck{color:#A0675B!important}
+html.pp .cal .chip.t:has(i.ok){background:#BF8A7E!important;color:#fff!important}
 html.pp .cal .chip.x{border-color:#CFC8BD!important;color:#A9A193!important;background:none!important}
 html.pp .cal .d{align-items:flex-start!important}
 html.pp .legend span:nth-child(4){font-size:0}html.pp .legend span:nth-child(4)::after{content:'實心＝確定開班　框線＝還沒開成';font-size:11.5px}

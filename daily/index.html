@@ -26,7 +26,7 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;-web
 :focus-visible{outline:2px solid var(--olive);outline-offset:2px}
 .app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;touch-action:pan-y;display:flex;flex-direction:column}
 .sc{overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}.sc::-webkit-scrollbar{display:none}
-#main{flex:1;min-height:0;display:flex;flex-direction:column}
+#main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 h1{font-size:16px;font-weight:700;letter-spacing:.03em;line-height:1.3}
 h2{font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--olive)}
 b{font-weight:400}
@@ -74,6 +74,10 @@ b{font-weight:400}
 .blk>*{max-width:100%}
 .blk b{flex:0 1 auto;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .qg{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--olive);pointer-events:none}.blk.sl b,.blk.sl small{position:relative;padding:1px 4px;border-radius:4px;background:color-mix(in srgb,var(--k) 58%,var(--hi))}.b [data-col=plan] .blk.sl b,.blk.sl.miss b,.b [data-col=plan] .blk.sl small,.blk.sl.miss small{background:color-mix(in srgb,var(--k) 30%,var(--hi))}
+#main.slL{animation:slL .26s cubic-bezier(.2,.8,.3,1)}#main.slR{animation:slR .26s cubic-bezier(.2,.8,.3,1)}@keyframes slL{from{opacity:.4;transform:translateX(70%)}}@keyframes slR{from{opacity:.4;transform:translateX(-70%)}}@media(prefers-reduced-motion:reduce){#main.slL,#main.slR{animation:none}}
+.swl{position:absolute;top:50%;z-index:5;transform:translateY(-50%);font-size:13px;letter-spacing:.08em;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .12s}.swl.l{left:14px}.swl.r{right:14px}
+.nbd{position:absolute;top:0;bottom:0;width:100%;display:flex;flex-direction:column;pointer-events:none}.nbd.l{left:-104%}.nbd.r{left:104%}
+#ptr{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 6px);display:flex;justify-content:center;pointer-events:none;z-index:9;opacity:0;transform:translateY(-30px);transition:opacity .15s}#ptr span{font-size:11.5px;color:var(--muted);background:var(--card);border-radius:99px;padding:5px 14px;box-shadow:0 6px 18px -8px rgba(80,66,50,.45)}
 .blk.big{overflow:visible;z-index:1}.mlb{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 6px;pointer-events:none}.mlb b{max-width:100%}
 .blk.nr{padding:0 1px;font-size:10px}
 .blk small{flex:none;font-size:10.5px;color:#4E493F;white-space:nowrap}.blk.h2{font-size:9.5px;line-height:1}
@@ -281,5 +285,5 @@ nav.mini{width:264px;height:48px;padding:4px 6px;bottom:calc(8px + env(safe-area
 </nav>
 <div id="sheet"></div><div id="toast" role="status"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/sb-config.js"></script><script src="lift.js?v=ce5b104c"></script><script src="app.js?v=db753691"></script>
+<script src="/sb-config.js"></script><script src="lift.js?v=ce5b104c"></script><script src="app.js?v=b1054150"></script>
 </body></html>

@@ -73,6 +73,7 @@ b{font-weight:400}
 .blk{position:absolute;padding:0 6px;overflow:hidden;background:color-mix(in srgb,var(--k) 58%,var(--hi));font-size:11px;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:5px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .blk>*{max-width:100%}
 .blk b{flex:0 1 auto;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.blk.big{overflow:visible;z-index:1}.lb{position:absolute;top:0;display:grid;place-content:center;justify-items:center;gap:3px;padding:0 6px;pointer-events:none}.lb b{max-width:100%}
 .blk.nr{padding:0 1px;font-size:10px}
 .blk small{flex:none;font-size:10.5px;color:#4E493F;white-space:nowrap}.blk.h2{font-size:9.5px;line-height:1}
 .blk.miss{background:color-mix(in srgb,var(--k) 30%,var(--hi))}
@@ -131,7 +132,7 @@ b{font-weight:400}
 .td1{display:flex;align-items:stretch;width:100%;min-height:62px;background:var(--card);border:1px solid #BFB5A5;border-radius:0 12px 12px 0;overflow:hidden;margin-bottom:8px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .td1 b{display:block;font-weight:400;font-size:11.5px;line-height:1.45}
 .td1 small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}.td1>span{flex:1;padding:9px 9px 9px 10px;align-self:center}
-.tab{flex:none;width:22px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:9.5px;letter-spacing:2px;line-height:1;color:#fff;background:var(--k);border-radius:0 8px 8px 0;white-space:nowrap;overflow:hidden}
+.tab{flex:none;width:22px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-style:normal;font-size:9.5px;letter-spacing:1px;line-height:1;color:#fff;background:var(--k);border-radius:0 8px 8px 0;white-space:nowrap;overflow:hidden}
 .dot{width:8px;height:8px;border-radius:3px;background:var(--k);flex:none}
 .hint{font-size:10.5px;color:var(--muted);line-height:1.5;padding:2px 3px 8px}
 .add{width:100%;height:44px;border-radius:13px;background:var(--wash);color:var(--olive);font-size:11px;text-align:center;margin-bottom:8px}
@@ -279,5 +280,5 @@ nav.mini{width:264px;height:48px;padding:4px 6px;bottom:calc(8px + env(safe-area
 </nav>
 <div id="sheet"></div><div id="toast" role="status"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/sb-config.js"></script><script src="lift.js?v=ce5b104c"></script><script src="app.js?v=f2902431"></script>
+<script src="/sb-config.js"></script><script src="lift.js?v=ce5b104c"></script><script src="app.js?v=c99f3422"></script>
 </body></html>

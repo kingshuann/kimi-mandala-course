@@ -1,7 +1,7 @@
 /* 2026-12-19 新樣子（紙紋）：只有 <html class="pp"> 才會套用（網址加 ?paper=1）。原本的樣子不受影響 */
-html.pp{--bg:#E7E1D8;--olive:#3D4936;--ink:#2E2C27;--muted:#8C857A;--soft:#A9A193;--line:#CEC5B7;--box:#BFB5A5;--cream:#F6F2EB;--wait:#B08A7A}
-html.pp,html.pp body,html.pp:has(.wrap.in) body{background-color:#E7E1D8!important;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .27  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")!important;
+html.pp{--bg:#E8E0D3;--olive:#3D4936;--ink:#2E2C27;--muted:#8C857A;--soft:#A9A193;--line:#CEC5B7;--box:#BFB5A5;--cream:#F6F2EB;--wait:#B08A7A}
+/* 2026-12-31 Kimi：背景換成跟曼陀羅官網一樣的米白紋路紙（官網底色 #EEE6D8 疊 paper-texture.jpg，先合成一張，手機不用即時混色） */
+html.pp,html.pp body,html.pp:has(.wrap.in) body{background-color:#E8E0D3!important;background-image:url(admin-paper.jpg?v=1)!important;background-size:240px 240px!important;
  background-attachment:fixed!important;color:var(--ink)}
 html.pp body{font-family:'Noto Sans TC','PingFang TC',-apple-system,sans-serif}
 html.pp *{text-shadow:none!important}
@@ -15,7 +15,7 @@ html.pp .top .apt{font-family:'Noto Serif TC',serif!important;letter-spacing:.14
 html.pp .bnav{background:rgba(241,236,228,.9)!important;border:1px solid rgba(255,255,255,.75)!important}
 html.pp .bnav button{color:var(--soft)!important;background:none!important}
 html.pp .bnav button.on{color:var(--olive)!important;background:rgba(61,73,54,.08)!important}
-html.pp .drw{background:#EDE8DF!important;box-shadow:none!important;border-right:1px solid var(--line)}
+html.pp .drw{background:#E8E0D3 url(admin-paper.jpg?v=1) 0 0/240px 240px!important;box-shadow:none!important;border-right:1px solid var(--line)}
 html.pp .drw button.on{background:transparent!important;color:var(--olive)!important;font-weight:600}
 @media (min-width:820px){
  html.pp .wrap.in{background:transparent!important;border:0!important;box-shadow:none!important}

@@ -78,7 +78,7 @@ b{font-weight:400}
 .swl{position:absolute;top:50%;z-index:5;transform:translateY(-50%);font-size:13px;letter-spacing:.08em;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .12s}.swl.l{left:14px}.swl.r{right:14px}
 .nbd{position:absolute;top:0;bottom:0;width:100%;display:flex;flex-direction:column;pointer-events:none}.nbd.l{left:-104%}.nbd.r{left:104%}
 #ptr{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 6px);display:flex;justify-content:center;pointer-events:none;z-index:9;opacity:0;transform:translateY(-30px);transition:opacity .15s}#ptr span{font-size:11.5px;color:var(--muted);background:var(--card);border-radius:99px;padding:5px 14px;box-shadow:0 6px 18px -8px rgba(80,66,50,.45)}
-.blk.big{overflow:visible;z-index:1}.mlb{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 6px;pointer-events:none}.mlb b{max-width:100%}
+.blk.big{overflow:visible}.mlb{z-index:3;position:absolute;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 6px;pointer-events:none}.mlb b{max-width:100%}
 .blk.nr{padding:0 1px;font-size:10px}
 .blk small{flex:none;font-size:10.5px;color:#4E493F;white-space:nowrap}.blk.h2{font-size:9.5px;line-height:1}
 .blk.miss{background:color-mix(in srgb,var(--k) 30%,var(--hi))}
@@ -202,8 +202,8 @@ h3{font-size:11.5px;font-weight:400;display:flex;align-items:center;gap:7px;marg
 .ct{background:var(--card);border-radius:16px;padding:9px 10px 7px;margin:0 0 10px}.ct .top{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);min-height:26px;padding:0 2px}.ct .top button{height:32px;padding:0 4px;color:var(--olive);font-size:11px}
 .cu i{display:inline-block;vertical-align:-2px;width:12px;height:12px;margin-right:5px;color:#9A9285}.cu i svg{width:12px;height:12px;display:block}.cu{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px}.cu button{height:28px;padding:0 10px;border-radius:9px;font-size:10.5px;background:color-mix(in srgb,var(--k) 38%,var(--hi))}
 .cx{overflow-x:auto;scrollbar-width:none;overscroll-behavior:none;touch-action:pan-x}.cx::-webkit-scrollbar{display:none}.cx>div{position:relative;display:grid;grid-template-columns:repeat(18,1fr);height:54px}
-.ch1{height:38px;position:relative;background:var(--wash);background-clip:content-box;padding-right:2px}.ch1 span{position:absolute;left:1px;top:41px;font-size:9px;color:var(--muted);line-height:12px}
-.cx .blk{height:38px;border-radius:6px;font-size:10.5px}.cx .pt{height:38px;border-radius:6px;opacity:.85}.cx .nv{height:38px;margin-top:0}
+.ch1{height:38px;margin-right:2px;border-radius:6px;position:relative;background:var(--wash)}.ch1 span{position:absolute;left:0;right:0;text-align:center;top:41px;font-size:9px;color:var(--muted);line-height:12px}
+.cx .blk{height:38px;border-radius:6px;font-size:10.5px}.cx .pt{height:38px;border-radius:6px;opacity:.85}.cx .nv{height:38px;margin-top:0}.cx .blk{padding:0 2px}.cx .blk b{position:relative;z-index:3;padding:0 1px;border-radius:4px;background:inherit}
 /* 收著是一顆浮著的按鈕，打開是一張浮著的卡片（底部選單先讓開） */
 .qa{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:4;height:44px;padding:0 20px;border-radius:99px;background:var(--card);color:var(--olive);font-size:12px;white-space:nowrap;box-shadow:0 6px 18px -6px rgba(80,66,50,.4);transition:bottom .32s cubic-bezier(.3,.7,.2,1)}#app:has(nav.mini) .qa{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .qb{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--card);border-radius:24px;box-shadow:0 10px 32px -10px rgba(80,66,50,.5);padding:10px 16px 14px;max-height:calc(100% - 90px);overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none;animation:up .22s ease-out}.qb::-webkit-scrollbar{display:none}
@@ -285,5 +285,5 @@ nav.mini{width:264px;height:48px;padding:4px 6px;bottom:calc(8px + env(safe-area
 </nav>
 <div id="sheet"></div><div id="toast" role="status"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/sb-config.js"></script><script src="lift.js?v=ce5b104c"></script><script src="app.js?v=b1054150"></script>
+<script src="/sb-config.js"></script><script src="lift.js?v=ce5b104c"></script><script src="app.js?v=e164302a"></script>
 </body></html>

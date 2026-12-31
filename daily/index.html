@@ -73,7 +73,7 @@ b{font-weight:400}
 .blk{position:absolute;padding:0 6px;overflow:hidden;background:color-mix(in srgb,var(--k) 58%,var(--hi));font-size:11px;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:5px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .blk>*{max-width:100%}
 .blk b{flex:0 1 auto;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:clip}
-.qg{position:absolute;top:0;bottom:0;width:1px;margin-left:-.5px;background:var(--olive);pointer-events:none}.blk.sl b,.blk.sl small{position:relative;padding:1px 4px;border-radius:4px;background:color-mix(in srgb,var(--k) 58%,var(--hi))}.b [data-col=plan] .blk.sl b,.blk.sl.miss b,.b [data-col=plan] .blk.sl small,.blk.sl.miss small{background:color-mix(in srgb,var(--k) 30%,var(--hi))}
+.blk:not(.sl) .qg{display:none}.qg{position:absolute;top:0;bottom:0;width:1px;margin-left:-.5px;background:var(--olive);pointer-events:none}.blk.sl b,.blk.sl small{position:relative;padding:1px 4px;border-radius:4px;background:color-mix(in srgb,var(--k) 58%,var(--hi))}.b [data-col=plan] .blk.sl b,.blk.sl.miss b,.b [data-col=plan] .blk.sl small,.blk.sl.miss small{background:color-mix(in srgb,var(--k) 30%,var(--hi))}
 #main.slL{animation:slL .26s cubic-bezier(.2,.8,.3,1)}#main.slR{animation:slR .26s cubic-bezier(.2,.8,.3,1)}@keyframes slL{from{opacity:.4;transform:translateX(70%)}}@keyframes slR{from{opacity:.4;transform:translateX(-70%)}}@media(prefers-reduced-motion:reduce){#main.slL,#main.slR{animation:none}}
 .swl{position:absolute;top:50%;z-index:5;transform:translateY(-50%);font-size:13px;letter-spacing:.08em;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .12s}.swl.l{left:14px}.swl.r{right:14px}
 .nbd{position:absolute;top:0;bottom:0;width:100%;display:flex;flex-direction:column;pointer-events:none}.nbd.l{left:-104%}.nbd.r{left:104%}
@@ -350,5 +350,5 @@ html,body,.app,.app *{-webkit-user-select:none;user-select:none;-webkit-touch-ca
 </nav>
 <div id="sheet"></div><div id="toast" role="status"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/sb-config.js"></script><script src="lift.js?v=ce5b104c"></script><script src="app.js?v=7199c62f"></script>
+<script src="/sb-config.js"></script><script src="lift.js?v=ce5b104c"></script><script src="app.js?v=b74dc9a5"></script>
 </body></html>

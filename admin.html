@@ -884,7 +884,7 @@ html.pp .hbwkpg .plb{align-items:baseline;margin:34px 0 6px}html.pp .hbwkpg .plb
 <div id="mdl"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="sb-config.js?v=1208t"></script>
+<script src="sb-config.js?v=0101p"></script>
 <script src="admin-students.js?v=1215c"></script>
 <script src="admin-line.js?v=1216a"></script>
 <script>
@@ -1060,8 +1060,8 @@ function load(keep) {
 
 function byBrand(x) { return A.brand === 'all' || x.brand === A.brand; }
 function itemsText(o) { return (o.items || []).map(function (x) { return esc(x.name) + (x.detail ? '<small>' + esc(x.detail) + '</small>' : ''); }).join(''); }
-// 會員折價券（2026-12-08 改三張）：2026 年底前加入用到 2027/6/30；退款還券時可能延長到 welcome_until
-function welcomeEnd(m) { var a = new Date(m.created_at) < new Date('2027-01-01T00:00:00+08:00') ? new Date('2027-06-30T23:59:59+08:00').getTime() : new Date(m.created_at).getTime() + (m.welcome_left == null ? 30 * 864e5 : 0), b = m.welcome_until ? new Date(m.welcome_until).getTime() : 0; return new Date(Math.max(a, b)); }
+// 會員折價券（2026-12-08 改三張）：2027/1/31 前加入用到 2027/6/30（2027-01-01 從年底延長）；退款還券時可能延長到 welcome_until
+function welcomeEnd(m) { var a = new Date(m.created_at) < new Date('2027-02-01T00:00:00+08:00') ? new Date('2027-06-30T23:59:59+08:00').getTime() : new Date(m.created_at).getTime() + (m.welcome_left == null ? 30 * 864e5 : 0), b = m.welcome_until ? new Date(m.welcome_until).getTime() : 0; return new Date(Math.max(a, b)); }
 function welcomeLeft(m) { return m.welcome_left == null ? (m.welcome_used_at ? 0 : 1) : m.welcome_left; }
 
 // ── 左右滑＝上一頁／下一頁（2026-12-16 Kimi 定，像瀏覽器的返回、前進）──

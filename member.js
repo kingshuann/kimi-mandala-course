@@ -1,4 +1,4 @@
-// 會員系統（2026-11-23）：加入會員、登入、忘記密碼、我的紀錄；會員折價券 100 元 × 3 張（2026-12-08 改，12 月底前加入、用到 2027/6/30、聯名商品除外）
+// 會員系統（2026-11-23）：加入會員、登入、忘記密碼、我的紀錄；會員折價券 100 元 × 3 張（2026-12-08 改，2027/1/31 前加入（2027-01-01 延長）、用到 2027/6/30、聯名商品除外）
 // 資料存在 Supabase，設定在 sb-config.js；沒設定時會員功能顯示「準備中」，報名照常
 var MEM = { ready: false, off: false, user: null, profile: null, welcome: null, orders: null, admin: false, mode: 'login', msg: '' };
 var sb = null;
@@ -124,7 +124,7 @@ function memLeft() { var w = MEM.welcome; if (!MEM.user || !w || !w.eligible) re
 function memCkBanner() {
   var el = document.getElementById('ckMem'); if (!el) return;
   if (MEM.off || !MEM.ready) { el.innerHTML = ''; return; }
-  if (!MEM.user) { if (!memPromoOn()) { el.innerHTML = ''; return; } el.innerHTML = '<button class="mb-ban" data-go="me"><b>加入會員，送 $300 折價券</b><span>12 月底前加入才享有，這次報名就能用 →</span></button>'; return; }
+  if (!MEM.user) { if (!memPromoOn()) { el.innerHTML = ''; return; } el.innerHTML = '<button class="mb-ban" data-go="me"><b>加入會員，送 $300 折價券</b><span>1/31 前加入才享有，這次報名就能用 →</span></button>'; return; }
   var w = MEM.welcome;
   var used = (S.ckWC || 0) + (S.ckWP || 0);
   el.innerHTML = used ? '<p class="mb-ok">🌿 ' + memEsc(MEM.profile ? MEM.profile.name : '') + '，已幫妳用 ' + used + ' 張會員折價券，折 $' + used * 100 + (memLeft() > used ? '（還剩 ' + (memLeft() - used) + ' 張下次用）' : '') + '</p>'
@@ -162,7 +162,7 @@ function memPromoHTML(v, fromSignup) {
   var go = fromSignup ? '<button class="wpop-btn" data-pop="close">我知道了，開始填資料</button>'
                       : '<button class="wpop-btn" data-pop="join">加入會員・領取 $300</button>';
   var later = fromSignup ? '' : '<button class="wpop-later" data-pop="close">先逛逛</button>';
-  var rule = '<p class="wpop-rule">12 月底前加入會員才享有・用到 2027/6/30<br>聯名商品除外</p>';
+  var rule = '<p class="wpop-rule">1/31 前加入會員才享有・用到 2027/6/30<br>聯名商品除外</p>';
   var x = '<button class="wpop-x" data-pop="close" aria-label="關閉">×</button>';
   if (v === 'b') return '<div class="wpop wpop-b" role="dialog" aria-label="新會員優惠">' + x +
     '<p class="wpop-script">Welcome</p><p class="wpop-sub">｜ 新會員見面禮 ｜</p>' +

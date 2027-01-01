@@ -279,8 +279,8 @@
     if ((b = t.closest('[data-dkmsg]'))) { stop(); var q = b.dataset.dkmsg.split('|'); return goMsg({ acct: q[0], uid: q[1], list: 1 }); }
     if ((b = t.closest('[data-dko]'))) { stop(); S.ro = b.dataset.dko; if (A.tab !== 'soon:rorders') { A.tab = 'soon:rorders'; A.roF = null; if (A.pgSeg) A.pgSeg.rorders = '全部'; render(); return window.scrollTo(0, 0); } return sel(b, '[data-dko]', '.dkl [data-dko="' + S.ro + '"]'); }
     if ((b = t.closest('[data-dkmo]'))) { stop(); S.mo = b.dataset.dkmo; A.tab = 'orders'; return keep(render); }
-    if ((b = t.closest('[data-dkrm]'))) { stop(); S.rm = b.dataset.dkrm; A.tab = 'soon:rmembers'; A.q = ''; render(); return near(); }
-    if ((b = t.closest('[data-dkmb]'))) { stop(); S.mb = b.dataset.dkmb; A.tab = 'members'; A.q = ''; render(); return near(); }
+    if ((b = t.closest('[data-dkrm]'))) { stop(); S.rm = b.dataset.dkrm; A.tab = 'soon:rmembers'; A.q = ''; A.mpgTo = { k: 'r', id: S.rm }; render(); return near(); }
+    if ((b = t.closest('[data-dkmb]'))) { stop(); S.mb = b.dataset.dkmb; A.tab = 'members'; A.q = ''; A.mpgTo = { k: 'm', id: S.mb }; render(); return near(); }
     if ((b = t.closest('[data-dkfull]'))) { stop(); A.tab = b.dataset.dkfull; render(); return window.scrollTo(0, 0); }
     if (A.tab === 'soon:rmembers' && (b = t.closest('.mlist [data-rmid]')) && !t.closest('[data-rmgo],[data-rmlk]')) { stop(); S.rm = b.dataset.rmid; return sel(b, '.mlist [data-rmid]'); }
     if (A.tab === 'members' && (b = t.closest('.mlist [data-mid]')) && !t.closest('.rmck')) { stop(); S.mb = b.dataset.mid; return keep(render); }

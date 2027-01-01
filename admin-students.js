@@ -151,10 +151,11 @@ function stuPage(id) {
 function stuList(q) {
   if (A.stuOff) return '';
   var list = A.stu.filter(function (s) { return !s.member_id && (!q || [s.name, s.phone, s.line_name].join(' ').toLowerCase().indexOf(q) >= 0); });
+  var pg = mPage('s', list, q || '');
   return '<div class="sx-h" style="margin:22px 0 8px"><h3 style="font-size:15px;color:var(--olive)">還不是會員的學生（' + list.length + ' 位）</h3><button class="btn sm" data-snew>＋ 新增學生</button></div>' +
-    '<div class="mlist">' + (list.length ? list.map(function (s) {
+    '<div class="mlist" data-mpgl="s">' + (list.length ? pg.l.map(function (s) {
       return '<button class="mrow" data-sgo="' + s.id + '"><span class="mnm"><b>' + esc(s.name) + '</b><small>' + esc(s.phone || '沒有手機') + '</small></span><span class="mpill">' + mediaOf(s).length + ' 張作品</span></button>';
-    }).join('') : '<p class="muted" style="padding:14px 2px">還沒有。舊生沒有加入會員的話，按「新增學生」或在排課那堂課上傳照片時，會自動幫他建一份。</p>') + '</div>';
+    }).join('') : '<p class="muted" style="padding:14px 2px">還沒有。舊生沒有加入會員的話，按「新增學生」或在排課那堂課上傳照片時，會自動幫他建一份。</p>') + '</div>' + pg.nav;
 }
 
 // 找到或建立學生檔：info = { name, phone, line_name, member_id, with_id }

@@ -196,7 +196,8 @@ body.dopen .dbg{opacity:1;visibility:visible;background:rgba(30,32,26,.4);pointe
 /* 2026-12-16 Kimi：上面的選單、標題、搜尋、問候改深灰色，比較看得清楚 */
 .top .apt,.hi{color:#4A4743!important}.top .ham svg{stroke:#4A4743!important}.top .gs svg{stroke:#4A4743!important}.gs input::placeholder{color:#6E6A63!important}
 /* 2026-12-16 Kimi：會員一人一行、點進去的資料排版 */
-.mlist{border-top:1px solid #DCD5CA;margin-top:4px}
+.mlist{border-top:1px solid #DCD5CA;margin-top:4px;scroll-margin-top:110px}
+.mpg{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 4px;font-size:13px;color:var(--muted)}.mpg button{min-height:40px;padding:0 6px;background:none;border:0;font-size:13px;color:var(--ink);cursor:pointer}.mpg button[disabled]{opacity:.3;cursor:default}.mpg label{position:relative;display:flex;align-items:center;min-height:40px;padding:0 8px;font-variant-numeric:tabular-nums}.mpg select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
 .mrow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #DCD5CA;padding:12px 2px;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .mrow .mnm{flex:1;min-width:0}.mrow b{display:block;font-size:14.5px;font-weight:500;color:var(--ink)}
 .mrow small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -892,7 +893,7 @@ html.pp .hbwkpg .plb{align-items:baseline;margin:34px 0 6px}html.pp .hbwkpg .plb
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=0101p"></script>
-<script src="admin-students.js?v=0101b"></script>
+<script src="admin-students.js?v=0102a"></script>
 <script src="admin-line.js?v=1216a"></script>
 <script src="admin-video.js?v=0101d"></script>
 <script>
@@ -1245,16 +1246,17 @@ function render() {
     // 2026-12-16 Kimi：可以照 最近加入／消費金額高到低／消費次數高到低 排
     var msrt = A.msort || 'new', cv = function (m, i) { return (cnt[m.id] || [0, 0])[i]; };
     ml = ml.slice().sort(function (a, b) { return msrt === 'amt' ? cv(b, 1) - cv(a, 1) : msrt === 'cnt' ? cv(b, 0) - cv(a, 0) || cv(b, 1) - cv(a, 1) : msrt === 'old' ? ((a.created_at || '') < (b.created_at || '') ? -1 : 1) : (b.created_at || '') < (a.created_at || '') ? -1 : 1; });
+    var mP = mPage('m', ml, q + '|' + msrt);
     var mS = mStats(os); // 2026-12-16 Kimi：會員頁兩邊最上面都放 會員／本月新的／本月舊的回來
     body = pgStats([['會員', ms.length + ' 位'], ['本月新生', mS.n + ' 位'], ['本月舊生回來', mS.o + ' 位']]) +
       '<div class="bar"><input id="q" type="search" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="搜尋姓名、手機、Email" value="' + esc(A.q) + '"><button class="btn gh" id="csvM">匯出電子報名單 CSV</button></div>' +
       // 2026-12-16 Kimi：會員一人一行（姓名、手機、訂單幾筆、消費多少），細線分開，點進去才看生日、Email 那些
       // 2026-12-16 Kimi：列表上面寫「會員資料」，排序收進右邊的篩選鈕
       mHead('會員資料', [['new', '加入日期新到舊'], ['old', '加入日期舊到新'], ['amt', '消費金額高到低'], ['cnt', '消費次數高到低']].map(function (z) { return [z[1], 'data-msort="' + z[0] + '"', msrt === z[0]]; })) +
-      '<div class="mlist">' + (ml.length ? ml.map(function (m) {
+      '<div class="mlist" data-mpgl="m">' + (ml.length ? mP.l.map(function (m) {
         // 2026-12-16 Kimi：一行就好：姓名、手機、生日、有沒有綁 LINE
         return mRow(m.name + (isNew('members', m.created_at) ? ' 新' : ''), m.phone, m.birthday, mBound(m) ? '已綁定' : '未綁定', 'data-mid="' + m.id + '"', m.id);
-      }).join('') : '<p class="muted" style="padding:14px 2px">還沒有會員</p>') + '</div>' + stuList(q);
+      }).join('') : '<p class="muted" style="padding:14px 2px">還沒有會員</p>') + '</div>' + mP.nav + stuList(q);
   } else if (A.tab === 'soon:collab' && !A.coOff) {
     body = collabView();
   } else if (A.tab === 'soon:news' && !A.brOff && A.br) {
@@ -1543,6 +1545,19 @@ function ofBar() {
       (n ? '<button class="ofx" data-ofclr>全部清掉</button>' : '') + '</div>' : '') + '</div>';
 }
 document.addEventListener('click', function (e) { if (A.ofOpen && !e.target.closest('.ofb')) { A.ofOpen = false; var p = document.querySelector('.ofp'); if (p) p.remove(); } }, true);
+// 2027-01-02 Kimi：會員資料每頁 40 位，下面可以換頁。k＝哪個清單，sig＝搜尋＋排序（換了就回第 1 頁）；回傳這一頁的人 l 和換頁列 nav
+var MPG = 40;
+function mPage(k, list, sig) {
+  var S = A.mpg || (A.mpg = {}), s = S[k]; if (!s || s.sig !== sig) s = S[k] = { sig: sig, p: 0 };
+  var n = Math.max(1, Math.ceil(list.length / MPG));
+  if (A.mpgTo != null && A.mpgTo.k === k) { var i = list.findIndex(function (z) { return String(z.id) === String(A.mpgTo.id); }); if (i >= 0) s.p = Math.floor(i / MPG); A.mpgTo = null; } // 從別頁點「會員資料」進來，直接翻到那位
+  if (s.p > n - 1) s.p = n - 1;
+  var o = ''; for (var j = 0; j < n; j++) o += '<option value="' + j + '"' + (j === s.p ? ' selected' : '') + '>第 ' + (j + 1) + ' 頁</option>';
+  return { l: list.slice(s.p * MPG, (s.p + 1) * MPG), nav: n < 2 ? '' : '<div class="mpg"><button data-mpg="' + k + '" data-p="' + (s.p - 1) + '"' + (s.p ? '' : ' disabled') + '>‹ 上一頁</button><label><select data-mpgs="' + k + '" aria-label="選第幾頁">' + o + '</select><span>第 ' + (s.p + 1) + ' 頁，共 ' + n + ' 頁</span></label><button data-mpg="' + k + '" data-p="' + (s.p + 1) + '"' + (s.p < n - 1 ? '' : ' disabled') + '>下一頁 ›</button></div>' };
+}
+function mPageGo(k, p) { if (!A.mpg || !A.mpg[k]) return; A.mpg[k].p = p; render(); var e = document.querySelector('[data-mpgl="' + k + '"]'); if (e) e.scrollIntoView({ block: 'start' }); }
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-mpg]'); if (b && !b.disabled) mPageGo(b.getAttribute('data-mpg'), +b.getAttribute('data-p')); });
+document.addEventListener('change', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-mpgs'); if (k) mPageGo(k, +e.target.value); });
 function mHead(title, opts) { // 會員列表標題＋右邊篩選鈕；opts = [[文字, data 屬性, 選中]]
   var cur = opts.filter(function (o) { return o[2]; })[0];
   return '<div class="mhd"><h3>' + esc(title) + '</h3><button class="mfb' + (A.mfOpen ? ' on' : '') + '" data-mfilt aria-label="篩選">' + MF_IC + '<span>' + esc(cur ? cur[0] : '篩選') + '</span></button>' +
@@ -2150,12 +2165,13 @@ function rmView() {
     return so.d * x || -tl(a, b);
   });
   var hint = f === 'miss' ? '<p class="muted rmh">「沒對上」是官方 LINE 找不到這位；「名字重複」是 LINE 名字跟別人一樣，要妳看一下是哪一個。</p>' : '';
-  var rows = f !== 'miss' ? l.map(rmRow).join('') : [['none', '沒對上'], ['dup', '名字重複']].map(function (g) { var x = l.filter(function (c) { return rmState(c) === g[0]; }); return x.length ? '<p class="rmg">' + g[1] + '・' + x.length + ' 位</p>' + x.map(rmRow).join('') : ''; }).join('');
+  var rP = f !== 'miss' ? mPage('r', l, q + '|' + f + '|' + so.k + so.d) : { nav: '' };
+  var rows = f !== 'miss' ? rP.l.map(rmRow).join('') : [['none', '沒對上'], ['dup', '名字重複']].map(function (g) { var x = l.filter(function (c) { return rmState(c) === g[0]; }); return x.length ? '<p class="rmg">' + g[1] + '・' + x.length + ' 位</p>' + x.map(rmRow).join('') : ''; }).join('');
   return pgStats([['會員', L.length + ' 位'], ['本月新客', nw.length + ' 位', '這個月第一次下單'], ['沒對上 LINE', miss.length + ' 位', '', miss.length ? 'w' : '']]) +
     '<div class="bar"><input id="q" type="search" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="搜尋姓名、手機、Email、LINE 名字" value="' + esc(A.q) + '"></div>' +
     // 2026-12-20 Kimi：右上角也放篩選鈕，看得出可以排序（點欄位名稱一樣可以排）
     mHead('會員資料', [['最近加入', 'data-rmo="join"', so.k === 'join' && f === 'all'], ['消費次數多', 'data-rmo="cnt"', so.k === 'cnt' && f === 'all'], ['最近消費', 'data-rmo="last"', so.k === 'last' && f === 'all'], ['總金額高', 'data-rmo="amt"', so.k === 'amt' && f === 'all'], ['只看未綁定', 'data-rmo="nobind"', f === 'nobind']]) + hint +
-    '<div class="mlist">' + (l.length ? rmHeadRow() + rows : '<p class="muted" style="padding:14px 2px">' + (q ? '找不到「' + esc(A.q) + '」' : '沒有') + '</p>') + '</div>' +
+    '<div class="mlist" data-mpgl="r">' + (l.length ? rmHeadRow() + rows : '<p class="muted" style="padding:14px 2px">' + (q ? '找不到「' + esc(A.q) + '」' : '沒有') + '</p>') + '</div>' + rP.nav +
     '<p class="muted" style="font-size:12px;margin:10px 2px">點一下看這位客人的資料和消費紀錄；灰色勾勾點一下可以綁 LINE。</p>';
 }
 document.addEventListener('click', function (e) { var t = e.target.closest('[data-rmo]'); if (!t) return; var v = t.dataset.rmo; A.mfOpen = false; if (v === 'nobind') { A.rmf2 = A.rmf2 === 'nobind' ? 'all' : 'nobind'; } else { A.rmf2 = 'all'; A.rms = { k: v, d: -1 }; } render(); });
@@ -7448,6 +7464,6 @@ document.addEventListener('click', function (e) {
   var L = document.getElementById('lmL'); if (L) L.scrollTo({ top: 0, behavior: 'smooth' });
 });
 </script>
-<script src="admin-desk.js?v=0101a"></script>
+<script src="admin-desk.js?v=0102a"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <!-- 2026-12-19 新樣子（紙紋）：網址加 ?paper=1 才會換，?paper=0 換回原本；沒加就是原本的樣子 -->
-<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=0101a">');}</script>
+<script>var PP=(function(){try{var m=/[?&]paper=([01])/.exec(location.search);if(m)localStorage.setItem('imk_pp',m[1]);return localStorage.getItem('imk_pp')!=='0';}catch(e){return true;}})();if(PP){document.documentElement.classList.add('pp');document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="admin-pp.css?v=0102a">');}</script>
 <style>
 /* 後台字體：LINE Seed TW（SIL OFL 1.1，LY Corp.），只放常用字；沒有的字自動改用思源黑體 */
 @font-face{font-family:'LINE Seed TW';src:url('fonts/lineseed-tw-rg.woff2?v=1') format('woff2');font-weight:100 500;font-display:swap}
@@ -1057,7 +1057,7 @@ function load(keep) {
     sb.from('ronin_order_notes').select('*').then(function (b) { A.ronOff = !!b.error; A.ron = {}; (b.data || []).forEach(function (z) { A.ron[z.order_id] = { note: z.note || '', how: z.how || null }; }); roAlert(); if (['rshop', 'soon:rpre', 'soon:rorders', 'home'].indexOf(A.tab) >= 0) render(); }); // 2026-12-19 Kimi：浪人還沒完成的訂單可以寫備註
     sb.from('attendance').select('*').then(function (b) { A.attOff = !!b.error; A.att = b.data || []; if (A.tab === 'soon:att') render(); }); // 2026-12-19 上課點名
     sb.from('supplies').select('*').eq('active', true).order('sort').limit(2000).then(function (b) { A.supOff = !!b.error; A.sup = b.error ? null : (b.data || []); if (/supply/.test(A.tab) || A.tab === 'home' || /shop/.test(A.tab)) render(); }); // 2026-12-20 耗材改在後台直接點貨
-    sb.from('tc_courses').select('*').gte('start_date', today()).order('start_date').order('star', { ascending: false }).limit(2000).then(function (b) { A.tcOff = !!b.error; A.tc = b.error ? null : (b.data || []); if (A.tab === 'soon:tc') render(); else chrome(); }); // 2026-12-23 課程資訊（雲端台中課程追蹤每天中午寫進來）
+    Promise.all([sb.from('tc_courses').select('*').gte('start_date', today()).order('start_date').order('star', { ascending: false }).limit(2000), sb.from('tc_prefs').select('school,name,pref').limit(5000)]).then(function (r) { var b = r[0]; A.tcpOff = !!r[1].error; A.tcp = {}; (r[1].data || []).forEach(function (z) { A.tcp[z.school + '|' + z.name] = z.pref; }); A.tcOff = !!b.error; A.tc = b.error ? null : (b.data || []); if (A.tab === 'soon:tc') render(); else chrome(); }); // 2026-12-23 課程資訊（雲端台中課程追蹤每天中午寫進來）
     sb.from('piercing_weeklies').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.pwOff = !!b.error; A.pw = b.error ? null : (b.data || []); if (A.tab === 'soon:pweekly') render(); }); // 2026-12-20 浪人穿孔週報（雲端每週一寫進來，給 Lucas 看）
     sb.from('weeklies').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.wkOff = !!b.error; A.wk = b.error ? null : (b.data || []); if (A.wk) A.feeds.weekly = A.wk.map(function (z) { return { at: z.created_at, title: (z.data && z.data.range || z.week_start) + ' 一週回顧' }; }); if (A.tab === 'soon:weekly') render(); else chrome(); }); // 2026-12-21 一週回顧（雲端每週一寫進來）
     sb.from('freshes').select('*').order('week_start', { ascending: false }).limit(60).then(function (b) { A.frOff = !!b.error; A.fr = b.error ? null : (b.data || []); if (A.fr) A.feeds.digest = A.fr.map(function (z) { return { at: z.created_at, title: (z.data && z.data.range || z.week_start) + ' 新鮮貨' }; }); if (A.tab === 'soon:digest') render(); else chrome(); }); // 2026-12-21 新鮮貨（雲端每週一寫進來）
@@ -1756,20 +1756,27 @@ function wkView() {
 IC3.tc = '<svg viewBox="0 0 24 24"><path d="M4 6.5c2.5-1.3 5.2-1.3 8 0v13c-2.8-1.3-5.5-1.3-8 0z"/><path d="M12 6.5c2.8-1.3 5.5-1.3 8 0v13c-2.5-1.3-5.2-1.3-8 0z"/></svg>';
 function tcView() {
   var t = today(), W = '日一二三四五六';
-  var L = (A.tc || []).filter(function (z) { return z.start_date >= t; });
-  var st = A.tcStar ? L.filter(function (z) { return z.star; }) : L;
+  // 2027-01-02 Kimi：每門課後面有愛心、心碎。點心碎就不顯示（存在 tc_prefs，課沒有刪掉，最下面可以放回來）
+  var all = (A.tc || []).filter(function (z) { return z.start_date >= t; }), P = A.tcp || {};
+  function pf(z) { return P[(z.school || '') + '|' + z.name] || 0; }
+  var L = all.filter(function (z) { return pf(z) >= 0; }), no = all.filter(function (z) { return pf(z) < 0; });
+  if (A.tcHid && !no.length) A.tcHid = false;
+  var nS = L.filter(function (z) { return z.star; }).length, nH = L.filter(function (z) { return pf(z) > 0; }).length;
+  var st = A.tcHid ? no : A.tcStar === 'h' ? L.filter(function (z) { return pf(z) > 0; }) : A.tcStar ? L.filter(function (z) { return z.star; }) : L;
   var by = A.tcBy === 'school' ? 'school' : 'date';
   // 2026-12-23 Kimi：可以依日期看，也可以依單位看
-  var x = '<div class="nzw"><div class="seg" style="margin:4px 0 4px"><button data-tcb="date" class="' + (by === 'date' ? 'on' : '') + '">依日期</button><button data-tcb="school" class="' + (by === 'school' ? 'on' : '') + '">依單位</button></div>' +
-    '<div class="seg" style="margin:0 0 8px"><button data-tcs="" class="' + (A.tcStar ? '' : 'on') + '">全部 ' + L.length + '</button><button data-tcs="1" class="' + (A.tcStar ? 'on' : '') + '">★ 推薦 ' + L.filter(function (z) { return z.star; }).length + '</button></div>';
-  if (!st.length) return x + '<p class="muted" style="padding:20px 0">目前沒有還沒開課的課。</p></div>';
+  var x = A.tcHid ? '<div class="nzw"><div class="tchd"><b>沒興趣的課 ' + no.length + ' 堂</b><button data-tchid="">回課程清單</button></div>' : '<div class="nzw"><div class="seg" style="margin:4px 0 4px"><button data-tcb="date" class="' + (by === 'date' ? 'on' : '') + '">依日期</button><button data-tcb="school" class="' + (by === 'school' ? 'on' : '') + '">依單位</button></div>' +
+    '<div class="seg" style="margin:0 0 8px"><button data-tcs="" class="' + (A.tcStar ? '' : 'on') + '">全部 ' + L.length + '</button><button data-tcs="1" class="' + (A.tcStar && A.tcStar !== 'h' ? 'on' : '') + '">★ 推薦 ' + nS + '</button>' + (A.tcpOff ? '' : '<button data-tcs="h" class="' + (A.tcStar === 'h' ? 'on' : '') + '">愛心 ' + nH + '</button>') + '</div>';
+  var foot = !A.tcHid && no.length ? '<p class="tcft"><button data-tchid="1">沒興趣的課 ' + no.length + ' 堂 ›</button></p>' : '';
+  if (!st.length) return x + '<p class="muted" style="padding:20px 0">' + (A.tcStar === 'h' ? '還沒有點愛心的課。' : '目前沒有還沒開課的課。') + '</p>' + foot + '</div>';
   function row(z, withSchool) {
     var d = new Date(z.start_date + 'T00:00:00'), n = Math.round((d - new Date(t + 'T00:00:00')) / 864e5);
     var left = n === 0 ? '今天開課' : n === 1 ? '明天開課' : '還有 ' + n + ' 天';
     var fee = z.fee === 0 ? '免費' : (z.fee != null ? Number(z.fee).toLocaleString() + ' 元' : '');
     var meta = [(d.getMonth() + 1) + '/' + d.getDate() + '（' + W[d.getDay()] + '）', left, withSchool ? z.school : '', fee].filter(Boolean).join('・');
     var isNew = z.created_at && (Date.now() - new Date(z.created_at)) < 3 * 864e5; // 2026-12-23 Kimi：新找到的課（3 天內加進來的）前面加 NEW
-    return '<div class="nzi"><b>' + (isNew ? '<span class="tcnew">NEW</span>' : '') + (z.star ? '★ ' : '') + esc(z.name) + '</b><p class="pwm">' + esc(meta) + (/^https?:\/\//.test(z.url || '') ? ' <a href="' + esc(z.url) + '" target="_blank" rel="noopener">報名網址 ›</a>' : '') + '</p></div>';
+    var p = pf(z), bt = A.tcpOff ? '' : '<span class="tcp">' + (p < 0 ? '<button class="bk" data-tcp="0" data-id="' + z.id + '">放回來</button>' : '<button class="h' + (p > 0 ? ' on' : '') + '" data-tcp="1" data-id="' + z.id + '" aria-label="有興趣" aria-pressed="' + (p > 0) + '">' + TCH + '</button><button class="n" data-tcp="-1" data-id="' + z.id + '" aria-label="沒興趣，不再顯示">' + TCN + '</button>') + '</span>';
+    return '<div class="nzi"><div class="tcr"><b>' + (isNew ? '<span class="tcnew">NEW</span>' : '') + (z.star ? '★ ' : '') + esc(z.name) + '</b>' + bt + '</div><p class="pwm">' + esc(meta) + (/^https?:\/\//.test(z.url || '') ? ' <a href="' + esc(z.url) + '" target="_blank" rel="noopener">報名網址 ›</a>' : '') + '</p></div>';
   }
   var G = {}, keys = [];
   st.forEach(function (z) {
@@ -1780,15 +1787,31 @@ function tcView() {
   // 2026-12-23 Kimi：依日期時，每個月裡面再照單位分（文大幾堂、中國醫幾堂…）
   function bySchool(arr) { var H = {}, ks = []; arr.forEach(function (z) { var s = z.school || '其他'; if (!H[s]) { H[s] = []; ks.push(s); } H[s].push(z); }); ks.sort(function (p, q) { return H[q].length - H[p].length; }); return ks.map(function (s) { return '<div class="tcsub"><b>' + esc(s) + '</b>' + H[s].length + ' 堂</div>' + H[s].map(function (z) { return row(z, false); }).join(''); }).join(''); }
   keys.forEach(function (k) { x += '<div class="nzs"><h2><b>' + esc(k) + '</b>' + G[k].length + ' 堂</h2>' + (by === 'school' ? G[k].map(function (z) { return row(z, false); }).join('') : bySchool(G[k])) + '</div>'; });
-  return x + '</div>';
+  return x + foot + '</div>';
 }
+var TCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15.3 4 9.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.2C20 15.3 12 20 12 20z"/></svg>';
+var TCN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15.3 4 9.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.2C20 15.3 12 20 12 20z"/><path d="M12 7.4l-2.3 3.5 4.3 2-2.6 3.6"/></svg>';
+document.addEventListener('click', function (e) {
+  var h = e.target.closest && e.target.closest('[data-tchid]');
+  if (h) { A.tcHid = !!h.getAttribute('data-tchid'); render(); window.scrollTo(0, 0); return; }
+  var b = e.target.closest && e.target.closest('[data-tcp]'); if (!b) return;
+  var id = b.getAttribute('data-id'), z = (A.tc || []).filter(function (q) { return String(q.id) === id; })[0]; if (!z) return;
+  var sc = z.school || '', k = sc + '|' + z.name, old = A.tcp[k] || 0, v = +b.getAttribute('data-tcp'); if (v === 1 && old === 1) v = 0; // 再點一次愛心＝取消
+  function set(n) { if (n) A.tcp[k] = n; else delete A.tcp[k]; }
+  function draw() { if (A.tab !== 'soon:tc') return; var y = window.scrollY; render(); window.scrollTo(0, y); }
+  set(v);
+  var w = b.closest('.nzi');
+  if ((v < 0 || old < 0) && w) { w.classList.add('tcgo'); setTimeout(draw, 220); } else draw();
+  var q = v ? sb.from('tc_prefs').upsert({ school: sc, name: z.name, cat: z.cat || null, start_date: z.start_date, url: z.url || null, pref: v }, { onConflict: 'school,name' }) : sb.from('tc_prefs').delete().eq('school', sc).eq('name', z.name);
+  q.then(function (r) { if (r.error) { set(old); draw(); toast('沒有存到，再點一次'); } else if (v < 0 && !A.tcT) { A.tcT = 1; toast('不再顯示，按錯可以到最下面放回來'); } });
+});
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-tcb]'); if (!b) return;
   A.tcBy = b.getAttribute('data-tcb'); render(); window.scrollTo(0, 0);
 });
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-tcs]'); if (!b) return;
-  A.tcStar = !!b.getAttribute('data-tcs'); render();
+  A.tcStar = b.getAttribute('data-tcs'); render();
 });
 function frView() {
   var L = A.fr, cur = wkPick(L, A.frWk), D = (L.filter(function (z) { return z.week_start === cur; })[0] || {}).data || {};

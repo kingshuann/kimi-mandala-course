@@ -514,6 +514,14 @@ html.pp .tdst button.on small{color:var(--ink);font-weight:500}html.pp .tdst but
 .tcnew{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:5px;background:#b9877a;color:#fff;font-size:10px;font-weight:600;letter-spacing:.06em;vertical-align:2px;animation:tcnew 1.8s ease-in-out infinite}
 @keyframes tcnew{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(185,135,122,.45)}50%{opacity:.72;box-shadow:0 0 0 4px rgba(185,135,122,0)}}
 @media (prefers-reduced-motion:reduce){.tcnew{animation:none}}
+/* 2027-01-02 課程資訊：愛心、心碎 */
+.tcr{display:flex;align-items:flex-start;gap:6px}.tcr>b{flex:1;min-width:0}.tcp{flex:none;display:flex;margin:-8px -8px -6px 0}
+.tcp button{width:38px;height:40px;display:grid;place-items:center;background:none;border:0;padding:0;color:#a39c8d;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tcp svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tcp .h.on{color:#b9877a}.tcp .h.on svg{fill:currentColor}.tcp button:active{transform:scale(.88)}
+.tcp .bk{width:auto;padding:0 8px;font-size:12.5px;color:#6b6b62;text-decoration:underline;text-underline-offset:3px}
+.tcgo{opacity:0;transform:translateX(-24px);transition:opacity .2s,transform .2s}
+.tchd{display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px;font-size:14px}.tchd button,.tcft button{background:none;border:0;padding:10px 0;font-size:13px;color:#6b6b62;cursor:pointer}.tcft{text-align:center;margin:10px 0 0}
 .tcsub{margin:14px 0 2px;padding:3px 10px;border-radius:6px;background:rgba(108,124,104,.12);font-size:12px;color:#6b6b62}.tcsub b{color:#3f4a3c;font-weight:600;margin-right:6px}
 .tdai{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.tdai .btn{flex:none;border-radius:10px;padding:8px 14px;font-size:13.5px}.tdai .btn[disabled]{opacity:.55}.tdai small{font-size:11.5px;color:var(--muted);line-height:1.4}.tdar{font-size:12px;color:var(--muted);margin:0 0 8px}
 html.pp .prw .m b.hbwk,.prw .m b.hbwk{font-weight:700}

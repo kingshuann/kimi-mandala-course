@@ -68,21 +68,45 @@ function thumbs(list) {
 }
 
 // 2027-01-01 Kimi：會員頁要看得到這個人有哪些折價券、到期日、用在哪張訂單（只看，不能改；張數和到期日跟官網結帳用同一份資料）
-function memTix(m) {
-  if (!m || !m.id) return '';
-  var left = welcomeLeft(m), end = welcomeEnd(m), over = end.getTime() < Date.now(), used = 0, rows = [];
+// 每一種券回一筆：{ name 券名, amt 一張折多少, left 還能用幾張, used 用掉幾張, unit 張／次, end 到期日, note 使用規則, uses 用在哪些訂單 }
+// 以後有節日券、自動派發的券，在這裡多 push 一筆就會自己多一組；同一種券到期日不同就分成兩筆
+function memTkKinds(m) {
+  var w = { name: '會員折價券', amt: 100, left: welcomeLeft(m), used: 0, unit: '張', end: welcomeEnd(m), note: '一堂課或一件商品用一張，聯名商品除外。', uses: [] }, pc = {}, L = [];
   A.orders.forEach(function (o) {
     if (o.member_id !== m.id) return;
-    var off = o.status === '已取消', cd = /優惠碼 ([a-z0-9_-]+)/i.exec((o.items || []).map(function (x) { return x.detail || ''; }).join(' ')), what = [];
-    if (o.discount > 0) { var n = Math.max(1, Math.round(o.discount / 100)); if (!off) used += n; what.push('用 ' + n + ' 張，折 ' + money(o.discount)); }
-    if (cd) { var pc = (A.pc || []).filter(function (c) { return String(c.code).toLowerCase() === cd[1].toLowerCase(); })[0]; what.push('優惠碼 ' + cd[1] + (pc ? '，折 ' + money(pc.amount) : '')); }
-    if (what.length) rows.push('<div><b>' + esc(o.order_no || '') + '　' + esc(what.join('・')) + (off ? '　<span class="tag o">已取消</span>' : '') + '</b><small>' + dt(o.created_at) + ' 下單・' + esc((o.items || []).map(function (x) { return x.name + (x.detail && x.detail !== '—' ? ' ' + x.detail : ''); }).join('、')) + '</small></div>');
+    var off = o.status === '已取消', cd = /優惠碼 ([a-z0-9_-]+)/i.exec((o.items || []).map(function (x) { return x.detail || ''; }).join(' '));
+    var u = function (n) { return { no: o.order_no || '', n: n, off: off, at: o.created_at, items: (o.items || []).map(function (x) { return x.name + (x.detail && x.detail !== '—' ? ' ' + x.detail : ''); }).join('、') }; };
+    if (o.discount > 0) { var n = Math.max(1, Math.round(o.discount / 100)); if (!off) w.used += n; w.uses.push(u(n)); }
+    if (cd) {
+      var k = cd[1].toLowerCase(), c = (A.pc || []).filter(function (x) { return String(x.code).toLowerCase() === k; })[0] || {};
+      var g = pc[k] || (pc[k] = { name: '優惠碼 ' + cd[1], amt: c.amount || 0, left: null, used: 0, unit: '次', end: c.ends_at ? new Date(c.ends_at + 'T23:59:59+08:00') : null, uses: [] });
+      if (!off) g.used++; g.uses.push(u(1));
+    }
   });
-  var f = function (l, v) { return '<div><small>' + l + '</small><b>' + v + '</b></div>'; };
-  var h = left || used ? '<div class="mifg mtx">' + f(over && left ? '過期沒用' : '還能用', left + ' 張') + f('用掉', used + ' 張') + f(over ? '已到期' : '到期日', dt(end)) + '</div><p class="muted">每張 $100，一堂課或一件商品用一張，聯名商品除外。</p>'
-    : '<p class="muted">這位會員沒有折價券。</p>';
-  return '<div class="sx-c"><h4>會員折價券</h4>' + h + (rows.length ? '<div class="sc-l">' + rows.join('') + '</div>' : '') + '</div>';
+  if (w.left || w.uses.length) L.push(w);
+  Object.keys(pc).forEach(function (k) { L.push(pc[k]); });
+  var ok = function (k) { return k.left > 0 && !tkOver(k) ? 0 : 1; }; // 還能用的排前面，快到期的先
+  return L.sort(function (a, b) { return ok(a) - ok(b) || (a.end ? a.end.getTime() : Infinity) - (b.end ? b.end.getTime() : Infinity) || 0; });
 }
+function tkOver(k) { return !!k.end && k.end.getTime() < Date.now(); }
+// 2027-01-01 20:18 Kimi：折價券是獨立的東西，深色、收起來，點了才展開，跟下面上過的課那些不同類；之後會有很多種
+function memTix(m) {
+  if (!m || !m.id) return '';
+  var L = memTkKinds(m), on = A.tkOn === m.id, n = L.reduce(function (t, k) { return t + (tkOver(k) ? 0 : k.left || 0); }, 0);
+  var f = function (l, v) { return '<div><small>' + l + '</small><b>' + v + '</b></div>'; };
+  return '<div class="tkb"><button class="tkh" data-tkgo="' + esc(m.id) + '" aria-expanded="' + on + '"><b>折價券</b><span>' + (n ? '還能用 ' + n + ' 張' : L.length ? '都用完或過期了' : '目前沒有') + '</span><svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg></button>' +
+    (on ? '<div class="tkl">' + (L.length ? L.map(function (k) {
+      var ov = tkOver(k);
+      return '<div class="tkk"><h4>' + esc(k.name) + (k.amt ? '<i>折 ' + money(k.amt) + '</i>' : '') + '</h4><div class="tkg">' + (k.left == null ? '' : f(ov && k.left ? '過期沒用' : '還能用', k.left + ' ' + k.unit)) + f('用掉', k.used + ' ' + k.unit) + (k.end ? f(ov ? '已到期' : '到期日', dt(k.end)) : '') + '</div>' + (k.note ? '<p>' + esc(k.note) + '</p>' : '') +
+        k.uses.map(function (u) { return '<div class="tku"><b>' + esc(u.no) + '　用 ' + u.n + ' ' + k.unit + (u.off ? '（訂單已取消）' : '') + '</b><small>' + dt(u.at) + ' 下單・' + esc(u.items) + '</small></div>'; }).join('') + '</div>';
+    }).join('') : '<p>這位會員還沒有折價券。</p>') + '</div>' : '') + '</div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-tkgo]'); if (!b) return;
+  var id = b.dataset.tkgo, m = A.members.filter(function (x) { return x.id === id; })[0], w = b.closest('.tkb'); if (!m || !w) return;
+  A.tkOn = A.tkOn === id ? '' : id; w.outerHTML = memTix(m);
+  var n = document.querySelector('[data-tkgo="' + id + '"]'); if (n) n.focus({ preventScroll: true });
+});
 
 // 學生區塊：會員頁和「還不是會員」的學生頁都用這一段
 function stuSection(st, m) {
@@ -91,8 +115,7 @@ function stuSection(st, m) {
   var med = mediaOf(st), of = function (k) { return med.filter(function (x) { return x.kind === k; }); };
   var main = st && st.with_id ? stuById(st.with_id) : null;
   var comps = st ? A.stu.filter(function (x) { return x.with_id === st.id; }) : [];
-  var h = '<div class="sx">';
-  h += memTix(m);
+  var h = memTix(m) + '<div class="sx">';
   h += '<div class="sx-c"><h4>上過的課</h4>' + stuCourseHtml(stuCourses(st, m)) + '</div>';
   STU_KINDS.forEach(function (k) {
     var l = of(k);

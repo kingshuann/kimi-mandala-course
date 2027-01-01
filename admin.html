@@ -668,7 +668,10 @@ html,body{overflow-x:hidden;max-width:100%}
 .lmpg.has .lmo{display:none}body.lmopen{overflow:hidden}body.lmswp .lmc{box-shadow:-6px 0 18px rgba(60,50,40,.12)}body.lmvia .lml,body.lmvia .pph,body.lmvia .ptl{visibility:hidden}
 .lmc{position:fixed;inset:0;z-index:100;background:#F5F3EE;display:flex;flex-direction:column}.lmh,.lmns,.lmcp{flex:none}
 .lmph{flex:none;width:38px;height:38px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}.lmph svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.lmph:disabled{opacity:.35}
-.lmpk{display:flex;align-items:center;gap:10px;margin:0 2px 8px;padding:6px 8px;border-radius:10px;background:rgba(191,181,165,.14)}.lmpk img{width:44px;height:44px;object-fit:cover;border-radius:6px;display:block}.lmpi{position:relative;flex:none;font-style:normal}.lmpk .lmpi button{position:absolute;right:-6px;top:-6px;width:20px;height:20px;padding:0;border-radius:50%;background:rgba(62,72,53,.86);color:#F6F2EB;font-size:14px;line-height:20px;text-align:center}.lmpk span{flex:1;min-width:0;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmpk button{border:0;background:none;font-size:20px;color:var(--muted);padding:0 4px}
+.lmpk{display:flex;align-items:center;gap:10px;margin:0 2px 8px;padding:6px 8px;border-radius:10px;background:rgba(191,181,165,.14)}.lmpk img{width:44px;height:44px;object-fit:cover;border-radius:6px;display:block}.lmpi{position:relative;flex:none;font-style:normal}.lmpk .lmpi>button[data-lmpicx]{position:absolute;right:-6px;top:-6px;width:20px;height:20px;padding:0;border-radius:50%;background:rgba(62,72,53,.86);color:#F6F2EB;font-size:14px;line-height:20px;text-align:center}.lmpk span{flex:1;min-width:0;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmpk button{border:0;background:none;font-size:20px;color:var(--muted);padding:0 4px}
+.lvc{position:relative;display:block;width:44px;height:44px;border-radius:6px;overflow:hidden;background:#D8D2C6}html.pp .lmpk .lvc,.lmpk .lvc{padding:0;border-radius:6px;border:0}.lvp{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(46,44,39,.62);display:flex;align-items:center;justify-content:center;pointer-events:none}.lvp svg{width:13px;height:13px;fill:#fff;stroke:none;margin-left:1px}
+.lvb{position:relative;display:block;border:0;background:none;padding:0;margin:0;cursor:pointer}.lvb .lim{min-width:110px;min-height:80px;background:#E9E4DC;object-fit:cover}.lvb .lvp{width:44px;height:44px;margin:-22px 0 0 -22px}.lvb .lvp svg{width:24px;height:24px;margin-left:3px}.lmc.cap .lvb{pointer-events:none}.lvm .skmb{padding-bottom:16px}.lvm video{display:block;width:100%;max-height:min(68vh,620px);border-radius:12px;background:#000}
+.lvr{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:12px;background:rgba(255,255,255,.55);padding:8px 12px 8px 8px;margin:0 0 8px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.lvt{position:relative;flex:none;width:56px;height:56px;border-radius:8px;overflow:hidden;background:#D8D2C6}.lvt img{width:100%;height:100%;object-fit:cover;display:block}.lvn{flex:1;min-width:0;font-size:14.5px;line-height:1.45}.lvn small{display:block;font-size:12px;color:var(--muted)}.lvr input{flex:1;min-width:0;width:auto;height:38px;margin:0;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font:inherit;font-size:15px;color:var(--ink)}.lved{flex:none;border:0;background:none;padding:6px 4px;font-size:13px;color:var(--muted)}.lmpv{margin-left:-8px}.lmpv[hidden]{display:none}
 .lmpm{text-align:left}.lmpm>button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:rgba(191,181,165,.14);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px;color:var(--ink);text-align:left}.lmpm>button img{width:40px;height:40px;object-fit:cover;border-radius:6px}
 /* 2026-12-20 Kimi：手機上輸入框太貼底，被 iPhone 圓角擋到：底部和左右多留一點 */
 @media (max-width:819px){.lmc .lmcp{padding:8px 14px calc(40px + env(safe-area-inset-bottom))!important}}
@@ -887,6 +890,7 @@ html.pp .hbwkpg .plb{align-items:baseline;margin:34px 0 6px}html.pp .hbwkpg .plb
 <script src="sb-config.js?v=0101p"></script>
 <script src="admin-students.js?v=1215c"></script>
 <script src="admin-line.js?v=1216a"></script>
+<script src="admin-video.js?v=0101a"></script>
 <script>
 // imikdots 後台：排課、看會員、訂單，改對帳狀態，匯出電子報名單
 // 排課（2026-11-23）：場次存在 Supabase，官網直接讀；每次改完會請 Google 試算表跟著同步
@@ -3545,12 +3549,12 @@ function lmBubbles() {
     var aiw = m.src === 'yui' || m.src === 'kiki' ? (m.by_who || (m.src === 'kiki' ? 'Kiki' : 'Yui')) : '';
     if (m.dir === 'note') { prev = ''; return h + '<p class="lmn' + (aiw ? ' ai' : '') + '"><span>' + lmNote(m, aiw) + '・' + lmHm(m.at) + '</span></p>'; }
     var u = m.media ? (/^https?:/.test(m.media) ? m.media : A.lm.surl[m.media]) : '';
-    var inner = m.kind === 'sticker' && u ? '<img class="lst" src="' + esc(u) + '" alt="貼圖">' : m.kind === 'image' && u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img class="lim" src="' + esc(u) + '" alt="照片"></a>' : esc(m.text || '').replace(/\n/g, '<br>');
+    var inner = m.kind === 'sticker' && u ? '<img class="lst" src="' + esc(u) + '" alt="貼圖">' : m.kind === 'image' && u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img class="lim" src="' + esc(u) + '" alt="照片"></a>' : m.kind === 'video' && u ? lvBub(u, lvPoster(u)) : esc(m.text || '').replace(/\n/g, '<br>');
     var out = m.dir === 'out', meta = (out ? esc(aiw || m.by_who || '後台') + '<br>' : '') + (m.status === 'fail' ? '沒送出<br>' : m.src === 'gmail' ? '補的<br>' : '') + lmHm(m.at);
     var av = !out ? (prev === 'in' ? '<span class="lav lsp"></span>' : lmAv(c)) : ''; prev = out ? 'out' : 'in';
     var cd = lmIsCard(m); if (cd) inner = lmCard(m.text, door[m.id], m.id);
     if (m.quoted_line_id) inner = lmQtBox(m.quoted_line_id, c) + inner;
-    return h + '<div data-mid="' + esc(m.id) + '"' + (m.status === 'fail' ? '' : ' data-cap="' + esc(m.id) + '"') + ' class="' + (cap && cap.on[m.id] ? 'cs ' : '') + 'lmb ' + (out ? 'out' : 'in') + (out && aiw ? ' ai' : '') + (m.status === 'fail' ? ' fail' : '') + (cd ? ' pic crd' : u && (m.kind === 'sticker' || m.kind === 'image') ? ' pic' : '') + '">' + av + '<div class="lbx">' + inner + '</div><small>' + meta + '</small></div>';
+    return h + '<div data-mid="' + esc(m.id) + '"' + (m.status === 'fail' ? '' : ' data-cap="' + esc(m.id) + '"') + ' class="' + (cap && cap.on[m.id] ? 'cs ' : '') + 'lmb ' + (out ? 'out' : 'in') + (out && aiw ? ' ai' : '') + (m.status === 'fail' ? ' fail' : '') + (cd ? ' pic crd' : u && (m.kind === 'sticker' || m.kind === 'image' || m.kind === 'video') ? ' pic' : '') + '">' + av + '<div class="lbx">' + inner + '</div><small>' + meta + '</small></div>';
   }).join('') + pd;
 }
 function lmConv() {
@@ -3565,7 +3569,7 @@ function lmConv() {
     '<div class="lmm" id="lmM">' + lmBubbles() + '</div>' +
     '<div class="lmcp">' + (ok && (qs.length || c.acct === 'ronin') ? '<div class="lmq">' + (c.acct === 'ronin' ? '<span id="lmBkW" style="display:contents">' + lmBkChip(c) + '</span>' : '') + qs.map(function (q) { return '<button data-lmq="' + esc(q.id) + '" title="' + esc(q.text) + '">' + esc(q.text) + '</button>'; }).join('') + '</div>' : '') +
     lmPkH() +
-    lmRqBar() + '<div class="lmi"><button class="lmph" data-lmpic aria-label="傳照片"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/></svg></button><input type="file" id="lmFile" accept="image/*" multiple hidden><textarea id="lmTx" rows="1" placeholder="' + (ok ? '輸入訊息' : '接上 LINE 之後才能回') + '"' + (ok ? '' : ' disabled') + '></textarea><button class="lmsd" data-lmsend aria-label="送出"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div></div><div id="lmCapB">' + lmCapBar() + '</div></div>';
+    lmRqBar() + '<div class="lmi"><button class="lmph" data-lmpic aria-label="傳照片"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/></svg></button><input type="file" id="lmFile" accept="image/*" multiple hidden><button class="lmph lmpv" data-lmvid aria-label="傳影片"' + (lvOn() ? '' : ' hidden') + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 11 5-3v8l-5-3"/></svg></button><input type="file" id="lmVFile" accept="video/*" hidden><textarea id="lmTx" rows="1" placeholder="' + (ok ? '輸入訊息' : '接上 LINE 之後才能回') + '"' + (ok ? '' : ' disabled') + '></textarea><button class="lmsd" data-lmsend aria-label="送出"' + (ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div></div><div id="lmCapB">' + lmCapBar() + '</div></div>';
 }
 // 2026-12-22 Kimi「開始做」：浪人對話按「預約成立」→ 填日期時間 → 傳預約成功訊息＋📍地址（短網址地圖）＋門口照給這位客人。只有按了才發（12/22 Kimi：不要當日提醒，怕客人煩）
 // 測試期（booking_cfg.live 關著）只能傳給 Kimi、Lucas 的私人 LINE。取消預約只會停掉提醒，不會傳訊息給客人
@@ -4297,7 +4301,8 @@ function lmBack() {
   window.scrollTo(0, y);
 }
 function lmOpen(uid) {
-  if (A.lm.cur !== uid) A.lm.pics = []; // 還沒傳的照片不要帶到別的客人
+  if (A.lm.cur !== uid) { (A.lm.pics || []).forEach(lvDrop); A.lm.pics = []; } // 還沒傳的照片、影片不要帶到別的客人
+  if (uid) lvLoad();
   A.lm.cur = uid; A.lm.cap = null; A.lm.bgOn = 0; A.lm.rvEd = ''; A.lm.noteEd = 0; A.lm.bgEd = 0; A.lm.oldOn = 0; A.lm.oldX = ''; A.lm.pg = null; A.lm.moreIng = 0; render(); window.scrollTo(0, 0); vwBeat(true);
   if (uid) lmMsgs().then(function () { var m = document.getElementById('lmM'); if (m) { m.innerHTML = lmBubbles(); m.scrollTop = m.scrollHeight; lmTopChk(); } });
 }
@@ -4315,7 +4320,7 @@ function lmShrink(file, max, q) {
 var LM_PMAX = 5;
 function lmPkH() {
   var L = A.lm.pics || []; if (!L.length) return '';
-  return '<div class="lmpk">' + L.map(function (z, i) { return '<i class="lmpi"><img src="' + esc(z.pv) + '" alt=""><button data-lmpicx="' + i + '" aria-label="不傳這張">×</button></i>'; }).join('') + '<span>' + (L.length > 1 ? L.length + ' 張照片' : esc(L[0].name || '照片')) + '</span></div>';
+  return '<div class="lmpk">' + L.map(function (z, i) { return '<i class="lmpi">' + (z.vid ? '<button class="lvc" data-lvchip="' + i + '" aria-label="先看這支影片"' + (z.ing ? ' disabled' : '') + '>' + (z.pv ? '<img src="' + esc(z.pv) + '" alt="">' : '') + (z.ing ? '' : LV_IC) + '</button>' : '<img src="' + esc(z.pv) + '" alt="">') + '<button data-lmpicx="' + i + '" aria-label="不傳這' + (z.vid ? '支' : '張') + '">×</button></i>'; }).join('') + '<span id="lmPkT">' + esc(lvTxt()) + '</span></div>';
 }
 function lmPkAdd(z) { var L = A.lm.pics = A.lm.pics || []; if (L.length >= LM_PMAX) return false; L.push(z); return true; }
 function lmPickMenu() {
@@ -4335,7 +4340,7 @@ document.addEventListener('change', function (e) {
   var k0 = lmPendKey(), room = LM_PMAX - (A.lm.pics || []).length, im = fs.filter(function (f) { return /^image\//.test(f.type); });
   if (!im.length) return toast('只能傳照片');
   if (room <= 0) return toast('一次最多傳 ' + LM_PMAX + ' 張');
-  var more = im.length > room; im = im.slice(0, room); toast(more ? '一次最多 ' + LM_PMAX + ' 張，先放前面 ' + im.length + ' 張' : '照片處理中…');
+  var more = im.length > room; im = im.slice(0, room); toast(more ? '一次最多 ' + LM_PMAX + ' 個，先放前面 ' + im.length + ' 張' : '照片處理中…');
   Promise.all(im.map(function (f) {
     return Promise.all([lmShrink(f, 2048, .86), lmShrink(f, 480, .75)]).then(function (bs) { return bs[0].size > 10e6 ? null : { blob: bs[0], pvb: bs[1], pv: URL.createObjectURL(bs[1]), name: f.name.replace(/\.[^.]+$/, '') }; }, function () { return null; });
   })).then(function (L) {
@@ -4344,6 +4349,7 @@ document.addEventListener('change', function (e) {
   });
 });
 function lmPicUp1(pc, acct) {
+  if (pc.vid) return lvUp(pc, acct);
   if (pc.url) return Promise.resolve({ image: pc.url, preview: pc.pvu || pc.url });
   var k = acct + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8), st = sb.storage.from('line-out');
   return Promise.all([st.upload(k + '.jpg', pc.blob, { contentType: 'image/jpeg' }), st.upload(k + '_p.jpg', pc.pvb, { contentType: 'image/jpeg' })]).then(function (rs) {
@@ -4359,7 +4365,8 @@ function lmPicUp(p) { var L = p && p.pics || []; return L.length ? Promise.all(L
 A.lm.pend = []; A.lm.pid = 0;
 function lmPendKey() { return A.lm.acct + '|' + A.lm.cur; }
 function lmPendGone(p, used) { // 資料庫裡已經有這則（傳成功了），就不用再畫「傳送中」那則；同樣的字連傳兩次，一則對一則
-  var n = p.text ? 1 : (p.pics || []).length || 1, L = A.lm.msgs.filter(function (m) { return !used[m.id] && m.id > p.after && m.dir === 'out' && m.status !== 'fail' && (p.text ? m.kind === 'text' && m.text === p.text : m.kind === 'image'); }).slice(0, n);
+  var ok = function (m) { return !used[m.id] && m.id > p.after && m.dir === 'out' && m.status !== 'fail'; }, ps = p.pics || [], nv = ps.filter(function (z) { return z.vid; }).length, n = p.text ? 1 : ps.length || 1;
+  var L = p.text ? A.lm.msgs.filter(function (m) { return ok(m) && m.kind === 'text' && m.text === p.text; }).slice(0, 1) : A.lm.msgs.filter(function (m) { return ok(m) && m.kind === 'image'; }).slice(0, n - nv).concat(A.lm.msgs.filter(function (m) { return ok(m) && m.kind === 'video'; }).slice(0, nv));
   if (L.length < n) return false; L.forEach(function (m) { used[m.id] = 1; }); return true;
 }
 function lmPendHide() { var h = {}; A.lm.pend.forEach(function (p) { if (p.key === lmPendKey()) (p.hide || []).forEach(function (i) { h[i] = 1; }); }); return h; }
@@ -4371,7 +4378,7 @@ function lmPendHtml() {
     var cls = 'lmb out pend' + (f ? ' fail' : '');
     var h = '';
     if (p.text) h += '<div class="' + cls + '" data-pid="' + p.pid + '"><div class="lbx">' + (p.rq ? '<span class="lmqt"><b>' + esc(p.rq.who) + '</b>' + esc(p.rq.snip) + '</span>' : '') + esc(p.text).replace(/\n/g, '<br>') + '</div>' + ((p.pics || []).length ? '<small></small>' : meta) + '</div>';
-    (p.pics || []).forEach(function (z, i, a) { h += '<div class="' + cls + ' pic" data-pid="' + p.pid + '"><div class="lbx"><img class="lim" src="' + esc(z.pv) + '" alt="照片"></div>' + (i === a.length - 1 ? meta : '<small></small>') + '</div>'; });
+    (p.pics || []).forEach(function (z, i, a) { h += '<div class="' + cls + ' pic" data-pid="' + p.pid + '"><div class="lbx">' + (z.vid ? lvBub(z.play || z.url, z.pv) : '<img class="lim" src="' + esc(z.pv) + '" alt="照片">') + '</div>' + (i === a.length - 1 ? meta : '<small></small>') + '</div>'; });
     return h;
   }).join('');
 }
@@ -4382,9 +4389,10 @@ function lmPendPaint() {
 function lmSend() {
   var tx = document.getElementById('lmTx'), t = tx && tx.value.trim();
   var pcs = A.lm.pics || []; if (!t && !pcs.length) return;
+  if (pcs.some(function (z) { return z.ing; })) return toast('影片還在壓縮，好了再按傳送');
   var rq = lmRq(), last = A.lm.msgs.reduce(function (x, m) { return Math.max(x, +m.id || 0); }, 0);
   var p = { pid: ++A.lm.pid, key: lmPendKey(), acct: A.lm.acct, uid: A.lm.cur, text: t || '', pics: pcs, by: whoName(), rq: rq && t ? { id: rq.id, who: rq.who, snip: rq.snip } : null, after: last, st: 'wait', hide: [] };
-  // LINE 一次最多 5 則內容：文字加 5 張照片放不下，就先傳文字、再傳照片
+  // LINE 一次最多 5 則內容：文字加 5 張照片（影片也算）放不下，就先傳文字、再傳照片
   if (t && pcs.length >= 5) { p.pics = []; A.lm.pend.push(p); p = { pid: ++A.lm.pid, key: p.key, acct: p.acct, uid: p.uid, text: '', pics: pcs, by: p.by, rq: null, after: last, st: 'wait', hide: [] }; }
   A.lm.pend.push(p);
   // 輸入框、照片、回覆那條馬上清掉，不用等
@@ -4412,7 +4420,8 @@ function lmPump() {
     }
     var fail = function (e, ids) {
       p.st = 'fail'; if (ids && ids.length) p.hide = ids;
-      toast(e === 'up' ? '照片沒傳上去，這則沒送出' : e === 'quota' ? '這個月的免費則數用完了，這則沒送出' : e === 'not_connected' ? '還沒接上 LINE，這則沒送出' : e === 'bad_image' ? '這張照片傳不出去，換一張試試' : '這則沒送出，可以按重傳');
+      var hv = (p.pics || []).some(function (z) { return z.vid; });
+      toast(e === 'up' ? (hv ? '影片' : '照片') + '沒傳上去，這則沒送出' : e === 'quota' ? '這個月的免費則數用完了，這則沒送出' : e === 'not_connected' ? '還沒接上 LINE，這則沒送出' : e === 'bad_image' ? (hv ? '這支影片傳不出去，換一支試試' : '這張照片傳不出去，換一張試試') : '這則沒送出，可以按重傳');
       lmPendPaint(); lmPump();
     };
     if (r.error.up) return fail('up');
@@ -4428,7 +4437,7 @@ document.addEventListener('click', function (e) {
 // 2026-12-22 Kimi：像官方 LINE 一樣，長按某則訊息跳出小選單：「回覆」（客人那邊看得到妳在回哪一則）和「複製」
 //   長按會擋掉 iPhone 原本的選字放大鏡和系統選單，兩個選單不會同時跳。只有加上之後的新訊息能回覆（舊的沒有 LINE 給的引用碼），舊的只能複製
 function lmFindLine(lid) { return A.lm.msgs.filter(function (z) { return z.line_id === lid; })[0]; }
-function lmSnip(m) { if (!m) return '之前的訊息'; if (m.kind === 'image') return '照片'; if (m.kind === 'sticker') return '貼圖'; var t = String(m.text || '').replace(/\s+/g, ' ').trim(); return t.length > 40 ? t.slice(0, 40) + '…' : t; }
+function lmSnip(m) { if (!m) return '之前的訊息'; if (m.kind === 'image') return '照片'; if (m.kind === 'video') return '影片'; if (m.kind === 'sticker') return '貼圖'; var t = String(m.text || '').replace(/\s+/g, ' ').trim(); return t.length > 40 ? t.slice(0, 40) + '…' : t; }
 function lmMsgWho(m, c) { return !m ? '' : m.dir === 'out' ? (m.src === 'kiki' ? 'Kiki' : m.src === 'yui' ? 'Yui' : (m.by_who || '我們')) : lmName(c || lmCur() || {}); }
 function lmQtBox(lid, c) { var q = lmFindLine(lid); return '<span class="lmqt"><b>' + esc(q ? lmMsgWho(q, c) : '回覆') + '</b>' + esc(lmSnip(q)) + '</span>'; }
 function lmRq() { var r = A.lm.rq; return r && r.key === A.lm.acct + '|' + A.lm.cur ? r : null; }
@@ -4491,7 +4500,8 @@ function lmCapItems() { // 這個對話裡可以放進截圖的訊息，照時�
   L.forEach(function (m) { o.push({ k: lmCapO(m), out: !!m.from_shop, kind: m.kind, path: m.media, text: m.kind === 'text' || m.kind === 'image' ? m.text : lmOldLb(m), at: m.ts }); });
   A.lm.msgs.forEach(function (m) {
     if (skip[m.id] || m.dir === 'note' || m.status === 'fail') return; var d = lmDoorOf(m); if (d) skip[A.lm.msgs[A.lm.msgs.indexOf(m) + 1].id] = 1;
-    o.push({ k: String(m.id), out: m.dir === 'out', kind: m.kind, path: m.media, text: m.text, at: m.at, card: lmIsCard(m), door: d, q: m.quoted_line_id, id: m.id });
+    var vd = m.kind === 'video' && m.media; // 影片放預覽圖
+    o.push({ k: String(m.id), out: m.dir === 'out', kind: vd ? 'image' : m.kind, path: vd ? lvPoster(m.media) : m.media, text: m.text, at: m.at, card: lmIsCard(m), door: d, q: m.quoted_line_id, id: m.id });
   });
   return o;
 }
@@ -4647,7 +4657,7 @@ document.addEventListener('click', function (e) {
   else if ('bknps' in d) bkNpGo();
   else if (d.bkx) lmBkX(+d.bkx);
   else if ('lmpic' in d) lmPickMenu();
-  else if ('lmpicx' in d) { (A.lm.pics || []).splice(+d.lmpicx, 1); render(); }
+  else if ('lmpicx' in d) { lvDrop((A.lm.pics || []).splice(+d.lmpicx, 1)[0]); render(); }
   else if ('lmrqx' in d) { A.lm.rq = null; lmRqPaint(); }
   else if (d.lmq) { var q = A.lm.quick.filter(function (z) { return String(z.id) === d.lmq; })[0], tx = document.getElementById('lmTx'); if (q && tx) { tx.value = (tx.value ? tx.value + '\n' : '') + q.text; tx.focus(); lmGrow(); lmDraftSave(tx); } }
   else if ('lmset' in d) { A.lm.setup = 1; render(); }

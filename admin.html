@@ -2565,15 +2565,15 @@ var IC_NE = '<svg class="ne" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 
 function vsHome() {
   var V = vsS(), t = today(), c = V.d[t] || {};
   if (!c.ing && (!c.at || Date.now() - c.at > 6e4)) { vsLoad(t); c = V.d[t]; }
-  var R = c.rows || [], n = R.filter(function (r) { return r.st !== 'cancel'; }).length, M = 6;
+  var R = c.rows || [], n = R.filter(function (r) { return r.st !== 'cancel'; }).length; // 2027-01-01 Kimi 21:54：今天有幾位就全部列出來，不收
   var x = '<div class="klab"><span class="vsht" data-vsh="" role="button" tabindex="0"><b>浪人<u>•</u>現場服務</b><i>' + (+t.slice(5, 7)) + '月' + (+t.slice(8)) + '日（' + WEEK[new Date(t + 'T12:00:00').getDay()] + '）</i></span><button class="klnk" data-vsh="">' + (n ? '看全部' : '看其他天') + IC_NE + '</button></div>';
   if (!c.rows) return x + '<div class="vshb"><p class="kempty">' + (c.err ? '沒讀到，點右邊進去再看一次' : '讀取中…') + '</p></div>';
   if (!R.length) return x + '<div class="vshb"><p class="kempty">今天還沒有預約</p></div>';
-  return x + '<div class="vshb">' + R.slice(0, M).map(function (r, i) {
+  return x + '<div class="vshb">' + R.map(function (r, i) {
     var it = r.k === 'b' ? bkNote(r.purpose, r.item) : r.note || '';
     var am = (r.orders || []).length && !r.with ? r.orders.map(function (o) { return o.number || ''; }).join('、') + '　' + money(Math.round(+r.amt || 0)) : '';
     return '<div class="krow vshr" role="button" tabindex="0" data-vsh="' + i + '"><span class="kt">' + (r.at ? vsHm(r.at) : '') + '</span><span class="km"' + vsNm(r, t + '|' + i) + '><b>' + esc(r.name) + '</b>' + (it || !am ? '<small>' + esc(it || '現場') + '</small>' : '') + (am ? '<small>' + esc(am) + '</small>' : '') + '</span>' + vsBadge(r, t, r.k === 'b' && r.st !== 'paid' && t + '|' + i) + '</div>';
-  }).join('') + (R.length > M ? '<button class="klnk kmore" data-vsh="">還有 ' + (R.length - M) + ' 位' + IC_NE + '</button>' : '') + '</div>';
+  }).join('') + '</div>';
 }
 function vsLoad(day) {
   var V = vsS(), c = V.d[day] = V.d[day] || {}; if (c.ing) return; c.ing = true;

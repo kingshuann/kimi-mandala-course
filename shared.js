@@ -558,10 +558,13 @@ function renderPick() {
     var bc = []; sessionsFor('beginner').forEach(function (s) { if (bc.indexOf(s.location) < 0) bc.push(s.location); });
     ce.innerHTML = bc.map(function (ct) { return '<button class="chip" data-bcity="' + ct + '">' + ct + '</button>'; }).join('') + '<span class="chip on">視訊線上課</span>';
     ce.querySelectorAll('[data-bcity]').forEach(function (btn) { btn.onclick = function (ev) { ev.stopPropagation(); swap('beginner', btn.dataset.bcity); }; });
+    var od = de.parentNode && de.parentNode.querySelector('.dpk'); if (od) od.remove();
     de.innerHTML = '<p class="hint">材料包寄到家，報名後小幫手會用 LINE 跟你約上課時間</p>'; S.sess = ONLINE_FLEX; renderTOpt(); return; }
   ce.innerHTML = cities.length ? cities.map(function (ct) { return '<button class="chip' + (ct === S.city ? ' on' : '') + '" data-city="' + ct + '">' + ct + '</button>'; }).join('') : '<p class="hint">目前沒有公告場次，歡迎<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>開班</p>';
-  var ds = L.filter(function (s) { return s.location === S.city; }).slice(0, 12);
-  de.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (s.endDate ? ' dt2' : '') + (S.sess === s ? ' on' : '') + '" data-si="' + i + '">' + (s.endDate ? dt2Html(s) : '<small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>' + (S.k === 'teacher' ? '兩日' : slotEmo(s.time)) + '</span>' + (S.k !== 'teacher' && s.time ? '<em class="tm">' + s.time.replace(/\s*[－—–-]\s*/, '–') + '</em>' : '')) + '</button>' /* 2026-12-05 Kimi：場次格子加上幾點到幾點 */; }).join('');
+  var old = de.parentNode && de.parentNode.querySelector('.dpk'); if (old) old.remove();
+  var byDay = S.k === 'beginner', ds = L.filter(function (s) { return s.location === S.city; });
+  if (byDay) dayCells(de, ds, S.sess, function (s) { S.sess = s; renderPick(); trk('select_session', { course: S.k, city: S.city }); });
+  else ds = ds.slice(0, 12), de.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (s.endDate ? ' dt2' : '') + (S.sess === s ? ' on' : '') + '" data-si="' + i + '">' + (s.endDate ? dt2Html(s) : '<small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>' + (S.k === 'teacher' ? '兩日' : slotEmo(s.time)) + '</span>' + (S.k !== 'teacher' && s.time ? '<em class="tm">' + s.time.replace(/\s*[－—–-]\s*/, '–') + '</em>' : '')) + '</button>' /* 2026-12-05 Kimi：場次格子加上幾點到幾點 */; }).join('');
   de._list = ds;
   // 2026-11-26 Kimi：兩日進階班場次少，格子旁補「這場的細節」，下面加「許願開班」
   var ow = de.parentNode && de.parentNode.querySelector('.wish'); if (ow) ow.remove();
@@ -583,6 +586,52 @@ function renderPick() {
   ce.querySelectorAll('[data-city]').forEach(function (btn) { btn.onclick = function (ev) { ev.stopPropagation(); S.city = btn.dataset.city; S.sess = null; renderPick(); }; });
   de.querySelectorAll('[data-si]').forEach(function (btn) { btn.onclick = function (ev) { ev.stopPropagation(); var ns = ds[+btn.dataset.si]; S.sess = S.sess === ns ? null : ns; renderPick(); trk('select_session', { course: S.k, city: S.city }); }; });
   renderTOpt();
+}
+// 2027-01-01 Kimi：初階班場次一天一格，格子寫那天有哪些班；點那天再從下面滑出來選早班／午班／晚班
+// 那天只有一班就直接選起來；格子下面固定一行字，寫目前選到哪一天、哪一班、幾點
+var DAY_X = 0; // 免費初階班那區每次會整塊重畫，記住滑到哪裡
+function slotT(s) { return (s.time || '').replace(/\s*[－—–-]\s*/, '–'); }
+function dayGroups(list) {
+  var out = [], at = {};
+  list.forEach(function (s) { if (!at[s.date]) { at[s.date] = { date: s.date, ss: [] }; out.push(at[s.date]); } at[s.date].ss.push(s); });
+  out.forEach(function (g) { g.ss.sort(function (a, b) { return (a.time || '').localeCompare(b.time || ''); }); });
+  return out;
+}
+function dayCells(el, list, sel, onPick) {
+  var gs = dayGroups(list), cur = list.indexOf(sel) >= 0 ? sel : null, free = el.hasAttribute('data-fdates');
+  el.classList.add('days');
+  el.innerHTML = gs.map(function (g, i) {
+    var p = g.date.split('-'), on = cur && cur.date === g.date, ns = [];
+    (on ? [cur] : g.ss).forEach(function (s) { var n = slotName(s.time); if (ns.indexOf(n) < 0) ns.push(n); });
+    var txt = ns.length > 1 ? ns.map(function (n) { return n.replace('班', ''); }).join('・') : ns[0];
+    return '<button class="dt' + (on ? ' on' : '') + '" data-day="' + i + '" aria-pressed="' + !!on + '"><small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span' + (ns.length > 2 ? ' class="m3"' : '') + '>' + txt + '</span></button>';
+  }).join('');
+  if (gs.length) el.insertAdjacentHTML('afterend', '<p class="dpk' + (cur ? ' on' : '') + '">' + (cur ? '已選　' + dateLabel(cur) + slotName(cur.time) + (cur.time ? '　' + slotT(cur) : '') : '點日期，選想上的時段') + '</p>');
+  el.querySelectorAll('[data-day]').forEach(function (b) { b.onclick = function (ev) {
+    ev.stopPropagation(); var g = gs[+b.dataset.day];
+    if (g.ss.length === 1) onPick(cur === g.ss[0] ? null : g.ss[0]); else openDay(g, cur, onPick);
+  }; });
+  if (free) { el.scrollLeft = DAY_X; el.onscroll = function () { DAY_X = el.scrollLeft; }; }
+  // 從完整課表選到後面的日子時，把那一格滑到看得到的地方
+  var o = el.querySelector('.dt.on'); if (!o) return;
+  var x = o.getBoundingClientRect().left - el.getBoundingClientRect().left;
+  if (x < 0 || x + o.offsetWidth > el.clientWidth) el.scrollLeft += x - (el.clientWidth - o.offsetWidth) / 2;
+}
+function openDay(g, cur, onPick) {
+  var ov = document.createElement('div'); ov.className = 'dso';
+  ov.innerHTML = '<div class="dsb" role="dialog" aria-modal="true" aria-label="選擇時段"><button class="calx" data-dx aria-label="關閉">×</button><p class="dst">' + dateLabel(g) + '</p><p class="dsh">想上哪一班？</p>' +
+    g.ss.map(function (s, i) { return '<button class="dsi' + (s === cur ? ' on' : '') + '" data-ds="' + i + '"><b>' + slotEmo(s.time).replace(slotName(s.time), '<i>$&</i>') + '</b><span>' + slotT(s) + '</span></button>'; }).join('') + '</div>';
+  function shut() { document.removeEventListener('keydown', esc); window.removeEventListener('popstate', shut); ov.classList.remove('in'); setTimeout(function () { ov.remove(); }, 260); }
+  function esc(e) { if (e.key === 'Escape') shut(); }
+  ov.onclick = function (ev) {
+    ev.stopPropagation(); if (!ov.classList.contains('in')) return;
+    var t = ev.target.closest('button');
+    if (ev.target === ov || (t && t.hasAttribute('data-dx'))) return shut();
+    if (!t) return;
+    var s = g.ss[+t.dataset.ds]; shut(); onPick(s === cur ? null : s); // 再點一次已選的 → 取消，跟原本一樣
+  };
+  document.addEventListener('keydown', esc); window.addEventListener('popstate', shut);
+  document.body.appendChild(ov); void ov.offsetWidth; ov.classList.add('in');
 }
 // 2026-11-28 Kimi：月曆彈窗（整個月的開課時間，點日期看場次、點場次直接選）
 function calOn(s, k) { return s.date === k || (s.endDate && s.date < k && k <= s.endDate); }
@@ -768,14 +817,15 @@ function renderTOpt() {
   if (!S.fCity || cs.indexOf(S.fCity) < 0 || (!S.fPick && S.fCity === '線上')) S.fCity = cs[0];
   var fc = h.querySelector('[data-fcities]'), fd = h.querySelector('[data-fdates]');
   fc.innerHTML = cs.map(function (c) { return '<button class="chip' + (c === S.fCity ? ' on' : '') + '" data-fc="' + c + '">' + c + '</button>'; }).join('');
-  var ds = L.filter(function (s) { return s.location === S.fCity; }).slice(0, 12);
+  var ds = L.filter(function (s) { return s.location === S.fCity; });
+  if (S.fSess && !S.fSess.flex && L.indexOf(S.fSess) < 0) S.fSess = null; // 改選比較早的進階班後，排在它後面的初階班要重選
   if (S.fCity === '線上') { fd.innerHTML = '<p class="hint">報名後小幫手會用 LINE 跟你約上課時間</p>'; S.fSess = ONLINE_FLEX; }
-  else fd.innerHTML = ds.map(function (s, i) { var p = s.date.split('-'); return '<button class="dt' + (S.fSess === s ? ' on' : '') + '" data-fi="' + i + '"><small>' + (+p[1]) + '月</small><b>' + (+p[2]) + '</b><span>' + slotName(s.time) + '</span></button>'; }).join('') || '<p class="hint">兩日進階班之前沒有公告場次，可以選「線上」，或<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>約時間</p>';
+  else if (ds.length) dayCells(fd, ds, S.fSess, function (s) { S.fSess = s; renderTOpt(); });
+  else fd.innerHTML = '<p class="hint">兩日進階班之前沒有公告場次，可以選「線上」，或<a href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener">私訊官方LINE</a>約時間</p>';
   // 2026-12-07 Kimi：免費初階班這區也加「查看完整課表」，排到 2～3 個月後的場次也看得到
   var fl = h.querySelector('[data-flbl]'), fAll = L.filter(function (s) { return s.location === S.fCity; });
   if (fl && fAll.length) { fl.insertAdjacentHTML('beforeend', '<button class="calk" data-fcal>📅 查看完整課表 ›</button>'); fl.querySelector('[data-fcal]').onclick = function (ev) { ev.stopPropagation(); openCal(fAll, function (s) { S.fSess = s; renderTOpt(); }, S.fCity); }; }
   fc.querySelectorAll('[data-fc]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.fCity = b.dataset.fc; S.fPick = 1; S.fSess = null; renderTOpt(); }; });
-  fd.querySelectorAll('[data-fi]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var nf = ds[+b.dataset.fi]; S.fSess = S.fSess === nf ? null : nf; renderTOpt(); }; });
 }
 // 零基礎班／線上課頁：加購兩日進階班，零基礎這堂免費（2026-11-26 Kimi）
 function renderUpsell(h) {

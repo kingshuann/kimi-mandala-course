@@ -132,6 +132,25 @@
 /* 2026-12-05 Kimi：場次格子多一行時間，格子放寬一點 */
 .dt:has(.tm){flex-basis:76px}
 .dt .tm{display:block;font-style:normal;font-size:10px;letter-spacing:-.1px;margin-top:2px;opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 2027-01-01 Kimi：初階班場次一天一格，點了從下面滑出時段 */
+.days .dt{flex-basis:58px}
+.days .dt span{white-space:nowrap}
+.days .dt .m3{letter-spacing:-1.6px;margin-right:1.6px}
+.dpk{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.dpk.on{color:var(--olive);font-weight:500}
+.dso{position:fixed;inset:0;z-index:999;display:flex;align-items:flex-end;justify-content:center;background:rgba(40,38,30,0);transition:background .25s}
+.dso.in{background:rgba(40,38,30,.45)}
+.dsb{position:relative;width:100%;max-width:480px;max-height:85vh;overflow:auto;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--bg) url(paper-texture.jpg?v=2) 0 0/240px;background-blend-mode:multiply;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.dso.in .dsb{transform:none}
+.dst{margin:0;font-family:'Noto Serif TC',serif;font-size:17px;font-weight:600;letter-spacing:.08em;color:var(--olive)}
+.dsh{margin:4px 0 14px;font-size:12.5px;color:var(--muted)}
+.dsi{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:8px;padding:14px 16px;border-radius:14px;background:var(--card2);color:var(--ink);font-size:14px}
+.dsi b{font-weight:500}
+.dsi b i{font-style:normal;margin-left:8px}
+.dsi span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dsi.on{background:var(--olive);color:var(--cream)}
+.dsi.on span{color:inherit;opacity:.85}
+@media(min-width:1024px){.dso{align-items:center}.dsb{max-width:380px;border-radius:18px;padding-bottom:22px;transform:translateY(40px);opacity:0;transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s}.dso.in .dsb{opacity:1}}
 .cta{padding:20px 20px 16px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 16px 10px}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
@@ -1855,7 +1874,7 @@ body.dopen .fab{opacity:0;pointer-events:none}
 <div class="fab"><a class="f-ig" href="https://www.instagram.com/imikdots" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="#fff" stroke="none"/></svg></a><a class="f-line" href="https://lin.ee/5rqtuQw" target="_blank" rel="noopener" aria-label="LINE 私訊 Kimi"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg></a></div>
 </div>
 <script src="data.js?v=1219a"></script>
-<script src="shared.js?v=1224a"></script>
+<script src="shared.js?v=0101a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sb-config.js?v=0101p"></script>
 <script src="member.js?v=0101p"></script>

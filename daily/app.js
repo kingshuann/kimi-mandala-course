@@ -167,7 +167,7 @@ const bzd=(v,x)=>`<span class="fd">${tx_("事業標籤")}</span>${pickL('bz','bz
 const subs=()=>S.goals.flatMap(g=>g.subs.map(q=>({...q,big:g}))),DAY={id:'day',n:'日常',k:'--dy',subs:[]},dyg=(g,t)=>g||(/^(睡覺|吃飯|通勤)$/.test(t)?'day':''),sg=i=>{if(!i)return;if(i==='day')return{id:'day',n:DAY.n,all:true,big:DAY};const q=subs().find(q=>q.id===i);if(q)return q;const g=S.goals.find(g=>g.id===i);return g&&{id:g.id,n:g.n,big:g,acts:[],all:1}};
 const tick=(a,d,on=1)=>{if(!a||!find(a))return;S.ck[a]??={};on?S.ck[a][d]=typeof on==='string'?on:S.ck[a][d]||1:delete S.ck[a][d]};
 const doIt=(fn,msg,q)=>{prev=JSON.stringify(S);const w=walr();fn();const n=walr()-w;sheet=null;save();draw();if(q&&!n)return toast('');toast(msg+(n>0?`${tx_("，多 ○ 個代幣",n)}`:n<0?`${tx_("，代幣少 ○ 個",-n)}`:''),true)};
-const toast=(m,u)=>{clearTimeout(tm);$('#toast').innerHTML=m?`<div class="ts"><span>${esc(m)}</span>${u?`<button data-a="undo">${tx_("復原")}</button>`:''}</div>`:'';if(m)tm=setTimeout(()=>toast(''),6000)};
+const toast=(m,u)=>{clearTimeout(tm);$('#toast').innerHTML=m?`<div class="ts"><span>${esc(m)}</span>${u?`<button data-a="undo">${tx_("復原")}</button>`:''}</div>`:'';if(m)tm=setTimeout(()=>toast(''),u?3000:m.length>14?2800:1800)};$('#toast').onclick=e=>{if(!e.target.closest('button'))toast('')};
 const late=()=>S.plans.filter(p=>p.d===S.day&&!p.st&&(p.d<TODAY||(p.d===TODAY&&p.e<=NOW+1e-6)));
 const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-a="set" data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}" aria-pressed="${S[k]===v}">${t}</button>`).join('')}</div>`;
 /* 今天要完成的代辦：一天最多 3 件，只列在最上面，不排時間 */

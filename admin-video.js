@@ -36,7 +36,7 @@ function lvOpen() {
   var draw = function () {
     var L = lvMine(), ok = !!A.lm.lvs;
     var list = !ok ? '<p class="bkt">讀取中…</p>' : L.length ? L.map(function (z) {
-      var im = '<span class="lvt"><img src="' + esc(lmPicUrl(z.preview)) + '" alt="" loading="lazy">' + (ed ? '' : LV_IC) + '</span>';
+      var im = '<span class="lvth"><img src="' + esc(lmPicUrl(z.preview)) + '" alt="" loading="lazy">' + (ed ? '' : LV_IC) + '</span>';
       return ed ? '<label class="lvr">' + im + '<input data-lvn="' + z.id + '" value="' + esc(z.title) + '" maxlength="40" aria-label="影片名字"></label>'
         : '<button class="lvr" data-lvpick="' + z.id + '">' + im + '<span class="lvn">' + esc(z.title) + '<small>' + lvT(z.secs) + '</small></span></button>';
     }).join('') : '<p class="bkt">還沒有常用影片</p>';

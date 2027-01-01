@@ -3,7 +3,6 @@
 //   手機選的影片在手機裡先壓小（長邊 960、每分鐘約 7 MB）、轉成 LINE 收得到的 mp4、拿掉拍攝地點，再存到 line-out。
 //   壓縮用 mediabunny（MPL-2.0，原檔 mediabunny-1.66.8.min.js 沒有改過），只有真的選了手機影片才載入。
 //   預覽圖跟影片同一個檔名，結尾是 _p.jpg（對話裡靠這個找預覽圖，不要改命名方式）。
-function lvOn() { try { return localStorage.getItem('imk_vid') === '1'; } catch (e) { return false; } } // 測試中：先只有開了測試的電腦看得到
 var LV_MAX = 300, LV_LONG = 960;
 function lvPoster(u) { return String(u || '').replace(/\.mp4$/, '_p.jpg'); }
 function lvT(s) { s = Math.round(s || 0); return s ? Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) : ''; }

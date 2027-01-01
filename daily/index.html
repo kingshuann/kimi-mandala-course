@@ -14,7 +14,7 @@
 @font-face{font-family:"LINE Seed TW";font-weight:700;font-display:swap;src:url(/fonts/lineseed-tw-bd.woff2) format("woff2")}
 :root{--bg:#F2EEE5;--card:#FDFBF6;--hi:#FFFFFF;--olive:#3D4936;--ink:#2E2C27;--muted:#6F695E;--box:#CFC6B8;--wash:rgba(61,73,54,.06);--clay:#9A6F5E;
 --c1:#8A9A7E;--c2:#B08A7A;--c3:#8797A1;--c4:#9A8FA3;--c5:#A99C78;--c6:#C2A0A3;--c7:#7E9B97;--c8:#C4AB7C;--c9:#A2A7BF;--c10:#93837A;--c11:#B4BE9F;--c12:#CBA88F;--c13:#A5B7AF;--c14:#D2BAB1;--c15:#6F8172;--c16:#76859B;--c17:#8C7488;--c18:#BDB2A2;
---ip:#8C9AA6;--md:#A6B29D;--rn:#C6A699;--bt:#B7A3B0;--lf:#C9B79C;--mo:#B8A27A;--gz:#AAA39A}
+--ip:#8C9AA6;--md:#A6B29D;--rn:#C6A699;--bt:#B7A3B0;--lf:#C9B79C;--mo:#B8A27A;--gz:#AAA39A;--dy:#A1A8AC}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
 html{overflow:hidden;overscroll-behavior:none}
@@ -235,7 +235,7 @@ h3{font-size:11.5px;font-weight:400;display:flex;align-items:center;gap:7px;marg
 .dd0{background:var(--card);border-radius:14px;padding:9px 13px;margin-bottom:9px}.dd0 p{font-size:11.5px;line-height:1.95;display:flex;gap:10px}.dd0 span{flex:none;width:34px;color:var(--muted);font-variant-numeric:tabular-nums}.gx .dd0{background:var(--bg)}
 .fr .fre{flex:1;width:auto;height:auto;min-width:0;text-align:left;color:inherit;font-size:inherit}.fre b{display:block}.fre small{display:block}.e4.e2{grid-template-columns:1fr 1fr}.e4b,.e2{margin-top:12px}
 .ged{display:grid;gap:7px}.ged button{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;border-radius:13px;background:var(--card);text-align:left}.ged i{font-style:normal;font-size:16px;color:var(--muted)}.ged .off{opacity:.45}.ged .off span{text-decoration:line-through}
-.wks{padding:13px 14px 12px}.wks h2{font-size:12.5px;margin-bottom:8px}.wks>div{display:flex;flex-wrap:wrap;gap:7px 15px}.wks span{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.wks b{font-weight:400;font-size:12.5px;color:var(--ink)}
+.wks{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 12px;padding:2px 4px 10px;font-size:11.5px;color:var(--muted)}.wks span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 /* 目標：九宮格、清單 */
 .hd.hi1 .vs{flex:none;align-self:flex-start}
 .g9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
@@ -358,6 +358,7 @@ html,body,.app,.app *{-webkit-user-select:none;user-select:none;-webkit-touch-ca
 .nt .on{background:var(--card);border-color:#BFB5A5;color:var(--ink);font-weight:700}
 .nsh{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);border-top:1px solid #BFB5A5;padding-top:12px}
 .nsh .cd{background:none;border-radius:0;margin:0;padding-left:2px;padding-right:2px}.nsh .dgc{padding-top:8px}.nsh .pst0{padding:14px 2px 4px;border-top:1px solid #DDD5C8}.nsh .cd.dy{border-top:1px solid #E6DFD3}.nsh .pst0+.cd.dy{border-top:0}
+.dot.no,.gh4 .dot.no,.pbx .dot.no{background:none;box-shadow:inset 0 0 0 1.5px var(--gz)}
 .out nav,.out #toast{display:none}.lg{margin:auto;width:min(320px,calc(100% - 48px));padding-bottom:12vh;text-align:center}.lg h1{margin-bottom:8px}.lg .hint{padding:0 0 16px}.lg form{display:grid;gap:10px}.lg input{width:100%;height:46px;border:0;border-radius:14px;background:var(--card);padding:0 16px;font-size:16px;text-align:left}.lg #mc{text-align:center;letter-spacing:.3em}.lg .btn{height:46px;width:100%;justify-content:center;text-align:center}.lm{min-height:20px;padding-top:12px;color:var(--clay);font-size:11.5px}.lo{margin-top:16px;color:var(--muted);font-size:11.5px;padding:8px}.ld{margin:auto}.du{color:var(--clay)}.nt{white-space:pre-line;font-size:11.5px;line-height:1.7;color:var(--muted);padding:0 0 12px;overflow-wrap:anywhere}.nox{width:28px}
 </style></head><body>
 
@@ -371,5 +372,5 @@ html,body,.app,.app *{-webkit-user-select:none;user-select:none;-webkit-touch-ca
 </nav>
 <div id="sheet"></div><div id="toast" role="status"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/sb-config.js"></script><script src="lift.js?v=ce5b104c"></script><script src="app.js?v=4021bdc1"></script>
+<script src="/sb-config.js"></script><script src="lift.js?v=ce5b104c"></script><script src="app.js?v=e567fc87"></script>
 </body></html>

@@ -67,6 +67,23 @@ function thumbs(list) {
   }).join('') + '</div>';
 }
 
+// 2027-01-01 Kimi：會員頁要看得到這個人有哪些折價券、到期日、用在哪張訂單（只看，不能改；張數和到期日跟官網結帳用同一份資料）
+function memTix(m) {
+  if (!m || !m.id) return '';
+  var left = welcomeLeft(m), end = welcomeEnd(m), over = end.getTime() < Date.now(), used = 0, rows = [];
+  A.orders.forEach(function (o) {
+    if (o.member_id !== m.id) return;
+    var off = o.status === '已取消', cd = /優惠碼 ([a-z0-9_-]+)/i.exec((o.items || []).map(function (x) { return x.detail || ''; }).join(' ')), what = [];
+    if (o.discount > 0) { var n = Math.max(1, Math.round(o.discount / 100)); if (!off) used += n; what.push('用 ' + n + ' 張，折 ' + money(o.discount)); }
+    if (cd) { var pc = (A.pc || []).filter(function (c) { return String(c.code).toLowerCase() === cd[1].toLowerCase(); })[0]; what.push('優惠碼 ' + cd[1] + (pc ? '，折 ' + money(pc.amount) : '')); }
+    if (what.length) rows.push('<div><b>' + esc(o.order_no || '') + '　' + esc(what.join('・')) + (off ? '　<span class="tag o">已取消</span>' : '') + '</b><small>' + dt(o.created_at) + ' 下單・' + esc((o.items || []).map(function (x) { return x.name + (x.detail && x.detail !== '—' ? ' ' + x.detail : ''); }).join('、')) + '</small></div>');
+  });
+  var f = function (l, v) { return '<div><small>' + l + '</small><b>' + v + '</b></div>'; };
+  var h = left || used ? '<div class="mifg mtx">' + f(over && left ? '過期沒用' : '還能用', left + ' 張') + f('用掉', used + ' 張') + f(over ? '已到期' : '到期日', dt(end)) + '</div><p class="muted">每張 $100，一堂課或一件商品用一張，聯名商品除外。</p>'
+    : '<p class="muted">這位會員沒有折價券。</p>';
+  return '<div class="sx-c"><h4>會員折價券</h4>' + h + (rows.length ? '<div class="sc-l">' + rows.join('') + '</div>' : '') + '</div>';
+}
+
 // 學生區塊：會員頁和「還不是會員」的學生頁都用這一段
 function stuSection(st, m) {
   if (A.stuOff) return '<div class="card" style="margin:12px 0"><b>學生頁還差一步</b><p class="muted" style="margin-top:6px">資料庫還沒加上學生頁的設定。請把「光之村系統整合/學生頁_資料庫設定.sql」貼進 Supabase 的 SQL Editor 按一次 Run，再回來按「重新整理資料」。</p></div>';
@@ -75,6 +92,7 @@ function stuSection(st, m) {
   var main = st && st.with_id ? stuById(st.with_id) : null;
   var comps = st ? A.stu.filter(function (x) { return x.with_id === st.id; }) : [];
   var h = '<div class="sx">';
+  h += memTix(m);
   h += '<div class="sx-c"><h4>上過的課</h4>' + stuCourseHtml(stuCourses(st, m)) + '</div>';
   STU_KINDS.forEach(function (k) {
     var l = of(k);

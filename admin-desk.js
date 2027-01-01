@@ -95,7 +95,7 @@
       P[at] += e.outerHTML;
     });
     return '<div class="kp dkhome"><section class="dkc dkwkc">' + week(1) + '</section><div class="dkcol"><section class="dkc" id="vsH">' + vsHome() + '</section>' +
-      '<section class="dkc">' + hd(navIc('todo'), '今日代辦', '先做一週內到期的', lnk('data-tab="todo"', '全部 ' + todoOpen().length)) + P.todo + '</section></div>' +
+      (tdOff() ? '' : '<section class="dkc">' + hd(navIc('todo'), '今日代辦', '先做一週內到期的', lnk('data-tab="todo"', '全部 ' + todoOpen().length)) + P.todo + '</section>') + '</div>' +
       '<div class="dkcol">' + P.card + '<section class="dkc dkst">' + P.shop + '</section>' + waitBox() + '<section class="dkc dkcls">' + hd(navIc('sched'), '接下來兩週的課', '曼陀羅', lnk('data-tab="sched"', '排課')) + P.cls + '</section></div></div>';
   });
 
@@ -273,7 +273,7 @@
     if ((b = t.closest('[data-dkpin]'))) { stop(); pin = !pin; sOp = !pin; try { localStorage.setItem('imk_dkpin', pin ? '1' : '0'); } catch (x) { } return sideSt(); }
     if (t.closest('[data-dkexp]')) { stop(); return sideOp(true, 0); }
     if (sOp && !t.closest('#side')) sideOp(false, 0);
-    if ((b = t.closest('[data-dkadd]'))) { stop(); sideOp(true, 0); if (pop) return pop.remove(); return b.insertAdjacentHTML('afterend', '<div class="dkpop"><button data-dkq="meal">記一餐</button><button data-dkq="cls">開一堂課</button><button data-dkq="vs">現場補一位客人</button><button data-dkq="mc">新的客製畫</button></div>'); }
+    if ((b = t.closest('[data-dkadd]'))) { stop(); sideOp(true, 0); if (pop) return pop.remove(); return b.insertAdjacentHTML('afterend', '<div class="dkpop">' + (tdOff() ? '' : '<button data-dkq="meal">記一餐</button>') + '<button data-dkq="cls">開一堂課</button><button data-dkq="vs">現場補一位客人</button><button data-dkq="mc">新的客製畫</button></div>'); }
     if ((b = t.closest('[data-dkq]'))) { stop(); pop.remove(); var k = b.dataset.dkq; if (k === 'meal') { A.tab = 'meal'; render(); } else if (k === 'cls') { A.tab = 'sched'; A.day = today(); A.ym = A.day.slice(0, 7); render(); } else if (k === 'vs') { var vv = vsS(); vv.day = today(); vv.add = {}; A.tab = 'soon:rsvc'; render(); } else { A.tab = 'soon:pre'; mcOpen(null); A.mcEdit = 'new'; render(); } return window.scrollTo(0, 0); }
     if ((b = t.closest('[data-dkday]'))) { stop(); vsS().day = b.dataset.dkday; vsS().add = null; A.tab = 'soon:rsvc'; render(); return window.scrollTo(0, 0); }
     if ((b = t.closest('[data-dkmsg]'))) { stop(); var q = b.dataset.dkmsg.split('|'); return goMsg({ acct: q[0], uid: q[1], list: 1 }); }

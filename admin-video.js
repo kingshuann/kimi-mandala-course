@@ -41,7 +41,7 @@ function lvOpen() {
         : '<button class="lvr" data-lvpick="' + z.id + '">' + im + '<span class="lvn">' + esc(z.title) + '<small>' + lvT(z.secs) + '</small></span></button>';
     }).join('') : '<p class="bkt">還沒有常用影片</p>';
     d.innerHTML = '<div class="skmw" role="dialog" aria-modal="true" aria-label="傳影片"><div class="skmh"><div><b>' + (ed ? '改影片名字' : '傳影片') + '</b></div>' + (ok && L.length && !ed ? '<button class="lved" data-lved>改名字</button>' : '') + '<button class="skmx" data-lvx aria-label="關閉">×</button></div><div class="skmb">' + list + '</div><div class="skmf">' +
-      (ed ? '<button class="btn" data-lvs>存</button><button class="btn gh" data-lvc>取消</button>' : '<button class="btn" data-lvf>從手機選影片</button><button class="btn gh" data-lvx>取消</button>') + '</div></div>';
+      (ed ? '<button class="btn" data-lvs>存</button><button class="btn gh" data-lvc>取消</button>' : '<button class="btn" data-lvf>從' + (window.matchMedia('(min-width:820px)').matches ? '電腦' : '手機') + '選影片</button><button class="btn gh" data-lvx>取消</button>') + '</div></div>';
   };
   d.onclick = function (e) {
     if (ing) return; var t = e.target;

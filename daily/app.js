@@ -321,7 +321,8 @@ const gtr=h=>`<div class="gtr"><u></u>${h}</div>`;
 const sbd=(q,g)=>msb(g,q.id)+q.acts.map(hr2).join('')+tdl(q.id)+`<button class="has" data-a="sadd" data-id="${q.id}">${tx_("＋ 新增")}</button>`;
 const gsb=(q,g)=>{const o=SO.has(q.id),t=q.tg||(o?'':ms1(g,q));
  return `<div class="gsb"><button class="gsr" data-a="gsub" data-id="${q.id}" data-lp="g:${q.id}" aria-expanded="${o}"><i class="dot"></i><span><b>${esc(q.n)}</b>${t?`<small>${esc(t)}</small>`:''}</span>${o?'':tsq(q)}${DOWN}</button>${o?gtr(sbd(q,g)):''}</div>`};
-const gbd=g=>msb(g)+g.subs.map(q=>gsb(q,g)).join('')+tdl(g.id)+`<button class="has" data-a="gadd" data-id="${g.id}">${tx_("＋ 小目標")}</button>`;
+/* 清單的大目標平常只留名字、里程碑和小目標，點名字那行才打開它自己的代辦 */
+const GX=new Set(),gbd=g=>msb(g)+g.subs.map(q=>gsb(q,g)).join('')+(GX.has(g.id)?tdl(g.id)+`<button class="has" data-a="gadd" data-id="${g.id}">${tx_("＋ 小目標")}</button>`:'');
 const rlog=(a,m)=>{const l=Object.entries(S.ck[a.id]||{}).filter(([d])=>d.startsWith(m)).sort((x,y)=>x[0]<y[0]?1:-1).slice(0,5);return l.length?`<div class="rl1">${l.map(([d,v])=>`<span>${md(d)}${typeof v==='string'?' '+esc(v):''}</span>`).join('')}</div>`:''};
 const inG=W=>W.s?[W.s.id]:[W.g.id,...W.g.subs.map(q=>q.id)],nxt=ids=>S.plans.filter(p=>ids.includes(p.g)&&p.d>=TODAY&&!p.st).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.s-b.s),opn=ids=>S.todos.filter(t=>ids.includes(t.g)&&!t.on&&!t.done),left=ids=>nxt(ids).length+opn(ids).length;
 /* 做完的事：行程、代辦、直接登記的都算 */
@@ -373,7 +374,7 @@ const nine=()=>{const L=S.goals.slice(0,8),c=Array(9).fill('<span class="e9"></s
  if(L.length<8)c[AT9[L.length]]='<button class="p9" data-a="gbig">＋ 大目標</button>';
  return `<div class="g9">${c.join('')}</div>`};
 /* 清單：大目標一張卡，小目標點開看打卡 */
-const glist=()=>S.goals.map(g=>`<section class="gc" style="--k:var(${gcl(g)})"><div class="gch" data-lp="g:${g.id}"><h2>${esc(g.n)}</h2></div>${gbd(g)}</section>`).join('');
+const glist=()=>S.goals.map(g=>`<section class="gc" style="--k:var(${gcl(g)})"><div class="gch" data-lp="g:${g.id}"><button class="gcx" data-a="gex" data-id="${g.id}" aria-expanded="${GX.has(g.id)}"><h2>${esc(g.n)}</h2>${DOWN}</button></div>${gbd(g)}</section>`).join('');
 /* 一季一張九宮格：S.goals 是正在看的那一季，其他季放在 S.gq。沒排新的一季，就沿用最近的那張 */
 const QZ0='2027Q1',qzf=d=>d.slice(0,4)+'Q'+(Math.floor((+d.slice(5,7)-1)/3)+1),qzd=k=>k.slice(0,4)+'-'+String(+k[5]*3-2).padStart(2,'0')+'-01',qzn1=k=>qzf(ds(new Date(+k.slice(0,4),+k[5]*3,1))),
  qzl=()=>[...new Set([S.qk||QZ0,...Object.keys(S.gq||{})])].sort(),qzpk=l=>l.filter(k=>k<=qzf(TODAY)).at(-1)||l[0],qzc=()=>qzpk(qzl()),qzn=k=>opt('qn',{})[k]||k.replace('Q',' Q'),qza=k=>k===S.qk?S.goals:S.gq?.[k]||[],qznx=()=>{const t=qzf(TODAY),l=qzl().at(-1);return t>l?t:qzn1(l)};
@@ -788,7 +789,7 @@ const F={
  mon:e=>{S.mon=e.v;save();draw()},
  node:(e,ev,b)=>{if(S.gv!=='map'){const R0=b?.getBoundingClientRect?.();sel=e.id==='me'?null:e.id;DNO=0;HR=R0;draw();return grow(R0)}const n=nd(e.id),near=V.z>=.68,a=n.t==='a'&&near&&!S.ck[e.id]?.[TODAY];sel=e.id==='me'?null:e.id;if(n.t==='a')S.open=e.id;if(a){doIt(()=>{S.mon=TODAY.slice(0,7);tick(e.id,TODAY)},tx_("打卡了：")+find(e.id).n);pulse(e.id)}else draw();goTo(e.id)},
  gpk:(e,ev,b)=>{const G=b.closest('.gpx'),x=G.dataset.x,cur=G.dataset.g;let v=e.v;if(v&&v===cur&&!sg(v).all)v=sg(v).big.id;if(x==='PK'){PK.g=v;return draw()}if(x==='QB'){QB.g=v;return draw()}const G2=G.classList.contains('gpl');if(G2&&v&&sg(v)?.all)GO.add(v);G.outerHTML=G2?gpl(v,x):gp(v,x);XG=v;if(G2&&XM==='g'&&v!==cur&&!(sg(v)?.all&&sg(v).big.subs.length))XM='';if(!x.includes(':')){bzr(v);if($('#sheet .xg')){XB=got('bz')??XB;xrr()}}if(x.includes(':')){const[k,i]=x.split(':'),o=S[k].find(o=>o.id===i);setg(k,o,v);save();draw();bzr();XB=bz(o);xrr();toast(v?tx_("算進「")+sg(v).n+tx_("」了"):tx_("改成還沒分類了"))}},
- gsz:e=>{SZ=e.id;draw()},
+ gsz:e=>{SZ=e.id;draw()},gex:e=>{GX.delete(e.id)||GX.add(e.id);draw()},
  gback:async()=>{const g=here().g;if(HR)await grow(HR,1);if(here().g===g)sel=null;draw()},gsub:e=>{SO.delete(e.id)||SO.add(e.id);draw()},
  sadd:e=>{const q=sg(e.id);openS(tx_("加到「")+q.n+'」',`<div class="hkd">${[['act',tx_("習慣"),tx_("要重複做的事，每次打卡")],['todo',tx_("代辦"),tx_("做完就勾掉")],['plan',tx_("行程"),tx_("排在哪一天、幾點")],['ms',tx_("里程碑"),tx_("達成了會自己跳出來，像「三個品牌合作」")]].map(([v,t,d])=>`<button data-a="sadk" data-id="${e.id}" data-v="${v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`)},sadk:e=>{sel=e.id;SO.add(e.id);if(e.v==='todo')F.gtodo();else if(e.v==='plan')F.gplan();else F.new({v:e.v})},
  brt:e=>{const a=find(e.id),i=+e.i,d=e.d,at=brm(a,d)[i];let j=i,n='';brs1(a,d,(t,l)=>{if(l.includes(i))n=t});doIt(()=>{const c=S.ck[a.id]??={},x=at||d,l=brx(c[x]).filter(z=>z!==i);if(!at)l.push(i);if(l.length)c[x]=l.sort((a,b)=>a-b).join(',');else delete c[x]},(at?tx_("取消打卡："):tx_("打卡了："))+n+(d===TODAY?'':'（'+md(d)+'）'))},

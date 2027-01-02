@@ -41,38 +41,22 @@
       '<button class="ib" data-act="reload" title="重新整理資料">' + IC.reload + '</button></div></div>';
   });
 
-  /* ── 左邊選單：常用一行一個，其他五類兩個一排，全部攤開不用捲 ── */
+  /* ── 左邊選單：全部攤開、一行一個（2027-01-02 Kimi：不要兩個一排、不要縮起來） ── */
   wrap('chrome', function (o) {
     var g0 = A.gopen; A.gopen = {}; NAV_GROUPS.forEach(function (g, i) { A.gopen[i] = 1; });
     o(); A.gopen = g0 || { 1: 1, 2: 1 };
     var sn = document.querySelector('#side .sn'); if (!sn) return;
     var lg = document.querySelector('#side .lg'); if (lg && !document.querySelector('.dkadd')) lg.insertAdjacentHTML('afterend', '<div class="dkadd"><button data-dkadd aria-label="快速新增">＋<span> 快速新增</span></button></div>');
-    if (lg && !document.querySelector('.dkpin')) lg.insertAdjacentHTML('beforebegin', '<button class="dkpin" data-dkpin></button>');
     var box = null; [].slice.call(sn.children).forEach(function (e) {
       if (e.classList.contains('all')) { var p = document.createElement('p'); p.className = 'ngh'; p.textContent = e.textContent.trim(); sn.replaceChild(p, e); box = document.createElement('div'); box.className = 'dkg'; sn.insertBefore(box, p.nextSibling); return; }
       if (box) box.appendChild(e);
     });
-    // 收起來時只留常用的圖示；正在看的頁不在常用裡，就把它的圖示接在下面
-    var g = sn.querySelector('.ngh ~ .ngh'), c = sn.querySelector('.dkg .on'), k = c && c.dataset.tab, un = [].slice.call(sn.querySelectorAll('.dkg .bd')).reduce(function (a, b) { return a + (+b.textContent || 0); }, 0);
-    if (g) g.insertAdjacentHTML('beforebegin', (k ? '<button class="on dkcur" data-tab="' + k + '" title="' + esc(c.textContent.trim()) + '">' + navIc(k) + '</button>' : '') + '<button class="dkexp" data-dkexp aria-label="打開側邊欄" title="打開側邊欄"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>' + (un ? '<i class="bd">' + un + '</i>' : '') + '</button>');
-    sideHook(); sideSt();
+    // 一行一個放不下就在欄裡往下捲；資料每 30 秒更新會重畫選單，捲到哪裡要記住
+    sn.scrollTop = S.sy || 0; if (S.sy == null) { var cu = sn.querySelector('.on'); if (cu && cu.offsetTop > sn.clientHeight - 40) sn.scrollTop = cu.offsetTop - sn.clientHeight / 2; }
+    sn.addEventListener('scroll', function () { S.sy = sn.scrollTop; });
   });
 
-  /* ── 側邊欄：平常收成一條，滑過去或點一下打開；按鎖頭就固定開著（這台電腦會記得） ── */
-  var pin = (function () { try { return localStorage.getItem('imk_dkpin') === '1'; } catch (e) { return false; } })(), sOp = false, sT = 0;
-  var LK = '<svg viewBox="0 0 24 24"><rect x="5.5" y="11" width="13" height="9" rx="2.2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>', UL = '<svg viewBox="0 0 24 24"><rect x="5.5" y="11" width="13" height="9" rx="2.2"/><path d="M8.5 11V7.5a3.5 3.5 0 0 1 6.8-1.2"/></svg>';
-  function sideSt() {
-    var h = document.documentElement.classList; h.toggle('dkmini', !pin); h.toggle('dkopen', !pin && sOp);
-    var b = document.querySelector('.dkpin'); if (b) { b.innerHTML = pin ? LK : UL; b.title = pin ? '已鎖住，按一下改回自動收起來' : '鎖住，一直開著'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', pin); }
-  }
-  function sideOp(v, ms) { clearTimeout(sT); sT = setTimeout(function () { if (!v && document.querySelector('.dkpop')) return; sOp = v; sideSt(); }, ms); }
-  function sideHook() {
-    var sd = document.getElementById('side'); if (!sd || sd._dk) return; sd._dk = 1;
-    sd.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') sideOp(true, 120); });
-    sd.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') sideOp(false, 260); });
-  }
-
-  /* ── 首頁：一週一條，下面左邊今天要做的事，右邊錢和提醒，一塊一張卡 ── */
+  /* ── 首頁：一週一條，下面左邊營業額、提醒和今天的客人，右邊等妳回的客人和課（2027-01-02 Kimi 移的） ── */
   function waitBox() { // 等妳回的客人：直接看到最後一句，點了就到對話
     if (A.lm.off) return '';
     var L = (A.lm.cts || []).filter(function (c) { return c.status === 'wait' && !lmHid(c) && LM_ACCTS.some(function (z) { return z[0] === c.acct; }); }).sort(function (a, b) { return a.last_at < b.last_at ? 1 : -1; });
@@ -94,9 +78,9 @@
       if (e.classList.contains('klab')) { at = /今日代辦/.test(e.textContent) ? 'todo' : /店舖提醒/.test(e.textContent) ? 'shop' : 'cls'; return; }
       P[at] += e.outerHTML;
     });
-    return '<div class="kp dkhome"><section class="dkc dkwkc">' + week(1) + '</section><div class="dkcol"><section class="dkc" id="vsH">' + vsHome() + '</section>' +
+    return '<div class="kp dkhome"><section class="dkc dkwkc">' + week(1) + '</section><div class="dkcol">' + P.card + '<section class="dkc dkst">' + P.shop + '</section><section class="dkc" id="vsH">' + vsHome() + '</section>' +
       (tdOff() ? '' : '<section class="dkc">' + hd(navIc('todo'), '今日代辦', '先做一週內到期的', lnk('data-tab="todo"', '全部 ' + todoOpen().length)) + P.todo + '</section>') + '</div>' +
-      '<div class="dkcol">' + P.card + '<section class="dkc dkst">' + P.shop + '</section>' + waitBox() + '<section class="dkc dkcls">' + hd(navIc('sched'), '接下來兩週的課', '曼陀羅', lnk('data-tab="sched"', '排課')) + P.cls + '</section></div></div>';
+      '<div class="dkcol">' + waitBox() + '<section class="dkc dkcls">' + hd(navIc('sched'), '接下來兩週的課', '曼陀羅', lnk('data-tab="sched"', '排課')) + P.cls + '</section></div></div>';
   });
 
   /* ── 兩欄：把原本由上往下一長串的區塊，分成左右兩欄 ── */
@@ -277,10 +261,7 @@
   window.addEventListener('click', function (e) {
     if (!on() || !e.target.closest) return; var t = e.target, b, stop = function () { e.preventDefault(); e.stopImmediatePropagation(); };
     var pop = document.querySelector('.dkpop'); if (pop && !t.closest('.dkadd')) pop.remove();
-    if ((b = t.closest('[data-dkpin]'))) { stop(); pin = !pin; sOp = !pin; try { localStorage.setItem('imk_dkpin', pin ? '1' : '0'); } catch (x) { } return sideSt(); }
-    if (t.closest('[data-dkexp]')) { stop(); return sideOp(true, 0); }
-    if (sOp && !t.closest('#side')) sideOp(false, 0);
-    if ((b = t.closest('[data-dkadd]'))) { stop(); sideOp(true, 0); if (pop) return pop.remove(); return b.insertAdjacentHTML('afterend', '<div class="dkpop">' + (tdOff() ? '' : '<button data-dkq="meal">記一餐</button>') + '<button data-dkq="cls">開一堂課</button><button data-dkq="vs">現場補一位客人</button><button data-dkq="mc">新的客製畫</button></div>'); }
+    if ((b = t.closest('[data-dkadd]'))) { stop(); if (pop) return pop.remove(); return b.insertAdjacentHTML('afterend', '<div class="dkpop">' + (tdOff() ? '' : '<button data-dkq="meal">記一餐</button>') + '<button data-dkq="cls">開一堂課</button><button data-dkq="vs">現場補一位客人</button><button data-dkq="mc">新的客製畫</button></div>'); }
     if ((b = t.closest('[data-dkq]'))) { stop(); pop.remove(); var k = b.dataset.dkq; if (k === 'meal') { A.tab = 'meal'; render(); } else if (k === 'cls') { A.tab = 'sched'; A.day = today(); A.ym = A.day.slice(0, 7); render(); } else if (k === 'vs') { var vv = vsS(); vv.day = today(); vv.add = {}; A.tab = 'soon:rsvc'; render(); } else { A.tab = 'soon:pre'; mcOpen(null); A.mcEdit = 'new'; render(); } return window.scrollTo(0, 0); }
     if ((b = t.closest('[data-dkday]'))) { stop(); vsS().day = b.dataset.dkday; vsS().add = null; A.tab = 'soon:rsvc'; render(); return window.scrollTo(0, 0); }
     if ((b = t.closest('[data-dkmsg]'))) { stop(); var q = b.dataset.dkmsg.split('|'); return goMsg({ acct: q[0], uid: q[1], list: 1 }); }

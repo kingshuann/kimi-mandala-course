@@ -263,8 +263,15 @@
     return h.replace(/<p class="muted" style="margin-top:12px">點月曆上的日期[^<]*<\/p>/, hd(navIc('sched'), '接下來的課', '點日期後，這裡換成那天的報名') + (L.length ? L.map(function (s) { var n = heads(enrOf(s.id)); return '<button class="krow" data-home="' + s.date + '"><span class="kt">' + mcMD(s.date) + '</span><span class="km"><b>' + CNAME[s.course] + '・' + sTime(s) + '</b><small>' + esc(s.location) + '・週' + WK[new Date(s.date + 'T00:00:00').getDay()] + '</small></span><span class="kr">' + (n ? n + ' 人' : '還沒有人') + ' ›</span></button>'; }).join('') : '<p class="kempty">還沒有排課</p>') + '');
   });
 
-  wrap('render', function (o) { if (A.tab !== 'soon:msg') S.lmIn = 0; else if (!S.lmIn && (A.lm.cts || []).length) { S.lmIn = 1; if (A.lm.f === 'wait' && !lmWait(A.lm.acct)) A.lm.f = 'all'; } document.documentElement.classList.add('dk'); app.dataset.lmf = A.lm.f; app.dataset.pg = String(A.tab).replace(/[^a-z]/gi, ''); return o(); });
+  wrap('render', function (o) { if (A.tab !== 'soon:msg') S.lmIn = 0; else if (!S.lmIn && (A.lm.cts || []).length) { S.lmIn = 1; if (A.lm.f === 'wait' && !lmWait(A.lm.acct)) A.lm.f = 'all'; } document.documentElement.classList.add('dk'); app.dataset.dkf = A.lm.f; /* 不能叫 data-lmf：那是客服分頁按鈕的記號，掛在整頁上會讓每一下空白點擊都重畫（2027-01-02 待對帳選單一點就閃掉） */ app.dataset.pg = String(A.tab).replace(/[^a-z]/gi, ''); return o(); });
   var r1 = window.render; window.render = function () { if (!on()) document.documentElement.classList.remove('dk'); return r1.apply(this, arguments); };
+
+  /* 右邊改了訂單狀態，存好後左邊那一行、右上角的字跟著換 */
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!on() || A.tab !== 'orders' || !t.matches || !t.matches('#dkP select[data-oid]')) return;
+    var id = +t.dataset.oid, v = t.value, n = 0;
+    (function w() { var o = A.orders.filter(function (x) { return x.id === id; })[0]; if (o && o.status === v) { if (A.tab === 'orders') keep(render); return; } if (++n < 40) setTimeout(w, 200); })();
+  });
 
   /* ── 點清單：右邊換內容，不跳頁 ── */
   window.addEventListener('click', function (e) {
